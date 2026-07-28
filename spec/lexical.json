@@ -6,12 +6,26 @@
     "line_prefix": "//"
   },
   "encoding": {
-    "byte_order_mark": "reject",
-    "invalid_sequence_diagnostic": "L1001",
+    "byte_order_mark": {
+      "diagnostic": "L1003",
+      "policy": "reject_before_tokenization",
+      "span": [
+        0,
+        3
+      ]
+    },
+    "invalid_sequence": {
+      "diagnostic": "L1001",
+      "policy": "reject_before_tokenization",
+      "span_policy": "first_offending_byte_or_truncated_scalar_suffix"
+    },
     "name": "UTF-8"
   },
   "identifiers": {
-    "bidi_controls": "forbidden outside text literals and comments",
+    "bidi_controls": {
+      "diagnostic": "L1002",
+      "policy": "reject_outside_text_and_comments"
+    },
     "continue": "Unicode XID_Continue",
     "identity_normalization": "NFC",
     "preserve_spelling": true,
@@ -48,12 +62,19 @@
     "false"
   ],
   "line_endings": {
-    "accepted": [
-      "LF",
-      "CRLF",
-      "CR"
-    ],
-    "bare_cr_warning": true,
+    "bare_cr": {
+      "diagnostic": "L1004",
+      "logical_breaks": 1,
+      "policy": "accept_with_warning"
+    },
+    "crlf": {
+      "logical_breaks": 1,
+      "policy": "accept"
+    },
+    "lf": {
+      "logical_breaks": 1,
+      "policy": "accept"
+    },
     "logical_normalization": "LF"
   },
   "literals": {
@@ -114,5 +135,15 @@
       "nil"
     ]
   },
-  "schema": "anvl-lexical/0.4.1"
+  "schema": "anvl-lexical/0.4.1",
+  "source_coordinates": {
+    "authoritative_unit": "byte",
+    "byte_spans": "zero_based_half_open",
+    "column_index": "zero_based_unicode_scalar",
+    "human_index": "one_based",
+    "line_at_offset": "complete_preceding_logical_break_count",
+    "line_index": "zero_based",
+    "raw_bytes": "preserve",
+    "valid_position": "utf8_scalar_boundary_or_eof"
+  }
 }

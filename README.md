@@ -13,14 +13,14 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:cc19f17e492a6224ec504ad41d62e567dbd00813f4ae3c1471be2cfdf9a80499` |
-| Rule set | `sha256:f06e4e041118a451fe66ca9250e2baad8a3f9cbc264e1e67b9bc1a2f854bb4bb` |
+| Specification graph | `sha256:00ad9ee0ced2faadebe48daa4ce878657476615425c02a1978051c1f4dfe7e7f` |
+| Rule set | `sha256:f3d9f9c162ae27b34d14c6e832b6f87cac854dfca5024bb4d46b703e389c4d77` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 249/249 rules with registered,
+`spec/rule-coverage.json` report records 250/250 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; it currently claims 0/249
+`conformance/implementations/stage0.json`; it currently claims 0/250
 obligations because M1 has not added conformance cases yet.
 
 ## Local foundation check

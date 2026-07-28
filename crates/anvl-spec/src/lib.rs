@@ -70,7 +70,15 @@ mod tests {
         };
 
         assert_eq!(diagnostic("L1001").category, "invalid_utf8");
+        assert_eq!(diagnostic("L1002").category, "forbidden_bidi_control");
         assert_eq!(diagnostic("L1003").category, "forbidden_bom");
         assert_eq!(diagnostic("L1004").category, "bare_carriage_return");
+
+        assert_eq!(SOURCE_INVALID_SEQUENCE_DIAGNOSTIC, "L1001");
+        assert_eq!(SOURCE_BIDI_CONTROL_DIAGNOSTIC, "L1002");
+        assert_eq!(SOURCE_BOM_DIAGNOSTIC, "L1003");
+        assert_eq!(SOURCE_BARE_CR_DIAGNOSTIC, "L1004");
+        assert_eq!(SOURCE_BYTE_SPAN_CONVENTION, "zero_based_half_open");
+        assert_eq!(SOURCE_COLUMN_INDEXING, "zero_based_unicode_scalar");
     }
 }

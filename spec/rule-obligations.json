@@ -1520,6 +1520,13 @@
       "rule_id": "SRC-006"
     },
     {
+      "expectation": "Source coordinates. Source bytes MUST be preserved unchanged. Machine spans are zero-based, half-open raw-source byte ranges [start, end), and byte offsets are authoritative. For valid UTF-8, positions MUST fall on a Unicode-scalar boundary or EOF; machine line and Unicode-scalar column indexes are zero-based, while human-facing renderers display them one-based. Empty input begins at line 0, column 0. At an offset, the line is the count of complete preceding logical line breaks and the column is the scalar count since the preceding break; CRLF completes one break only after LF. Invalid UTF-8 is rejected before this derived mapping: L1001 begins after the longest valid prefix and covers the first offending byte, except that a structurally valid scalar prefix truncated only by EOF covers all remaining bytes.",
+      "id": "OBL-SRC-007",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-007"
+    },
+    {
       "expectation": "Structure. A function contains typed basic blocks. Blocks have typed parameters. Instructions produce typed SSA values. Terminators are return, jump, branch, switch, or panic.",
       "id": "OBL-SSA-001",
       "kind": "property",

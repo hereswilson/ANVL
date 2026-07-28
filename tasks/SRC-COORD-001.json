@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "SRC-COORD-001",
+  "status": "complete",
+  "objective": "Define deterministic source coordinates and bind every source-level lexical policy to its stable diagnostic before implementing the source reader.",
+  "non_goals": [
+    "No implementation of the M1A-001 source reader or line map.",
+    "No conformance claim without executable M1 cases.",
+    "No change to accepted Core-0 programs or runtime semantics.",
+    "No new schema or source-coordinate abstraction."
+  ],
+  "rules": [
+    "SRC-001",
+    "SRC-002",
+    "SRC-003",
+    "SRC-007",
+    "AUTH-001",
+    "AGENT-001",
+    "AGENT-003",
+    "AGENT-004",
+    "AGENT-005",
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-013",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "CONF-001"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/SRC-COORD-001.json",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/SRC-COORD-001.json",
+    "tools/bindgen.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Raw source bytes are preserved and canonical spans are zero-based, half-open byte ranges.",
+    "Machine line and Unicode-scalar columns are zero-based while human-facing positions are one-based.",
+    "LF, CRLF, and bare CR each advance exactly one logical line with deterministic offset mapping.",
+    "L1001 has a deterministic first-error span for malformed and EOF-truncated UTF-8.",
+    "The lexical registry explicitly binds L1001 through L1004 to their source policies.",
+    "Generated Rust bindings expose the source policies and their diagnostic codes.",
+    "The accepted decision is a hashed normative asset in the specification graph.",
+    "Stage-0 honestly remains at 0/250 claims until M1 adds executable cases.",
+    "The aggregate foundation check passes."
+  ],
+  "required_outputs": [
+    "anvl_unified_development_guide_v0_4.md",
+    "spec/decisions/0004-source-coordinate-conventions.md",
+    "spec/lexical.json",
+    "spec/rules.json",
+    "spec/spec-graph.json",
+    "crates/anvl-spec/src/generated.rs",
+    "tasks/SRC-COORD-001.json",
+    "evidence/agent/SRC-COORD-001.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}

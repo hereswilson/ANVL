@@ -46,19 +46,19 @@
       "rule_count": 36
     },
     {
-      "covered_rule_count": 16,
+      "covered_rule_count": 17,
       "domain": "syntax",
-      "rule_count": 16
+      "rule_count": 17
     }
   ],
-  "covered_rule_count": 249,
+  "covered_rule_count": 250,
   "duplicate_obligation_ids": [],
-  "obligation_count": 249,
-  "obligation_set_hash": "sha256:6dfdff0c8c585e7586f398b68e81f4c83f1ffb50d3bc6a48d4a032b61eaa642f",
+  "obligation_count": 250,
+  "obligation_set_hash": "sha256:503d52588d4c2ff1896e47fc29876b2363dc03210b74cd6ba9548765f17ddd5f",
   "orphan_obligation_ids": [],
   "registration_complete": true,
-  "rule_count": 249,
-  "rule_set_hash": "sha256:f06e4e041118a451fe66ca9250e2baad8a3f9cbc264e1e67b9bc1a2f854bb4bb",
+  "rule_count": 250,
+  "rule_set_hash": "sha256:f3d9f9c162ae27b34d14c6e832b6f87cac854dfca5024bb4d46b703e389c4d77",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

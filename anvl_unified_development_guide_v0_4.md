@@ -458,6 +458,10 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
+| SRC-007 | Source coordinates. Source bytes MUST be preserved unchanged. Machine spans are zero-based, half-open raw-source byte ranges [start, end), and byte offsets are authoritative. For valid UTF-8, positions MUST fall on a Unicode-scalar boundary or EOF; machine line and Unicode-scalar column indexes are zero-based, while human-facing renderers display them one-based. Empty input begins at line 0, column 0. At an offset, the line is the count of complete preceding logical line breaks and the column is the scalar count since the preceding break; CRLF completes one break only after LF. Invalid UTF-8 is rejected before this derived mapping: L1001 begins after the longest valid prefix and covers the first offending byte, except that a structurally valid scalar prefix truncated only by EOF covers all remaining bytes. |
+| --- | --- |
+
+
 ### 3.1 Literals
 
 | Kind | Normative form and behavior |
@@ -929,7 +933,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | symbol_id | Deterministic identity for a declaration within package ID, module path, declaration kind, normalized name, and generic arity. Rename or move changes it; migration tools may emit an alias map. |
 | node_id | Opaque session identity for a semantic node, preserved when the backing syntax subtree and resolution context are reused. |
 | content_hash | Deterministic hash of the node kind, resolved symbols, explicit and inferred semantic properties, and ordered child hashes. Trivia and source coordinates are excluded. |
-| source_span | UTF-8 byte offsets plus derived line/Unicode-scalar columns. Byte offsets are authoritative. |
+| source_span | Zero-based, half-open source-byte offsets plus derived zero-based line/Unicode-scalar columns. Byte offsets are authoritative; human-facing positions are displayed one-based. |
 
 
 | TSG-001 | Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly. |

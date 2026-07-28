@@ -333,20 +333,52 @@ function Build-Bundle([string]$OutputRoot) {
         schema = "anvl-lexical/$releaseVersion"
         encoding = [ordered]@{
             name = "UTF-8"
-            byte_order_mark = "reject"
-            invalid_sequence_diagnostic = "L1001"
+            byte_order_mark = [ordered]@{
+                policy = "reject_before_tokenization"
+                diagnostic = "L1003"
+                span = @(0, 3)
+            }
+            invalid_sequence = [ordered]@{
+                policy = "reject_before_tokenization"
+                diagnostic = "L1001"
+                span_policy = "first_offending_byte_or_truncated_scalar_suffix"
+            }
         }
         line_endings = [ordered]@{
-            accepted = @("LF", "CRLF", "CR")
             logical_normalization = "LF"
-            bare_cr_warning = $true
+            lf = [ordered]@{
+                policy = "accept"
+                logical_breaks = 1
+            }
+            crlf = [ordered]@{
+                policy = "accept"
+                logical_breaks = 1
+            }
+            bare_cr = [ordered]@{
+                policy = "accept_with_warning"
+                diagnostic = "L1004"
+                logical_breaks = 1
+            }
+        }
+        source_coordinates = [ordered]@{
+            raw_bytes = "preserve"
+            byte_spans = "zero_based_half_open"
+            authoritative_unit = "byte"
+            valid_position = "utf8_scalar_boundary_or_eof"
+            line_index = "zero_based"
+            column_index = "zero_based_unicode_scalar"
+            human_index = "one_based"
+            line_at_offset = "complete_preceding_logical_break_count"
         }
         identifiers = [ordered]@{
             start = "Unicode XID_Start"
             continue = "Unicode XID_Continue"
             identity_normalization = "NFC"
             preserve_spelling = $true
-            bidi_controls = "forbidden outside text literals and comments"
+            bidi_controls = [ordered]@{
+                policy = "reject_outside_text_and_comments"
+                diagnostic = "L1002"
+            }
         }
         comments = [ordered]@{
             line_prefix = "//"

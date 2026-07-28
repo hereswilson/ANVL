@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "SRC-COORD-001",
+  "base_revision": "3d6701bcc8505c1aee707615302e3027c698b2cd",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-001",
+      "SRC-002",
+      "SRC-003",
+      "SRC-007",
+      "AUTH-001",
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-005",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:00ad9ee0ced2faadebe48daa4ce878657476615425c02a1978051c1f4dfe7e7f"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/SRC-COORD-001.json",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/SRC-COORD-001.json",
+      "tools/bindgen.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:349aa8e37970e2da486f0ffe4fb17287b2b6ee160955ea1a064d75cfb63941cb"
+    }
+  ],
+  "results": {
+    "tests_passed": 55,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1A-001 still must implement byte validation, line mapping, diagnostics, and executable conformance cases.",
+    "Literal and token-kind details remain M1A-002 authority work."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}
