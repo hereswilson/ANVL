@@ -1,0 +1,54 @@
+{
+  "allowed": [
+    "literal",
+    "constant reference",
+    "tuple construction",
+    "array construction",
+    "record construction",
+    "variant construction",
+    "parentheses",
+    "const-eligible built-in unary operator",
+    "const-eligible built-in binary operator"
+  ],
+  "dependencies": {
+    "cycle_diagnostic": "K6102",
+    "cycles": "reject",
+    "forward_references": true,
+    "imported_references": true
+  },
+  "deterministic": true,
+  "failure_diagnostics": {
+    "checked_evaluation_failure": "K6103",
+    "invalid_construct": "K6101"
+  },
+  "forbidden": [
+    "call",
+    "statement block",
+    "if",
+    "match",
+    "loop",
+    "indexing",
+    "field access",
+    "take",
+    "propagation",
+    "allocation",
+    "I/O",
+    "panic",
+    "typed hole"
+  ],
+  "host_effects": false,
+  "required_explicit_type": true,
+  "runtime_numeric_semantics": true,
+  "schema": "ansl-const-eval/0.4.1",
+  "storage": {
+    "forbidden": [
+      "text",
+      "Box",
+      "function",
+      "access",
+      "affine",
+      "runtime-managed storage"
+    ],
+    "must_be_copy": true
+  }
+}

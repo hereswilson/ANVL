@@ -1,0 +1,79 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-target/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "architecture": {
+      "type": "string"
+    },
+    "atomic_widths": {
+      "items": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "baseline_cpu": {
+      "type": "string"
+    },
+    "calling_convention": {
+      "type": "string"
+    },
+    "endianness": {
+      "enum": [
+        "little",
+        "big"
+      ]
+    },
+    "environment": {
+      "type": "string"
+    },
+    "object_format": {
+      "type": "string"
+    },
+    "operating_system": {
+      "type": "string"
+    },
+    "optional_features": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pointer_width": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "ansl-target/0.4.1"
+    },
+    "standard_library_profile": {
+      "type": "string"
+    },
+    "triple": {
+      "type": "string"
+    },
+    "unwind_model": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "triple",
+    "architecture",
+    "operating_system",
+    "environment",
+    "pointer_width",
+    "endianness",
+    "baseline_cpu",
+    "optional_features",
+    "atomic_widths",
+    "object_format",
+    "calling_convention",
+    "unwind_model",
+    "standard_library_profile"
+  ],
+  "title": "ansl-target",
+  "type": "object"
+}

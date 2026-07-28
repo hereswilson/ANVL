@@ -1,0 +1,42 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-authority-context/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "edition": {
+      "type": "string"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-authority-context/0.4.1"
+    },
+    "schema_versions": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "semantic_configuration_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "specification_graph_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "specification_graph_hash",
+    "rule_set_hash",
+    "semantic_configuration_hash",
+    "edition",
+    "schema_versions"
+  ],
+  "title": "ansl-authority-context",
+  "type": "object"
+}

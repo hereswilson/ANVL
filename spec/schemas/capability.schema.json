@@ -1,0 +1,37 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-capability/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "effects": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "name": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-capability/0.4.1"
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "version",
+    "effects",
+    "authority"
+  ],
+  "title": "ansl-capability",
+  "type": "object"
+}

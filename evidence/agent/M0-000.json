@@ -1,0 +1,69 @@
+{
+  "schema": "ansl-evidence/0.4.1",
+  "task_id": "M0-000",
+  "base_revision": "unborn",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANSL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AUTH-001",
+      "HASH-001",
+      "SCHEMA-001",
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-009",
+      "IMP-001",
+      "TST-001"
+    ],
+    "context_hash": "sha256:4036e265029fa3ffb2d379a31acb70f061d1d0a39c3b44121b48d087b11463bd"
+  },
+  "changes": {
+    "files": [
+      "spec/**",
+      "tools/specgen.ps1",
+      "scripts/check.ps1",
+      "tasks/M0-000.json",
+      "evidence/agent/M0-000.json",
+      "README.md",
+      "Cargo.toml",
+      "LICENSE"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "tools/specgen.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f2d66e3142b8d8be6554dcb3412d37df6eab195244ce489ed2ef5487b1414879"
+    },
+    {
+      "argv": ["pwsh", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:6f3f6ad5fed7b13b7d15149c30e71c93db864260894b8b3052a78da332541436"
+    },
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:84b8744a8c77e4c3c01ce0bc5852d7e9f6f45fa373bb89413bd3517a4c22a124"
+    }
+  ],
+  "results": {
+    "tests_passed": 3,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Full graph-to-guide regeneration is not implemented.",
+    "Seed obligations do not yet have executable tests.",
+    "Semantic-node and patch payload schemas remain milestone-gated.",
+    "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
+  ],
+  "review": {
+    "reviewer": "pending-independent-review",
+    "status": "required"
+  }
+}

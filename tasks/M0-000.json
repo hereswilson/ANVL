@@ -1,0 +1,56 @@
+{
+  "schema": "ansl-task/0.4.1",
+  "id": "M0-000",
+  "status": "implemented_pending_independent_review",
+  "objective": "Create an honest v0.4.1 authority-bootstrap bundle from the available v0.4 guide without claiming the unavailable v0.4 hashes.",
+  "non_goals": [
+    "No compiler implementation.",
+    "No change to Core-0 source semantics 0.3.1.",
+    "No claim that seed obligations already have executable tests."
+  ],
+  "rules": [
+    "AUTH-001",
+    "HASH-001",
+    "SCHEMA-001",
+    "AGENT-001",
+    "AGENT-003",
+    "AGENT-009",
+    "IMP-001",
+    "TST-001"
+  ],
+  "depends_on": [],
+  "allowed_paths": [
+    "spec/**",
+    "tools/specgen.ps1",
+    "scripts/check.ps1",
+    "tasks/M0-000.json",
+    "evidence/agent/M0-000.json",
+    "README.md",
+    "Cargo.toml",
+    "LICENSE"
+  ],
+  "acceptance": [
+    "Authority generation succeeds deterministically.",
+    "Byte-for-byte regeneration verification succeeds.",
+    "Canonical JSON output is independent of host culture and serializer version.",
+    "Missing or unmanaged authority assets fail verification.",
+    "Literal suffix spellings match the source guide exactly.",
+    "Operator operands, results, evaluation modes, and failures use closed machine-readable identifiers.",
+    "Every normative rule has an obligation.",
+    "Graph, rule, and obligation registries validate against their schemas.",
+    "The unavailable v0.4 graph hash is recorded as migration provenance, not reused."
+  ],
+  "required_outputs": [
+    "spec/spec-graph.json",
+    "spec/checksums.sha256",
+    "spec/grammar/core0.ebnf",
+    "spec/*.json",
+    "spec/schemas/*.json",
+    "evidence/agent/M0-000.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

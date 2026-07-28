@@ -1,0 +1,82 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-experiment/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline": {
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "common_subset": {
+      "type": "string"
+    },
+    "experiment_id": {
+      "type": "string"
+    },
+    "hard_constraints": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "holdouts": {
+      "type": "string"
+    },
+    "human_gate": {
+      "const": "required"
+    },
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "models_or_agents": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "question": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-experiment/0.4.1"
+    },
+    "search_method": {
+      "type": "string"
+    },
+    "selection": {
+      "type": "string"
+    },
+    "targets": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "experiment_id",
+    "question",
+    "baseline",
+    "hard_constraints",
+    "candidates",
+    "common_subset",
+    "metrics",
+    "holdouts",
+    "targets",
+    "models_or_agents",
+    "search_method",
+    "selection",
+    "human_gate"
+  ],
+  "title": "ansl-experiment",
+  "type": "object"
+}

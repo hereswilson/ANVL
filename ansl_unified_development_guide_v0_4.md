@@ -1,0 +1,3116 @@
+
+<!-- Canonical agent-readable rendering of the same governing content as the DOCX. -->
+<!-- Unified Guide version 0.4; frozen Core-0 source semantics version 0.3.1; companion machine assets version 0.4. -->
+
+LANGUAGE DEVELOPMENT STANDARD
+
+# AI-Native Safe Systems Language
+
+## Unified Development Guide v0.4 and Core-0 Specification v0.3.1
+
+One authoritative development contract for humans, coding agents, research agents, interpreters, and optimizing backends
+
+| Status | Value |
+| --- | --- |
+| Release status | Development Candidate - Core-0 hardened and normative; semantic migration, lean-runtime, domain-qualification, and adoption standards integrated; their implementations remain evidence-gated |
+| Version / date | Guide 0.4 / Core source semantics 0.3.1 / extension schemas 0.4 / 27 July 2026 |
+| Supersedes | Unified Development Guide v0.3.1 and every earlier design-basis or implementation-candidate guide |
+| Primary readiness target | M0 through Core-0 M1F, followed by portable/native backends, semantic-migration substrate, lean-runtime baselines, and evidence-qualified domain pilots |
+| Not yet claimed | Production stability, production-grade automatic translation, stable native ABI, complete standard library, verified optimizing compiler correctness, or support for every named domain |
+| Companion artifact | ANSL Unified Implementation Kit v0.4, generated from the same authority graph as this guide |
+| Specification graph hash | `sha256:f08de8b97907171748060d89c46181658d6d8f109fcb81325ae1c6b89158163d` |
+| Rule-set hash | `sha256:843e8c0a9a8e7754ad8f2ca99c523d4055cd9acdb33e2798546b5cf05b537d90` |
+| Semantic-configuration hash | `sha256:aa9cd3712504424ecaecd9769217823922c1a84c2fb18e4707b0a33dfcb0f3e8` |
+
+| Unified readiness claim: this document and the companion authority graph form one governed specification system. The prose is the human rendering; the machine graph, generated registries, schemas, grammar, obligations, and fixtures make the same decisions executable. Neither implementation behavior nor AI-generated text may silently become language law. |
+| --- |
+
+Working title only. The design, evidence, and conformance process take precedence over branding.
+
+
+## Front matter
+
+### Document authority and normative vocabulary
+
+Core-0 requirements use MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY in the BCP 14 sense when those words appear in capitals. [R4] [R5] Each normative rule has a stable rule ID and an entry in the machine-authoritative specification graph. Illustrative examples are non-normative unless a linked conformance obligation states otherwise.
+
+The authority model is deliberately singular. `spec/spec-graph.json` identifies the exact normative rule set, grammar, operator registry, constant-evaluation rules, resource model, semantic schemas, diagnostics, and conformance obligations for this release. The DOCX and Markdown are generated human renderings of those assets plus architecture and process material. If a generated rendering disagrees with the authority graph, the build fails and the release is invalid; implementation behavior is never an additional source of semantics.
+
+The order of authority is:
+
+1. the signed/versioned specification graph and the exact normative assets it hashes;
+2. accepted specification patches that regenerate that graph;
+3. generated human renderings and generated conformance material;
+4. implementation behavior, which may demonstrate a defect but cannot define a new rule.
+
+Authority-bearing schemas for semantic nodes, patches, target descriptions, capabilities, executable manifests, and package metadata fail closed on unknown semantic or authority fields. Presentation-only diagnostic extensions may be negotiated as forward-compatible optional fields.
+
+### What “implementation ready” means here
+
+| Question | v0.4 answer |
+| --- | --- |
+| Can a team write a deterministic lexer and parser? | Yes. Encoding, tokens, grammar, precedence, disambiguation, and bounded recovery obligations are frozen for Core-0. |
+| Can two teams build type checkers with the same acceptance boundary? | For the Core-0 feature set, yes in principle. Operator typing, constant evaluation, ownership/access, effects, matching, and conversions are now explicitly covered. Independent implementation testing is still required. |
+| Can programs be executed without guessing evaluation behavior? | Yes for Core-0. Strict evaluation, short-circuiting, checked arithmetic, panic unwinding, drop order, resource assumptions, matching, text, arrays, and constants are specified. |
+| Can an AI agent receive stable compiler feedback? | Yes. Diagnostics, repair metadata, semantic slices, typed holes, document versions, structural patches, bounded-query completeness, and authority hashes are specified. |
+| Can optimized/native backends be called conforming immediately? | No. M2 conformance requires source/SSA agreement plus a second independently implemented or mechanized semantic oracle. |
+| Can existing programs be translated automatically today? | The semantic migration architecture, statuses, manifests, and evidence gates are specified. Production-grade translators remain implementation work and may claim only the fidelity proven for their source-language subset. |
+| Is small, fast, and simple now an enforceable goal? | Yes as a development policy: runtime tiers, pay-for-use linkage, footprint baselines, release budgets, cost attribution, and a language-complexity budget are normative. Their numerical baselines are established by implementation evidence. |
+| Is the whole long-term language ready? | No. Traits, first-class references, unsafe/FFI, concurrency, managed graphs, macros, reflection, and stable ABI remain gated research areas. |
+
+### Contents
+
+1. Part 0 - Agent execution contract and operating model
+
+1. Part I - Research-grounded decisions and freeze boundary
+
+1. Part II - Core-0 normative source language
+
+1. Part III - Semantic representation, diagnostics, and agent protocol
+
+1. Part IV - Reference implementation and conformance
+
+1. Part V - Deferred design, governance, and release gates
+
+1. Part VI - Unified architecture, profiles, and runtime modes
+
+1. Part VII - Platform, target, backend, ABI, and portability model
+
+1. Part VIII - Bootstrap, self-hosting, and reproducible builds
+
+1. Part IX - Compiler, runtime, toolchain, package, and ecosystem engineering
+
+1. Part X - Agentic language-design laboratory and experimental governance
+
+1. Part XI - Development roadmap, work breakdown, release gates, and risk control
+
+1. Part XII - Research basis, source-to-practice matrix, and prior decisions
+
+1. Part XIII - Semantic migration, lean runtime, domain qualification, and adoption
+
+1. Appendices - EBNF, diagnostic catalog, schemas, references, decision traceability, and templates
+
+## Part 0 - Agent Execution Contract
+
+
+## 0.1 Purpose and authoritative answer
+
+This guide supports human-led and agent-led implementation. Agents MUST operate through small machine-readable context bundles, rule-linked tasks, deterministic tools, and executable acceptance gates. Loading a large prose document into a model and asking it to build the language is explicitly not the development method.
+
+| Question | Authoritative answer |
+| --- | --- |
+| Is there one development guide? | Yes. This document is the human governing guide, generated and checked against one machine-authoritative specification graph. |
+| Is the DOCX or Markdown alone sufficient? | No. The authority graph, rules, registries, schemas, grammar, obligations, fixtures, and evidence manifests make the guide executable. |
+| Can implementation behavior resolve an ambiguity? | No. Ambiguity creates a specification issue and a bounded proposal; the implementation must not choose silently. |
+| Is the whole long-term language frozen? | No. Core-0 source semantics remain frozen at v0.3.1. Guide v0.4 adds migration, lean-runtime, domain, and adoption contracts around that core; later memory, concurrency, traits, GC, FFI, and profile choices remain experimental. |
+| Can an agent make design decisions? | It may propose and prototype alternatives. It may not alter constitutional guarantees, authority assets, hidden evaluators, or accepted semantics without the governed proposal process. |
+
+> Agent optimization principle: provide the smallest sufficient semantic slice, exact authority and rule hashes, the acceptance tests, and structured compiler feedback. Do not substitute context volume for precision.
+
+### 0.1.1 Machine-authoritative specification graph
+
+`spec/spec-graph.json` is the release root. It records the specification version, edition, rule-set hash, semantic configuration hash, normative file hashes, schema IDs, and generation policy. A release is valid only when every generated artifact and conformance manifest names the same graph hash.
+
+| Rule | Requirement |
+| --- | --- |
+| AUTH-001 | One machine-authoritative graph. All normative human and machine artifacts MUST be generated from, or verified against, one versioned specification graph. Two independently edited normative sources are forbidden. |
+| HASH-001 | Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes. |
+| SCHEMA-001 | Fail-closed authority schemas. Unknown fields or enum values in authority-bearing semantic, patch, capability, target, package, and execution records MUST be rejected unless a negotiated schema version explicitly defines them. |
+
+The graph itself does not hash its own bytes. The release checksum manifest hashes the graph, and the graph hashes all other normative inputs. This prevents a circular digest while still making the complete release tamper-evident.
+
+## 0.2 Non-negotiable agent rules
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-001 | Specification authority. An agent MUST NOT invent behavior that is absent or ambiguous. It records an ambiguity proposal with alternatives, affected rules, tests, and a recommended default. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-002 | Smallest change. An implementation task MUST be decomposed into the smallest independently verifiable semantic increment. Broad rewrites require an accepted architecture proposal. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-003 | Test-linked work. Every semantic change MUST name the governing rule IDs and add or update positive, negative, diagnostic, and runtime tests as applicable. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-004 | Deterministic tool loop. The agent MUST establish a clean baseline, run the narrowest relevant checks after each change, and run the required aggregate gate before proposing completion. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-005 | No self-approval. The agent that proposes or implements a semantic change MUST NOT be the sole evaluator. Independent review or a frozen deterministic evaluator is required. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-006 | Evidence over persuasion. A proposal is promoted by executable evidence, not by the fluency or confidence of its explanation. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-007 | No hidden semantic switches. Build profiles may alter optimization, instrumentation, and available capabilities, but MUST NOT silently reinterpret ordinary source semantics. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-008 | Bounded authority. Agents receive only required repository scope, tools, network access, execution budget, and package authority. Build and test code runs in a sandbox by default. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-009 | Reproducible record. Every completed task emits an evidence packet containing inputs, commands, versions, changed rules, test results, hashes, and known limitations. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-010 | Rollbackability. Every accepted experimental change MUST have a migration and rollback plan before it can affect a stable edition or profile. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-011 | Model independence. Agent-facing formats MUST be versioned, typed, and usable by multiple model families. A feature is not accepted solely because it helps one tokenizer or model. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-012 | Human governance. Constitutional changes, stable-edition promotion, target Tier-1 claims, unsafe authority, and public-registry policy require human approval. |
+
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-013 | Authority pinning. Every agent task that can affect semantics MUST name the specification-graph hash, rule-set hash, edition, and schema versions it was evaluated against. A stale or mismatched authority context invalidates the patch. |
+
+## 0.3 Agent context hierarchy
+
+An agent receives context in the following order. Each layer is requested only when the preceding layer is insufficient.
+
+| Layer | Contents | Purpose |
+| --- | --- | --- |
+| 1. Project manifest | Edition, profile, target, branch, tool versions, current milestone, safety policy | Prevents assumptions about environment and scope |
+| 2. Task card | Goal, non-goals, rule IDs, allowed files, acceptance tests, output schema | Turns intent into a bounded engineering contract |
+| 3. Specification slice | Only referenced normative rules and directly dependent rules | Provides semantic authority without flooding context |
+| 4. Repository slice | Symbols, callers, tests, generated assets, and recent relevant decisions | Supplies implementation facts |
+| 5. Tool feedback | Structured parse, type, ownership, effect, SSA, test, and performance records | Supports focused repair and validation |
+| 6. External research | Primary sources required by an experimental task | Used only for unresolved design questions |
+
+The language service SHOULD expose ansl/slice and the build system SHOULD expose a repository task-context command so an agent does not repeatedly ingest unrelated files.
+
+## 0.4 Canonical task card
+
+```text
+schema: ansl-task/0.3
+id: M1A-PARSER-014
+status: ready
+objective: Parse nested block comments without losing trivia.
+non_goals:
+  - No formatter changes.
+  - No change to comment syntax.
+rules: [SRC-005, FST-001, FST-003]
+depends_on: [M1A-LEXER-006]
+allowed_paths:
+  - compiler/syntax/**
+  - tests/parser/**
+acceptance:
+  - test: parser.nested_block_comments.valid
+  - test: parser.unclosed_block_comment.diagnostic
+  - property: lossless_round_trip
+  - command: ansl test --task M1A-PARSER-014 --json
+required_outputs:
+  - code
+  - tests
+  - evidence/agent/M1A-PARSER-014.json
+constraints:
+  semantic_change: false
+  public_schema_change: false
+  network: denied
+```
+
+Task cards are versioned data. The human issue description may render this information, but the machine form is authoritative for the agent run.
+
+## 0.5 Required development loop
+
+1. Resolve the task card and verify every dependency is complete.
+
+1. Load the named specification and repository slices; do not load the entire repository by default.
+
+1. Run the baseline command and preserve its machine-readable result.
+
+1. Add or identify the smallest failing test that represents the task.
+
+1. Implement the smallest change that satisfies the rule and test.
+
+1. Run parser/type/ownership/effect/SSA validation appropriate to the change.
+
+1. Run adversarial and metamorphic checks named by the task.
+
+1. Generate an evidence packet and a concise human explanation of semantic and non-semantic impact.
+
+1. Receive independent review; apply only validated fixes.
+
+## 0.6 Definition of done
+
+| Dimension | Completion requirement |
+| --- | --- |
+| Specification | All affected rule IDs are named; no behavior depends on an undocumented implementation choice. |
+| Implementation | Code follows subsystem invariants, has no disabled checks, and introduces no untracked unsafe or host authority. |
+| Correctness | Required positive, negative, diagnostic, execution, differential, and property tests pass. |
+| Agent interface | Diagnostics and protocol records remain schema-valid; repairs describe applicability and semantic impact. |
+| Performance | Compile-time, memory, and runtime changes are measured when the task can affect them; regressions are explained. |
+| Portability | Required target tiers pass or the change is correctly gated and documented. |
+| Reproducibility | Generated assets and required artifacts reproduce from declared inputs. |
+| Review | Independent review has no unresolved correctness or constitutional objection. |
+| Evidence | A machine-readable evidence packet is committed or attached. |
+
+## 0.7 Agent roles and separation of duties
+
+| Role | Responsibility | May not do alone |
+| --- | --- | --- |
+| Orchestrator | Selects ready tasks, assembles context, enforces budgets, and coordinates dependencies | Change language semantics |
+| Research agent | Finds primary sources, competing designs, and prior failures | Promote a preferred design |
+| Design agent | Creates formal alternatives and predicted tradeoffs | Control the final evaluator |
+| Implementation agent | Implements one accepted task and its tests | Approve its own semantic change |
+| Formalization agent | Writes judgments, operational rules, invariants, and proof obligations | Assume implementation behavior is correct |
+| Adversarial tester | Generates counterexamples, fuzz inputs, and cross-target failures | Edit the candidate to hide failures |
+| Performance agent | Measures cost and explores validated schedules | Use performance to establish semantic validity |
+| Reviewer | Checks obligations, evidence, maintainability, and impact | Override a failed deterministic gate |
+| Archivist | Stores decisions, rejected candidates, manifests, hashes, and provenance | Delete inconvenient negative evidence |
+
+## 0.8 Tool and security policy
+
+Agent development is treated as untrusted code contribution. The default execution environment denies network access, host secrets, arbitrary package installation, unrestricted filesystem access, and publication authority. Capabilities are granted per task and recorded in the evidence packet.
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-SEC-001 | Compiler, test, benchmark, and generated-code execution MUST occur in a resource-bounded sandbox unless a task explicitly requires hardware access. Time, memory, disk, process, and network limits are recorded. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-SEC-002 | A proposal agent MUST NOT modify hidden tests, frozen evaluators, scoring weights, constitutional rules, or release-gate configuration used to judge its proposal. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-SEC-003 | External dependencies and model-produced artifacts MUST be treated as untrusted inputs, scanned and provenance-recorded before use. |
+
+## 0.9 Evidence packet
+
+```text
+schema: ansl-evidence/0.3
+task_id: M1A-PARSER-014
+base_revision: <hash>
+result_revision: <hash>
+agent:
+  system: <agent-harness-id>
+  model: <declared-model-id>
+  policy: <policy-hash>
+inputs:
+  spec_rules: [SRC-005, FST-001, FST-003]
+  context_hash: <hash>
+changes:
+  files: [...]
+  semantic_change: false
+commands:
+  - argv: [ansl, test, --task, M1A-PARSER-014, --json]
+    exit_code: 0
+    output_hash: <hash>
+results:
+  tests_passed: 18
+  tests_failed: 0
+  fuzz_cases: 100000
+  schema_valid: true
+known_limits: []
+review:
+  reviewer: <independent-id>
+  status: accepted
+```
+
+## 0.10 Agent effectiveness metrics
+
+| Metric | Definition |
+| --- | --- |
+| Verified task success | Task acceptance gates pass without hidden semantic, effect, API, or safety regressions. |
+| First-pass validity | Fraction of proposed changes that parse, type-check, and satisfy local invariants before repair. |
+| Repair efficiency | Compiler-agent round trips and total model tokens per verified correction. |
+| Context efficiency | Relevant semantic facts used per total retrieved token or byte. |
+| Change precision | Required semantic nodes changed divided by all changed semantic nodes. |
+| Regression rate | Failures found by holdouts, fuzzing, cross-target tests, or later review. |
+| Human comprehension | Reviewer accuracy and time when explaining or approving the result. |
+| Cost frontier | Accuracy, latency, model cost, energy, and engineering time reported as a Pareto frontier. |
+
+Compiler access and type-directed feedback have improved compilation and functional outcomes in recent studies, while precise structured optimization remarks outperform ambiguous feedback. These findings support an active compiler-agent loop, but they do not establish universal gains; ANSL therefore benchmarks the complete workflow rather than assuming superiority. [R76] [R78] [R79] [R80] [R81]
+
+## 0.11 Frozen evaluator and anti-gaming requirements
+
+| Rule | Requirement |
+| --- | --- |
+| EVAL-001 | Every design experiment MUST separate proposal data from evaluation data and retain private or sealed holdout cases. |
+
+| Rule | Requirement |
+| --- | --- |
+| EVAL-002 | A candidate MUST NOT receive a passing score for a hard safety or semantic constraint through weighted compensation. Hard constraints are reject conditions. |
+
+| Rule | Requirement |
+| --- | --- |
+| EVAL-003 | Performance results MUST include measurement variance, machine and target descriptors, warmup policy, workload hashes, failed candidates, and secondary-objective regressions. |
+
+| Rule | Requirement |
+| --- | --- |
+| EVAL-004 | The laboratory MUST preserve rejected and failed candidates sufficiently to reproduce the decision and detect repeated dead ends. |
+
+| Rule | Requirement |
+| --- | --- |
+| EVAL-005 | Results SHOULD be repeated across multiple models or agent harnesses before an AI-specific representation or workflow is promoted as general. |
+
+## Part I — Research-grounded decisions
+
+## 1. Design boundary
+
+The long-term project targets a family of versioned representations ranging from readable source to typed SSA and target code. They are connected by explicit parsing, elaboration, lowering, provenance, and refinement relations. Only designated pairs are losslessly reversible. Core-0 is the smallest subset that can test the project’s central claims without forcing unproven mechanisms into the language.
+
+| BASIS-001 | Frozen core, provisional perimeter. Core-0 source syntax, static semantics, dynamic semantics, semantic schemas, diagnostic requirements, and conformance gates are normative. Any feature not named in the Core-0 feature table is absent even if it appeared in v0.1 as a long-term goal. |
+| --- | --- |
+
+
+| BASIS-002 | No feature by aspiration. A compiler MUST reject unsupported constructs. It MUST NOT guess a meaning from a related language, silently enable a provisional feature, or treat AI-generated intent as semantic authority. |
+| --- | --- |
+
+
+### 1.1 Core-0 feature table
+
+| Included and frozen | Deferred |
+| --- | --- |
+| UTF-8 source; modules and explicit imports; functions; immutable/mutable bindings; records; closed variants; tuples; fixed arrays; explicitly typed top-level constants; explicit generics; Option; Result; exhaustive match; complete built-in operator matrix; contracts; closed effect sets; affine values; second-class read/inout access; Box indirection; typed holes in analysis mode; full-fidelity syntax tree; typed semantic graph; diagnostics; interpreter; typed SSA lowering contract. | Traits and user-defined operator overloading; first-class references and lifetime syntax; user-defined destructors; unsafe code and FFI; dynamic dispatch; tracing GC; async/await; actors/supervisors; exceptions; user-defined effects/handlers; macros; reflection; package registry; stable ABI; source-level SSA; target intrinsics; custom allocators; GPU/tensor/database dialects. |
+
+
+## 2. Research synthesis and resolved decisions
+
+The design choices below were selected after comparing current specifications, active language projects, formal semantics work, compiler-testing research, and 2025–2026 research on AI-guided code generation. Recent preprints are treated as evidence for experiments, not as settled authority.
+
+| ID | Decision | Rationale |
+| --- | --- | --- |
+| D-01 | Machine-authoritative executable specification | Use one versioned specification graph to hash and generate the rule registry, grammar, operator and constant registries, schemas, conformance obligations, human renderings, and reference semantics. WebAssembly’s SpecTec adoption is a strong precedent for one formal source producing prose, executable definitions, proof artifacts, and tests. [R31] [R32] |
+| D-02 | Full-fidelity syntax plus typed semantics | Maintain two representations: an immutable, lossless syntax tree for editing and recovery, and a separate typed semantic graph for compilers and agents. Roslyn’s red/green trees and Tree-sitter show why incremental, recoverable syntax should not be conflated with type-resolved semantics. [R43] [R44] |
+| D-03 | Mutable value semantics and second-class access | Core-0 uses values, explicit ownership transfer, and nonescaping read/inout access instead of first-class references. This follows the simplifying direction of mutable value semantics and Hylo: ordinary code can mutate in place without making references part of everyday program state. [R34] [R35] |
+| D-04 | Affine ownership without exposed lifetime parameters | Non-Copy values move exactly once; named moves use take; access cannot escape. This tests memory/resource safety while postponing the complexity of general reference lifetimes. Research on Rust/Oxide/RustBelt informs later first-class borrowing; it is not copied wholesale into Core-0. [R36] [R37] [R38] |
+| D-05 | Closed effects first | Core-0 has three closed effects—io, alloc, panic—with inference inside bodies and explicit public bounds. Koka and Effekt support the long-term case for typed effects, but user-defined handlers and open effect polymorphism are intentionally deferred. [R39] [R40] |
+| D-06 | Bidirectional local typing | Function boundaries are explicit; local bindings use expected types and synthesized types. This improves error locality, makes holes useful, and avoids whole-program inference. Core-0 has no general subtyping or implicit numeric conversion. |
+| D-07 | Compiler-active AI workflow | Typed holes, error recovery, and structured semantic queries are first-class analysis features. PLDI 2025 type-constrained generation found substantial reductions in compilation errors, while a July 2026 preprint reports benefits from checking sealed partial Rust programs during generation. The latter remains provisional evidence. [R41] [R42] |
+| D-08 | Readable source; compact semantic transport | Token efficiency is pursued through interned symbols, semantic slices, deterministic binary transport, and structural patches—not cryptic punctuation in the human language. A custom model tokenizer is deferred until representative corpora and task-level benchmarks exist. |
+| D-09 | Progressive contracts | requires and ensures exist in Core-0 but are runtime-checked unless discharged. Strong static verification remains an optional layer, following the practical separation seen in tools such as Verus and Dafny. [R49] |
+| D-10 | Interpreter-first conformance | The reference interpreter is the first semantic oracle. Backend and optimization testing is differential against interpreter behavior, supplemented by grammar fuzzing, metamorphic tests, and feature-sensitive conformance coverage. [R50] [R51] [R52] |
+| D-11 | Resource semantics separated from ordinary panic | Infallible allocation APIs assume sufficient host resources in the language semantics and may cause a host ResourceAbort on exhaustion. Fallible APIs return `Result`. ResourceAbort is not `panic`, is not part of optimizer equivalence, and can be prohibited by assurance profiles. |
+| D-12 | Bounded analysis obligations | Parser recovery, semantic slicing, diagnostic causality, and repair search are deterministic and resource-bounded. Results report completeness rather than claiming a globally minimal solution. |
+| D-13 | Independent semantic oracle before backend conformance | Source and SSA differential agreement is necessary but not sufficient. Before M2 conformance, a second independently implemented or mechanized semantic model must agree on the supported Core-0 subset. |
+| D-14 | Strict provenance before unsafe code | Future raw-pointer and FFI facilities begin from strict provenance: an integer address is not automatically a dereferenceable pointer. Any exposed-provenance escape hatch is explicit, capability-scoped, and profile-restricted. [R94] |
+| D-15 | Semantic coverage over raw fuzz counts | Conformance measures rule, feature-combination, state-transition, diagnostic-origin, and optimizer-path coverage. Raw input counts are supporting evidence, not a success criterion by themselves. |
+| D-16 | Compatibility and supply-chain commitments are explicit | Source, semantic, effect, capability, layout, ABI, package, and assurance compatibility are classified separately. Public distribution combines reproducible provenance with compromise-resistant update metadata. [R92] [R93] |
+
+### 2.1 What was deliberately rejected for Core-0
+
+- A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
+
+- A universal trait/type-class system. Current trait solving remains a major complexity and performance surface; Core-0 generics are parametric and unconstrained.
+
+- User-defined algebraic effect handlers. The long-term design may adopt them, but the first executable semantics uses closed observable effects.
+
+- Nullability syntax such as T?. Core-0 spells Option<T> explicitly so optionality is visible in the semantic core and diagnostics.
+
+- Automatic semicolon insertion, truthiness, implicit numeric widening, function overloading, wildcard imports, and name shadowing.
+
+- Source-level physical registers or target instructions. Low-level work begins in typed SSA, with target specialization deferred.
+
+
+### 2.2 Critical hardening decisions integrated in v0.3.1
+
+The following corrections are normative and supersede conflicting v0.3 wording:
+
+- the project has one machine-authoritative specification graph rather than two editable sources of truth;
+- operator typing and runtime behavior are completely enumerated for Core-0;
+- user constants have an explicit type, a finite effect-free expression subset, deterministic dependency evaluation, and cycle/error diagnostics;
+- enum unit-variant patterns require a syntactically qualified constructor path;
+- non-consuming match bindings are read accesses whose lifetime extends through the selected guard and arm body;
+- ordinary allocation exhaustion is a host resource abort outside normal semantic equivalence, while explicit fallible allocation returns `Result`;
+- source-to-syntax is lossless, while later representation transitions are semantics-preserving elaborations or refinements rather than reversible encodings;
+- recovery, slicing, explanations, and repair search are bounded and report completeness;
+- rule-to-obligation traceability is complete before implementation, and implemented conformance coverage is a milestone gate;
+- an independent semantic oracle is required before optimized or native backends can claim conformance;
+- strict pointer provenance, a concurrency memory model, and mechanized Core semantics are gates for later unsafe and concurrent profiles;
+- package distribution requires both provenance attestations and compromise-resistant metadata roles.
+
+## Part II — Core-0 normative source language
+
+## 3. Source text and lexical rules
+
+| SRC-001 | Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range. |
+| --- | --- |
+
+
+| SRC-002 | Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break but SHOULD produce a portability warning. |
+| --- | --- |
+
+
+| SRC-003 | Identifiers. Identifiers follow Unicode XID_Start/XID_Continue, are normalized to NFC for identity, preserve original spelling for display, and exclude reserved words. Bidirectional controls are forbidden outside text literals and comments. Implementations SHOULD report confusable and mixed-script warnings using Unicode security guidance. [R46] |
+| --- | --- |
+
+
+| SRC-004 | Whitespace and separators. Whitespace is insignificant except where needed to separate tokens. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token. |
+| --- | --- |
+
+
+| SRC-005 | Comments. Line comments begin with // and continue to the logical line end. Block comments use /* ... */ and nest. Documentation comments are preserved as trivia but have no Core-0 semantic effect. |
+| --- | --- |
+
+
+| SRC-006 | Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade. |
+| --- | --- |
+
+
+### 3.1 Literals
+
+| Kind | Normative form and behavior |
+| --- | --- |
+| Integer | Decimal, 0b binary, 0o octal, or 0x hexadecimal digits; internal underscores allowed only between digits. Optional suffix: _i8, _i16, _i32, _i64, _i128, _u8, _u16, _u32, _u64, _u128, _usize. Without context, decimal integers default to i32 when representable, otherwise compilation fails and requests an explicit type. |
+| Floating | Decimal point and/or exponent required. Optional _f32 or _f64 suffix. Without context, defaults to f64. NaN and infinity are constructed by library constants, not special literals. |
+| Character | Single quotes contain exactly one Unicode scalar value or one escape. Surrogate code points are rejected. |
+| Text | Double-quoted UTF-8 text. Required escapes: `\\`, `\"`, `\n`, `\r`, `\t`, `\0`, and `\u{HEX}`. A text literal is a fresh immutable value whose allocation may be static and therefore does not itself imply alloc. |
+| Boolean | true and false only. No integer-to-bool conversion exists. |
+
+
+| LIT-001 | Lexical literal authority. Literal recognition, separators, suffixes, escapes, defaults, and range checks are defined by Section 3.1 together with spec/lexical.json. A lexer MUST preserve the original token spelling while exposing its normalized value or a lexical error. |
+| --- | --- |
+
+
+| LIT-002 | Signed minimum values. A suffixed positive integer literal must fit the non-negative range of its suffix. Therefore -128_i8 is rejected because 128_i8 is out of range; the exact minimum is written i8::MIN. The same rule applies to every signed width and avoids context-sensitive token-range exceptions. |
+| --- | --- |
+
+
+
+## 4. Grammar and precedence
+
+Appendix A and `grammar/core0.ebnf` are normative. The following table is the precedence order from lowest to highest. All ordinary binary operators are left-associative. `&&` and `||` short-circuit at runtime. Chained comparisons parse left-associatively and normally fail typing because the intermediate result is `bool`; the compiler SHOULD suggest `&&` where appropriate.
+
+| Level | Operators / forms | Associativity |
+| --- | --- | --- |
+| 1 | if, match, loop, while | structural |
+| 2 | \|\| | left, short-circuit |
+| 3 | && | left, short-circuit |
+| 4 | == != | left |
+| 5 | < <= > >= | left |
+| 6 | \| | left |
+| 7 | ^ | left |
+| 8 | & | left |
+| 9 | << >> | left |
+| 10 | + - | left |
+| 11 | * / % | left |
+| 12 | ! - ~ take | prefix, right-to-left nesting |
+| 13 | call (), field ., index [], propagation ? | left/postfix |
+| 14 | literal, path, tuple, array, record, block | atomic |
+
+| Rule | Requirement |
+| --- | --- |
+| PAR-001 | Full-fidelity recovery. A parser MUST produce a navigable immutable full-fidelity tree for valid, invalid, and incomplete source. Missing-token and error nodes are permitted in analysis trees; build mode rejects every missing or recovered node. |
+| PAR-002 | Precedence and associativity. The table and normative EBNF jointly define parsing. Postfix forms bind tighter than prefix forms; prefix forms nest right-to-left; ordinary binary operators are left-associative. |
+| PAR-003 | Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized. |
+| PAR-004 | Bounded deterministic recovery. Analysis recovery MUST use a declared operation/node/time budget, deterministic tie-breaking, guaranteed forward progress, and a fallback error node. It MUST NOT claim globally minimum edit distance. When the budget limits recovery, the analysis result reports `complete: false` and may emit P1103. |
+
+## 5. Modules, imports, and names
+
+| NAM-001 | Module declaration. A file MAY begin with one module declaration. If present, its path MUST equal the module path assigned by the build graph. Module segments use lowercase ASCII identifiers in Core-0 project metadata even though local identifiers may use Unicode. |
+| --- | --- |
+
+
+| NAM-002 | Explicit imports. use declarations import named symbols. Grouped imports are allowed. Wildcard imports are absent. An imported local name may be changed with as. |
+| --- | --- |
+
+
+| NAM-003 | Visibility. Declarations are private to their module unless prefixed pub. A pub use re-exports an imported symbol. |
+| --- | --- |
+
+
+| NAM-004 | No overloading. A scope contains at most one symbol for a given normalized name. Functions are not overloaded by argument type, arity, effect set, or generic count in Core-0. |
+| --- | --- |
+
+
+| NAM-005 | No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name. |
+| --- | --- |
+
+
+MODULE EXAMPLE
+
+```text
+module app::users;
+use core::{Option, Result};
+use storage::query as run_query;
+
+pub struct User {
+    pub name: text,
+    pub active: bool,
+}
+```
+
+## 6. Types
+
+### 6.1 Primitive and constructed types
+
+| Family | Core-0 types and rules |
+| --- | --- |
+| Primitive | unit, bool, i8/i16/i32/i64/i128, u8/u16/u32/u64/u128, usize, f32, f64, char, text, never. |
+| Product | Tuples and nominal struct types. A one-element tuple requires a trailing comma in type and value syntax. |
+| Sum | Nominal enum types with unit, tuple, or record variants. All variants are closed at the declaration. |
+| Array | [T; N], where N is a non-negative integer literal representable as usize. Dynamic arrays and slices are deferred. |
+| Functions | fn(parameter modes and types) -> return !{closed effects}. Function values have no captured environment in Core-0; closures are deferred. |
+| Generic | Nominal types and functions may declare type parameters. Parameters are invariant and unconstrained. Explicit type arguments are not surface syntax in Core-0; they are inferred from arguments and expected result. |
+| Prelude | Option<T>, Result<T,E>, and Box<T> are predeclared nominal types with specified contracts. |
+
+
+| TYP-001 | Non-nullability. A value of type T is always a valid T. There is no null, nil, undefined, nullable reference, platform type, or force-unwrap operator. Absence is Option<T>. This follows the sound non-null-by-default direction used by modern null-safe systems. [R45] |
+| --- | --- |
+
+
+| TYP-002 | No implicit conversions. The compiler MUST NOT insert numeric widening, narrowing, signedness conversion, float/integer conversion, text/number conversion, bool conversion, or user-defined conversion. Contextual typing of a literal is not a conversion and succeeds only when the mathematical literal is representable. |
+| --- | --- |
+
+
+| TYP-003 | No general subtyping. Type equality is nominal for structs/enums and structural for tuples, arrays, functions, and primitives. never is the only bottom type. Effect-set inclusion is checked separately and is not value subtyping. |
+| --- | --- |
+
+
+| TYP-004 | Recursive types. A nominal type is rejected when its storage graph contains itself without crossing Box<T>. Option<T> and Result<T,E> do not create indirection by themselves. |
+| --- | --- |
+
+
+| TYP-005 | Public boundary explicitness. Every function parameter and return type is explicit. A public function MUST include an effect clause, including !{} for no observable effects. Private functions MAY omit the effect clause and receive an inferred closed set. |
+| --- | --- |
+
+
+### 6.2 Bidirectional type checking
+
+Core-0 uses two judgments: synthesis Γ ⊢ e ⇒ T, which computes a type from an expression, and checking Γ ⊢ e ⇐ T, which validates an expression against an expected type. The implementation may use a different internal algorithm only if acceptance, diagnostics, and inferred types conform.
+
+| Construct | Rule |
+| --- | --- |
+| Literal | Checks against an expected numeric type when present; otherwise uses the default literal type. |
+| let / var | If an annotation is present, the initializer is checked against it. Otherwise the initializer must synthesize a complete non-never type. |
+| if | Condition checks as bool. With an expected type, both branches check against it; otherwise their synthesized types must be equal, with never permitted on either side. |
+| match | The scrutinee synthesizes a type. Patterns are checked against it. Arms follow the same expected/synthesized rule as if. |
+| Call | The callee synthesizes a function type. Arguments are checked left-to-right against parameter types and access modes. |
+| Record/variant construction | The constructor fixes the nominal type; field/element expressions are checked against declared types. |
+| Typed hole | In analysis mode, a hole checks against any expected type and records that type plus ownership/effect constraints. Without an expected type, it records an unsolved type variable and emits A7001. |
+
+
+### 6.3 Generic typing
+
+| GEN-001 | Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use. |
+| --- | --- |
+
+
+| GEN-002 | No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type. |
+| --- | --- |
+
+
+| GEN-003 | No trait constraints in Core-0. A generic body may use only operations valid for all values of a parameter: read access, take, construction into generic containers, return, and pattern-independent control flow. Arithmetic, equality, field lookup, cloning, and formatting on an unconstrained parameter are rejected. |
+| --- | --- |
+
+
+
+### 6.4 Constant declarations
+
+Core-0 supports deliberately small top-level constants so that compile-time behavior remains finite, deterministic, and independently implementable.
+
+| Rule | Requirement |
+| --- | --- |
+| CST-001 | Explicit type and const-safe storage. A user `const` MUST have an explicit type. Its type must be `Copy` and must not contain `text`, `Box`, function values, access values, or any other affine or runtime-managed storage. |
+| CST-002 | Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden. |
+| CST-003 | Dependency graph and cycles. Constant references may be forward or imported. Implementations construct a deterministic dependency graph; every cycle is rejected with K6102 and a causal path. Declaration order does not change a valid constant value. |
+| CST-004 | Evaluation and failures. Constant evaluation uses the same numeric and floating rules as runtime evaluation. Overflow, division by zero, invalid shift, or another checked failure is a compile-time K6103 diagnostic rather than runtime `panic`. Invalid constructs use K6101. Evaluation is deterministic and cannot perform host effects. |
+
+Public constant names, types, and values are part of the source interface. The binary ABI remains unstable until separately specified.
+
+## 7. Values, ownership, and access
+
+Core-0 adopts a value model with affine ownership and second-class access. This is intentionally narrower than Rust borrowing: accesses exist only while evaluating a call or projection and cannot become stored program values.
+
+### 7.1 Copy and affine values
+
+| OWN-001 | Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine. |
+| --- | --- |
+
+
+| OWN-002 | Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior. |
+| --- | --- |
+
+
+| OWN-003 | Taking affine values. Reading an affine place in an owning position requires take. After take, the place is uninitialized until reassigned if it is a var. Reading, taking, or dropping an uninitialized place is O4001. |
+| --- | --- |
+
+
+| OWN-004 | No partial moves. take may name an entire local, parameter owned by take, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0. A consuming match transfers the aggregate as a whole and then binds all moved components. |
+| --- | --- |
+
+
+| OWN-005 | take on Copy values. take is valid for a Copy place and produces an ordinary copy while leaving the place initialized. This permits one generic body to express ownership transfer for both Copy and affine instantiations without specialization. |
+| --- | --- |
+
+
+EXPLICIT OWNERSHIP TRANSFER
+
+```text
+fn choose(take first: text, take second: text, flag: bool) -> text !{} {
+    if flag {
+        take first
+    } else {
+        take second
+    }
+}
+
+fn example() -> text !{} {
+    let a = "alpha";
+    let b = "beta";
+    choose(take a, take b, true)
+}
+```
+
+### 7.2 Parameter access modes
+
+| Mode | Caller syntax | Callee rights | Escape rule |
+| --- | --- | --- | --- |
+| read (default) | f(value) | Read the value and its projections; Copy values may be copied. No mutation or affine take. | Cannot be returned, stored, captured, or embedded as access. |
+| inout | f(inout place) | Read and assign the place and disjoint projections. Cannot take from it in Core-0. | Ends when the call returns or panics. Exclusive for its duration. |
+| take | f(take value) | Own the value; may return, store, destructure, or take it again. | Ownership belongs to the callee. Caller place becomes uninitialized. |
+
+
+| ACC-001 | Second-class access. read and inout are parameter and projection modes, not constructible types. A program cannot spell Ref<T>, &T, or a lifetime in Core-0. |
+| --- | --- |
+
+
+| ACC-002 | Access overlap. During one call, multiple read accesses may overlap. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields are disjoint, while two dynamic array indices are conservatively overlapping. |
+| --- | --- |
+
+
+| ACC-003 | Argument order. Arguments are evaluated left-to-right. Access reservation occurs immediately before each argument value is evaluated and remains active until the call completes. A failure to establish a later access releases earlier reservations without executing the call. |
+| --- | --- |
+
+
+| ACC-004 | Mutation visibility. Assignment through inout changes the caller’s value directly. Local mutation and inout use are represented in the semantic graph but do not add an externally observable effect label. |
+| --- | --- |
+
+
+### 7.3 Initialization and destruction
+
+| LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all control-flow paths. var declarations require an initializer in Core-0. A moved var may be reassigned before later use. |
+| --- | --- |
+
+
+| LIFE-002 | Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations. On assignment to a live affine var, the old value is dropped before the new value becomes stored. |
+| --- | --- |
+
+
+| LIFE-003 | Panic unwinding. panic unwinds frames and executes the same drops exactly once. A drop operation in Core-0 cannot fail or panic because user-defined destructors are deferred. |
+| --- | --- |
+
+
+
+## 8. Expressions and control flow
+
+| Rule | Requirement |
+| --- | --- |
+| EXP-001 | Expression-oriented blocks. A block’s value is its final expression when that expression has no semicolon. A block ending in a statement has type `unit`. |
+| EXP-002 | Assignment. The left side must be an initialized mutable local, an `inout` parameter, or a mutable projection thereof. Assignment evaluates the right side first, drops the old affine value if any, then stores the new value. |
+| EXP-003 | If. `if` requires `bool`. An `else` branch is required when a non-unit value is expected. Branches follow bidirectional checking rules. |
+| EXP-004 | Match. Arms are tested top-to-bottom. Closed enum matching must be exhaustive after guards are ignored for coverage. A guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
+| EXP-005 | Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred. |
+| EXP-006 | Return. `return` checks its expression against the declared function return type. Returning a named affine value requires `take` unless it is a fresh temporary. |
+
+### 8.1 Built-in operator matrix
+
+Core-0 has no user-defined operators. The machine registry `spec/operators.json` is normative and records type families, evaluation order, checked failures, and constant-evaluation eligibility.
+
+| Operators | Accepted operands | Result and behavior |
+| --- | --- | --- |
+| &&, \|\| | `bool`, `bool` | `bool`; left operand first, right operand evaluated only when required. Static effects include the right operand because it may execute. |
+| `!` | `bool` | Boolean negation. |
+| `==`, `!=` | Identical equality-comparable types | Structural/content equality, evaluated left-to-right and stopping when the result is known. Equality-comparable types are `unit`, `bool`, integers, floats, `char`, `text`, and tuples, arrays, structs, enums, `Option`, or `Result` whose stored fields are equality-comparable. `Box` and function values are not equality-comparable in Core-0. Float equality follows IEEE rules. |
+| `<`, `<=`, `>`, `>=` | Identical integer, float, or `char` types | `bool`. Integer mathematical order; `char` Unicode scalar order; IEEE ordered float comparison, false when unordered by NaN. |
+| `+`, `-`, `*` | Identical integer or float types | Same type. Integers are checked and may `panic`; floats follow strict IEEE behavior. Text concatenation is a named library operation, not `+`. |
+| `/` | Identical integer or float types | Same type. Integer zero and signed MIN/-1 are checked failures. Float division follows IEEE behavior. |
+| `%` | Identical integer types only | Same integer type with the specified remainder relation. Float remainder is a named library operation if later admitted. |
+| &, \|, ^, ~ | Integer types only; binary operands identical | Fixed-width bitwise operation. Booleans are not accepted. |
+| `<<`, `>>` | Left operand any integer; right operand exactly `usize` | Result has the left type. Count at least the width panics `InvalidShift`; signed right shift is arithmetic. An unsuffixed literal on the right is contextually checked as `usize`. |
+| unary `-` | Signed integer or float | Same type. Integer minimum negation panics `Overflow`; floats use IEEE negation. |
+
+| Rule | Requirement |
+| --- | --- |
+| OP-001 | Exact operator authority. Operand families, result types, evaluation order, short-circuiting, const eligibility, and failure behavior are defined only by `spec/operators.json` and the rules above. |
+| OP-002 | No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced. |
+| OP-003 | Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch. |
+| OP-004 | Unsupported operations. An operator/type combination outside the registry is rejected with T3040. When the sole problem is an unavailable implicit numeric conversion, T3003 remains the primary diagnostic. |
+
+HANDLING ABSENCE EXPLICITLY
+
+```text
+fn manager_name(user: User) -> text !{alloc} {
+    match user.manager {
+        Option::Some(manager) => text::clone(manager.name),
+        Option::None => "No manager",
+    }
+}
+```
+
+The explicit clone makes ownership and allocation cost visible. Infallible allocation may cause a host `ResourceAbort` on resource exhaustion, but it does not add the language-level `panic` effect.
+
+
+## 9. Absence, failure, contracts, effects, and resources
+
+### 9.1 Option and Result
+
+| Rule | Requirement |
+| --- | --- |
+| ERR-001 | Absence. `Option<T>` has exactly `Option::Some(T)` and `Option::None`. Ordinary field access, indexing, calls, and arithmetic never lift automatically over `Option`. |
+| ERR-002 | Recoverable failure. `Result<T,E>` has exactly `Result::Ok(T)` and `Result::Err(E)`. APIs use `Result` for expected recoverable failure rather than sentinel values, null, or panic. |
+| ERR-003 | Propagation operator. For `x?` in a function returning `Result<U,E>`, `x` must be `Result<T,E>`; `Ok` yields `T` and `Err` returns the same `E`. In a function returning `Option<U>`, `x` must be `Option<T>`; `Some` yields `T` and `None` returns `None`. No automatic error conversion occurs. |
+| ERR-004 | Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. |
+| ERR-005 | Ownership of propagation. `?` consumes its operand. A named affine `Option` or `Result` requires an owning operand such as `(take value)?`; Copy operands may be propagated without `take`. |
+
+### 9.2 Effects
+
+| Effect | Introduced by | Not introduced by |
+| --- | --- | --- |
+| `io` | Host I/O, file/network/process operations, console output, environment access | Pure computation, local mutation, reading an argument |
+| `alloc` | Dynamic storage requests, Box creation, cloning variable-size values, text concatenation requiring storage | Static literals, fixed stack arrays, moves, read/inout access |
+| `panic` | Checked arithmetic or bounds failure, `assert`, explicit `panic`, contract failure | `Result::Err`, `Option::None`, ordinary allocation request, host ResourceAbort |
+
+| Rule | Requirement |
+| --- | --- |
+| EFF-001 | Effect inference. A primitive’s effects come from the prelude/registry. A call has the callee’s set. Compound expressions take the union of all possibly evaluated subexpressions; short-circuited operands remain possible and therefore contribute statically. |
+| EFF-002 | Declared upper bounds. A declared effect clause is an upper bound. The body’s inferred set must be a subset. Public functions declare the upper bound explicitly; unused declared effects SHOULD lint. |
+| EFF-003 | Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset. Open effect variables are deferred. |
+
+### 9.3 Contracts
+
+| Rule | Requirement |
+| --- | --- |
+| CON-001 | Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, pure operators, field projections, and pure constants. They may not call functions, allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes. |
+| CON-002 | Runtime semantics. `requires` clauses run in source order after arguments/accesses are established. `ensures` clauses run in source order after a normal result is produced but before transfer to the caller. False produces `PanicInfo::ContractViolation`. |
+| CON-003 | Static discharge. A compiler may prove a contract and omit its runtime check, but Core-0 public typing still includes `panic` whenever source contracts are present. Proof status is `proved`, `checked`, `assumed`, or `unknown`; Core-0 has no source-level assumption construct. |
+
+### 9.4 Allocation and resource exhaustion
+
+Core-0 distinguishes language semantics from finite host-resource failure so that valid optimization does not become dependent on whether an unused allocation happened to exhaust a test budget.
+
+| Rule | Requirement |
+| --- | --- |
+| ALC-001 | Sufficient-resource semantics for infallible allocation. In the ordinary language semantics, `box`, `text::clone`, and `text::concat` succeed and carry `alloc` but not `panic`. On a finite host, exhaustion may cause `ResourceAbort::OutOfMemory`, which is outside normal value/PanicInfo equivalence, has no guaranteed unwinding, and may be optimized away with the allocation. |
+| ALC-002 | Explicit fallible allocation. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Their failure must be preserved by optimization. |
+| ALC-003 | Assurance policy. A profile that requires bounded or recoverable resource behavior MUST prohibit infallible allocation in the governed component or require an explicit allocator/budget capability. Such a policy is recorded in the artifact contract. |
+
+CONTRACT SYNTAX
+
+```text
+fn checked_identity(x: u32) -> u32 !{panic}
+    requires x <= 1000;
+    ensures result == x;
+{
+    x
+}
+```
+
+## 10. Dynamic semantics
+
+
+### 10.1 Evaluation model
+
+| Rule | Requirement |
+| --- | --- |
+| DYN-001 | Strict left-to-right evaluation. Operands, call arguments, array elements, record fields, tuple elements, pattern guards, and structural equality fields are evaluated left-to-right exactly once. The optimizer may reorder only when it proves the change unobservable under effects, panic, access conflicts, drop order, and explicit fallible resource operations. |
+| DYN-002 | Determinism. For a fixed program, input values, modeled host-effect trace, and explicit fallible allocator responses, Core-0 evaluation is deterministic. Scheduling, time, randomness, and concurrency are outside Core-0. |
+| DYN-003 | Observable behavior. Under the sufficient-resource assumption for infallible allocation, observable behavior is the returned value or `PanicInfo`, ordered host-effect trace, externally visible `inout` mutation, and results of explicit fallible allocator operations. Allocation addresses, eliminated infallible allocations, optimization choices, and host ResourceAbort are not ordinary observable behavior. |
+| DYN-004 | Boolean conditions only. `if`, `while`, &&, \|\|, and `!` require `bool`. There is no truthiness conversion. |
+| DYN-005 | Short-circuit logic. a && b does not evaluate `b` when `a` is false; a \|\| b does not evaluate `b` when `a` is true. Skipped evaluation produces no runtime effects, panic, moves, accesses, or drops from the skipped operand. |
+
+### 10.2 Integer semantics
+
+| Operation | Behavior |
+| --- | --- |
+| Representation | Signed integers use two’s-complement mathematical ranges; unsigned integers use 0 through 2^N−1. The language meaning is independent of host overflow behavior. |
+| + − × | Exact mathematical result followed by range check; out of range panics Overflow. |
+| / % | Division truncates toward zero. Division by zero panics DivideByZero. MIN / −1 panics Overflow. Remainder follows a = (a / b) × b + a % b. |
+| Shifts | Right operand is interpreted as usize; a count greater than or equal to the bit width panics InvalidShift. Signed right shift is arithmetic. |
+| Bitwise | & \| ^ ~ operate on the fixed-width two’s-complement bit pattern. |
+| Explicit alternatives | The prelude supplies checked_*, wrapping_*, and saturating_* operations. Only wrapping_* intentionally discards overflow information. |
+
+
+| INT-001 | Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected. |
+| --- | --- |
+
+
+| INT-002 | Division and remainder. Integer division truncates toward zero. Division or remainder by zero panics DivideByZero. MIN / -1 and MIN % -1 panic Overflow. Otherwise a == (a / b) * b + (a % b), and the remainder has the sign of a or is zero. |
+| --- | --- |
+
+
+| INT-003 | Shift counts. A shift count is checked by converting an already-typed non-negative integer operand to usize without widening. A negative signed count or a count at least the left operand width panics InvalidShift. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. |
+| --- | --- |
+
+
+### 10.3 Floating semantics
+
+| FLT-001 | IEEE behavior. f32 and f64 follow IEEE 754 binary32 and binary64 for basic operations. NaN compares unequal to every value including itself; +0 and −0 compare equal; ordered comparisons with NaN are false. |
+| --- | --- |
+
+
+| FLT-002 | No hidden fast math. A Core-0 compiler MUST NOT reassociate, contract, ignore NaNs/infinities, flush subnormals, or otherwise enable fast-math semantics. A later profile may add explicit numerical modes with different function types. |
+| --- | --- |
+
+
+### 10.4 Text, char, and arrays
+
+| TXT-001 | Text validity. text is a sequence of Unicode scalar values with a canonical UTF-8 storage representation. Invalid UTF-8 can inhabit byte arrays but not text. |
+| --- | --- |
+
+
+| TXT-002 | No ambiguous indexing. text does not implement the integer index operator. The Core-0 prelude exposes text::byte_len, text::scalar_count, and text::scalar_at(read text, usize) -> Option<char>. General variable-length byte collections and UTF-8 conversion APIs are deferred. |
+| --- | --- |
+
+
+| ARR-001 | Fixed arrays. [T; N] stores exactly N values. Indexing evaluates the array/place and then the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class. |
+| --- | --- |
+
+
+
+### 10.5 Matching, panic, and drop
+
+| Rule | Requirement |
+| --- | --- |
+| MAT-001 | Pattern semantics. Patterns test literals and constructors structurally. In `match take x`, `x` moves as a whole and payload bindings own their values. |
+| MAT-002 | Constructor qualification. A bare identifier pattern always introduces a binding. Unit/tuple enum constructors in patterns MUST use a syntactically qualified path containing at least one `::`, such as `Option::Some`. Record patterns are disambiguated by `{`, but enum variants still require their declared qualified path during resolution. |
+| MAT-003 | Non-consuming match access lifetime. A non-consuming match creates a read access to the scrutinee for each candidate arm. For the selected arm, that access and every affine payload read binding remain active through the guard and the complete arm body, then end before control leaves the arm. A false guard releases that arm’s accesses before the next arm is tested. Such bindings cannot escape or be stored. |
+| PAN-001 | Unwinding. `panic` stops normal evaluation, creates structured `PanicInfo`, and unwinds to the host boundary. Every completed live affine local is dropped exactly once; partially initialized aggregates drop completed fields in reverse initialization order. Host ResourceAbort is separate and makes no unwinding promise. |
+
+
+## 11. Core prelude contracts
+
+The prelude is compiler-known only where representation, access, or primitive operational semantics require it. Public behavior is specified as ordinary nominal types and functions so alternative implementations can be tested.
+
+| Rule | Requirement |
+| --- | --- |
+| PRE-001 | Prelude authority. Signatures, effects, ownership modes, panic cases, resource-abort cases, constants, and intrinsic names in `spec/prelude.json` are normative. Additional libraries are not implicitly in scope and cannot alter Core-0 operator behavior. |
+
+| Item | Normative contract |
+| --- | --- |
+| `Option<T>` | `enum Option<T> { Some(T), None }`; Copy iff T is Copy. |
+| `Result<T,E>` | `enum Result<T,E> { Ok(T), Err(E) }`; Copy iff T and E are Copy; `?` requires exact E. |
+| `Box<T>` | Unique affine indirection. `box(take value) -> Box<T> !{alloc}` may ResourceAbort on host exhaustion. `try_box(take value) -> Result<Box<T>,AllocError> !{alloc}` is fallible. `unbox(take value) -> T !{}`. Cycles are impossible. |
+| `text` | Affine immutable Unicode text. `text::clone` and `text::concat` carry `alloc` and may ResourceAbort; `text::try_clone` and `text::try_concat` return `Result<text,AllocError>`. Length/scalar queries are pure. |
+| `assert` | `assert(bool) -> unit !{panic}`; false creates `AssertionFailed`. |
+| `panic` | `panic(text) -> never !{panic}`. |
+| arithmetic families | Named checked, wrapping, and saturating integer operations; named floating remainder may be added as a library operation without changing `%`. |
+| host I/O | Expected failures return `Result` and operations declare `io`. |
+| ResourceAbort | Host-level fatal resource event, not source-constructible `PanicInfo`, not catchable, and outside ordinary semantic equivalence. |
+
+## Part III — Representation, diagnostics, and agent protocol
+
+## 12. Full-fidelity syntax tree
+
+| FST-001 | Lossless source model. Every source byte belongs to a token, trivia element, skipped-token element, or explicit invalid-byte diagnostic. Concatenating full-fidelity leaves reproduces the original source byte-for-byte. |
+| --- | --- |
+
+
+| FST-002 | Immutability and sharing. Syntax nodes are immutable. Incremental edits create a new root and structurally reuse unchanged subtrees. Implementations MAY use a red/green architecture, but the observable API must preserve immutability, parent/position navigation, and stable reuse information. [R43] |
+| --- | --- |
+
+
+| FST-003 | Recovery. The parser inserts missing-token nodes and groups unexpected tokens into error nodes. Recovery MUST make forward progress, remain deterministic for one declared configuration, obey explicit resource limits, and use grammar-specific synchronization. It does not promise a globally minimum edit. |
+| --- | --- |
+
+
+| FST-004 | Syntax identity. A syntax node ID is session-stable only while its immutable green subtree is reused. It is not a permanent semantic identity and must never be used alone as a patch precondition. |
+| --- | --- |
+
+
+## 13. Typed semantic graph
+
+The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves symbols, materializes inferred types, effects, ownership transitions, access modes, desugaring, contracts, and source mappings. It is not required to preserve trivia.
+
+| Identity field | Meaning and stability |
+| --- | --- |
+| document_version | Monotonically increasing workspace version. Every analysis result and patch names its version. |
+| symbol_id | Deterministic identity for a declaration within package ID, module path, declaration kind, normalized name, and generic arity. Rename or move changes it; migration tools may emit an alias map. |
+| node_id | Opaque session identity for a semantic node, preserved when the backing syntax subtree and resolution context are reused. |
+| content_hash | Deterministic hash of the node kind, resolved symbols, explicit and inferred semantic properties, and ordered child hashes. Trivia and source coordinates are excluded. |
+| source_span | UTF-8 byte offsets plus derived line/Unicode-scalar columns. Byte offsets are authoritative. |
+
+
+| TSG-001 | Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly. |
+| --- | --- |
+
+
+| TSG-002 | Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact. |
+| --- | --- |
+
+
+| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level. |
+| --- | --- |
+
+
+| TSG-004 | Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded. |
+| --- | --- |
+
+
+| TSG-005 | Symbol identifiers. symbol_id is s:sha256: followed by lowercase hexadecimal SHA-256 of UTF-8 fields package_id, module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity joined by a zero byte. A rename, move, kind change, package change, or arity change creates a new symbol_id. |
+| --- | --- |
+
+
+
+### 13.1 Representation correspondence and reversibility
+
+| Transition | Required relation |
+| --- | --- |
+| Source bytes <-> full-fidelity syntax | Byte-lossless and reversible, including trivia, skipped tokens, and invalid-byte records |
+| Full-fidelity syntax -> typed semantic graph | Deterministic versioned elaboration; semantics-preserving, not generally reversible without retaining the syntax tree |
+| Typed semantic graph -> Core SSA | Verified lowering/refinement with source and semantic provenance |
+| Core SSA -> optimized Core SSA | Behavior-preserving transformation under declared assumptions |
+| Optimized SSA -> target code | Validated compilation; source reconstruction is not promised |
+
+| Rule | Requirement |
+| --- | --- |
+| VIEW-001 | Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations. |
+| VIEW-002 | Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. |
+
+
+## 14. Canonical serialization
+
+| Rule | Requirement |
+| --- | --- |
+| SER-001 | Debug format. JSON is the readable representation and uses JSON Schema Draft 2020-12. Presentation-only diagnostic extensions may be ignored only after capability negotiation. |
+| SER-002 | Compact format. Deterministic CBOR is the compact transport/cache representation. Definite lengths, preferred integer encodings, deterministic map ordering, normalized text, and schema-version tags are mandatory. |
+| SER-003 | No semantic null. External envelopes may use format-level null where required, but language values encode explicit `Option` variants; omitted optional protocol fields are preferred. |
+| SER-004 | Fail closed for authority. Semantic nodes, patches, target/capability records, executable manifests, and package metadata reject unknown semantic fields and unknown enum values unless the negotiated schema explicitly defines them. |
+
+SEMANTIC NODE - READABLE FORM
+
+```text
+{
+  "schema": "ansl-semantic-node/0.3.1",
+  "edition": "core0-2026",
+  "semantic_schema": "0.3.1",
+  "rule_set_hash": "sha256:cf7f3655bd7fe083561f17516a2e319c81d0455d15549da698b045e56b0ead27",
+  "semantic_config_hash": "sha256:4b9a6a621850387773cd58d1c5d9a495b8ead1f56e2598b1f85b5325478358ba",
+  "node_id": "n:7f3a",
+  "kind": "field_access",
+  "content_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "type": {"kind": "primitive", "name": "text"},
+  "effects": [],
+  "access": "read",
+  "properties": {"field_symbol": "s:sha256:3333333333333333333333333333333333333333333333333333333333333333"},
+  "children": []
+}
+```
+
+## 15. Typed Core SSA
+
+Core SSA is the first lowering target and the comparison point for interpreters and backends. Physical registers, ABI details, target intrinsics, and source-level unsafe operations do not appear in Core-0 source.
+
+| SSA-001 | Structure. A function contains typed basic blocks. Blocks have typed parameters. Instructions produce typed SSA values. Terminators are return, jump, branch, switch, or panic. |
+| --- | --- |
+
+
+| SSA-002 | Explicit operations. Copies, moves, drops, checked integer operations, bounds checks, allocations, host effects, contract checks, and panic edges are explicit operations. Effectful operations retain source node IDs. |
+| --- | --- |
+
+
+| SSA-003 | Verification. The SSA verifier checks dominance, unique definitions, operand/result types, block-argument arity, ownership state, drop completeness, effect declarations, and terminator completeness before interpretation or code generation. |
+| --- | --- |
+
+
+| SSA-004 | Lowering correctness gate. For each conformance program, source interpretation and SSA interpretation must produce the same value or PanicInfo and the same ordered host-effect trace. Optimization begins only after this equivalence gate passes. |
+| --- | --- |
+
+
+ILLUSTRATIVE CORE SSA
+
+```text
+func @checked_add(%a: i32, %b: i32) -> i32 !{panic} {
+entry:
+    %sum, %overflow = iadd.checked %a, %b
+    branch %overflow, overflow(), done(%sum)
+overflow:
+    panic Overflow
+
+done(%value: i32):
+    return %value
+}
+```
+
+## 16. Diagnostics
+
+The human message and machine record are two renderings of one diagnostic object. Rust’s structured JSON diagnostics are a useful precedent, but Core-0 additionally requires causal facts, semantic impact, and structural repairs. [R7]
+
+### 16.1 Required diagnostic fields
+
+| Field | Requirement |
+| --- | --- |
+| schema / id / code | Versioned record schema, unique emission ID, stable error code. |
+| severity / phase / category | Deterministic machine enums. |
+| primary | Semantic node ID and authoritative UTF-8 byte span. |
+| related | Declarations, moves, accesses, or effect origins that materially explain the failure. |
+| facts | Typed key/value facts such as expected_type, actual_type, access_mode, effect_set, uncovered_variants. |
+| causal_chain | Deterministic compiler-known causal path from originating constraint to rejected operation, produced within a declared search budget. The record states whether the explanation is complete or budget-limited. |
+| repairs | Ranked repairs with applicability and semantic-impact classifications. |
+| suppresses | IDs of cascade diagnostics intentionally omitted. |
+
+
+### 16.2 Repair classifications
+
+| Dimension | Values |
+| --- | --- |
+| Applicability | machine_safe; requires_choice; unsafe; none. |
+| Semantic impact | preserving; interface_change; behavior_change; authority_change. |
+| Validation | parse; analyze; no_new_effects; public_api_unchanged; named test set. |
+
+
+### 16.3 Example
+
+HUMAN DIAGNOSTIC
+
+```text
+error T3010: optional value requires handling
+  --> people.ans:8:10
+
+8 |     user.manager.name
+  |          ^^^^^^^
+  |          has type Option<User>; field access requires User
+
+Cause:
+  User.manager was declared as Option<User> at people.ans:2:5.
+
+Valid repairs:
+  1. Match Some and None. [behavior choice required]
+  2. Change this function to return Option<text>. [interface change]
+  3. Use a requires contract only when the caller can establish presence. [panic authority]
+
+Not offered:
+  force unwrap; Core-0 has no such operation.
+```
+
+MACHINE DIAGNOSTIC
+
+```text
+{
+  "schema": "ansl-diagnostic/0.3.1",
+  "id": "d:9412",
+  "code": "T3010",
+  "severity": "error",
+  "phase": "type",
+  "category": "optional_value_requires_handling",
+  "message": "field access requires User but receiver has Option<User>",
+  "primary": {"node_id": "n:38a1", "span": {"document": "people.ans", "byte_start": 141, "byte_end": 153}},
+  "facts": [
+    {"kind": "actual_type", "value": "Option<User>"},
+    {"kind": "required_type", "value": "User"}
+  ],
+  "repairs": [
+    {"id": "r:match", "title": "Handle Some and None", "applicability": "requires_choice", "semantic_impact": "behavior_change"}
+  ]
+}
+```
+
+### 16.4 Cascade control
+
+| DIA-001 | Origin-first ordering. Diagnostics are ordered by causal dependency, then source position, then stable code. An unresolved declaration type suppresses downstream field/operator errors whose only cause is that unresolved type. |
+| --- | --- |
+
+
+| DIA-002 | Minimal constraint set. For type, access, and effect errors, the machine record SHOULD include the smallest known set of constraints that is already inconsistent. The renderer may provide broader context separately. |
+| --- | --- |
+
+
+| DIA-003 | No invented intent. A machine-safe repair may change syntax but must preserve inferred behavior and public typing. Any repair that selects a fallback value, changes a return type, adds panic/unsafe authority, or removes a branch requires an explicit choice. |
+| --- | --- |
+
+
+
+| Rule | Requirement |
+| --- | --- |
+| DIA-004 | Bounded explanation search. Minimal constraint sets, causal paths, and ranked repair searches MUST obey declared limits and report `complete`, `approximate`, or `budget_limited`. A result MUST NOT claim global minimality unless the implementation can certify it. |
+
+## 17. AI agent protocol
+
+The protocol is a versioned JSON-RPC service compatible in transport style with LSP 3.18 while exposing language-specific semantic operations. Every initialization pins protocol version 0.3.1, specification-graph hash, rule-set hash, supported schema versions, and limits. Exact payloads are defined by the companion schemas. [R22]
+
+| PRO-001 | Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during ansl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. |
+| --- | --- |
+
+
+| Method | Purpose |
+| --- | --- |
+| ansl/initialize | Negotiate schema versions, compact encoding, supported views, limits, and security policy. |
+| ansl/document/open / change | Open a document and apply versioned text edits. Returns a new document version and syntax reuse map. |
+| ansl/parse | Return full-fidelity syntax or a requested subtree, including recovery nodes. |
+| ansl/analyze | Return diagnostics and typed semantic nodes for a document or scope. |
+| ansl/slice | Return a deterministic sufficient semantic slice under declared limits: symbol dependencies, effects, ownership path, callers, or change impact. |
+| ansl/explain | Expand a diagnostic, rule ID, lowering decision, type, effect, or ownership transition. |
+| ansl/hole/complete | Return expected type/effects/access constraints and candidate in-scope constructions for a typed hole. |
+| ansl/patch/validate | Apply a structural patch to an isolated version, analyze it, and report semantic/API/effect/test impact. |
+| ansl/patch/apply | Commit a previously validated patch only when version and hash preconditions still hold. |
+| ansl/cost | Return source/semantic token counts, changed-node count, estimated compile work, and selected runtime cost explanations. |
+
+
+
+| Rule | Requirement |
+| --- | --- |
+| PRO-002 | Bounded sufficient slices. `ansl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state. |
+
+### 17.1 Partial programs and typed holes
+
+| AGT-001 | Analysis-only holes. ?name is a typed hole only in analysis mode. It accepts an expected type, records type/effect/access obligations, and emits A7001 with severity incomplete. Build mode treats every hole as an error. |
+| --- | --- |
+
+
+| AGT-002 | Sealed partial analysis. An implementation MAY transform a partial token prefix into a temporary recovered tree for analysis, provided the transformation cannot cause a potentially completable prefix to be rejected solely because of inserted recovery syntax. The specific sealing algorithm is non-normative in v0.3.1 and should be evaluated against recent generative-compilation research. [R42] |
+| --- | --- |
+
+
+| AGT-003 | Type-constrained completion hook. The analyzer exposes valid next syntactic categories and inhabitable expected types at a cursor or hole. It does not require white-box model access; clients may use the information for constrained decoding or iterative repair. [R41] |
+| --- | --- |
+
+
+### 17.2 Structural patches
+
+| PAT-001 | Preconditions. Every operation names document, base_version, target node_id, and expected content_hash. A mismatch rejects the patch without partial application. |
+| --- | --- |
+
+
+| PAT-002 | Atomicity. All operations in one patch apply atomically to an isolated document version. Validation occurs before commit. Rename operations use symbol identity and update all resolved references in the requested scope. |
+| --- | --- |
+
+
+| PAT-003 | Security. The server enforces capability policy for file scope, build/test execution, network/host effects, unsafe authority, and package changes. Core-0 patches cannot introduce deferred features. |
+| --- | --- |
+
+
+### 17.3 Token-efficiency metric
+
+The project’s primary AI metric is total model tokens per correct, verified change, not characters per source line. The measurement includes retrieved context, generated patches, diagnostic responses, repair attempts, and repeated files. Results must also report correctness, effect/API changes, compile time, and human-review findings.
+
+| Benchmark dimension | Minimum report |
+| --- | --- |
+| Task | Synthesis, repair, refactor, API migration, performance change, or proof/contract task. |
+| Representations | Human source, compact semantic slice, and at least one established-language baseline. |
+| Outcome | Parse/type success, conformance tests, task tests, unintended behavior/effect/API changes. |
+| Efficiency | Input tokens, output tokens, round trips, diagnostics, changed semantic nodes, wall-clock compile/analysis time. |
+| Review | Whether a human reviewer correctly understands and accepts the resulting change. |
+
+
+## Part IV — Reference implementation and conformance
+
+## 18. Reference implementation architecture
+
+The first implementation should be a safe, testable compiler service rather than a native optimizing compiler. The recommended host language is Rust for the production prototype, with small generated or declarative specification assets. A second lightweight semantics model may be written independently for differential testing.
+
+IMPLEMENTATION PIPELINE
+
+```text
+Source bytes
+  -> lossless lexer
+  -> full-fidelity incremental parser
+  -> module/name resolution
+  -> bidirectional type checker
+  -> ownership/access checker
+  -> effect and contract checker
+  -> typed semantic graph
+       -> reference interpreter
+       -> Core SSA builder and verifier
+       -> diagnostic/agent service
+       -> later: WebAssembly or LLVM/MLIR backend
+```
+
+### 18.1 Repository layout
+
+RECOMMENDED REPOSITORY
+
+```text
+/spec
+  /spec-graph.json
+  /grammar/core0.ebnf
+  /spec/lexical.json
+  /spec/operators.json
+  /spec/const-eval.json
+  /spec/resource-model.json
+  /spec/prelude.json
+  /spec/rules.json
+  /spec/rule-obligations.json
+  /schemas/*.json
+  /semantics/
+/compiler
+  /syntax
+  /resolve
+  /types
+  /ownership
+  /effects
+  /semantic_graph
+  /diagnostics
+/interpreter
+/ir
+  /core_ssa
+/protocol
+/tests
+  /conformance
+  /fuzz
+  /agent
+/tools
+  formatter  migrator  specgen  testgen
+```
+
+
+### 18.2 Authority, generation, and independent semantics
+
+| Rule | Requirement |
+| --- | --- |
+| IMP-001 | Specification generation. The build MUST derive or verify keyword/operator tables, grammar metadata, node kinds, diagnostics, schemas, obligations, human rule tables, and conformance metadata from the pinned specification graph. Generated outputs are reproducible and graph-hash checked. |
+| IMP-002 | Interpreter independence. The primary reference interpreter executes typed semantic nodes directly and must not reuse optimizing code generation. |
+| IMP-003 | No optimizer before verifier. The SSA verifier and SSA interpreter must pass semantic conformance before any optimization is enabled by default. |
+| IMP-004 | Second oracle. Before M2 output may claim Core-0 conformance, an independently implemented executable model or mechanized semantics must agree with the primary interpreter on the supported conformance corpus. Shared parser/front-end data may be consumed, but execution rules and result computation may not share the primary interpreter implementation. |
+| ORACLE-001 | Correlated agreement is insufficient. Source, SSA, and backend implementations that share one erroneous semantic helper do not count as independent evidence. Oracle provenance, implementation language/tool, assumptions, and overlap are recorded. |
+| FORMAL-001 | Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks. |
+
+
+## 19. Conformance model
+
+| Rule | Requirement |
+| --- | --- |
+| TST-001 | Rule obligations. Every normative rule has one or more machine-readable conformance obligations classified as acceptance, rejection/diagnostic, execution, schema, protocol, property, security/policy, review, or formal proof. M1 completion requires every applicable obligation to be implemented. |
+| TST-002 | Negative programs are normative. Accepting a required-rejection program is non-conforming even if execution appears safe. Stable diagnostic code and primary cause are conformance data; exact English prose is not. |
+| TST-003 | Differential execution. Executable tests run through the primary source interpreter and Core SSA interpreter. The independent oracle and later backends join the comparison at their milestone gates. Results compare value/PanicInfo, host-effect trace, `inout` outputs, and explicit fallible-allocation responses. |
+| TST-004 | Fuzzing quality. Parser and semantic fuzzing must report grammar/rule coverage, feature combinations, ownership/access state transitions, diagnostic origins, unique internal paths, mutation score where practical, and minimized regressions. Raw case count alone is not an exit criterion. |
+| TST-005 | Metamorphic properties. Required properties include formatter idempotence, parse-print-parse semantic equivalence, alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. |
+| TST-006 | Feature-sensitive and semantic-path coverage. Test generation SHOULD target intended semantic rules and rare feature interactions, not merely syntactic variety. Coverage reports identify untested rule branches and optimizer/backend assumptions. [R101] [R102] |
+
+### 19.1 Seed conformance matrix
+
+The v0.3.1 kit expands the seed corpus for operator semantics, constants, pattern qualification, match-access lifetime, resource behavior, bounded slices, and authority hashes. It remains a seed corpus rather than a completed implementation conformance suite.
+
+| Test family | Representative expectation |
+| --- | --- |
+| Existing Core-0 acceptance/rejection | Option/Result, exhaustive match, ownership, effects, contracts, truthiness, overflow, evaluation order, typed holes |
+| Operators | Short-circuit behavior; structural equality; reject boolean bitwise, float remainder, and unsupported equality |
+| Constants | Accept finite const-safe expressions; reject effectful/affine constant, cycle, and checked evaluation failure |
+| Patterns/access | Qualified enum constructors; bare names remain bindings; read access remains active through guard/body |
+| Resources | `try_box` produces observable `AllocError`; infallible allocation carries `alloc` but not `panic` |
+| Protocol/authority | Slice completeness fields; graph/rule/config hash pinning; stale authority patch rejection |
+
+### 19.2 Required suites before M1/M1F exit
+
+| Suite | Exit requirement |
+| --- | --- |
+| Specification authority | All normative assets hash into one graph; all generated renderings reproduce; no orphan rule, registry entry, diagnostic, schema, or obligation |
+| Lexer/parser | All grammar productions and recovery synchronization classes covered; malformed/incomplete inputs respect budgets and always progress; semantic coverage is reported in addition to case count |
+| Name/type/operators/constants | Every rule and diagnostic covered; operator matrix complete; constant cycles and failure paths covered; generated expressions compared with an independent checker/model |
+| Ownership/access | Move-state paths, read/inout overlap matrix, match-access lifetime, panic/drop paths, and no accepted escape/use-after-take cases |
+| Effects/contracts/resources | Primitive effect table, short-circuit effects, contracts, infallible/fallible allocation distinction, and assurance-policy checks |
+| Interpreter/SSA | Randomized well-typed programs agree; explicit resource assumptions recorded; optimization disabled until verifier gate |
+| Independent oracle | M1F oracle or mechanization agrees on the claimed subset and documents non-independent components |
+| Schemas/protocol | Authority schemas fail closed; diagnostic extensions negotiate; bounded slices report completeness; patch conflicts and stale graph hashes reject atomically |
+| Agent benchmark | At least 100 sealed repair/refactor tasks compare source-only and semantic-slice workflows; no superiority claim before correctness and review results |
+
+
+## 20. Safety and trust boundaries
+
+| Boundary | Core-0 policy |
+| --- | --- |
+| Safe source | No null ordinary values, safe undefined behavior, uninitialized read, use-after-take, double drop, escaping access, overlapping `inout`, unchecked default integer overflow, undeclared effect, or non-exhaustive closed match |
+| Specification graph | Trusted release root; generated and independently checked; graph/hash mismatch invalidates the build |
+| Primary compiler/interpreter | Trusted for enforcement until mechanization; internal verifiers, fuzzing, and reproducible inputs reduce but do not eliminate risk |
+| Independent oracle | Separately implemented/mechanized semantic evidence required before backend conformance claims |
+| Host I/O | Outside the Core proof boundary; returns `Result` for expected failure and cannot forge invalid Core values |
+| Host resources | Infallible-allocation exhaustion may ResourceAbort outside ordinary semantics; fallible allocation is explicit and testable |
+| Serialization | Authority-bearing decoders fail closed and enforce version, limits, graph hash, and invariants before constructing executable data |
+| Agent | Untrusted proposer with bounded capabilities; patches are authority-pinned, preconditioned, validated, and auditable |
+| Future unsafe/FFI/concurrency | Absent from Core-0; strict provenance, aliasing, memory-model, and formalization gates apply before admission |
+
+
+## 21. Implementation plan and readiness gates
+
+| Milestone | Deliverables | Gate |
+| --- | --- | --- |
+| M0 - Spec harness | Specification graph, generated tables, rule/obligation registry, schemas, deterministic validator | Every normative asset and rendering hashes/reproduces; no orphan obligations |
+| M1A - Syntax | Lexer, full-fidelity parser, formatter, bounded recovery, source locations | Grammar/semantic coverage, round trips, idempotence, progress under adversarial input |
+| M1B - Static core | Modules, types, operator matrix, constants, exhaustiveness, ownership/access, effects/contracts/resources | All positive/negative rule obligations and stable diagnostics |
+| M1C - Execution | TSG, primary interpreter, PanicInfo, ResourceAbort boundary, effect trace | Runtime conformance passes under declared resource assumptions |
+| M1D - Core SSA | Builder, verifier, SSA interpreter | Differential equality with primary interpreter |
+| M1E - Agent service | LSP/JSON-RPC, semantic slices, holes, structural patches, completeness records | Agent benchmark and conflict/security/authority-hash tests |
+| M1F - Independent semantics | Second executable semantic model or mechanized Core subset | Agreement on claimed corpus; overlap/assumptions dossier accepted |
+| M2 - First portable backend | WebAssembly or LLVM/MLIR lowering, debug/provenance metadata | M1F complete; backend differential, translation-validation, and miscompilation-fuzz gates |
+
+### 21.1 Core-0 completion checklist
+
+- [ ] The specification graph, DOCX, Markdown, grammar, registries, schemas, and conformance obligations reproduce from declared inputs.
+- [ ] Normative grammar and precedence are implemented without implementation-specific syntax.
+- [ ] Every operator and constant construct has complete static and dynamic behavior and linked obligations.
+- [ ] No compiler crash or unbounded analysis on the adversarial corpus; internal errors serialize as I9001 with reproduction metadata.
+- [ ] Every accepted program has complete types, effects, ownership state, authority version, and no build-mode holes.
+- [ ] Primary source interpretation and SSA interpretation agree on every conformance and generated well-typed program.
+- [ ] The independent oracle or mechanized model agrees before M2 conformance.
+- [ ] Diagnostic and patch schemas validate; stale versions, graph hashes, or preconditions reject atomically.
+- [ ] Performance, memory, semantic coverage, and target evidence are attached where affected.
+- [ ] An independent reviewer can implement a subsystem without oral design decisions.
+
+## Part V — Deferred design and governance
+
+## 22. Core-1 research agenda
+
+| Area | Admission evidence required |
+| --- | --- |
+| Traits/generic constraints | Coherence, solver termination/resource bounds, diagnostics, incremental behavior, compile-time benchmarks, and interaction with effect sets. |
+| First-class references | Strict provenance and alias model, validity/lifetime rules, safe/unsafe boundary, diagnostics, FFI mapping, interpreter semantics, and mechanized obligations. A bare integer address is not a dereferenceable pointer. |
+| Managed graphs | Explicit GC/shared storage types, cycle behavior, pause/cost model, interoperation with affine values, and no semantic weakening of read/inout. |
+| User effects/handlers | Operational semantics, effect polymorphism, handler safety, stack/resource unwinding, debugging, and agent explanation quality. |
+| Structured concurrency and actors | A cross-architecture data-race/atomic memory model, task-tree lifetime, cancellation/drop behavior, supervision/restart identity, mailbox bounds, fairness claims, deterministic testing, effect integration, and formal soundness evidence. |
+| Unsafe/FFI | Strict-provenance pointer types, explicit exposed-provenance escape hatch, capabilities, validity/alignment/alias/lifetime/thread/unwind obligations, safe-wrapper contracts, audit reports, and profile restrictions. |
+| Low-level source form | Typed SSA source mapping, target-independent semantics, verified lowering, target-specialization fallback, and cost transparency. |
+| Macros/metaprogramming | Typed syntax rather than text substitution, hygiene, deterministic expansion, resource limits, provenance, and agent-safe diagnostics. |
+| Package system | Reproducibility, signatures/provenance, dependency policy, capability manifests, vulnerability/malicious-package handling, and offline builds. |
+| Custom AI tokenizer | Representative corpus, reversible encoding, cross-model evaluation, total-task token savings, correctness and repair-rate evidence. |
+
+
+| COMPAT-001 | Source, semantic, effect, capability, layout, ABI, package, and assurance compatibility are classified separately for every change. |
+| --- | --- |
+
+## 23. Proposal and change process
+
+| GOV-001 | No silent semantic drift. Any change to accepted/rejected programs, inferred types/effects/access, dynamic behavior, diagnostic code, schema, or canonical encoding requires a versioned proposal and conformance patch. |
+| --- | --- |
+
+
+| GOV-002 | Proposal evidence. A feature proposal includes motivation, alternatives, formal/static/dynamic rules, examples, diagnostics, agent representation, performance/cost model, security analysis, migration, implementation prototype, and tests. |
+| --- | --- |
+
+
+| GOV-003 | Constitutional threshold. Changes that weaken a safe-code guarantee require a constitution amendment, explicit affected-program analysis, and a higher review threshold than ordinary features. |
+| --- | --- |
+
+
+| GOV-004 | Editioning. Breaking source-language changes occur only through editions with a mechanical migrator when feasible. Semantic graph and protocol schemas version independently and negotiate capabilities. |
+| --- | --- |
+
+
+### 23.1 Honest status labels
+
+| Label | Meaning |
+| --- | --- |
+| Normative | Required for conforming Core-0 implementations. |
+| Implementation candidate | Precise enough to implement, but not yet validated by multiple implementations and a mature test corpus. |
+| Provisional | Preferred direction with unresolved semantics or insufficient evidence. |
+| Experimental | Implemented behind a flag; excluded from stable source and compatibility promises. |
+| Research note | Evidence or hypothesis; never an implicit feature commitment. |
+
+
+
+## Appendix A - Normative EBNF
+
+The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved by Section 3 and `spec/lexical.json`.
+
+```text
+(* ANSL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
+source-file      = [module-decl], {use-decl}, {item}, EOF ;
+module-decl      = "module", path, ";" ;
+use-decl         = ["pub"], "use", path, ["::", "{", use-item, {",", use-item}, [","], "}"], ";" ;
+use-item         = identifier, ["as", identifier] ;
+path             = identifier, {"::", identifier} ;
+qualified-path   = identifier, "::", identifier, {"::", identifier} ;
+
+item             = ["pub"], (struct-decl | enum-decl | type-alias | const-decl | function-decl) ;
+struct-decl      = "struct", identifier, [generic-params], "{", {field-decl}, "}" ;
+field-decl       = ["pub"], identifier, ":", type, "," ;
+enum-decl        = "enum", identifier, [generic-params], "{", {variant-decl}, "}" ;
+variant-decl     = identifier, ["(", type-list, [","], ")" | "{", {field-decl}, "}"], "," ;
+type-alias       = "type", identifier, [generic-params], "=", type, ";" ;
+const-decl       = "const", identifier, ":", type, "=", expression, ";" ;
+
+function-decl    = "fn", identifier, [generic-params], "(", [parameter-list], ")",
+                   ["->", type], [effect-clause], {contract-clause}, block ;
+generic-params   = "<", identifier, {",", identifier}, [","], ">" ;
+parameter-list   = parameter, {",", parameter}, [","] ;
+parameter        = [access-mode], identifier, ":", type ;
+access-mode      = "read" | "inout" | "take" ;
+effect-clause    = "!", "{", [effect-name, {",", effect-name}, [","]], "}" ;
+effect-name      = "io" | "alloc" | "panic" ;
+contract-clause  = ("requires" | "ensures"), contract-expression, ";" ;
+
+block            = "{", {statement}, [expression], "}" ;
+statement        = let-statement | var-statement | assignment-statement | expression-statement |
+                   return-statement | break-statement | continue-statement ;
+let-statement    = "let", pattern, [":", type], "=", expression, ";" ;
+var-statement    = "var", pattern, [":", type], "=", expression, ";" ;
+assignment-statement = place, "=", expression, ";" ;
+expression-statement = expression, ";" ;
+return-statement = "return", [expression], ";" ;
+break-statement  = "break", [expression], ";" ;
+continue-statement = "continue", ";" ;
+
+expression       = if-expression | match-expression | loop-expression | while-expression | logical-or ;
+if-expression    = "if", expression, block, ["else", (block | if-expression)] ;
+match-expression = "match", expression, "{", {match-arm}, "}" ;
+match-arm        = pattern, ["if", expression], "=>", expression, "," ;
+loop-expression  = "loop", block ;
+while-expression = "while", expression, block ;
+logical-or       = logical-and, {"||", logical-and} ;
+logical-and      = equality, {"&&", equality} ;
+equality         = comparison, {("==" | "!="), comparison} ;
+comparison       = bit-or, {("<" | "<=" | ">" | ">="), bit-or} ;
+bit-or           = bit-xor, {"|", bit-xor} ;
+bit-xor          = bit-and, {"^", bit-and} ;
+bit-and          = shift, {"&", shift} ;
+shift            = additive, {("<<" | ">>"), additive} ;
+additive         = multiplicative, {("+" | "-"), multiplicative} ;
+multiplicative   = unary, {("*" | "/" | "%"), unary} ;
+unary            = {("!" | "-" | "~" | "take")}, postfix ;
+postfix          = primary, {call-suffix | field-suffix | index-suffix | try-suffix} ;
+call-suffix      = "(", [argument-list], ")" ;
+argument-list    = argument, {",", argument}, [","] ;
+argument         = ["inout"], expression ;
+field-suffix     = ".", identifier ;
+index-suffix     = "[", expression, "]" ;
+try-suffix       = "?" ;
+primary          = literal | path-primary | tuple-or-group | array-expression |
+                   block | "assert", "(", expression, ")" | "panic", "(", expression, ")" | typed-hole ;
+path-primary     = path, [record-initializer] ;
+record-initializer = "{", [field-init, {",", field-init}, [","]], "}" ;
+field-init       = identifier, [":", expression] ;
+tuple-or-group   = "(", ")" | "(", expression, ")" |
+                   "(", expression, ",", [expression, {",", expression}, [","]], ")" ;
+array-expression = "[", [expression, {",", expression}, [","]], "]" ;
+typed-hole       = "?", [identifier] ;
+
+pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;
+tuple-pattern    = "(", ")" | "(", pattern, ",", [pattern, {",", pattern}, [","]], ")" ;
+variant-pattern  = qualified-path, ["(", [pattern, {",", pattern}, [","]], ")"] ;
+record-pattern   = path, "{", [field-pattern, {",", field-pattern}, [","]], "}" ;
+field-pattern    = identifier, [":", pattern] ;
+place            = identifier, {(".", identifier) | ("[", expression, "]")} ;
+
+type             = function-type | primary-type ;
+function-type    = "fn", "(", [parameter-type-list], ")", "->", type, [effect-clause] ;
+parameter-type-list = parameter-type, {",", parameter-type}, [","] ;
+parameter-type   = [access-mode], type ;
+primary-type     = path, [type-arguments] | tuple-type | array-type | "_" ;
+type-arguments   = "<", type, {",", type}, [","] , ">" ;
+tuple-type       = "(", ")" | "(", type, ",", [type, {",", type}, [","]], ")" ;
+array-type       = "[", type, ";", integer-literal, "]" ;
+type-list        = type, {",", type} ;
+contract-expression = logical-or ;
+literal          = integer-literal | float-literal | text-literal | char-literal | "true" | "false" ;
+identifier       = ? Unicode XID identifier, NFC-normalized, excluding keywords ? ;
+integer-literal  = ? decimal, binary, octal, or hexadecimal integer with optional type suffix ? ;
+float-literal    = ? decimal floating literal with optional exponent and f32/f64 suffix ? ;
+text-literal     = ? UTF-8 text literal with specified escapes ? ;
+char-literal     = ? exactly one Unicode scalar value with specified escapes ? ;
+EOF              = ? end of input ? ;
+```
+
+The grammar accepts the syntactic superset of constant initializers; CST-002 defines the permitted constant-expression subset. Record-pattern resolution must still enforce MAT-002 for enum variants.
+
+
+## Appendix B - Initial diagnostic catalog
+
+| Code | Category | Summary |
+| --- | --- | --- |
+| L1001 | invalid_utf8 | Source contains an invalid UTF-8 byte sequence. |
+| L1002 | forbidden_bidi_control | A bidirectional control character appears outside text or comment. |
+| P1101 | expected_token | Parser expected a required token. |
+| P1102 | unexpected_token | Token cannot occur at this grammar position. |
+| P1103 | recovery_budget_exhausted | Analysis recovery reached its declared budget and returned an incomplete tree. |
+| N2001 | unresolved_name | A name does not resolve in active scope. |
+| N2002 | duplicate_or_shadowed_name | Declaration duplicates or shadows a visible name. |
+| N2003 | ambiguous_import | Explicit imports bind the same local name. |
+| T3001 | type_mismatch | Actual type does not equal expected type. |
+| T3002 | literal_out_of_range | Numeric literal does not fit contextual type. |
+| T3003 | implicit_numeric_conversion | Operation would require a forbidden implicit conversion. |
+| T3010 | optional_value_requires_handling | `Option<T>` is used where `T` is required. |
+| T3011 | null_not_in_language | `null`/`nil`/`undefined` is not a language value. |
+| T3020 | non_exhaustive_match | Closed sum type has unhandled cases. |
+| T3021 | unreachable_match_arm | Earlier pattern makes an arm unreachable. |
+| T3030 | truthiness_not_supported | Condition must have type `bool`. |
+| T3040 | operator_not_defined | Built-in operator is not defined for the operand type combination. |
+| O4001 | use_after_take | Affine value is read after ownership transfer. |
+| O4002 | take_requires_marker | Moving a named affine place requires `take`. |
+| O4003 | mutation_through_read_access | Read access is used as mutable. |
+| O4004 | overlapping_inout_access | `inout` overlaps another active read or `inout`. |
+| O4005 | access_escape | `read`/`inout` access would escape its boundary. |
+| O4006 | partial_move_not_supported | Core-0 cannot move one field from an aggregate. |
+| E5001 | undeclared_effect | Inferred effects exceed declared upper bound. |
+| E5002 | effectful_call_in_contract | Contract contains a non-pure operation. |
+| C6001 | contract_may_panic_without_effect | Contract-bearing function lacks `panic`. |
+| K6101 | invalid_constant_expression | Constant initializer uses a forbidden construct or non-const-safe type. |
+| K6102 | constant_cycle | Constant dependency graph contains a cycle. |
+| K6103 | constant_evaluation_failure | Checked constant evaluation failed. |
+| A7001 | typed_hole | Analysis contains a typed hole; build rejects it. |
+| A7002 | incomplete_syntax | Analysis recovered syntax; build rejects it. |
+| A7003 | semantic_slice_incomplete | Semantic slice is budget-limited; response includes completeness metadata. |
+| I9001 | internal_compiler_error | Compiler invariant was violated. |
+
+## Appendix C - Schema and protocol compatibility
+
+| Artifact | Versioning rule |
+| --- | --- |
+| Specification graph | Exact version and graph hash are release authority. Unknown authority fields reject; graph migration is an explicit tool operation. |
+| Diagnostic schema | Required semantic fields never change meaning within a schema version. Presentation-only optional extensions may be ignored only after capability negotiation. |
+| Syntax schema | Full-fidelity nodes preserve ordered tokens/trivia. Unknown syntax kinds remain lossless opaque children only when the negotiated schema declares opaque preservation safe. |
+| Semantic node schema | Fail closed on unknown node kinds, effects, access states, authority hashes, or semantic properties. A client may request a lower supported semantic view. |
+| Patch schema | Unknown operations/authority fields reject atomically. Every patch pins document version, graph hash, rule-set hash, semantic configuration, target node, and expected content hash. |
+| Protocol methods | JSON-RPC 2.0 envelope; initialize negotiates protocol/schema ranges, graph/rule hashes, message/slice limits, and security policy. |
+| Compact CBOR | Same abstract model as JSON; deterministic profile and hash domain are fixed by schema version. |
+
+## Appendix D — Research and precedent references
+
+Accessed 22 July 2026 unless a publication date is stated. Peer-reviewed publications, official specifications, and official project documentation are preferred. The July 2026 generative-compilation item is explicitly a preprint and should be re-evaluated after review or replication.
+
+[R1] C. A. R. Hoare, “How Did Software Get So Reliable Without Proof?”, FME ’96 / Oxford publication record.
+
+[R2] C. A. R. Hoare, “Null References: The Billion Dollar Mistake”, conference presentation record, 2009.
+
+[R3] RFC 2119, Key words for use in RFCs to Indicate Requirement Levels.
+
+[R4] RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words.
+
+[R5] BCP 14 usage as incorporated by current IETF specifications.
+
+[R6] The Rust Reference, official language reference.
+
+[R7] rustc Book, JSON Output — structured diagnostics, spans, and suggestions.
+
+[R8] Rust RFC Book — public language evolution process.
+
+[R9] Go Programming Language Specification and proposal process.
+
+[R10] Python Language Reference and PEP 1.
+
+[R11] Swift Evolution process and Swift Language Reference.
+
+[R12] TypeScript Design Goals.
+
+[R13] Java Language Specification, Java SE 26 edition.
+
+[R14] ECMAScript Language Specification and TC39 process.
+
+[R15] MLIR Language Reference.
+
+[R16] LLVM Language Reference Manual.
+
+[R17] WebAssembly Core Specification.
+
+[R18] SPARK Reference Manual.
+
+[R19] Dafny Reference Manual.
+
+[R20] Haskell 2010 Language Report.
+
+[R21] OCaml Manual.
+
+[R22] Language Server Protocol Specification 3.18.
+
+[R23] SARIF 2.1.0 specification.
+
+[R24] Erlang/OTP Supervisor Behaviour.
+
+[R25] Kotlin Language Specification.
+
+[R26] C# Language Specification.
+
+[R27] Zig Language Reference.
+
+[R28] Unicode Standard Annex #31, Unicode Identifiers and Syntax.
+
+[R29] Unicode Technical Standard #39, Unicode Security Mechanisms.
+
+[R30] JSON Schema Draft 2020-12.
+
+[R31] WebAssembly, “SpecTec has been adopted”, 27 March 2025. https://webassembly.org/news/2025-03-27-spectec/
+
+[R32] SpecTec: A Language Specification Language, PLDI 2024, DOI 10.1145/3656440.
+
+[R33] Sail architecture definition language, official project documentation. https://github.com/rems-project/sail
+
+[R34] Hylo, Introduction and Language Specification — mutable value semantics and second-class access. https://hylo-lang.org/introduction/
+
+[R35] Native Implementation of Mutable Value Semantics, arXiv:2106.12678.
+
+[R36] Tree Borrows, PLDI 2025, DOI 10.1145/3735592.
+
+[R37] RustBelt: Securing the Foundations of the Rust Programming Language, POPL 2018.
+
+[R38] Oxide: The Essence of Rust, arXiv:1903.00982 / academic publication record.
+
+[R39] Koka v3 official project documentation, latest release listed as 3.2.3 on 17 March 2026. https://github.com/koka-lang/koka
+
+[R40] Effekt language documentation and lexical effect-handler research. https://effekt-lang.org/
+
+[R41] Type-Constrained Code Generation with Language Models, PLDI 2025, DOI 10.1145/3729274.
+
+[R42] Generative Compilation: On-the-Fly Compiler Feedback as AI Generates Code, arXiv:2607.13921, 15 July 2026. Preprint.
+
+[R43] Roslyn, Red-Green Trees design document — immutable, full-fidelity incremental syntax trees. https://github.com/dotnet/roslyn/
+
+[R44] Tree-sitter official documentation — incremental parsing and error recovery. https://tree-sitter.github.io/tree-sitter/
+
+[R45] Dart, Sound null safety — non-nullable by default and sound enforcement. https://dart.dev/null-safety
+
+[R46] Unicode UAX #31 and UTS #39, current online reports.
+
+[R47] JSON Schema Draft 2020-12, official specification. https://json-schema.org/draft/2020-12
+
+[R48] RFC 8949, Concise Binary Object Representation, including deterministic encoding requirements.
+
+[R49] Verus Tutorial and Reference — static verification of low-level Rust code. https://verus-lang.github.io/verus/guide/
+
+[R50] Feature-Sensitive Coverage for Conformance Testing of Programming Language Implementations, DOI 10.1145/3591240.
+
+[R51] Testing the Compiler for a New-Born Programming Language, DOI 10.1145/3597926.3598077.
+
+[R52] WEST: Specification-Based Test Generation for WebAssembly, ASE 2025.
+
+[R53] Optimization-Directed Compiler Fuzzing for Continuous Compilers, PLDI 2025, DOI 10.1145/3729275.
+
+[R54] Validating Formal Semantics by Property-Based Cross-Testing, research publication record.
+
+
+## Appendix E - Consolidated change log
+
+### E.1 v0.1 to v0.2
+
+| Earlier gap | Resolution |
+| --- | --- |
+| Non-normative design basis | Core-0 bounded and made normative |
+| Grammar and precedence sketches | Exact EBNF, tokens, precedence, Unicode, and recovery obligations |
+| Broad ownership direction | Affine values, explicit `take`, second-class access, drop/unwind |
+| Aspirational effects | Closed `io`/`alloc`/`panic`, inference, public bounds |
+| Incomplete dynamic behavior | Evaluation order, arithmetic, text/arrays, matching, panic/drop |
+| Conceptual AI workflow | Typed holes, slices, structured patches, schemas, metrics |
+
+### E.2 v0.3 to v0.3.1 critical hardening
+
+| Risk found | Integrated correction |
+| --- | --- |
+| Prose and kit could drift | One machine-authoritative specification graph with release hashes |
+| Pattern grammar overlapped binding/constructor | Unit/tuple enum variant patterns require `qualified-path` |
+| Operator semantics incomplete | Normative operator registry and exact typing/runtime matrix |
+| `const` under-specified | Explicit type, const-safe finite subset, cycle and evaluation diagnostics |
+| Match read lifetime unclear | Read access remains active through selected guard and arm body |
+| OOM observable semantics blocked optimization | ResourceAbort separated from panic; fallible allocation remains observable |
+| “Lossless” overclaimed across IR levels | Explicit reversible/elaboration/refinement relation taxonomy |
+| Global minimal recovery/slicing could be unbounded | Deterministic bounded search with completeness metadata |
+| Differential tests could share one mistake | Mandatory independent/mechanized oracle before M2 conformance |
+| Raw fuzz counts could create false confidence | Rule, semantic-path, state-transition, and feature-sensitive coverage |
+| Unsafe/FFI could inherit provenance ambiguity | Strict-provenance gate and explicit exposed-provenance capability |
+| Registry provenance alone insufficient | SLSA-style provenance plus TUF-style compromise-resistant update metadata |
+| ABI/profile compatibility could blur | Separate source, semantic, effect, capability, layout, ABI, and assurance classifications |
+
+
+## Core-0 readiness statement
+
+| Decision: v0.3.1 is ready for M0, M1A, and staged Core-0 implementation. It is not permission to skip the independent-oracle gate, call native output conforming before M1F/M2 evidence, add unsafe/concurrency without formal models, or claim production stability. |
+| --- |
+
+The next action is M0: instantiate the specification graph, generate every normative asset and rendering, validate the expanded seed corpus and rule obligations, then implement the bounded lossless lexer/parser. Any ambiguity discovered during implementation becomes a versioned specification proposal with tests; no implementation choice silently becomes law.
+
+END OF EMBEDDED CORE-0 SPECIFICATION v0.3.1 - UNIFIED DEVELOPMENT GUIDE CONTINUES
+
+## Part VI - Unified Architecture, Profiles, and Runtime Modes
+
+## 24. One semantic language with explicit configuration dimensions
+
+ANSL supports multiple modes by composing explicit dimensions over one semantic core. A preset is a named bundle of choices; it is not a separate language and cannot silently change ordinary program meaning.
+
+| Dimension | Examples | Compatibility rule |
+| --- | --- | --- |
+| Edition | 2027, later editions | Controls source evolution; packages from different editions interoperate through canonical interfaces and migration metadata. |
+| Profile preset | Script, Application, Systems, Critical | Selects capabilities, defaults, and restrictions; common constructs retain one meaning. |
+| Semantic capabilities | managed_graphs, actors, unsafe, ffi, gpu | A package declares required capabilities; consumers may reject incompatible requirements. |
+| Target | x86_64 Windows, AArch64 macOS, Linux RISC-V, wasm component | Names architecture, OS/runtime, ABI, baseline CPU features, and platform libraries. |
+| Backend | Interpreter, Core SSA, WebAssembly, MLIR/LLVM, later fast JIT | Must preserve the same defined observable behavior for supported programs. |
+| Assurance policy | checked, no-panic, bounded-allocation, verified subset | May prohibit behavior or require evidence; must not weaken a guarantee invisibly. |
+| Optimization objective | latency, throughput, size, memory, energy, compile time | Chooses among validated equivalent implementations. |
+| Representation view | human source, semantic graph, typed SSA, compact transport | Connected by explicit versioned parsing, elaboration, refinement, provenance, and equivalence relations; only designated pairs are losslessly reversible. |
+
+| Rule | Requirement |
+| --- | --- |
+| MODE-001 | A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference. |
+
+| Rule | Requirement |
+| --- | --- |
+| MODE-002 | Every package artifact MUST record edition, profile, capabilities, target descriptor, backend, assurance policy, semantic options, compiler version, and dependency lock hash. |
+
+| Rule | Requirement |
+| --- | --- |
+| MODE-003 | Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening. |
+
+
+| Rule | Requirement |
+| --- | --- |
+| MODE-004 | Curated additive capabilities. Package capabilities SHOULD be additive and monotonic. Mutually exclusive runtime models require an explicit profile/component boundary and cannot be an arbitrary dependency feature combination. [R95] |
+
+### 24.1 Illustrative project configuration
+
+```text
+[language]
+edition = "2027"
+profile = "application"
+
+[capabilities]
+managed_graphs = true
+actors = true
+unsafe = false
+ffi = false
+
+[semantics]
+numeric = "strict"
+float = "ieee-strict"
+contracts = "check-and-prove"
+
+[target]
+triple = "aarch64-apple-darwin"
+cpu = "baseline"
+backend = "llvm"
+
+[assurance]
+panic = "boundary-only"
+reproducible = true
+
+[optimization]
+objective = { latency = 0.60, memory = 0.25, size = 0.15 }
+search = "validated"
+```
+
+## 25. Profile presets
+
+| Profile | Primary use | Permitted direction | Default restrictions |
+| --- | --- | --- | --- |
+| Script | REPL, notebooks, automation, short tools | Fast interpreter/JIT, managed graph values, checked dynamic boundary data | No unsafe or unrestricted FFI; public interfaces remain typed |
+| Application | Services, desktop, mobile, games, general applications | Affine values plus managed graphs, structured concurrency, actors, native/Wasm | Static public interfaces, explicit effects and capabilities |
+| Systems | Runtimes, databases, embedded, kernels, performance libraries | Deterministic destruction, regions, allocators, explicit layout, SIMD, FFI | No required tracing GC; unsafe is capability-scoped and audited |
+| Critical | High-assurance and bounded components | Contracts, stronger verification, deterministic scheduling subset | No unresolved unsafe, unhandled panic, or unbounded resource use where policy forbids it |
+
+The profile model is intended to preserve interoperability without forcing every application to pay for every runtime mechanism. The agentic laboratory evaluates profile defaults; the language constitution limits what a profile may change.
+
+## 26. Long-term memory architecture
+
+Core-0 freezes affine ownership, explicit take, second-class read/inout access, Box indirection, and deterministic drop. Later profiles may add explicit storage types without changing the meaning of ordinary values.
+
+| Storage family | Intended property | Admission question |
+| --- | --- | --- |
+| Inline/stack value | Local, value-oriented, often allocation-free | Can escape and layout rules remain predictable? |
+| Affine owned heap | Unique ownership and deterministic destruction | Can diagnostics remain simpler than general lifetime syntax? |
+| Region/arena value | Grouped allocation and bounded lifetime | Can region inference and escape rules be sound and explainable? |
+| Shared immutable value | Cheap cross-task sharing | What representation and destruction costs are visible? |
+| Deterministic reference count | Graph sharing with prompt reclamation | How are cycles, weak links, and atomic cost handled? |
+| Managed graph region | Convenient cyclic application graphs | How are pause, throughput, barriers, finalization, and ownership boundaries specified? |
+| Raw machine access | Hardware, FFI, allocators, runtimes | What capability, provenance, alias, alignment, lifetime, and audit obligations apply? |
+
+| Rule | Requirement |
+| --- | --- |
+| MEM-ROADMAP-001 | No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs. |
+
+The Garbage Collection Handbook, Rust/Oxide/RustBelt work, mutable value semantics, and empirical profile experiments should jointly inform this area. No single memory mechanism is assumed to win every profile. [R34] [R36] [R37] [R38] [R87]
+
+
+| Rule | Requirement |
+| --- | --- |
+| PROV-001 | Strict provenance default. Future pointer types carry provenance/authority distinct from an integer address. `Address` is not dereferenceable; address-to-pointer construction requires a provenance-bearing operation or an explicit exposed-provenance/MMIO capability. [R94] |
+
+## 27. Concurrency and distribution modes
+
+| Layer | Candidate facility | Required semantics before promotion |
+| --- | --- | --- |
+| Structured tasks | async scopes, child lifetimes, deadlines, cancellation | Task-tree ownership, cancellation order, cleanup, blocking, and effect integration |
+| Channels/streams | bounded typed communication | Ordering, close behavior, backpressure, cancellation, and select fairness |
+| Actors | isolated mutable state and typed mailboxes | Mailbox bounds, supervision, failure propagation, restart identity, and message ordering |
+| Parallel data | fork-join, data-parallel loops, tensor operations | Race freedom, determinism profile, reduction semantics, and cost visibility |
+| Atomics/locks | systems-level synchronization | Cross-architecture memory model and safe wrapper obligations |
+| Distributed components | location-transparent interfaces only where explicit | Serialization, retry, idempotency, partial failure, versioning, and observability |
+
+| Rule | Requirement |
+| --- | --- |
+| CONCUR-ROADMAP-001 | Concurrency is not admitted as syntax alone. Every facility requires operational semantics, cancellation and failure behavior, deterministic tests, diagnostics, and cross-target evidence. |
+
+
+| Rule | Requirement |
+| --- | --- |
+| CONCUR-ROADMAP-002 | Memory-model first. Async syntax, actors, channels, or parallel loops may prototype early, but stable shared-memory concurrency requires a defined data-race model, happens-before relation, atomics, cancellation/drop behavior, and formal soundness evidence. |
+
+## 28. Standard library layering
+
+```text
+core        values, Option, Result, traits, iteration, contracts
+alloc       Box, regions, managed storage interfaces
+collections Vec, Map, Set, deque, persistent structures
+text        Unicode text, bytes, parsing, formatting
+component   portable interfaces, schemas, serialization
+platform    paths, files, clocks, environment, processes
+net         sockets and protocol primitives
+concurrency tasks, cancellation, channels, actors, supervision
+math        strict numerical behavior and explicit relaxed modes
+system      layout, atomics, SIMD, allocators, FFI
+test        assertions, properties, fuzzing, benchmarks
+```
+
+| Rule | Requirement |
+| --- | --- |
+| LIB-001 | Each public standard-library item MUST declare ownership modes, effects, panic conditions, allocation behavior, target availability, thread guarantees, and complexity expectations where meaningful. |
+
+| Rule | Requirement |
+| --- | --- |
+| LIB-002 | A profile may make a library layer unavailable. It MUST NOT silently replace the published semantics of an available item. |
+
+
+## Part VII - Platform, Target, Backend, ABI, and Portability Model
+
+## 29. Portable semantics and target separation
+
+ANSL distinguishes build, host, and target platforms. This follows established cross-compilation practice and is necessary for self-hosting, portable compiler artifacts, and multi-architecture CI. [R69] [R70]
+
+| Term | Meaning | Example |
+| --- | --- | --- |
+| Build | System performing the current toolchain build | Linux x86-64 |
+| Host | System on which the resulting compiler runs | Windows ARM64 |
+| Target | System on which emitted programs run | WebAssembly component or Linux RISC-V 64 |
+
+| Rule | Requirement |
+| --- | --- |
+| PORT-001 | The meaning of safe source and Core SSA MUST NOT depend on compiler host, native byte order, object format, or backend, except where an explicit target-dependent operation is named. |
+
+| Rule | Requirement |
+| --- | --- |
+| PORT-002 | Every emitted artifact MUST name a versioned target descriptor and the semantic configuration under which it was built. |
+
+## 30. Target descriptor
+
+```text
+{
+  "schema": "ansl-target/0.3",
+  "triple": "aarch64-apple-darwin",
+  "architecture": "aarch64",
+  "operating_system": "macos",
+  "environment": "native",
+  "pointer_width": 64,
+  "endianness": "little",
+  "baseline_cpu": "architecture-baseline",
+  "optional_features": [],
+  "atomic_widths": [8, 16, 32, 64],
+  "object_format": "macho",
+  "calling_convention": "platform-native",
+  "unwind_model": "platform-native",
+  "standard_library_profile": "desktop"
+}
+```
+
+The descriptor also records layout, stack alignment, TLS, debug format, linker flavor, sysroot identity, minimum OS version, feature detection, runtime availability, and emulator or hardware test method.
+
+## 31. Target support tiers
+
+| Tier | Promise | Required evidence |
+| --- | --- | --- |
+| Tier 1 | Builds and passes the complete required suite | Native or approved accurate execution on every change; release artifacts; maintainers; full target documentation |
+| Tier 2 | Builds continuously; selected execution coverage | Cross-build on every change; smoke/conformance execution through hardware or emulation; documented limitations |
+| Tier 3 | Descriptor and backend code exist | May build; no general runtime correctness promise |
+| Experimental | Research-only target | No compatibility or release promise |
+
+This evidence-based distinction follows the useful separation in Rust target policy between targets that merely exist, targets that build, and targets whose tests execute. [R69]
+
+### 31.1 Initial Tier-1 goal matrix
+
+```text
+x86_64-pc-windows-msvc
+aarch64-pc-windows-msvc
+x86_64-apple-darwin
+aarch64-apple-darwin
+x86_64-unknown-linux-gnu
+aarch64-unknown-linux-gnu
+wasm32-component-wasi0.3-pinned
+```
+
+A target receives Tier 1 only after the required suite runs under its defined environment. Cross-compiling alone is insufficient.
+
+## 32. Operating-system abstraction
+
+| Type | Meaning |
+| --- | --- |
+| text | Valid Unicode language text with canonical UTF-8 storage |
+| Bytes | Arbitrary bytes |
+| OsText | Platform-native operating-system string representation |
+| Path | Platform path value; not assumed to be Unicode text |
+
+| Rule | Requirement |
+| --- | --- |
+| PORT-005 | The standard library MUST distinguish language text from operating-system strings, paths, and arbitrary bytes. Conversions that can fail are explicit and return Result. |
+
+Platform services are capability objects or component interfaces rather than ambient unrestricted authority. This supports native systems, test doubles, sandboxed agents, and WebAssembly components.
+
+## 33. Processor baselines and specialization
+
+| Mode | Behavior |
+| --- | --- |
+| baseline | Emits code valid for the target architecture baseline |
+| native | Uses features detected on the build/host machine and is not portable beyond that declared CPU set |
+| specific CPU | Uses a named processor model and its declared features |
+| multiversion | Ships baseline plus validated specialized functions and dispatches at runtime |
+
+| Rule | Requirement |
+| --- | --- |
+| CPU-001 | Every supported architecture MUST define a baseline feature set. A baseline artifact MUST NOT execute optional instructions without checked dispatch. |
+
+| Rule | Requirement |
+| --- | --- |
+| CPU-002 | Specialized variants MUST be behaviorally equivalent to the baseline under the language semantics and MUST declare required features. |
+
+| Rule | Requirement |
+| --- | --- |
+| CPU-003 | Performance claims for a microarchitecture require measurements on representative physical hardware; emulation may support correctness but not final hardware-performance claims. |
+
+## 34. Backend portfolio and lowering contracts
+
+```text
+ANSL source
+  -> full-fidelity syntax
+  -> typed semantic graph
+  -> Core SSA
+       -> reference SSA interpreter
+       -> WebAssembly Component backend
+       -> MLIR dialect stack
+            -> LLVM dialect / LLVM IR
+            -> native x86-64, AArch64, RISC-V
+            -> later GPU and domain targets
+```
+
+LLVM offers a mature SSA representation and retargetable code generator with instruction selection, scheduling, virtual and physical registers, register allocation, stack frames, object emission, and target descriptions. MLIR supplies multi-level dialects, conversions, and transform IR for controlled scheduling. ANSL uses these as infrastructure, not as its source semantic authority. [R59] [R60] [R63] [R64]
+
+| Rule | Requirement |
+| --- | --- |
+| BACKEND-001 | Every backend joins the differential oracle: source interpreter, Core SSA interpreter, and backend execution MUST agree on returned value or PanicInfo, ordered host effects, and inout outputs for conformance programs. |
+
+| Rule | Requirement |
+| --- | --- |
+| BACKEND-002 | Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANSL MUST NOT accidentally inherit undefined behavior that its safe source does not permit. |
+
+
+| Rule | Requirement |
+| --- | --- |
+| LLVM-001 | Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74] |
+
+## 35. ABI and FFI boundary
+
+| Boundary | Policy |
+| --- | --- |
+| Internal ANSL ABI | Compiler-versioned until separately stabilized; cross-package optimization may use metadata and canonical interfaces |
+| C ABI | Explicit extern "c" declarations with generated layout and ownership checks |
+| System ABI | Target-specific explicit convention |
+| Component ABI | Preferred portable boundary for WebAssembly components and language-neutral interfaces |
+| Unsafe foreign operation | Capability-scoped with provenance, nullability, alignment, lifetime, thread, unwind, and effect obligations |
+
+| Rule | Requirement |
+| --- | --- |
+| FFI-001 | Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior. |
+
+| Rule | Requirement |
+| --- | --- |
+| FFI-002 | Safe generated wrappers are preferred. Raw FFI is not admitted to stable profiles until its unsafe obligations and audit output are specified. |
+
+
+| Rule | Requirement |
+| --- | --- |
+| FFI-003 | Address/provenance separation. A foreign numeric address cannot be dereferenced until an explicit FFI/MMIO operation establishes provenance, bounds, alignment, lifetime, and authority. Exposed-provenance operations are nonportable and excluded from Critical profile unless specifically approved. |
+| ABI-001 | Delayed native ABI commitment. Internal ANSL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96] |
+
+## 36. Portable WebAssembly path
+
+A pinned WebAssembly Component and WASI interface set provides a portable compiler/runtime path across operating systems. WASI 0.3 was released on 11 June 2026 with native asynchronous Component Model facilities; ANSL records exact interface versions rather than targeting an implicit latest version. [R71]
+
+| Rule | Requirement |
+| --- | --- |
+| WASM-001 | Portable artifacts MUST pin Component Model, WASI package, canonical ABI, and runtime compatibility versions in the lockfile and build manifest. |
+
+## 37. Cross-platform release gate
+
+| Category | Required checks |
+| --- | --- |
+| Semantic | Interpreter, Core SSA, debug backend, optimized backend, and portable backend equivalence |
+| Numeric | All integer widths, overflow, shifts, NaNs, signed zero, subnormals, strict float rules |
+| Runtime | Panic cleanup, explicit fallible-allocation behavior, ResourceAbort boundary, paths, process startup/shutdown, TLS, dynamic/static linking |
+| Tooling | Diagnostics, debug information, formatter, package resolver, LSP, profiler hooks |
+| Architecture | Baseline features, specialized dispatch, atomics where supported, endian/layout tests |
+| Build | Cross-compilation, reproducibility, provenance, package lock, bootstrap stage |
+
+
+## Part VIII - Bootstrap, Self-Hosting, and Reproducible Builds
+
+## 38. Bootstrap stages
+
+```text
+Stage 0: Rust implementation and/or small portable semantic runner
+    builds
+Stage 1: ANSL compiler written in ANSL
+    compiles itself
+Stage 2: first self-compiled ANSL compiler
+    compiles the same source
+Stage 3: second self-compiled ANSL compiler
+```
+
+| Rule | Requirement |
+| --- | --- |
+| BOOT-001 | The compiler source MUST remain buildable by the declared Stage-0 seed until an accepted bootstrap transition changes that seed. |
+
+| Rule | Requirement |
+| --- | --- |
+| BOOT-002 | In deterministic mode, Stage-2 and Stage-3 artifacts for the same target MUST compare identically after normalized non-semantic metadata. A mismatch is a release-blocking compiler defect until explained. |
+
+Rust and GCC provide useful staged-bootstrap precedents; GCC treats Stage-2/Stage-3 disagreement as a potentially serious defect. [R67] [R91]
+
+## 39. Bootstrap library
+
+Full self-hosting needs a small stable library beyond Core-0 fixed arrays. The bootstrap set is deliberately deterministic and avoids advanced runtime dependencies.
+
+```text
+Vec<T>
+Slice<T>
+Map<K,V> and Set<T> with deterministic iteration
+ByteBuffer
+StringBuilder
+Path and OsText
+File and buffered I/O capabilities
+Stable hashing
+Process invocation with explicit environment
+Serialization for grammar, schemas, and evidence manifests
+```
+
+| Rule | Requirement |
+| --- | --- |
+| BOOT-003 | Bootstrap code MUST avoid nondeterministic hash iteration, current time, undeclared randomness, network access, host locale dependence, and dynamic plugin loading unless explicitly modeled and normalized. |
+
+## 40. Reproducible build contract
+
+| Source of variation | Required control |
+| --- | --- |
+| Time | Use a source-derived epoch such as SOURCE_DATE_EPOCH; do not embed current time |
+| Paths | Path remapping and normalized debug/source references |
+| Ordering | Stable filesystem, map, archive, symbol, and work-queue ordering |
+| Randomness | Explicit deterministic seed included in manifests |
+| Locale/time zone | Pinned locale and UTC or explicit modeled values |
+| Concurrency | Output ordering independent of thread scheduling |
+| Toolchain | Pinned compiler, linker, runtime, sysroot, schemas, dependencies, and target descriptor |
+
+The Reproducible Builds project identifies timestamps and environment-dependent metadata as common causes of differences and standardizes SOURCE_DATE_EPOCH for source-derived time. [R83]
+
+| Rule | Requirement |
+| --- | --- |
+| REPRO-001 | A release build MUST publish hashes and provenance sufficient to reproduce the artifact from source, toolchain, target, lockfile, configuration, and declared environment. |
+
+## 41. Diverse double compilation and trusted seed reduction
+
+Self-consistency does not prove that the initial seed compiler is honest. Diverse double compilation rebuilds the compiler through an independent implementation or execution path and compares the result under stated assumptions. [R85]
+
+```text
+Compiler source
+  |- Rust Stage-0 on Linux x86-64
+  |- independent semantics runner on macOS AArch64
+  `- portable WebAssembly seed on Windows
+            -> compare canonical compiler representation and expected target artifacts
+```
+
+| Rule | Requirement |
+| --- | --- |
+| BOOT-004 | Release candidates SHOULD undergo diverse double compilation through an independently implemented or independently bootstrapped path. |
+
+| Rule | Requirement |
+| --- | --- |
+| BOOT-005 | The project SHOULD minimize the trusted seed to a decoder, verifier, interpreter, capability adapter, and cryptographic manifest checker where practical. |
+
+## 42. Bootstrap certificate
+
+```text
+{
+  "schema": "ansl-bootstrap/0.3",
+  "source_hash": "...",
+  "spec_hash": "...",
+  "stage0_hash": "...",
+  "stage1_hash": "...",
+  "stage2_hash": "...",
+  "stage3_hash": "...",
+  "stage2_equals_stage3": true,
+  "canonical_ir_hash": "...",
+  "target_descriptor_hash": "...",
+  "toolchain_lock_hash": "...",
+  "diverse_builds": [
+    {"host": "linux-x86_64", "implementation": "rust-stage0"},
+    {"host": "macos-aarch64", "implementation": "independent-runner"},
+    {"host": "windows-x86_64", "implementation": "wasm-seed"}
+  ]
+}
+```
+
+
+## Part IX - Compiler, Runtime, Toolchain, Package, and Ecosystem Engineering
+
+## 43. Engineering sequence
+
+The Dragon Book supplies broad classical theory, Engineering a Compiler supplies a pragmatic implementation sequence, LLVM/MLIR supply production infrastructure, Programming Pearls supplies cost-model discipline, and Code Complete supplies construction and maintainability discipline. No one source defines the entire project. [R55] [R56] [R57] [R58]
+
+| Stage | Primary implementation concern | Primary basis |
+| --- | --- | --- |
+| Lexing/parsing | Lossless source, incremental recovery, precedence, Unicode security | Dragon Book; Engineering a Compiler; Tree-sitter; Roslyn |
+| Elaboration | Name resolution, bidirectional types, ownership, effects, contracts | PFPL; language specifications; Core-0 rules |
+| Semantic model | Canonical graph, stable identifiers, typed holes, structured diagnostics | Core-0; Rust diagnostics; LSP 3.18 |
+| Interpreter | Executable dynamic semantics and deterministic effect model | SpecTec approach; PFPL; reference interpreters |
+| IR/optimization | SSA, analyses, pass legality, cost models, translation validation | Engineering a Compiler; LLVM; MLIR; Alive2 |
+| Code generation | Instruction selection, scheduling, register allocation, object/debug emission | Dragon Book; Engineering a Compiler; LLVM code generator |
+| Runtime | Allocation, panic, task, GC, platform, and component services | GC/runtime literature; OS/ABI specs; profile experiments |
+| Toolchain | Build, packages, formatter, linter, docs, debugger, profiler, migration | Cargo/Go/Rust/modern language tooling precedents |
+
+## 44. Compiler architecture and dependency rule
+
+```text
+driver / build graph / package resolver
+  -> syntax (lexer, parser, full-fidelity tree)
+  -> resolution (modules, symbols, visibility)
+  -> semantics (types, ownership, effects, contracts)
+  -> typed semantic graph
+  -> interpreter and Core SSA builder
+  -> analyses and validated transformations
+  -> target lowering and object/component emission
+  -> diagnostics, LSP, agent protocol, debugger metadata
+```
+
+| Rule | Requirement |
+| --- | --- |
+| ENG-001 | Compiler subsystems depend on explicit data contracts and MUST NOT reach backward into mutable global compiler state. Query results are immutable or versioned. |
+
+| Rule | Requirement |
+| --- | --- |
+| ENG-002 | Every phase MUST accept and produce schema-checked or invariant-checked structures. Internal invariant failures emit I9001 with reproducible inputs rather than continuing with corrupted state. |
+
+| Rule | Requirement |
+| --- | --- |
+| ENG-003 | The reference interpreter MUST remain independent of optimizing code generation so differential testing is meaningful. |
+
+## 45. Incremental query system
+
+The compiler service should evolve toward a demand-driven query graph with stable input fingerprints, explicit dependencies, cancellation, parallel execution, and deterministic cache keys. The full-fidelity immutable syntax tree already supports subtree reuse; semantic queries extend that model.
+
+| Query property | Requirement |
+| --- | --- |
+| Purity | A query result depends only on declared inputs and dependent query results. |
+| Versioning | Workspace and document versions prevent stale diagnostics and patches. |
+| Invalidation | Changing one input invalidates the minimal dependent query set. |
+| Cycle handling | Legal semantic cycles use explicit fixed-point logic; accidental cycles produce a diagnostic. |
+| Persistence | Cache keys include compiler, schema, edition, profile, target, capability, and dependency hashes. |
+| Observability | The tool reports cache hits, invalidation reasons, and expensive query paths. |
+
+## 46. Optimization architecture
+
+| Component | Responsibility |
+| --- | --- |
+| Canonicalization | Reduce equivalent Core SSA shapes before expensive analysis |
+| Analyses | Dominance, liveness, alias/access, ranges, effects, escape, loop, cost information |
+| Transformations | Typed rewrites with preconditions, effects, preserved analyses, and source provenance |
+| Pass manager | Orders transforms, manages invalidation, records remarks, and supports replay |
+| Verifier | Runs after construction and configurable pass boundaries |
+| Translation validator | Checks refinement/equivalence for supported transformations |
+| Autotuner | Searches validated transformation schedules under an explicit objective |
+
+| Rule | Requirement |
+| --- | --- |
+| OPT-001 | Every transformation MUST state legality conditions, semantic assumptions, effects on analyses, target requirements, and a counterexample-oriented test plan. |
+
+| Rule | Requirement |
+| --- | --- |
+| OPT-002 | Performance measurements select among semantically valid candidates. They never establish validity. |
+
+LLVM testing separates unit, regression, and whole-program suites; Alive2 and Optimuzz show complementary translation-validation and optimization-directed fuzzing approaches. ANSL should combine these layers rather than rely on any one method. [R61] [R73] [R74]
+
+## 47. Adaptive program optimization
+
+The compiler may try alternatives, but only within a bounded, reproducible, validated search. MLIR Transform dialect offers a relevant representation for explicit transformation schedules and alternatives. [R64]
+
+```text
+candidate schedules
+  -> Core SSA verifier
+  -> translation validation where supported
+  -> differential and generated tests
+  -> benchmark surviving candidates
+  -> select against explicit objective and constraints
+  -> store replayable tuning manifest and baseline fallback
+```
+
+| Rule | Requirement |
+| --- | --- |
+| TUNE-001 | An autotuning run MUST state objective, constraints, workloads, target, measurement method, search budget, seed, and stopping rule. |
+
+| Rule | Requirement |
+| --- | --- |
+| TUNE-002 | A selected tuning result MUST be replayable without rerunning search and MUST retain a compatible validated fallback unless the artifact explicitly requires stronger features. |
+
+| Rule | Requirement |
+| --- | --- |
+| TUNE-003 | Autotuning MUST NOT silently weaken arithmetic, floating-point, panic, effect, ownership, contract, or safety semantics. |
+
+## 48. Runtime architecture
+
+| Runtime layer | Responsibilities |
+| --- | --- |
+| Core support | PanicInfo, deterministic drop glue, allocation interface, text representation, host-effect boundary |
+| Managed storage | Optional GC/RC/region services selected by explicit types and profile |
+| Concurrency | Task scheduler, cancellation, channels, actors, supervision, deterministic test scheduler |
+| Platform | Paths, files, clocks, process, environment, network, TLS, dynamic loader |
+| Component | WebAssembly/component adapters and portable capabilities |
+| Instrumentation | Tracing, profiling, coverage, sanitizer-like checks, allocation and optimization reports |
+
+| Rule | Requirement |
+| --- | --- |
+| RUNTIME-001 | Runtime services MUST expose versioned contracts and be replaceable only when the replacement preserves those contracts for the selected profile and target. |
+
+## 49. First-party toolchain
+
+```text
+ansl build       ansl run         ansl check
+ansl test        ansl bench       ansl fmt
+ansl lint        ansl doc         ansl repl
+ansl profile     ansl explain     ansl migrate
+ansl audit       ansl fuzz        ansl prove
+ansl tune        ansl publish     ansl task
+ansl spec        ansl evidence    ansl bootstrap
+```
+
+LSP 3.18 supplies standard editor interoperability. ANSL-specific semantic slices, typed holes, structural patches, evidence records, and cost explanations remain negotiated companion extensions. [R65]
+
+| Rule | Requirement |
+| --- | --- |
+| TOOL-001 | Human-readable and machine-readable output MUST derive from the same diagnostic, test, build, benchmark, and package records. |
+
+| Rule | Requirement |
+| --- | --- |
+| TOOL-002 | Every command used by automation MUST support deterministic exit codes, structured output, version negotiation, and a no-color/noninteractive mode. |
+
+
+## 50. Package system and supply-chain policy
+
+| Area | Required design |
+| --- | --- |
+| Resolution | Deterministic version/capability solving with committed lockfile; additive capabilities preferred |
+| Identity | Package name, publisher, source revision, content hash, edition, profile, graph/rule hashes, and capability requirements |
+| Build scripts | Sandboxed, capability-declared, reproducible, and avoided where declarative generation suffices |
+| Provenance | SLSA-compatible source/build provenance and verification records describing where, when, how, and from which inputs artifacts were produced [R93] |
+| Update trust | TUF-style root, targets, snapshot, timestamp, threshold keys, expiration, rollback/freeze/mix-and-match protection, delegated namespaces, and recovery procedures [R92] |
+| Security operations | Vulnerability, malicious-package, typo-squatting, ownership-transfer, compromised-maintainer, key-rotation, and emergency-revocation processes |
+| Offline use | Vendoring and fully offline reproducible builds with pinned metadata |
+| Native code | Explicit target, ABI, unsafe/FFI, provenance, and audit information |
+
+| Rule | Requirement |
+| --- | --- |
+| SUPPLY-001 | Provenance plus secure distribution. Reproducible/SLSA provenance does not replace repository compromise resistance; public package clients verify both artifact provenance and TUF-style update metadata. |
+| SUPPLY-002 | Threshold and role separation. Root trust uses offline threshold keys; online timestamp/snapshot/targets roles have limited authority, expiry, rotation, and delegated scope. A single ordinary online key must not authorize arbitrary permanent package replacement. |
+
+## 51. Developer experience and observability
+
+| Tool | Minimum capability |
+| --- | --- |
+| Formatter | Canonical, idempotent, style-edition aware, syntax-recovery tolerant |
+| Linter | Policy levels, semantic impact, machine-applicable fixes, project configuration |
+| Debugger | Source/semantic/SSA mapping, values, ownership state, tasks, effects, optimized-code explanations |
+| Profiler | CPU, allocation, contention, task, cache, and compiler-query profiles |
+| Compiler explorer | View desugaring, types, ownership, effects, Core SSA, transforms, machine code, and cost remarks |
+| Test runner | Unit, integration, property, fuzz, differential, metamorphic, target, and agent tests |
+| Documentation | API contracts, effects, allocation, panic/failure, target availability, examples, and migration notes |
+
+## 52. Construction quality rules
+
+Code Complete emphasizes managing complexity, defensive programming, collaborative review, safe refactoring, debugging, and building quality throughout construction. Programming Pearls emphasizes problem definition, cost models, correctness, measurement, and space-time tradeoffs. These become project rules rather than optional reading. [R57] [R58]
+
+| Rule | Requirement |
+| --- | --- |
+| CODE-001 | A compiler module MUST have a narrow purpose, explicit invariants, limited dependency surface, and tests at its public boundary. |
+
+| Rule | Requirement |
+| --- | --- |
+| CODE-002 | Optimization and representation changes MUST include a cost model and measurements; intuition alone does not justify complexity. |
+
+| Rule | Requirement |
+| --- | --- |
+| CODE-003 | Generated code and generated specification assets MUST be reproducible, reviewed through their source generator, and checked into the repository only according to an explicit policy. |
+
+| Rule | Requirement |
+| --- | --- |
+| CODE-004 | The project MUST prefer clear general mechanisms over accumulating overlapping special cases. Feature count is not a success metric. |
+
+
+## Part X - Agentic Language-Design Laboratory and Experimental Governance
+
+## 53. Purpose
+
+The laboratory lets agents and humans compare language-design methodologies by implementing and evaluating alternatives. It is not an autonomous authority that rewrites the stable language. Recent systems demonstrate executable propose-evaluate-improve loops for algorithms, compiler heuristics, and DSL design, but they do not prove the existence of one globally best general-purpose language. [R75] [R76] [R77]
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-001 | The laboratory searches for evidence-backed Pareto-optimal candidates under hard constitutional constraints. It MUST NOT collapse safety, usability, performance, portability, verification, and implementation complexity into one opaque score. |
+
+## 54. Fixed constitution and experimental surface
+
+| Frozen constitutional constraints | Experimental mechanisms |
+| --- | --- |
+| No null ordinary values | Option ergonomics and representation |
+| No safe undefined behavior | Ownership, region, RC, GC, and managed-graph mechanisms |
+| Memory safety and no data races in safe code | Concurrency models and diagnostics |
+| Explicit failure and authority | Effect-system representation and handler design |
+| Defined target-independent core semantics | Surface syntax, profiles, backend schedules |
+| Structured auditable diagnostics and patches | Explanation and repair-ranking strategies |
+| Reproducible experiments and human promotion | Search algorithm, model ensemble, and candidate generation |
+
+## 55. Experiment lifecycle
+
+1. Register a design question with scope, hard constraints, hypotheses, and dependent decisions.
+
+1. Produce at least two serious alternatives plus the current baseline.
+
+1. Specify static rules, dynamic rules, diagnostics, representation, and migration impact.
+
+1. Implement the smallest common benchmark language or subsystem for every candidate.
+
+1. Run formal checks, seeded bug corpora, generated programs, human tasks, agent tasks, performance tests, and cross-target tests.
+
+1. Compute a Pareto frontier and analyze uncertainty, failures, complexity, and external validity.
+
+1. Receive adversarial and independent review.
+
+1. Promote, retain as profile-specific, continue experimenting, or reject with a preserved dossier.
+
+## 56. Search methodologies
+
+| Method | Best use | Required guard |
+| --- | --- | --- |
+| Evolutionary/quality-diversity search | Broad combinations and preserving diverse candidates | Frozen evaluators and diversity archive |
+| Monte Carlo tree search | Sequential design decisions with delayed payoff | Avoid premature pruning; bounded depth and reproducible policy |
+| Bayesian optimization | Numerical policy and compiler parameters | Uncertainty reporting and held-out workloads |
+| Solver/program synthesis | Bounded rule sets, rewrites, decision tables, minimal repairs | Precisely defined search space and proof obligations |
+| Ablation/factorial experiments | Understanding which mechanism causes an effect | Controlled variables and sufficient repetitions |
+| Human usability study | Readability, learnability, review, diagnostic comprehension | Predefined protocol and representative participants |
+| Agent benchmark | Token efficiency, compile success, repair, refactor, explanation | Multiple models, sealed tasks, full correctness checks |
+
+## 57. Candidate design package
+
+```text
+candidate/
+  manifest.yaml
+  grammar.patch
+  statics.spec
+  dynamics.spec
+  semantic-schema.patch.json
+  diagnostics.patch.json
+  interpreter/
+  compiler/
+  migrations/
+  tests/
+  experiments/
+  results/
+  evidence.json
+  decision-dossier.md
+```
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-002 | A candidate cannot be promoted through prose alone. It MUST include executable semantics or a justified bounded prototype, tests, diagnostics, performance and usability evidence, security analysis, and migration impact. |
+
+## 58. Evaluation dimensions
+
+| Dimension | Representative measures |
+| --- | --- |
+| Safety/soundness | Proof obligations, seeded bug rejection, counterexamples, accepted-program invariants |
+| Human usability | Time, accuracy, annotation burden, comprehension, review and repair success |
+| Agent usability | Tokens per verified task, first-pass validity, repair rounds, context size, semantic diff precision |
+| Runtime | Latency, throughput, peak/resident memory, pauses, energy, binary size |
+| Compiler | Build and incremental latency, memory, cache effectiveness, implementation size and complexity |
+| Portability | Target pass rate, backend-specific code, hardware sensitivity, ABI/FFI burden |
+| Verification | Properties proved, checks inserted, assumptions, solver time, explainability |
+| Ecosystem | Interop, package complexity, migration cost, standard-library expressiveness |
+
+## 59. Example memory-model experiment
+
+```text
+experiment: memory-model-001
+question: Which safe memory architecture provides the best profile-specific frontier?
+hard_constraints:
+  null_dereference_safe_code: impossible
+  use_after_free_safe_code: impossible
+  double_free_safe_code: impossible
+  data_race_safe_code: impossible
+candidates:
+  - affine_second_class_access
+  - inferred_regions
+  - deterministic_reference_counting
+  - ownership_plus_managed_graphs
+  - restricted_first_class_borrowing
+evaluations:
+  - formal_soundness
+  - bug_corpus
+  - compile_time
+  - runtime_and_memory
+  - annotation_burden
+  - human_comprehension
+  - agent_token_and_repair_metrics
+  - cross_target_conformance
+selection: pareto_frontier_with_profile_recommendation
+```
+
+## 60. Compiler-active agent development
+
+ANSL should let the compiler participate during generation rather than only reject a finished patch. Type-constrained generation, compiler access, partial-program sealing, and structured remarks provide current evidence for this direction. [R78] [R79] [R80] [R81]
+
+| Capability | Agent benefit |
+| --- | --- |
+| Typed holes | Exposes expected types, effects, ownership, and available constructions |
+| Sealed partial analysis | Obtains useful compiler feedback before a full program is complete |
+| Semantic slices | Avoids retrieving entire files or repositories |
+| Structural patches | Targets semantic nodes with version/hash preconditions |
+| Precise optimization remarks | Explains blockers and required facts without ambiguous human shorthand |
+| Counterexample records | Turns failed proofs or transforms into focused repair inputs |
+| Task/evidence protocols | Makes long-horizon progress resumable and auditable |
+
+## 61. Agentic review of compiler changes
+
+Compiler optimizations require particularly strict review because a plausible patch can miscompile rare programs. Recent Archer work proposes obligation-guided agent review with deterministic validation evidence; ANSL adopts the architectural principle while treating the reported preprint results as provisional until replicated. [R82]
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-REVIEW-001 | An agent finding about a compiler optimization is actionable only when accompanied by a minimal reproducer, violated obligation, deterministic validation output, or a clearly labeled hypothesis requiring human investigation. |
+
+## 62. Promotion and rollback
+
+| Status | Meaning |
+| --- | --- |
+| Research note | Hypothesis or evidence; no feature commitment |
+| Experimental | Implemented behind a flag; excluded from stable compatibility |
+| Provisional profile | Usable by opt-in packages with explicit versioning and migration risk |
+| Implementation candidate | Semantics precise and tests substantial; multiple implementations or sustained evidence still pending |
+| Stable edition/profile | Compatibility commitment, migration tooling, maintained targets, security and governance owner |
+| Rejected/retired | Evidence and migration/rollback record preserved |
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-003 | Promotion requires an accepted decision dossier, complete specified evidence, migration tooling where applicable, and no unresolved constitutional violation. |
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-004 | Later contrary evidence triggers a re-evaluation. Stable behavior changes only through the edition process; unsafe or security-critical defects may require an emergency process with explicit impact analysis. |
+
+## 63. Methodology optimization
+
+The laboratory may compare its own research methods - evolutionary search, MCTS, Bayesian optimization, independent proposal teams, or hybrids - but the outer constitution, hidden evaluators, budgets, provenance system, and human promotion gate remain outside the mutable search space.
+
+| Rule | Requirement |
+| --- | --- |
+| LAB-005 | A methodology experiment MUST report discovery quality, compute and model cost, reproducibility, diversity, invalid-candidate rate, and tendency to overfit or exploit evaluator weaknesses. |
+
+
+## Part XI - Development Roadmap, Work Breakdown, Release Gates, and Risk Control
+
+## 64. Workstream dependency map
+
+```text
+W0 Specification harness and generated assets
+  -> W1 Syntax and full-fidelity tree
+  -> W2 Resolution, types, ownership, effects, contracts
+  -> W3 Typed semantic graph and reference interpreter
+  -> W4 Core SSA builder, verifier, and interpreter
+  -> W5 Diagnostics, LSP, and agent protocol
+  -> W6 Portable WebAssembly backend
+  -> W7 Native MLIR/LLVM backend and target model
+  -> W8 Toolchain, package workspace, standard bootstrap library
+  -> W9 Self-hosted frontend and reproducible bootstrap
+  -> W10 Profile/runtime experiments and Core-1 candidates
+  -> W11 Public ecosystem and proof applications
+```
+
+| Rule | Requirement |
+| --- | --- |
+| ROADMAP-001 | A later workstream may prototype early, but it cannot become a release dependency before its declared prerequisites and semantic gates pass. |
+
+
+## 65. Milestones and exit gates
+
+| Milestone | Deliverable | Exit gate |
+| --- | --- | --- |
+| M0 Spec authority | Graph, generators, schemas, rules, obligations, task/evidence formats | All assets validate, hash, and reproduce; no orphan rule/obligation |
+| M1A Syntax | Lexer, incremental lossless parser, formatter, bounded recovery | Grammar/semantic coverage, idempotence, progress, budget behavior |
+| M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | All rule obligations and stable diagnostics |
+| M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace | Runtime conformance under declared assumptions |
+| M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
+| M1E Agent service | LSP 3.18, semantic protocol, holes, bounded slices, structural patches | Agent/security/authority benchmark |
+| M1F Independent semantics | Second interpreter/model or mechanized Core semantics | Agreement and independence dossier |
+| M2 Portable backend | WebAssembly component/backend | M1F complete; backend differential and target tests |
+| M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux | Translation validation, semantic-path fuzzing, Tier evidence |
+| M4 Bootstrap foundation | Dynamic collections, deterministic build system, Stage-1 compiler | Compiler builds meaningful subset of itself |
+| M5 Self-hosting | Stage-2/3 convergence and diverse-build path | Bootstrap certificate passes |
+| M6 Core-1 lab | Memory/provenance, traits, concurrency, FFI candidate experiments | Formal obligations, decision dossiers, profile recommendations |
+| M7 Ecosystem preview | Package manager, secure registry metadata, docs, debugger/profiler, proof applications | Security, migration, support, and user-study gates |
+
+## 66. First implementation backlog
+
+
+| ID | Task |
+| --- | --- |
+| M0-000 | Import v0.3.1 authority graph and reject any guide/kit/schema/hash mismatch. |
+| M0-001 | Create monorepo, contribution policy, license, code owners, CI skeleton, and generated-artifact policy. |
+| M0-002 | Generate keyword, operator, constant, diagnostic, semantic-kind, rule, obligation, and schema bindings from the graph. |
+| M0-003 | Implement task, evidence, target, profile, experiment, authority, and slice-completeness schemas. |
+| M0-004 | Create rule-to-obligation coverage report and fail CI on orphan or stale normative assets. |
+| M0-005 | Create deterministic command runner and JSON result envelope. |
+| M0-006 | Establish independent-semantics track and mechanization skeleton before static semantics expand. |
+| M1A-001 | Implement UTF-8 byte source model, line mapping, and invalid-byte diagnostic. |
+| M1A-002 | Implement lossless lexer with nested comments, literal normalization, and trivia. |
+| M1A-003 | Implement immutable green syntax nodes and navigable red wrappers or equivalent. |
+| M1A-004 | Implement precedence parser and bounded deterministic recovery from EBNF. |
+| M1A-005 | Implement formatter and round-trip/idempotence properties. |
+| M1B-001 | Implement module graph, explicit imports, visibility, and symbol IDs. |
+| M1B-002 | Implement type representations and bidirectional checking. |
+| M1B-003 | Implement operator registry and exact built-in typing. |
+| M1B-004 | Implement constant dependency/evaluation engine and diagnostics. |
+| M1B-005 | Implement closed variants, qualified constructor patterns, usefulness, and exhaustiveness. |
+| M1B-006 | Implement affine move state and definite initialization. |
+| M1B-007 | Implement read/inout overlap and match-arm access lifetimes. |
+| M1B-008 | Implement closed effect inference, contracts, and resource model. |
+| M1C-001 | Implement TSG materialization, domain-separated hashes, and provenance. |
+| M1C-002 | Implement primary reference interpreter with explicit fallible allocator model. |
+| M1D-001 | Implement Core SSA and verifier. |
+| M1D-002 | Implement SSA interpreter and semantic-path differential generation. |
+| M1E-001 | Implement structured diagnostics, completeness metadata, and repair applicability. |
+| M1E-002 | Implement LSP 3.18 baseline and authority-pinned ANSL initialization. |
+| M1E-003 | Implement bounded semantic slicing, typed-hole queries, and patch validation. |
+| M1E-004 | Build the first 100-task source-only versus semantic-slice agent benchmark. |
+| M1F-001 | Implement independent semantic model or mechanized executable subset and compare corpora. |
+
+## 67. Pull-request evidence checklist
+
+- Task card and linked rule IDs are present.
+
+- Semantic impact is classified: none, preserving, interface change, behavior change, authority change, or constitution change.
+
+- Tests fail before and pass after the change where applicable.
+
+- Generated assets are reproducible and no manual generated-file edits are hidden.
+
+- Diagnostics remain structured and schema-valid.
+
+- Performance and memory evidence is attached when affected.
+
+- Required target tiers pass or gating is explicit.
+
+- Security, unsafe, package, and capability impact is declared.
+
+- Evidence packet and independent review are complete.
+
+
+## 68. Risk register
+
+| Risk | Consequence | Primary mitigation |
+| --- | --- | --- |
+| Specification/rendering drift | Two languages accidentally exist | One authority graph; generated renderings; hash gate |
+| Under-specified operator/const/access behavior | Independent implementations disagree | Exact registries, finite const subset, linked obligations |
+| Observable OOM conflicts with optimization | Interpreter/backend disagreement | ResourceAbort/fallible-allocation separation |
+| Unbounded “minimum” recovery/slicing | IDE/agent denial of service | Declared budgets, deterministic fallback, completeness fields |
+| Correlated oracle agreement | False confidence in wrong semantics | Independent implementation/mechanization before M2 |
+| Feature accumulation before implementation | Incoherent unbuildable specification | Freeze Core-0; later features need experiments/admission evidence |
+| LLVM semantic leakage | Safe-source UB or miscompilation | Explicit lowering contracts, conservative attributes, validation and directed fuzzing |
+| Provenance/unsafe ambiguity | Memory unsoundness and nonportable FFI | Strict-provenance gate, explicit exposed capability, mechanization |
+| Concurrency syntax before memory model | Data races, cancellation/drop bugs | Memory-model-first and formal gate |
+| Combination explosion from modes | Unmaintainable compiler/ecosystem | Curated additive profiles and component boundaries |
+| Raw fuzz counts or benchmark gaming | False design conclusions | Semantic/feature-sensitive coverage, sealed holdouts, multiple evaluators/targets |
+| Bootstrap trust/nondeterminism | Unverifiable releases | Stage convergence, reproducible builds, diverse compilation, provenance |
+| Registry/package compromise | Malicious or rolled-back artifacts | SLSA provenance plus TUF roles, thresholds, expiry, rotation, delegation |
+| Premature ABI stability | Permanent performance/evolution constraints | Compiler-versioned internal ABI; separate resilience design |
+| No compelling initial use | Technically interesting but unused | Proof applications and dogfooding early |
+
+## 69. Initial proof applications
+
+The language should dogfood its compiler and tooling, but outside proof applications are required to expose real ecosystem costs. The initial portfolio should include:
+
+| Application | What it proves |
+| --- | --- |
+| Self-hosted frontend and tools | Language expressiveness, compiler UX, incremental analysis, bootstrap viability |
+| AI-assisted CLI/backend service | Agent protocol, token efficiency, package and application ergonomics |
+| Performance-sensitive library | Systems profile, FFI, SIMD, cost transparency, native and Wasm backends |
+| Portable component application | Cross-platform interfaces, capability security, Wasm deployment |
+| Critical subset case study | Contracts, no-panic/bounded policies, reproducibility, verification status |
+
+## 70. What remains intentionally unsettled
+
+| Area | Current status | Next evidence |
+| --- | --- | --- |
+| Traits and constraints | Deferred | Coherence, solver termination, diagnostics, compile-time and incremental benchmarks |
+| First-class references | Deferred | Strict provenance/alias model, mechanization, diagnostics, FFI mapping, interpreter semantics |
+| Managed graphs | Experimental | GC/RC/region comparison across profiles and targets |
+| Concurrency | Experimental | Cross-architecture memory model, happens-before/atomics, cancellation/drop semantics, deterministic testing, data-race proof |
+| Unsafe/FFI | Deferred | Capability obligations, audit format, wrappers, target ABI model |
+| Macros/metaprogramming | Deferred | Typed hygienic syntax, determinism, resource limits, provenance |
+| Package registry | Design required | Resolution, provenance, security, ownership, sandboxed builds |
+| Custom tokenizer | Research only | Representative corpus, multi-model token/correctness/repair evidence |
+| Stable ABI | Not claimed | Layout, calling convention, versioning, linking, migration and cross-compiler evidence |
+| Formal verification scope | Progressive | Mechanized Core statics/dynamics and lowering correspondence |
+
+
+## Part XII - Research Basis, Source-to-Practice Matrix, and v0.3.1 Decisions
+
+## 71. Source-to-practice matrix
+
+| Source family | What ANSL takes | What it does not assume |
+| --- | --- | --- |
+| Dragon Book | Compiler pipeline, parsing, data flow, ILP, locality, interprocedural analysis | That a classical compiler text covers incremental IDEs, ownership, supply chain, or AI agents |
+| Engineering a Compiler 3e | Modern implementation order, IR, elaboration, code shape, optimization, selection, scheduling, allocation | That one implementation sequence determines language semantics |
+| Programming Pearls | Problem definition, correctness, estimation, cost models, measurement, time-space tradeoffs | Micro-optimization before evidence |
+| Code Complete | Complexity management, defensive construction, collaboration, safe refactoring, debugging, quality throughout | Style advice as a substitute for formal semantics or testing |
+| PFPL and formal PL work | Static/dynamic semantics, compositional language analysis, type safety, cost and concurrency foundations | That all ordinary users must write proofs |
+| LLVM/MLIR | Production SSA/backend infrastructure, target codegen, multi-level dialects, transform schedules | That LLVM IR defines safe ANSL semantics |
+| WebAssembly/SpecTec | Machine-authoritative single-source specification, generated prose/tests/proof artifacts, portable components | That AI should replace deterministic specification generation |
+| Rust/Hylo/Koka/Effekt/Erlang | Ownership/access, strict-provenance lessons, effects, diagnostics, value semantics, fault isolation | Wholesale copying of each language and its complexity |
+| CompCert/CakeML/Alive2/compiler fuzzing | Verified compilation and bootstrap precedents, translation validation, directed and semantic-path miscompilation testing | That one technique covers the whole compiler or removes the need for independent oracles |
+| Agentic research | Compiler-active feedback, structured remarks, evolutionary evaluation, agent review | That recent preprints establish universal or autonomous optimality |
+| Bun rewrite and C2Rust | Mechanical behavior preservation, independent tests, mapping manifests, pilot slices, separate adversarial review, and safety lifting after compatibility | That every rewrite should be all-at-once or that generated code is automatically safe |
+| Swift and Carbon interoperability | Incremental mixed-language adoption, generated interfaces, and semantic-level interop where justified | That foreign semantics should silently permeate safe ANSL or force permanent core complexity |
+| Embedded Rust and Embedded Swift | Platform-agnostic core, no mandatory allocator or OS, reuse of existing SDKs, and meaningful small artifacts | That every application should be freestanding or that smallness comes without explicit engineering budgets |
+| MLIR dialects and WebAssembly Components | Preserve domain intent through staged lowering and use typed language-neutral component boundaries | That every domain belongs in Core-0 or that a backend interface alone proves a domain production-ready |
+
+## 72. Evidence classification
+
+| Class | Use |
+| --- | --- |
+| Normative standard/specification | Defines external compatibility or a directly adopted contract |
+| Peer-reviewed research | Strong design evidence; still evaluated for ANSL context |
+| Mechanized or executable artifact | High-value evidence when assumptions and scope match |
+| Official implementation documentation | Engineering precedent and current behavior, not necessarily a language guarantee |
+| Preprint or early project | Hypothesis and experiment input; never sole authority for stable promotion |
+| Textbook/book | Synthesis of durable methods; supplemented with current specifications and research |
+
+| Rule | Requirement |
+| --- | --- |
+| RESEARCH-001 | Design proposals MUST identify evidence class, date, scope, assumptions, conflicts, and whether the result has been independently reproduced or adopted in production. |
+
+| Rule | Requirement |
+| --- | --- |
+| RESEARCH-002 | Time-sensitive implementation facts MUST be rechecked when a proposal is executed. The reference list records the basis date, not a promise that external projects remain unchanged. |
+
+
+## 73. Additional references for v0.4
+
+| ID | Reference |
+| --- | --- |
+| R55 | Aho, Lam, Sethi, and Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed. |
+| R56 | Cooper and Torczon, *Engineering a Compiler*, 3rd ed., 2022. |
+| R57 | Jon Bentley, *Programming Pearls*, 2nd ed. |
+| R58 | Steve McConnell, *Code Complete*, 2nd ed. |
+| R59 | LLVM Language Reference Manual, official current documentation. |
+| R60 | LLVM Target-Independent Code Generator, official documentation. |
+| R61 | LLVM Testing Infrastructure Guide. |
+| R62 | LLVM language frontend tutorial. |
+| R63 | MLIR dialect documentation. |
+| R64 | MLIR Transform dialect documentation. |
+| R65 | Language Server Protocol 3.18. |
+| R66 | rustc JSON diagnostics and suggestion applicability. |
+| R67 | Rust compiler staged bootstrap documentation. |
+| R68 | rustc performance integration. |
+| R69 | Rust target tier policy. |
+| R70 | Clang cross-compilation documentation. |
+| R71 | WASI roadmap and pinned Component Model interfaces. |
+| R72 | CompCert 3.17 verified compiler documentation, 2026. |
+| R73 | Alive2 translation validation. |
+| R74 | Optimization-directed compiler fuzzing, PLDI 2025. |
+| R75 | AlphaEvolve, evaluator-guided program evolution. |
+| R76 | AMaze, DSL optimization for synthesis, POPL 2026. |
+| R77 | Magellan compiler-heuristic agent preprint, 2026. |
+| R78 | Type-Constrained Code Generation with Language Models, PLDI 2025. |
+| R79 | Generative Compilation preprint, July 2026. |
+| R80 | Structured compiler access/remarks research cited by the project. |
+| R81 | Compiler-active partial-program research cited by the project. |
+| R82 | Obligation-guided agent review preprint cited by the project. |
+| R83 | Reproducible Builds and SOURCE_DATE_EPOCH. |
+| R84 | SLSA provenance concepts. |
+| R85 | Diverse Double Compilation. |
+| R86 | Practical Foundations for Programming Languages. |
+| R87 | Garbage Collection Handbook. |
+| R88 | Optimizing Compilers for Modern Architectures. |
+| R89 | Cargo profile and feature precedents. |
+| R90 | Swift evolution and language specification. |
+| R91 | GCC staged bootstrap comparison. |
+| R92 | The Update Framework specification 1.0.34, roles, threshold trust, rollback/freeze/mix-and-match protection, 2026. |
+| R93 | SLSA v1.2 approved provenance and verified-property specifications, 2026. |
+| R94 | Rust `std::ptr` strict and exposed provenance documentation, current 2026. |
+| R95 | Cargo features guidance: additive features and avoidance of mutually exclusive combinations. |
+| R96 | Swift library evolution and resilience model, including explicit frozen layout tradeoffs. |
+| R97 | CakeML verified compiler and verified self-bootstrap project documentation. |
+| R98 | CompCert verified compilation and multi-architecture semantic preservation. |
+| R99 | Current LLVM poison, `undef`, pointer, lifetime, aliasing, and attribute semantics. |
+| R100 | WebAssembly SpecTec adoption and one-source generation of prose, mechanization, and tests. |
+| R101 | Feature-sensitive conformance testing of programming-language implementations. |
+| R102 | Semantic-path/reification-based compiler test generation, PLDI 2026. |
+| R103 | Bun, “Rewriting Bun in Rust,” 8 July 2026: mechanical porting, mapping and lifetime manifests, language-independent tests, adversarial review, cross-platform validation, and reported size/performance outcomes. |
+| R104 | C2Rust official project documentation: functionality-preserving C-to-unsafe-Rust transpilation followed by separate safety work. |
+| R105 | Swift C++ interoperability documentation: direct bidirectional calls, generated headers, gradual integration, and safe-interoperability mode. |
+| R106 | Carbon bidirectional C/C++ interoperability design: semantic-level integration, explicit foreign origin, and gradual transition goals. |
+| R107 | Embedded Rust `no_std` documentation: platform-agnostic core without mandatory operating-system runtime or allocator. |
+| R108 | Embedded Swift documentation: bare-metal execution, direct C/C++ SDK reuse, and small constrained-device artifacts. |
+| R109 | MLIR official dialect catalog, including tensor, shape, vector, sparse, GPU, architecture, WebAssembly SSA, and transform dialects. |
+| R110 | WebAssembly Component Model design: typed component interfaces and composition across implementation languages. |
+
+## 74. v0.3.1 decisions
+
+| Decision | Status |
+| --- | --- |
+| One specification graph, not two editable authorities | Normative |
+| Domain-separated semantic hashes pinned to edition/rules/configuration | Normative |
+| Explicit complete operator matrix | Normative Core-0 |
+| Finite explicitly typed constants | Normative Core-0 |
+| Bounded parser/agent analysis with completeness metadata | Normative |
+| ResourceAbort separated from panic and explicit fallible allocation | Normative Core-0 |
+| Independent semantic oracle before M2 conformance | Normative development gate |
+| Strict provenance before raw pointers/FFI | Normative future-feature gate |
+| Memory-model/formalization gate before stable concurrency | Normative future-feature gate |
+| Semantic/feature-sensitive testing, not raw counts | Normative conformance policy |
+| SLSA provenance plus TUF-style update trust | Normative registry direction |
+| Native ABI remains unstable and resilience is separate | Normative compatibility policy |
+
+## 75. Final readiness statement
+
+The v0.3.1 hardening release removes the identified critical design ambiguities without expanding Core-0 into the deferred feature set. It is ready to drive M0 and staged M1 implementation. The project still does not claim that prose, one interpreter, one backend, self-hosting, or agent consensus proves correctness. Conformance and promotion follow the authority graph, independent semantics, executable obligations, adversarial testing, formal gates, target evidence, and human governance.
+
+
+
+## Part XIII - Semantic Migration, Lean Runtime, Domain Qualification, and Adoption
+
+## 76. Strategic product thesis
+
+ANSL is both a programming language and a modernization platform. New projects should receive a coherent, safe, fast toolchain; existing projects should be able to adopt ANSL through interoperable modules, components, services, and mechanically assisted migration rather than a mandatory rewrite. Broad domain ambition is implemented through evidence-qualified capability packs over a small core, not by placing every domain feature into the language grammar.
+
+The product promise is four-dimensional:
+
+```text
+small enough to fit constrained systems
+fast enough for systems and application workloads
+simple enough to learn, build, inspect, and operate
+capable enough to scale from scripts to critical components
+```
+
+No one metric may erase the others. The laboratory and release process retain Pareto frontiers for runtime, compiler, usability, portability, safety, migration, and ecosystem cost.
+
+## 77. Semantic translation architecture
+
+```text
+C / C++ / Rust / Go / Zig / JavaScript / TypeScript
+Python / Ruby / Java / C# / Swift / Kotlin / other sources
+                         -> source-language frontend
+                         -> Foreign Semantic Graph (FSG)
+                         -> mapping manifest and unresolved obligations
+                         -> checked adapters and foreign boundaries
+                         -> ANSL Typed Semantic Graph
+                         -> Core SSA and target backends
+```
+
+The FSG preserves source-language meaning before the translator attempts to express the program in safe ANSL. It records evaluation order, source types, dynamic behavior, ownership and lifetime facts where known, exceptions or error paths, concurrency behavior, foreign effects, and source provenance. It is not a claim that all foreign programs can be made safe automatically.
+
+| Status | Meaning |
+| --- | --- |
+| exact | Direct semantic preservation for the declared subset |
+| adapter | Generated bridge code is required |
+| checked | A runtime or boundary check preserves the target guarantee |
+| foreign | The operation remains governed by source-language semantics |
+| unsafe_obligation | A safety obligation remains explicit and unresolved |
+| manual_choice | Several translations have different behavior or APIs |
+| unsupported | No honest translation currently exists |
+
+| Rule | Requirement |
+| --- | --- |
+| MIG-001 | Automated or agent-assisted translation MUST first preserve source-observable behavior and declared compatibility before safety lifting, idiomatization, or optimization. |
+| MIG-002 | Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANSL elaboration. |
+| MIG-003 | Every translated construct MUST be classified as exact, adapter, checked, foreign, unsafe_obligation, manual_choice, or unsupported. Unsupported or unresolved constructs MUST NOT be silently guessed. |
+| MIG-004 | Every generated ANSL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback. |
+| MIG-005 | Mechanical translation, compatibility verification, safety lifting, idiomatization, and optimization MUST be separate reviewable stages with separate evidence. |
+| MIG-006 | A behavior-preservation claim MUST use source-versus-target differential tests or an independent oracle that covers return values, failures, effects, external I/O, explicitly observable resource contracts, and supported target platforms. |
+| MIG-007 | Mixed-language repositories and incremental module replacement MUST be supported as valid stable adoption states. A complete rewrite MUST NOT be required before a project receives value. |
+| MIG-008 | Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANSL. Safety may be claimed only after obligations are discharged or guarded by checked adapters. |
+| MIG-009 | A tool MUST NOT claim lossless round-trip translation unless both directions preserve the defined source and target semantics for the stated subset. Otherwise it reports directional fidelity, retained foreign behavior, and known losses. |
+| MIG-010 | A migration plan MUST select whole-program, subsystem, or incremental strategy from coupling, test independence, release constraints, platform coverage, and rollback evidence rather than treating one strategy as universally superior. |
+| MIG-011 | A large migration SHOULD use implementation-language-independent tests, a pilot slice, separate implementer and adversarial-review contexts, and process-level fixes for recurring defect classes. |
+| MIG-012 | A source-language feature that would force pervasive foreign semantics into the ANSL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process. |
+
+
+## 78. Migration workflow and review model
+
+The default migration pipeline separates concerns that are too risky to combine:
+
+```text
+0. Inventory source semantics, tests, platforms, ABI boundaries, and release constraints.
+1. Write a machine-readable porting map and lifetime/ownership obligation table.
+2. Translate a small pilot slice and verify the process before scaling.
+3. Perform a behavior-preserving mechanical translation.
+4. Drive compilation and compatibility failures to zero using bounded work queues.
+5. Run source-versus-target tests on every supported platform.
+6. Lift explicit foreign and unsafe obligations into safe ANSL abstractions where evidence permits.
+7. Refactor into idiomatic ANSL without changing validated behavior.
+8. Optimize only after compatibility and safety gates pass.
+9. Cut over with rollback, provenance, and retained source mappings.
+```
+
+Bun’s 2026 Rust rewrite is a useful process precedent: it used a mechanical port, explicit mapping and lifetime artifacts, an implementation-language-independent test suite, pilot files, separate adversarial reviewers, and full Windows/macOS/Linux x86-64/ARM64 validation before release claims. ANSL adopts the process lessons, not the claim that every project should use an all-at-once rewrite. C2Rust reinforces the distinction between functionality-preserving translation and later safety work. [R103] [R104]
+
+The migration planner evaluates coupling, test independence, release cadence, temporary adapter cost, team capacity, and rollback. A tightly coupled runtime with a language-independent test suite may justify a coordinated rewrite; most enterprises will prefer incremental module replacement.
+
+## 79. Interoperability and ecosystem bridges
+
+ANSL supports coexistence before replacement:
+
+- C and system ABI bindings for native libraries and operating systems;
+- generated C++ semantic adapters where the supported subset is understood;
+- Rust bindings through C/component boundaries initially, with richer mapping only after provenance and ownership rules mature;
+- JavaScript/TypeScript and browser interop through WebAssembly Components and explicit host bindings;
+- Python and native-array bridges for AI/ML and data workloads;
+- JVM, .NET, Swift/Objective-C, and Kotlin/Java adapters for enterprise and mobile integration;
+- process, RPC, database, and schema interfaces when in-process semantic mapping is too costly or unsafe.
+
+Swift demonstrates gradual C++ integration and stronger safe-interoperability modes. Carbon demonstrates why deep C++ interop must operate at the semantic level rather than pretending an ABI is enough. ANSL takes the incremental-adoption lesson while keeping foreign semantics explicitly fenced from the safe core. [R105] [R106]
+
+Portable public boundaries SHOULD prefer typed WebAssembly Component interfaces where their capability and performance model fits. Components permit independently implemented modules to communicate through canonical typed contracts without requiring every participant to share one runtime. [R110]
+
+## 80. Lean runtime and anti-bloat standard
+
+ANSL runtime services are layered and selected by reachability and explicit capabilities:
+
+```text
+core             values, control, Option/Result, fixed storage, target primitives
+alloc            Box, dynamic collections, allocator interfaces
+platform         paths, files, clocks, environment, processes
+async            structured tasks, cancellation, reactor/executor interfaces
+managed          explicit managed graph storage
+full-application selected platform, async, managed, network, observability, and UI layers
+```
+
+| Rule | Requirement |
+| --- | --- |
+| LEAN-001 | An artifact MUST include only runtime services reachable from its program and selected capabilities, except for explicitly declared baseline support. |
+| LEAN-002 | Garbage collection, async scheduling, reflection metadata, networking, TLS, Unicode databases, dynamic loading, and platform services MUST NOT be linked merely because the language supports them. |
+| LEAN-003 | The core profile MUST support execution without an operating system, allocator, scheduler, network, dynamic loader, or mandatory initialization runtime. |
+| LEAN-004 | Each supported profile and target MUST maintain representative binary size, startup, peak and idle memory, stack, clean-build, incremental-build, link-time, package-size, and runtime-dependency baselines. |
+| LEAN-005 | An unexpected footprint or feedback-latency regression above a versioned budget MUST fail the release gate or receive explicit evidence-backed approval. |
+| LEAN-006 | The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs. |
+| LEAN-007 | Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective. |
+| LEAN-008 | Every language or toolchain feature proposal MUST report new syntax, semantic concepts, feature interactions, diagnostics, compiler states, migration effects, teaching cost, and what existing mechanism it replaces or why a new mechanism is necessary. |
+| LEAN-009 | An ordinary project MUST be buildable, testable, formatted, linted, documented, and packaged with the first-party toolchain without requiring an external build system. |
+| LEAN-010 | A release artifact SHOULD be self-contained or declare every runtime dependency and MUST support removing optional metadata and facilities without changing program semantics. |
+
+
+Embedded Rust’s `no_std` split and Embedded Swift’s bare-metal, small-artifact direction are important precedents: a language can retain safety and high-level expression without imposing a large operating-system runtime on every program. [R107] [R108]
+
+The release benchmark corpus includes at least:
+
+```text
+empty freestanding artifact
+embedded interrupt or MMIO sample
+hello-world CLI
+JSON CLI
+minimal HTTP service
+browser Wasm component
+mobile native bridge sample
+tensor/vector kernel
+self-hosted compiler component
+critical no-panic bounded-resource component
+```
+
+For each artifact, CI records binary and package size, startup, peak and idle memory, stack, clean and incremental build time, link time, runtime dependencies, and target-specific differences. Baselines are empirical; once frozen for a release line, regressions require explicit approval.
+
+The first-party toolchain exposes commands such as:
+
+```text
+ansl size --explain
+ansl build --why-runtime managed
+ansl build --why-symbol <symbol>
+ansl profile compiler
+```
+
+These reports identify runtime tiers, standard-library modules, generic instantiations, metadata, Unicode tables, TLS/network stacks, and application code that contribute to cost.
+
+## 81. Domain capability packs
+
+A small core can serve many domains when domain intent is retained in libraries, schemas, tools, and staged IR rather than prematurely lowered to generic loops or foreign calls.
+
+| Pack | Intended proof surface |
+| --- | --- |
+| Freestanding / Embedded | No mandatory OS or allocator, fixed layouts, MMIO, interrupts, linker sections, C/HAL interop |
+| Operating System / Runtime | Strict provenance, allocators, atomics, page/address types, architecture intrinsics, freestanding support |
+| IoT / Edge | Embedded base, networking, cryptography, OTA updates, power and resource budgets |
+| Web Backend | Structured async I/O, HTTP, TLS, databases, serialization, observability, deployment |
+| Web Frontend | Small Wasm, JavaScript/DOM bindings, source maps, code splitting, fast rebuild and hot reload |
+| Mobile | AOT, Swift/Objective-C and Kotlin/Java bridges, native UI integration, packaging and debugging |
+| AI / ML / HPC | Tensor and shape semantics, autodiff, vectorization, accelerators, Python/native-array interop |
+| Enterprise / Business | LTS, policy, offline builds, provenance, migration, decimal and durable schema support |
+| Startup Application | Scaffolding, fast feedback, deployment defaults, small operational footprint |
+| Data / Analytics | Columnar values, streaming, query dialects, database and Python interoperability |
+| Graphics / Games / Media | SIMD, GPU, real-time policies, asset pipelines, audio/video and platform APIs |
+
+| Rule | Requirement |
+| --- | --- |
+| DOMAIN-001 | A domain MUST NOT be advertised as supported until it has a versioned capability pack, reference application, maintained target matrix, conformance tests, debugging and profiling experience, documentation, and named maintainers. |
+| DOMAIN-002 | Domain support SHOULD be implemented through libraries, runtime modules, target descriptors, dialects, adapters, and tooling. A semantic-core addition requires evidence that these layers are insufficient. |
+| DOMAIN-003 | Each domain pack MUST declare required profiles, capabilities, effects, runtime tiers, targets, FFI or unsafe surface, package dependencies, resource expectations, portability limits, and support status. |
+| DOMAIN-004 | Domain operations such as tensors, queries, user interfaces, streams, and data-parallel kernels SHOULD preserve high-level intent through dialect lowering until target-specific optimization decisions are justified. |
+| DOMAIN-005 | Domain packs MUST communicate through canonical typed interfaces rather than embedding one domain runtime into every program. |
+| DOMAIN-006 | The project MAY target broad applicability but MUST qualify one domain at a time and MUST NOT equate syntactic expressibility with production readiness. |
+
+
+MLIR’s existing tensor, shape, linalg, vector, sparse-tensor, GPU, architecture, quantization, and transformation dialects are useful lowering infrastructure for domain packs. ANSL treats those dialects as implementation assets, not evidence that every corresponding domain is already supported. [R109]
+
+## 82. Startup and enterprise adoption contracts
+
+| Audience | Default promise |
+| --- | --- |
+| Startup | One installation, one manifest, one lockfile, fast incremental feedback, strong defaults, simple local run/test/deploy, small production artifact, and escape hatches |
+| Enterprise | LTS editions, automated migration, mixed-language repositories, offline/vendor workflows, policy and capability enforcement, provenance, signed updates, audit reports, maintained targets, and explicit compatibility classifications |
+
+| Rule | Requirement |
+| --- | --- |
+| ADOPT-001 | The default startup workflow MUST minimize time from installation to running, testing, and deploying a useful application while retaining explicit escape hatches. |
+| ADOPT-002 | The enterprise contract MUST include LTS editions, deterministic migration, offline and vendored builds, policy enforcement, provenance, signed updates, mixed-language repositories, audit reports, and maintained target support. |
+| ADOPT-003 | The first-party toolchain MUST provide install or doctor, new, build, run, check, test, bench, format, lint, document, migrate, audit, profile, package, and deployment hooks with stable machine-readable output. |
+| ADOPT-004 | Adoption milestones MUST produce value before full migration through interoperable libraries, components, services, or modules. |
+| ADOPT-005 | Startup and enterprise pilots MUST measure time-to-first-run, first-test, first-deploy, incremental feedback, artifact size, operational dependencies, migration effort, review burden, and defect rate. |
+| ADOPT-006 | Stable adoption promises MUST state source, semantic, component, native ABI, package, edition, profile, and target compatibility separately. |
+| ADOPT-007 | Each stable profile and domain pack MUST include an end-to-end tutorial, migration guide, diagnostic examples, production deployment guide, and support and deprecation policy. |
+| ADOPT-008 | Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANSL runtime or package ecosystem. |
+
+
+The startup reference workflow is intentionally compact:
+
+```text
+ansl doctor
+ansl new service
+ansl run
+ansl test
+ansl deploy --target <declared-target>
+```
+
+The enterprise workflow adds policy and evidence rather than a second language:
+
+```text
+ansl audit --policy organization.toml
+ansl build --offline --reproducible
+ansl migrate plan --from <language-or-edition>
+ansl evidence verify
+ansl package verify-update-metadata
+```
+
+Adoption is not declared successful because a demo compiles. Pilot evidence includes onboarding time, incremental feedback, deployment footprint, mixed-language boundary burden, migration and review effort, escaped defects, supportability, and upgrade behavior.
+
+## 83. Translation and adoption workstreams
+
+These workstreams run beside, not ahead of, the semantic core:
+
+```text
+MIG0  Foreign Semantic Graph, statuses, provenance, and migration manifest
+MIG1  One bounded source-language pilot plus source/target differential harness
+MIG2  Mixed-language build graph, generated adapters, and rollback workflow
+MIG3  Safety-lifting and idiomatization tools with explicit obligation discharge
+LEAN0 Freestanding core and reachability-based runtime composition
+LEAN1 Footprint benchmark corpus, budgets, and size/runtime explanations
+DOM0  Two evidence-qualified pilot packs from different profiles
+ADOPT0 Startup time-to-value pilot and enterprise mixed-repository pilot
+```
+
+The first migration frontend SHOULD target a semantically bounded, high-value subset rather than claiming immediate support for every source language. C is a plausible first systems migration subset; JavaScript/TypeScript or Python boundary tooling may provide a complementary application/AI pilot. Candidate selection belongs to the laboratory and must consider existing parser infrastructure, test oracles, ecosystem demand, and safety-lifting value.
+
+## 84. Conversation-to-specification completeness policy
+
+The originating conversation covered language semantics, AI interaction, portability, bootstrap, optimization, agentic language design, engineering literature, critical-risk hardening, semantic migration, broad domains, anti-bloat, and adoption. `spec/conversation-traceability.json` records each important theme, the governing decision, guide locations, and rule references.
+
+This traceability artifact is not itself semantic authority over Core-0. It is a completeness and change-management tool. A future revision that removes or contradicts a covered decision must record the reason, affected rules, migration consequences, and evidence rather than losing the decision through document editing.
+
+## 85. v0.4 decisions
+
+| Decision | Status |
+| --- | --- |
+| ANSL is both a language and an incremental modernization platform | Normative product direction |
+| Foreign Semantic Graph precedes safe ANSL translation | Normative migration architecture |
+| Mechanical compatibility, safety lifting, idiomatization, and optimization are separate stages | Normative migration process |
+| Mixed-language operation is a supported stable state | Normative adoption policy |
+| Runtime services are pay-for-use over a freestanding core | Normative lean-runtime policy |
+| Footprint, feedback latency, and language complexity have release budgets | Normative engineering policy |
+| Domain support is evidence-qualified through capability packs and reference applications | Normative support policy |
+| Startup and enterprise adoption have separate measured contracts over the same language | Normative adoption policy |
+| Broad domain ambition does not expand Core-0 by default | Normative core-restraint policy |
+| Conversation decisions are retained through machine-readable traceability | Normative documentation process |
+
+## 86. v0.4 readiness statement
+
+Guide v0.4 incorporates the important design decisions developed throughout the project conversation. It remains ready for M0 and staged M1 implementation, while now giving later migration, footprint, domain, and adoption work a governed architecture. It does not claim that production translators, lean-runtime baselines, or every domain pack already exist. Those claims require the new schemas, pilots, reference applications, cross-platform evidence, and release gates defined here.
+
+## Appendix F - Agent Task, Experiment, and Evidence Templates
+
+### F.1 Minimal task request
+
+```text
+task_id: <id>
+objective: <one observable outcome>
+rules: [<rule ids>]
+non_goals: [...]
+depends_on: [...]
+allowed_paths: [...]
+acceptance: [...]
+required_outputs: [...]
+capabilities: [...]
+```
+
+### F.2 Design experiment manifest
+
+```text
+experiment_id: <id>
+question: <falsifiable design question>
+baseline: <candidate>
+hard_constraints: [...]
+candidates: [...]
+common_subset: <implemented benchmark scope>
+metrics: [...]
+holdouts: <sealed reference>
+targets: [...]
+models_or_agents: [...]
+search_method: <method and budget>
+selection: pareto_frontier
+human_gate: required
+```
+
+### F.3 Optimization tuning manifest
+
+```text
+schema: ansl-tuning/0.3.1
+program_hash: <hash>
+compiler_hash: <hash>
+target_hash: <hash>
+objective: <weighted or constrained objective>
+workload_hash: <hash>
+search_method: <method>
+seed: <seed>
+candidates: <count>
+selected_recipe: [...]
+validation:
+  ssa_verified: true
+  translation_validated: <true|unsupported>
+  differential_tests_passed: true
+secondary_regressions: [...]
+```
+
+
+## Appendix G - Conversation Decision Traceability
+
+The following compact view mirrors `spec/conversation-traceability.json`. It exists to ensure that future agents and maintainers do not accidentally optimize away important project intent.
+
+| Theme | Governing result | Primary location |
+| --- | --- | --- |
+| AI-native and token-efficient programming | Human source plus typed semantic views, slices, structural patches, and task-level token metrics | Parts 0, III, X |
+| High-level and low-level unification | Core SSA and staged lowering bridge readable source to native and portable backends | Parts III, VII, IX |
+| Hoare-aligned safety | Non-null values, Option/Result, explicit effects and contracts, and no safe undefined behavior | Parts I, II, IV |
+| Best ideas from established languages | Evidence-based selection under one constitution; no wholesale feature accumulation | Parts I, VI, XII |
+| Rust-like diagnostics for agents | Causal structured diagnostics, ranked repairs, semantic impact, and machine protocol | Part III |
+| Cross-platform and processor support | Target descriptors, support tiers, baselines, multiversioning, Wasm and native backends | Part VII |
+| Bootstrap and self-hosting | Reproducible staged bootstrap, convergence, DDC, and certificates | Part VIII |
+| Adaptive optimization | Validated candidates, explicit objectives, replayable tuning, and baseline fallback | Part IX |
+| Agents designing the language | Frozen evaluators, competing prototypes, Pareto frontiers, adversarial review, and human promotion | Parts 0, X |
+| Multiple profiles | Script, Application, Systems, and Critical over one semantic core | Part VI |
+| Standing on the shoulders of giants | Phase-specific use of compiler, PL, runtime, construction, testing, and security precedent | Parts IX, XII |
+| Fatal-error hardening | One authority graph, bounded analyses, resource model, independent oracle, provenance and memory-model gates | Parts 0, II, IV, V, VII |
+| Semantic transliteration | FSG, explicit fidelity statuses, provenance, staged migration, mixed-language adoption | Part XIII |
+| Enterprise and startup fit | Separate measured contracts with one toolchain and compatibility model | Part XIII |
+| Embedded, OS, web, mobile, AI/ML, IoT, and other domains | Evidence-qualified capability packs outside the core | Part XIII |
+| Small, fast, simple, capable | Freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets | Part XIII |
+| Easy to build and adopt | First-party tooling, migration, reference applications, onboarding, and measured pilots | Parts IX, XI, XIII |
+
+A topic not listed here may still matter, but no listed topic may be removed silently. The machine traceability file is the detailed authority for this appendix’s coverage claims.

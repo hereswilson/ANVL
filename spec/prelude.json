@@ -1,0 +1,128 @@
+{
+  "functions": [
+    {
+      "name": "box",
+      "resource_abort": true,
+      "signature": "fn(take T) -> Box<T> !{alloc}",
+      "status": "exact"
+    },
+    {
+      "name": "try_box",
+      "resource_abort": false,
+      "signature": "fn(take T) -> Result<Box<T>,AllocError> !{alloc}",
+      "status": "exact"
+    },
+    {
+      "name": "unbox",
+      "resource_abort": false,
+      "signature": "fn(take Box<T>) -> T !{}",
+      "status": "exact"
+    },
+    {
+      "name": "assert",
+      "panic": "AssertionFailed",
+      "signature": "fn(bool) -> unit !{panic}",
+      "status": "exact"
+    },
+    {
+      "name": "panic",
+      "signature": "fn(text) -> never !{panic}",
+      "status": "exact"
+    },
+    {
+      "contract": "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide",
+      "name": "text::clone",
+      "status": "requires_spec_patch"
+    },
+    {
+      "contract": "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide",
+      "name": "text::try_clone",
+      "status": "requires_spec_patch"
+    },
+    {
+      "contract": "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide",
+      "name": "text::concat",
+      "status": "requires_spec_patch"
+    },
+    {
+      "contract": "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide",
+      "name": "text::try_concat",
+      "status": "requires_spec_patch"
+    },
+    {
+      "contract": "pure length query; exact parameter modes are not fixed by the guide",
+      "name": "text::byte_len",
+      "status": "requires_spec_patch"
+    },
+    {
+      "contract": "pure scalar-count query; exact parameter modes are not fixed by the guide",
+      "name": "text::scalar_count",
+      "status": "requires_spec_patch"
+    },
+    {
+      "name": "text::scalar_at",
+      "signature": "fn(read text, usize) -> Option<char> !{}",
+      "status": "exact"
+    }
+  ],
+  "nominal_types": [
+    {
+      "copy": "iff T is Copy",
+      "definition": "enum Option<T> { Some(T), None }",
+      "name": "Option",
+      "parameters": [
+        "T"
+      ]
+    },
+    {
+      "copy": "iff T and E are Copy",
+      "definition": "enum Result<T,E> { Ok(T), Err(E) }",
+      "name": "Result",
+      "parameters": [
+        "T",
+        "E"
+      ]
+    },
+    {
+      "copy": "never",
+      "definition": "unique affine indirection",
+      "name": "Box",
+      "parameters": [
+        "T"
+      ]
+    }
+  ],
+  "primitive_types": [
+    "unit",
+    "bool",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "usize",
+    "f32",
+    "f64",
+    "char",
+    "text",
+    "never"
+  ],
+  "schema": "ansl-prelude/0.4.1",
+  "unresolved_machine_contracts": [
+    {
+      "fixed_behavior": "fallible allocation returns this error type",
+      "missing": "exact source declaration and constructors",
+      "name": "AllocError"
+    },
+    {
+      "fixed_behavior": "panic exposes a structured record at the host boundary",
+      "missing": "exact record schema and field set",
+      "name": "PanicInfo"
+    }
+  ]
+}

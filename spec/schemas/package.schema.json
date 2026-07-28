@@ -1,0 +1,57 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-package/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "edition": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-package/0.4.1"
+    },
+    "source_revision": {
+      "type": "string"
+    },
+    "specification_graph_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "publisher",
+    "source_revision",
+    "content_hash",
+    "edition",
+    "profile",
+    "specification_graph_hash",
+    "rule_set_hash",
+    "capabilities"
+  ],
+  "title": "ansl-package",
+  "type": "object"
+}

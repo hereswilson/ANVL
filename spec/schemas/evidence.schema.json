@@ -1,0 +1,164 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-evidence/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agent": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "model",
+        "policy"
+      ],
+      "type": "object"
+    },
+    "base_revision": {
+      "type": "string"
+    },
+    "changes": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "semantic_change": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "files",
+        "semantic_change"
+      ],
+      "type": "object"
+    },
+    "commands": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "argv": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "output_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "argv",
+          "exit_code",
+          "output_hash"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "inputs": {
+      "additionalProperties": false,
+      "properties": {
+        "context_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "spec_rules": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "spec_rules",
+        "context_hash"
+      ],
+      "type": "object"
+    },
+    "known_limits": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "result_revision": {
+      "type": "string"
+    },
+    "results": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "tests_failed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tests_passed": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tests_passed",
+        "tests_failed",
+        "schema_valid"
+      ],
+      "type": "object"
+    },
+    "review": {
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewer",
+        "status"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "ansl-evidence/0.4.1"
+    },
+    "task_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "task_id",
+    "base_revision",
+    "result_revision",
+    "agent",
+    "inputs",
+    "changes",
+    "commands",
+    "results",
+    "known_limits",
+    "review"
+  ],
+  "title": "ansl-evidence",
+  "type": "object"
+}

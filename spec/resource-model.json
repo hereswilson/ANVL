@@ -1,0 +1,34 @@
+{
+  "assurance_policy": "bounded or recoverable profiles prohibit infallible allocation or require an explicit allocator/budget capability",
+  "effects": [
+    "io",
+    "alloc",
+    "panic"
+  ],
+  "fallible_allocation": {
+    "effects": [
+      "alloc"
+    ],
+    "operations": [
+      "try_box",
+      "text::try_clone",
+      "text::try_concat"
+    ],
+    "ordinary_observable_behavior": true,
+    "result_error": "AllocError"
+  },
+  "infallible_allocation": {
+    "effects": [
+      "alloc"
+    ],
+    "exhaustion": "ResourceAbort::OutOfMemory",
+    "operations": [
+      "box",
+      "text::clone",
+      "text::concat"
+    ],
+    "ordinary_observable_behavior": false,
+    "unwinding_guaranteed": false
+  },
+  "schema": "ansl-resource-model/0.4.1"
+}

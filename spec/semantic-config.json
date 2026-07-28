@@ -1,0 +1,20 @@
+{
+  "concurrency": "absent",
+  "core_source_semantics": "0.3.1",
+  "edition": "core0-2026",
+  "effects": [
+    "io",
+    "alloc",
+    "panic"
+  ],
+  "evaluation_order": "strict-left-to-right-once",
+  "floating_point": "IEEE-754-strict",
+  "general_subtyping": false,
+  "implicit_conversions": false,
+  "infallible_resource_exhaustion": "host ResourceAbort outside ordinary semantic equivalence",
+  "integer_arithmetic": "checked",
+  "panic": "unwinds Core-0 affine values to host boundary",
+  "schema": "ansl-semantic-config/0.4.1",
+  "truthiness": false,
+  "unsafe": "absent"
+}

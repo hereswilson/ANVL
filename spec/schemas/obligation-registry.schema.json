@@ -1,0 +1,74 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-rule-obligations/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "obligations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "expectation": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "acceptance_rejection",
+              "execution",
+              "schema",
+              "protocol",
+              "property",
+              "policy",
+              "review"
+            ]
+          },
+          "milestone": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unimplemented",
+              "implemented"
+            ]
+          },
+          "tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "rule_id",
+          "kind",
+          "milestone",
+          "status",
+          "expectation",
+          "tests"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-rule-obligations/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "policy",
+    "obligations"
+  ],
+  "title": "ansl-rule-obligations",
+  "type": "object"
+}

@@ -1,0 +1,93 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-task/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "acceptance": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "allowed_paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "network": {
+          "enum": [
+            "denied",
+            "allowed"
+          ]
+        },
+        "public_schema_change": {
+          "type": "boolean"
+        },
+        "semantic_change": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "semantic_change",
+        "public_schema_change",
+        "network"
+      ],
+      "type": "object"
+    },
+    "depends_on": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "id": {
+      "type": "string"
+    },
+    "non_goals": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "objective": {
+      "type": "string"
+    },
+    "required_outputs": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "ansl-task/0.4.1"
+    },
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "status",
+    "objective",
+    "non_goals",
+    "rules",
+    "depends_on",
+    "allowed_paths",
+    "acceptance",
+    "required_outputs",
+    "constraints"
+  ],
+  "title": "ansl-task",
+  "type": "object"
+}

@@ -1,0 +1,72 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-semantic-node-envelope/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "access": {
+      "type": "string"
+    },
+    "children": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "edition": {
+      "type": "string"
+    },
+    "effects": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "properties": {
+      "type": "object"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-semantic-node/0.4.1"
+    },
+    "semantic_config_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "semantic_schema": {
+      "type": "string"
+    },
+    "type": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "edition",
+    "semantic_schema",
+    "rule_set_hash",
+    "semantic_config_hash",
+    "node_id",
+    "kind",
+    "content_hash",
+    "type",
+    "effects",
+    "access",
+    "properties",
+    "children"
+  ],
+  "title": "ansl-semantic-node-envelope",
+  "type": "object"
+}

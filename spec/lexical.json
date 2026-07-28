@@ -1,0 +1,118 @@
+{
+  "comments": {
+    "block_close": "*/",
+    "block_comments_nest": true,
+    "block_open": "/*",
+    "line_prefix": "//"
+  },
+  "encoding": {
+    "byte_order_mark": "reject",
+    "invalid_sequence_diagnostic": "L1001",
+    "name": "UTF-8"
+  },
+  "identifiers": {
+    "bidi_controls": "forbidden outside text literals and comments",
+    "continue": "Unicode XID_Continue",
+    "identity_normalization": "NFC",
+    "preserve_spelling": true,
+    "start": "Unicode XID_Start"
+  },
+  "keywords": [
+    "module",
+    "use",
+    "as",
+    "pub",
+    "struct",
+    "enum",
+    "type",
+    "const",
+    "fn",
+    "let",
+    "var",
+    "read",
+    "inout",
+    "take",
+    "if",
+    "else",
+    "match",
+    "loop",
+    "while",
+    "break",
+    "continue",
+    "return",
+    "requires",
+    "ensures",
+    "assert",
+    "panic",
+    "true",
+    "false"
+  ],
+  "line_endings": {
+    "accepted": [
+      "LF",
+      "CRLF",
+      "CR"
+    ],
+    "bare_cr_warning": true,
+    "logical_normalization": "LF"
+  },
+  "literals": {
+    "boolean": [
+      "true",
+      "false"
+    ],
+    "character": "exactly one Unicode scalar value or one escape",
+    "float": {
+      "special_literals": false,
+      "suffixes": [
+        "_f32",
+        "_f64"
+      ],
+      "unsuffixed_default": "f64"
+    },
+    "integer": {
+      "radices": [
+        2,
+        8,
+        10,
+        16
+      ],
+      "separators": "underscore between digits only",
+      "suffixes": [
+        "_i8",
+        "_i16",
+        "_i32",
+        "_i64",
+        "_i128",
+        "_u8",
+        "_u16",
+        "_u32",
+        "_u64",
+        "_u128",
+        "_usize"
+      ],
+      "unsuffixed_default": "i32 when representable; otherwise explicit type required"
+    },
+    "text": {
+      "encoding": "UTF-8",
+      "escapes": [
+        "\\\\",
+        "\\\"",
+        "\\n",
+        "\\r",
+        "\\t",
+        "\\0",
+        "\\u{HEX}"
+      ]
+    }
+  },
+  "reserved_for_diagnostic": {
+    "diagnostic": "T3011",
+    "spellings": [
+      "null",
+      "undefined",
+      "nil"
+    ]
+  },
+  "schema": "ansl-lexical/0.4.1"
+}

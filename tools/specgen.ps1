@@ -1,0 +1,701 @@
+[CmdletBinding()]
+param(
+    [switch]$Verify
+)
+
+$ErrorActionPreference = "Stop"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$guidePath = Join-Path $repoRoot "ansl_unified_development_guide_v0_4.md"
+$decisionPath = Join-Path $repoRoot "spec/decisions/0001-authority-bootstrap.md"
+$generatorPath = $PSCommandPath
+$releaseVersion = "0.4.1"
+$coreVersion = "0.3.1"
+$edition = "core0-2026"
+
+function Write-Utf8([string]$Path, [string]$Content) {
+    $directory = Split-Path -Parent $Path
+    $null = New-Item -ItemType Directory -Force -Path $directory
+    $normalized = $Content.Replace("`r`n", "`n").TrimEnd("`r", "`n") + "`n"
+    [IO.File]::WriteAllText($Path, $normalized, [Text.UTF8Encoding]::new($false))
+}
+
+function ConvertTo-JsonString([string]$Value) {
+    $builder = [Text.StringBuilder]::new($Value.Length + 2)
+    $null = $builder.Append('"')
+    for ($index = 0; $index -lt $Value.Length; $index++) {
+        $character = $Value[$index]
+        $escape = switch ([int]$character) {
+            0x08 { '\b'; break }
+            0x09 { '\t'; break }
+            0x0a { '\n'; break }
+            0x0c { '\f'; break }
+            0x0d { '\r'; break }
+            0x22 { '\"'; break }
+            0x5c { '\\'; break }
+            default { $null }
+        }
+        if ($null -ne $escape) {
+            $null = $builder.Append($escape)
+            continue
+        }
+        if ([int]$character -lt 0x20) {
+            $null = $builder.AppendFormat('\u{0:x4}', [int]$character)
+            continue
+        }
+        if ([char]::IsHighSurrogate($character)) {
+            if ($index + 1 -ge $Value.Length -or -not [char]::IsLowSurrogate($Value[$index + 1])) {
+                throw "Cannot serialize an unpaired high surrogate."
+            }
+            $null = $builder.Append($character).Append($Value[++$index])
+            continue
+        }
+        if ([char]::IsLowSurrogate($character)) {
+            throw "Cannot serialize an unpaired low surrogate."
+        }
+        $null = $builder.Append($character)
+    }
+    $builder.Append('"').ToString()
+}
+
+function ConvertTo-CanonicalJson([AllowNull()][object]$Value, [int]$Depth = 0) {
+    if ($Depth -gt 100) {
+        throw "Canonical JSON nesting exceeds 100 levels."
+    }
+    if ($null -eq $Value) {
+        return "null"
+    }
+    if ($Value -is [string] -or $Value -is [char]) {
+        return ConvertTo-JsonString ([string]$Value)
+    }
+    if ($Value -is [bool]) {
+        return @("false", "true")[[int]$Value]
+    }
+    if ($Value -is [byte] -or $Value -is [sbyte] -or
+        $Value -is [int16] -or $Value -is [uint16] -or
+        $Value -is [int32] -or $Value -is [uint32] -or
+        $Value -is [int64] -or $Value -is [uint64]) {
+        return ([IFormattable]$Value).ToString($null, [Globalization.CultureInfo]::InvariantCulture)
+    }
+    if ($Value -is [Collections.IDictionary]) {
+        $keys = [string[]]@($Value.Keys)
+        [Array]::Sort($keys, [StringComparer]::Ordinal)
+        if ($keys.Length -eq 0) {
+            return "{}"
+        }
+        $indent = "  " * $Depth
+        $childIndent = "  " * ($Depth + 1)
+        $entries = @($keys | ForEach-Object {
+            "$childIndent$(ConvertTo-JsonString $_): $(ConvertTo-CanonicalJson $Value[$_] ($Depth + 1))"
+        })
+        return "{`n$($entries -join ",`n")`n$indent}"
+    }
+    if ($Value -is [pscustomobject]) {
+        $keys = [string[]]@($Value.PSObject.Properties.Name)
+        [Array]::Sort($keys, [StringComparer]::Ordinal)
+        if ($keys.Length -eq 0) {
+            return "{}"
+        }
+        $indent = "  " * $Depth
+        $childIndent = "  " * ($Depth + 1)
+        $entries = @($keys | ForEach-Object {
+            "$childIndent$(ConvertTo-JsonString $_): $(ConvertTo-CanonicalJson $Value.PSObject.Properties[$_].Value ($Depth + 1))"
+        })
+        return "{`n$($entries -join ",`n")`n$indent}"
+    }
+    if ($Value -is [Collections.IEnumerable]) {
+        $items = [Collections.Generic.List[string]]::new()
+        foreach ($item in $Value) {
+            $items.Add((ConvertTo-CanonicalJson $item ($Depth + 1)))
+        }
+        if ($items.Count -eq 0) {
+            return "[]"
+        }
+        $indent = "  " * $Depth
+        $childIndent = "  " * ($Depth + 1)
+        return "[`n$childIndent$($items -join ",`n$childIndent")`n$indent]"
+    }
+    throw "Canonical JSON does not support $($Value.GetType().FullName)."
+}
+
+function Write-Json([string]$Path, [object]$Value) {
+    Write-Utf8 $Path (ConvertTo-CanonicalJson $Value)
+}
+
+function Get-Sha256([string]$Path) {
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    $hash = [Security.Cryptography.SHA256]::HashData($bytes)
+    "sha256:$([Convert]::ToHexString($hash).ToLowerInvariant())"
+}
+
+function Get-RuleDomain([string]$Id) {
+    $prefix = $Id.Split("-")[0]
+    switch -Regex ($prefix) {
+        '^(AUTH|HASH|SCHEMA|IMP|TST)$' { "authority"; break }
+        '^(SRC|LIT|PAR|FST)$' { "syntax"; break }
+        '^(NAM|TYP|GEN|CST|OWN|ACC|LIFE|OP|MAT)$' { "static_semantics"; break }
+        '^(EXP|ERR|EFF|CON|ALC|DYN|INT|FLT|TXT|ARR|PAN|PRE)$' { "dynamic_semantics"; break }
+        '^(TSG|VIEW|SER|SSA)$' { "representation"; break }
+        '^(DIA|PRO|AGT|PAT)$' { "agent_protocol"; break }
+        '^(PORT|CPU|BACKEND|LLVM|WASM|FFI|ABI|PROV)$' { "platform"; break }
+        '^(BOOT|REPRO)$' { "bootstrap"; break }
+        '^(MODE|LIB|RUNTIME|TOOL|SUPPLY|LEAN|DOMAIN|ADOPT|MIG)$' { "ecosystem"; break }
+        default { "governance" }
+    }
+}
+
+function Get-ObligationKind([string]$Domain) {
+    switch ($Domain) {
+        "authority" { "schema" }
+        "syntax" { "property" }
+        "static_semantics" { "acceptance_rejection" }
+        "dynamic_semantics" { "execution" }
+        "representation" { "property" }
+        "agent_protocol" { "protocol" }
+        "platform" { "property" }
+        "bootstrap" { "property" }
+        "ecosystem" { "policy" }
+        default { "review" }
+    }
+}
+
+function Get-Milestone([string]$Domain) {
+    switch ($Domain) {
+        "authority" { "M0" }
+        "syntax" { "M1A" }
+        "static_semantics" { "M1B" }
+        "dynamic_semantics" { "M1C" }
+        "representation" { "M1D" }
+        "agent_protocol" { "M1E" }
+        "platform" { "M2+" }
+        "bootstrap" { "M4+" }
+        default { "ongoing" }
+    }
+}
+
+function New-StrictSchema([string]$Name, [string[]]$Required, [object]$Properties) {
+    [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://ansl.dev/schemas/$Name/$releaseVersion"
+        title = $Name
+        type = "object"
+        additionalProperties = $false
+        required = $Required
+        properties = $Properties
+    }
+}
+
+function Build-Bundle([string]$OutputRoot) {
+    $guide = [IO.File]::ReadAllText($guidePath)
+    $guideLines = [IO.File]::ReadAllLines($guidePath)
+    $written = [Collections.Generic.List[string]]::new()
+
+    function Add-Json([string]$RelativePath, [object]$Value) {
+        Write-Json (Join-Path $OutputRoot $RelativePath) $Value
+        $written.Add($RelativePath.Replace("\", "/"))
+    }
+
+    function Add-Text([string]$RelativePath, [string]$Value) {
+        Write-Utf8 (Join-Path $OutputRoot $RelativePath) $Value
+        $written.Add($RelativePath.Replace("\", "/"))
+    }
+
+    $grammarMatch = [regex]::Match(
+        $guide,
+        '(?s)## Appendix A - Normative EBNF.*?```text\r?\n(?<grammar>\(\* ANSL Core-0 normative grammar.*?\r?\nEOF\s+=.*?;)\r?\n```'
+    )
+    if (-not $grammarMatch.Success) {
+        throw "Could not extract Appendix A grammar."
+    }
+    $grammar = $grammarMatch.Groups["grammar"].Value
+    Add-Text "grammar/core0.ebnf" $grammar
+
+    $rules = [Collections.Generic.List[object]]::new()
+    $section = "Front matter"
+    for ($index = 0; $index -lt $guideLines.Length; $index++) {
+        $line = $guideLines[$index]
+        if ($line -match '^#{2,4}\s+(?<heading>.+)$') {
+            $section = $Matches.heading.Trim()
+        }
+        if ($line -match '^\|\s*(?<id>[A-Z]+(?:-[A-Z]+)*-[0-9]{3})\s*\|\s*(?<requirement>.+?)\s*\|\s*$') {
+            $id = $Matches.id
+            $domain = Get-RuleDomain $id
+            $rules.Add([pscustomobject][ordered]@{
+                id = $id
+                domain = $domain
+                section = $section
+                requirement_markdown = $Matches.requirement.Trim()
+                source = [ordered]@{
+                    path = "ansl_unified_development_guide_v0_4.md"
+                    line = $index + 1
+                }
+            })
+        }
+    }
+    $rules = @($rules | Sort-Object id)
+    $duplicates = @($rules | Group-Object id | Where-Object Count -ne 1)
+    if ($duplicates.Count -ne 0 -or $rules.Count -eq 0) {
+        throw "Rule extraction produced duplicates or no rules."
+    }
+    Add-Json "rules.json" ([ordered]@{
+        schema = "ansl-rules/$releaseVersion"
+        core_source_semantics = $coreVersion
+        source_rendering = "ansl_unified_development_guide_v0_4.md"
+        rules = $rules
+    })
+
+    $obligations = @($rules | ForEach-Object {
+        [pscustomobject][ordered]@{
+            id = "OBL-$($_.id)"
+            rule_id = $_.id
+            kind = Get-ObligationKind $_.domain
+            milestone = Get-Milestone $_.domain
+            status = "unimplemented"
+            expectation = $_.requirement_markdown
+            tests = @()
+        }
+    })
+    $orphanedRules = @(Compare-Object @($rules.id) @($obligations.rule_id))
+    if ($orphanedRules.Count -ne 0 -or $obligations.Count -ne $rules.Count) {
+        throw "Rule-to-obligation coverage is incomplete."
+    }
+    Add-Json "rule-obligations.json" ([ordered]@{
+        schema = "ansl-rule-obligations/$releaseVersion"
+        policy = "Every normative rule has at least one obligation; executable tests are added by the implementing milestone."
+        obligations = $obligations
+    })
+
+    $diagnostics = [Collections.Generic.List[object]]::new()
+    foreach ($line in $guideLines) {
+        if ($line -match '^\|\s*(?<code>[A-Z][0-9]{4})\s*\|\s*(?<category>[a-z0-9_]+)\s*\|\s*(?<summary>.+?)\s*\|\s*$') {
+            $diagnostics.Add([pscustomobject][ordered]@{
+                code = $Matches.code
+                category = $Matches.category
+                summary = $Matches.summary.Trim()
+            })
+        }
+    }
+    $diagnostics = @($diagnostics | Sort-Object code -Unique)
+    if ($diagnostics.Count -eq 0) {
+        throw "Could not extract diagnostics."
+    }
+    Add-Json "diagnostics.json" ([ordered]@{
+        schema = "ansl-diagnostics/$releaseVersion"
+        diagnostics = $diagnostics
+    })
+
+    $syntaxKinds = @(
+        [regex]::Matches($grammar, '(?m)^(?<name>[a-z][a-z0-9-]*)\s*=') |
+            ForEach-Object { $_.Groups["name"].Value.Replace("-", "_") } |
+            Sort-Object -Unique
+    )
+    Add-Json "syntax-kinds.json" ([ordered]@{
+        schema = "ansl-syntax-kinds/$releaseVersion"
+        derivation = "Appendix A production names with hyphens normalized to underscores."
+        kinds = $syntaxKinds
+    })
+
+    Add-Json "lexical.json" ([ordered]@{
+        schema = "ansl-lexical/$releaseVersion"
+        encoding = [ordered]@{
+            name = "UTF-8"
+            byte_order_mark = "reject"
+            invalid_sequence_diagnostic = "L1001"
+        }
+        line_endings = [ordered]@{
+            accepted = @("LF", "CRLF", "CR")
+            logical_normalization = "LF"
+            bare_cr_warning = $true
+        }
+        identifiers = [ordered]@{
+            start = "Unicode XID_Start"
+            continue = "Unicode XID_Continue"
+            identity_normalization = "NFC"
+            preserve_spelling = $true
+            bidi_controls = "forbidden outside text literals and comments"
+        }
+        comments = [ordered]@{
+            line_prefix = "//"
+            block_open = "/*"
+            block_close = "*/"
+            block_comments_nest = $true
+        }
+        keywords = @("module", "use", "as", "pub", "struct", "enum", "type", "const", "fn", "let", "var", "read", "inout", "take", "if", "else", "match", "loop", "while", "break", "continue", "return", "requires", "ensures", "assert", "panic", "true", "false")
+        reserved_for_diagnostic = [ordered]@{
+            spellings = @("null", "undefined", "nil")
+            diagnostic = "T3011"
+        }
+        literals = [ordered]@{
+            integer = [ordered]@{
+                radices = @(2, 8, 10, 16)
+                separators = "underscore between digits only"
+                suffixes = @("_i8", "_i16", "_i32", "_i64", "_i128", "_u8", "_u16", "_u32", "_u64", "_u128", "_usize")
+                unsuffixed_default = "i32 when representable; otherwise explicit type required"
+            }
+            float = [ordered]@{
+                suffixes = @("_f32", "_f64")
+                unsuffixed_default = "f64"
+                special_literals = $false
+            }
+            character = "exactly one Unicode scalar value or one escape"
+            text = [ordered]@{
+                encoding = "UTF-8"
+                escapes = @("\\", '\"', "\n", "\r", "\t", "\0", "\u{HEX}")
+            }
+            boolean = @("true", "false")
+        }
+    })
+
+    $typeFamilies = [ordered]@{
+        bool = [ordered]@{ primitive_members = @("bool") }
+        integer = [ordered]@{ primitive_members = @("i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize") }
+        signed_integer = [ordered]@{ primitive_members = @("i8", "i16", "i32", "i64", "i128") }
+        float = [ordered]@{ primitive_members = @("f32", "f64") }
+        numeric = [ordered]@{ union_of = @("integer", "float") }
+        signed_numeric = [ordered]@{ union_of = @("signed_integer", "float") }
+        ordered_scalar = [ordered]@{ primitive_members = @("char"); union_of = @("integer", "float") }
+        equality_comparable = [ordered]@{
+            primitive_members = @("unit", "bool", "char", "text")
+            union_of = @("integer", "float")
+            derived = [ordered]@{
+                constructors = @("tuple", "array", "struct", "enum", "Option", "Result")
+                component_selector = "stored_fields"
+                quantifier = "all"
+                required_family = "equality_comparable"
+            }
+            excluded = @("Box", "function")
+        }
+    }
+    $failureModes = [ordered]@{
+        integer_result_out_of_range = [ordered]@{ family = "integer"; condition = "result_not_representable_in_operand_0_type"; panic = "Overflow" }
+        integer_divisor_zero = [ordered]@{ family = "integer"; operand = 1; condition = "equals_zero"; panic = "DivideByZero" }
+        signed_min_div_neg_one = [ordered]@{ family = "signed_integer"; operands = @("type_minimum", "negative_one"); panic = "Overflow" }
+        signed_min_rem_neg_one = [ordered]@{ family = "signed_integer"; operands = @("type_minimum", "negative_one"); panic = "Overflow" }
+        shift_count_out_of_range = [ordered]@{ left_family = "integer"; count_operand = 1; condition = "count_not_less_than_left_bit_width"; panic = "InvalidShift" }
+        signed_min_negation = [ordered]@{ family = "signed_integer"; operand = 0; condition = "equals_type_minimum"; panic = "Overflow" }
+    }
+    $operators = @(
+        [ordered]@{ symbols = @("&&", "||"); operands = @([ordered]@{ exact = "bool" }, [ordered]@{ exact = "bool" }); result = [ordered]@{ exact = "bool" }; evaluation = "left_to_right_short_circuit"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("!"); operands = @([ordered]@{ exact = "bool" }); result = [ordered]@{ exact = "bool" }; evaluation = "strict"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("==", "!="); operands = @([ordered]@{ family = "equality_comparable" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ exact = "bool" }; evaluation = "left_to_right_structural_early_exit"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("<", "<=", ">", ">="); operands = @([ordered]@{ family = "ordered_scalar" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ exact = "bool" }; evaluation = "left_to_right"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("+", "-", "*"); operands = @([ordered]@{ family = "numeric" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("integer_result_out_of_range"); const_eligible = $true },
+        [ordered]@{ symbols = @("/"); operands = @([ordered]@{ family = "numeric" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("integer_divisor_zero", "signed_min_div_neg_one"); const_eligible = $true },
+        [ordered]@{ symbols = @("%"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("integer_divisor_zero", "signed_min_rem_neg_one"); const_eligible = $true },
+        [ordered]@{ symbols = @("&", "|", "^"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("~"); operands = @([ordered]@{ family = "integer" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "strict"; failures = @(); const_eligible = $true },
+        [ordered]@{ symbols = @("<<", ">>"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ exact = "usize" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("shift_count_out_of_range"); const_eligible = $true },
+        [ordered]@{ symbols = @("-"); operands = @([ordered]@{ family = "signed_numeric" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "strict"; failures = @("signed_min_negation"); const_eligible = $true }
+    )
+    Add-Json "operators.json" ([ordered]@{
+        schema = "ansl-operators/$releaseVersion"
+        implicit_conversions = $false
+        user_defined_operators = $false
+        type_families = $typeFamilies
+        evaluation_modes = @("strict", "left_to_right", "left_to_right_short_circuit", "left_to_right_structural_early_exit")
+        failure_modes = $failureModes
+        operators = $operators
+    })
+
+    Add-Json "const-eval.json" ([ordered]@{
+        schema = "ansl-const-eval/$releaseVersion"
+        required_explicit_type = $true
+        storage = [ordered]@{
+            must_be_copy = $true
+            forbidden = @("text", "Box", "function", "access", "affine", "runtime-managed storage")
+        }
+        allowed = @("literal", "constant reference", "tuple construction", "array construction", "record construction", "variant construction", "parentheses", "const-eligible built-in unary operator", "const-eligible built-in binary operator")
+        forbidden = @("call", "statement block", "if", "match", "loop", "indexing", "field access", "take", "propagation", "allocation", "I/O", "panic", "typed hole")
+        dependencies = [ordered]@{
+            forward_references = $true
+            imported_references = $true
+            cycles = "reject"
+            cycle_diagnostic = "K6102"
+        }
+        failure_diagnostics = [ordered]@{
+            invalid_construct = "K6101"
+            checked_evaluation_failure = "K6103"
+        }
+        runtime_numeric_semantics = $true
+        deterministic = $true
+        host_effects = $false
+    })
+
+    Add-Json "resource-model.json" ([ordered]@{
+        schema = "ansl-resource-model/$releaseVersion"
+        effects = @("io", "alloc", "panic")
+        infallible_allocation = [ordered]@{
+            operations = @("box", "text::clone", "text::concat")
+            effects = @("alloc")
+            exhaustion = "ResourceAbort::OutOfMemory"
+            ordinary_observable_behavior = $false
+            unwinding_guaranteed = $false
+        }
+        fallible_allocation = [ordered]@{
+            operations = @("try_box", "text::try_clone", "text::try_concat")
+            effects = @("alloc")
+            result_error = "AllocError"
+            ordinary_observable_behavior = $true
+        }
+        assurance_policy = "bounded or recoverable profiles prohibit infallible allocation or require an explicit allocator/budget capability"
+    })
+
+    Add-Json "prelude.json" ([ordered]@{
+        schema = "ansl-prelude/$releaseVersion"
+        primitive_types = @("unit", "bool", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize", "f32", "f64", "char", "text", "never")
+        nominal_types = @(
+            [ordered]@{ name = "Option"; parameters = @("T"); definition = "enum Option<T> { Some(T), None }"; copy = "iff T is Copy" },
+            [ordered]@{ name = "Result"; parameters = @("T", "E"); definition = "enum Result<T,E> { Ok(T), Err(E) }"; copy = "iff T and E are Copy" },
+            [ordered]@{ name = "Box"; parameters = @("T"); definition = "unique affine indirection"; copy = "never" }
+        )
+        unresolved_machine_contracts = @(
+            [ordered]@{ name = "AllocError"; fixed_behavior = "fallible allocation returns this error type"; missing = "exact source declaration and constructors" },
+            [ordered]@{ name = "PanicInfo"; fixed_behavior = "panic exposes a structured record at the host boundary"; missing = "exact record schema and field set" }
+        )
+        functions = @(
+            [ordered]@{ name = "box"; status = "exact"; signature = "fn(take T) -> Box<T> !{alloc}"; resource_abort = $true },
+            [ordered]@{ name = "try_box"; status = "exact"; signature = "fn(take T) -> Result<Box<T>,AllocError> !{alloc}"; resource_abort = $false },
+            [ordered]@{ name = "unbox"; status = "exact"; signature = "fn(take Box<T>) -> T !{}"; resource_abort = $false },
+            [ordered]@{ name = "assert"; status = "exact"; signature = "fn(bool) -> unit !{panic}"; panic = "AssertionFailed" },
+            [ordered]@{ name = "panic"; status = "exact"; signature = "fn(text) -> never !{panic}" },
+            [ordered]@{ name = "text::clone"; status = "requires_spec_patch"; contract = "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::try_clone"; status = "requires_spec_patch"; contract = "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::concat"; status = "requires_spec_patch"; contract = "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::try_concat"; status = "requires_spec_patch"; contract = "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::byte_len"; status = "requires_spec_patch"; contract = "pure length query; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::scalar_count"; status = "requires_spec_patch"; contract = "pure scalar-count query; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::scalar_at"; status = "exact"; signature = "fn(read text, usize) -> Option<char> !{}" }
+        )
+    })
+
+    Add-Json "semantic-config.json" ([ordered]@{
+        schema = "ansl-semantic-config/$releaseVersion"
+        edition = $edition
+        core_source_semantics = $coreVersion
+        evaluation_order = "strict-left-to-right-once"
+        integer_arithmetic = "checked"
+        floating_point = "IEEE-754-strict"
+        truthiness = $false
+        implicit_conversions = $false
+        general_subtyping = $false
+        effects = @("io", "alloc", "panic")
+        panic = "unwinds Core-0 affine values to host boundary"
+        infallible_resource_exhaustion = "host ResourceAbort outside ordinary semantic equivalence"
+        concurrency = "absent"
+        unsafe = "absent"
+    })
+
+    Add-Json "protocol-methods.json" ([ordered]@{
+        schema = "ansl-protocol-methods/$releaseVersion"
+        transport = "JSON-RPC 2.0"
+        baseline = "LSP 3.18 compatible transport style"
+        methods = @("ansl/initialize", "ansl/document/open", "ansl/document/change", "ansl/parse", "ansl/analyze", "ansl/slice", "ansl/explain", "ansl/hole/complete", "ansl/patch/validate", "ansl/patch/apply", "ansl/cost")
+    })
+
+    $string = [ordered]@{ type = "string" }
+    $hashString = [ordered]@{ type = "string"; pattern = '^sha256:[0-9a-f]{64}$' }
+    $stringArray = [ordered]@{ type = "array"; items = [ordered]@{ type = "string" } }
+    $schemas = [ordered]@{}
+
+    $schemas["spec-graph.schema.json"] = New-StrictSchema "ansl-spec-graph" @("schema", "specification_version", "core_source_semantics", "edition", "release_date", "status", "migration", "generation", "rule_set_hash", "semantic_configuration_hash", "rule_count", "obligation_count", "diagnostic_count", "schema_ids", "normative_assets", "known_limits") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-spec-graph/$releaseVersion" }; specification_version = [ordered]@{ const = $releaseVersion }; core_source_semantics = [ordered]@{ const = $coreVersion }; edition = [ordered]@{ const = $edition }; release_date = [ordered]@{ type = "string"; format = "date" }; status = $string
+        migration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_guide_version", "unavailable_declared_graph_hash", "decision", "semantics_changed"); properties = [ordered]@{ source_guide_version = $string; unavailable_declared_graph_hash = $hashString; decision = $string; semantics_changed = [ordered]@{ type = "boolean" } } }
+        generation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tool", "tool_hash", "serializer", "source_rendering", "source_rendering_hash", "decision_hash"); properties = [ordered]@{ tool = $string; tool_hash = $hashString; serializer = [ordered]@{ const = "ansl-canonical-json/1" }; source_rendering = $string; source_rendering_hash = $hashString; decision_hash = $hashString } }
+        rule_set_hash = $hashString; semantic_configuration_hash = $hashString; rule_count = [ordered]@{ type = "integer"; minimum = 1 }; obligation_count = [ordered]@{ type = "integer"; minimum = 1 }; diagnostic_count = [ordered]@{ type = "integer"; minimum = 1 }; schema_ids = $stringArray
+        normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("grammar", "registry", "schema") } } } }
+        known_limits = $stringArray
+    })
+    $schemas["rule-registry.schema.json"] = New-StrictSchema "ansl-rules" @("schema", "core_source_semantics", "source_rendering", "rules") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-rules/$releaseVersion" }; core_source_semantics = [ordered]@{ const = $coreVersion }; source_rendering = $string
+        rules = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "domain", "section", "requirement_markdown", "source"); properties = [ordered]@{ id = [ordered]@{ type = "string"; pattern = '^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }; domain = $string; section = $string; requirement_markdown = $string; source = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "line"); properties = [ordered]@{ path = $string; line = [ordered]@{ type = "integer"; minimum = 1 } } } } } }
+    })
+    $schemas["obligation-registry.schema.json"] = New-StrictSchema "ansl-rule-obligations" @("schema", "policy", "obligations") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-rule-obligations/$releaseVersion" }; policy = $string
+        obligations = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "status", "expectation", "tests"); properties = [ordered]@{ id = $string; rule_id = $string; kind = [ordered]@{ enum = @("acceptance_rejection", "execution", "schema", "protocol", "property", "policy", "review") }; milestone = $string; status = [ordered]@{ enum = @("unimplemented", "implemented") }; expectation = $string; tests = $stringArray } } }
+    })
+    $schemas["authority-context.schema.json"] = New-StrictSchema "ansl-authority-context" @("schema", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "edition", "schema_versions") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-authority-context/$releaseVersion" }
+        specification_graph_hash = $hashString
+        rule_set_hash = $hashString
+        semantic_configuration_hash = $hashString
+        edition = $string
+        schema_versions = [ordered]@{ type = "array"; items = $string; uniqueItems = $true }
+    })
+    $schemas["task.schema.json"] = New-StrictSchema "ansl-task" @("schema", "id", "status", "objective", "non_goals", "rules", "depends_on", "allowed_paths", "acceptance", "required_outputs", "constraints") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-task/$releaseVersion" }
+        id = $string; status = $string; objective = $string
+        non_goals = $stringArray; rules = $stringArray; depends_on = $stringArray; allowed_paths = $stringArray; acceptance = $stringArray; required_outputs = $stringArray
+        constraints = [ordered]@{ type = "object"; additionalProperties = $false; required = @("semantic_change", "public_schema_change", "network"); properties = [ordered]@{ semantic_change = [ordered]@{ type = "boolean" }; public_schema_change = [ordered]@{ type = "boolean" }; network = [ordered]@{ enum = @("denied", "allowed") } } }
+    })
+    $schemas["evidence.schema.json"] = New-StrictSchema "ansl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
+        agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }
+        inputs = [ordered]@{ type = "object"; additionalProperties = $false; required = @("spec_rules", "context_hash"); properties = [ordered]@{ spec_rules = $stringArray; context_hash = $hashString } }
+        changes = [ordered]@{ type = "object"; additionalProperties = $false; required = @("files", "semantic_change"); properties = [ordered]@{ files = $stringArray; semantic_change = [ordered]@{ type = "boolean" } } }
+        commands = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("argv", "exit_code", "output_hash"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString } } }
+        results = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tests_passed", "tests_failed", "schema_valid"); properties = [ordered]@{ tests_passed = [ordered]@{ type = "integer"; minimum = 0 }; tests_failed = [ordered]@{ type = "integer"; minimum = 0 }; schema_valid = [ordered]@{ type = "boolean" } } }
+        known_limits = $stringArray
+        review = [ordered]@{ type = "object"; additionalProperties = $false; required = @("reviewer", "status"); properties = [ordered]@{ reviewer = $string; status = $string } }
+    })
+    $schemas["slice-completeness.schema.json"] = New-StrictSchema "ansl-slice-completeness" @("complete", "budget_exhausted", "included_roots", "omitted_dependencies") ([ordered]@{
+        complete = [ordered]@{ type = "boolean" }; budget_exhausted = [ordered]@{ type = "boolean" }; included_roots = $stringArray; omitted_dependencies = $stringArray
+    })
+    $schemas["target.schema.json"] = New-StrictSchema "ansl-target" @("schema", "triple", "architecture", "operating_system", "environment", "pointer_width", "endianness", "baseline_cpu", "optional_features", "atomic_widths", "object_format", "calling_convention", "unwind_model", "standard_library_profile") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-target/$releaseVersion" }; triple = $string; architecture = $string; operating_system = $string; environment = $string
+        pointer_width = [ordered]@{ type = "integer"; minimum = 1 }; endianness = [ordered]@{ enum = @("little", "big") }; baseline_cpu = $string; optional_features = $stringArray
+        atomic_widths = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 1 }; uniqueItems = $true }; object_format = $string; calling_convention = $string; unwind_model = $string; standard_library_profile = $string
+    })
+    $schemas["profile.schema.json"] = New-StrictSchema "ansl-profile" @("schema", "name", "edition", "capabilities", "assurance", "runtime_tiers") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-profile/$releaseVersion" }; name = $string; edition = $string; capabilities = $stringArray; assurance = $stringArray; runtime_tiers = $stringArray
+    })
+    $schemas["experiment.schema.json"] = New-StrictSchema "ansl-experiment" @("schema", "experiment_id", "question", "baseline", "hard_constraints", "candidates", "common_subset", "metrics", "holdouts", "targets", "models_or_agents", "search_method", "selection", "human_gate") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-experiment/$releaseVersion" }; experiment_id = $string; question = $string; baseline = $string; hard_constraints = $stringArray; candidates = $stringArray; common_subset = $string; metrics = $stringArray; holdouts = $string; targets = $stringArray; models_or_agents = $stringArray; search_method = $string; selection = $string; human_gate = [ordered]@{ const = "required" }
+    })
+    $schemas["capability.schema.json"] = New-StrictSchema "ansl-capability" @("schema", "name", "version", "effects", "authority") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-capability/$releaseVersion" }; name = $string; version = $string; effects = $stringArray; authority = $stringArray
+    })
+    $schemas["diagnostic.schema.json"] = New-StrictSchema "ansl-diagnostic" @("schema", "id", "code", "severity", "phase", "category", "message", "primary", "facts", "repairs") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-diagnostic/$releaseVersion" }; id = $string; code = [ordered]@{ type = "string"; pattern = '^[A-Z][0-9]{4}$' }; severity = $string; phase = $string; category = $string; message = $string
+        primary = [ordered]@{ type = "object"; additionalProperties = $false; required = @("node_id", "span"); properties = [ordered]@{ node_id = $string; span = [ordered]@{ type = "object"; additionalProperties = $false; required = @("document", "byte_start", "byte_end"); properties = [ordered]@{ document = $string; byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 } } } } }
+        facts = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "value"); properties = [ordered]@{ kind = $string; value = @{} } } }
+        repairs = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "title", "applicability", "semantic_impact"); properties = [ordered]@{ id = $string; title = $string; applicability = [ordered]@{ enum = @("machine_safe", "requires_choice", "unsafe", "none") }; semantic_impact = [ordered]@{ enum = @("preserving", "interface_change", "behavior_change", "authority_change") } } } }
+    })
+    $schemas["semantic-node-envelope.schema.json"] = New-StrictSchema "ansl-semantic-node-envelope" @("schema", "edition", "semantic_schema", "rule_set_hash", "semantic_config_hash", "node_id", "kind", "content_hash", "type", "effects", "access", "properties", "children") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-semantic-node/$releaseVersion" }; edition = $string; semantic_schema = $string; rule_set_hash = $hashString; semantic_config_hash = $hashString; node_id = $string; kind = $string; content_hash = $hashString
+        type = [ordered]@{ type = "object" }; effects = $stringArray; access = $string; properties = [ordered]@{ type = "object" }; children = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" } }
+    })
+    $schemas["patch-envelope.schema.json"] = New-StrictSchema "ansl-patch-envelope" @("schema", "document", "base_version", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "operations") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-patch/$releaseVersion" }; document = $string; base_version = [ordered]@{ type = "integer"; minimum = 0 }; specification_graph_hash = $hashString; rule_set_hash = $hashString; semantic_configuration_hash = $hashString
+        operations = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" }; minItems = 1 }
+    })
+    $schemas["package.schema.json"] = New-StrictSchema "ansl-package" @("schema", "name", "publisher", "source_revision", "content_hash", "edition", "profile", "specification_graph_hash", "rule_set_hash", "capabilities") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-package/$releaseVersion" }; name = $string; publisher = $string; source_revision = $string; content_hash = $hashString; edition = $string; profile = $string; specification_graph_hash = $hashString; rule_set_hash = $hashString; capabilities = $stringArray
+    })
+    $schemas["executable-manifest.schema.json"] = New-StrictSchema "ansl-executable-manifest" @("schema", "edition", "profile", "capabilities", "target_descriptor_hash", "backend", "assurance_policy", "semantic_configuration_hash", "compiler_version", "dependency_lock_hash") ([ordered]@{
+        schema = [ordered]@{ const = "ansl-executable-manifest/$releaseVersion" }; edition = $string; profile = $string; capabilities = $stringArray; target_descriptor_hash = $hashString; backend = $string; assurance_policy = $stringArray; semantic_configuration_hash = $hashString; compiler_version = $string; dependency_lock_hash = $hashString
+    })
+
+    foreach ($schemaFile in $schemas.Keys) {
+        Add-Json "schemas/$schemaFile" $schemas[$schemaFile]
+    }
+
+    $assetEntries = @($written | Sort-Object | ForEach-Object {
+        $physicalPath = Join-Path $OutputRoot $_
+        [pscustomobject][ordered]@{
+            path = "spec/$($_)"
+            sha256 = Get-Sha256 $physicalPath
+            kind = if ($_ -like "schemas/*") { "schema" } elseif ($_ -like "grammar/*") { "grammar" } else { "registry" }
+        }
+    })
+    $schemaIds = @($schemas.Values | ForEach-Object { $_['$id'] } | Sort-Object)
+    $graph = [ordered]@{
+        schema = "ansl-spec-graph/$releaseVersion"
+        specification_version = $releaseVersion
+        core_source_semantics = $coreVersion
+        edition = $edition
+        release_date = "2026-07-27"
+        status = "development_candidate_authority_bootstrap"
+        migration = [ordered]@{
+            source_guide_version = "0.4"
+            unavailable_declared_graph_hash = "sha256:f08de8b97907171748060d89c46181658d6d8f109fcb81325ae1c6b89158163d"
+            decision = "spec/decisions/0001-authority-bootstrap.md"
+            semantics_changed = $false
+        }
+        generation = [ordered]@{
+            tool = "tools/specgen.ps1"
+            tool_hash = Get-Sha256 $generatorPath
+            serializer = "ansl-canonical-json/1"
+            source_rendering = "ansl_unified_development_guide_v0_4.md"
+            source_rendering_hash = Get-Sha256 $guidePath
+            decision_hash = Get-Sha256 $decisionPath
+        }
+        rule_set_hash = Get-Sha256 (Join-Path $OutputRoot "rules.json")
+        semantic_configuration_hash = Get-Sha256 (Join-Path $OutputRoot "semantic-config.json")
+        rule_count = $rules.Count
+        obligation_count = $obligations.Count
+        diagnostic_count = $diagnostics.Count
+        schema_ids = $schemaIds
+        normative_assets = $assetEntries
+        known_limits = @(
+            "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
+            "Seed obligations are registered but remain unimplemented until their milestones add executable tests.",
+            "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
+            "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
+        )
+    }
+    Write-Json (Join-Path $OutputRoot "spec-graph.json") $graph
+
+    $checksumFiles = @($written | ForEach-Object { "spec/$($_)" }) + @("spec/spec-graph.json")
+    $checksumLines = @($checksumFiles | Sort-Object | ForEach-Object {
+        $relativeToSpec = $_.Substring(5)
+        $hash = Get-Sha256 (Join-Path $OutputRoot $relativeToSpec)
+        "$($hash.Substring(7))  $_"
+    })
+    Write-Utf8 (Join-Path $OutputRoot "checksums.sha256") ($checksumLines -join "`n")
+
+    [pscustomobject]@{
+        Files = @($written) + @("spec-graph.json", "checksums.sha256")
+        RuleCount = $rules.Count
+        ObligationCount = $obligations.Count
+        DiagnosticCount = $diagnostics.Count
+        GraphHash = Get-Sha256 (Join-Path $OutputRoot "spec-graph.json")
+    }
+}
+
+function Compare-Bundle([string]$ExpectedRoot, [string]$ActualRoot, [string[]]$Files) {
+    foreach ($file in $Files) {
+        $expected = Join-Path $ExpectedRoot $file
+        $actual = Join-Path $ActualRoot $file
+        if (-not (Test-Path -LiteralPath $actual -PathType Leaf)) {
+            throw "Missing generated authority asset: spec/$file"
+        }
+        if ((Get-Sha256 $expected) -ne (Get-Sha256 $actual)) {
+            throw "Authority asset is stale or modified: spec/$file"
+        }
+    }
+
+    $allowedFiles = [string[]]@($Files + "decisions/0001-authority-bootstrap.md")
+    [Array]::Sort($allowedFiles, [StringComparer]::Ordinal)
+    $actualFiles = [string[]]@(Get-ChildItem -Recurse -File -LiteralPath $ActualRoot | ForEach-Object {
+        [IO.Path]::GetRelativePath($ActualRoot, $_.FullName).Replace("\", "/")
+    })
+    [Array]::Sort($actualFiles, [StringComparer]::Ordinal)
+    $unexpectedFiles = @(Compare-Object $allowedFiles $actualFiles | Where-Object SideIndicator -eq "=>")
+    if ($unexpectedFiles.Count -ne 0) {
+        throw "Unmanaged file in spec/: $($unexpectedFiles.InputObject -join ', ')"
+    }
+}
+
+if ($Verify) {
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) "ansl-spec-$([Guid]::NewGuid().ToString('N'))"
+    $temporarySpec = Join-Path $temporary "spec"
+    try {
+        $result = Build-Bundle $temporarySpec
+        $actualSpec = Join-Path $repoRoot "spec"
+        Compare-Bundle $temporarySpec $actualSpec $result.Files
+        $schemaChecks = @(
+            @("spec-graph.json", "schemas/spec-graph.schema.json"),
+            @("rules.json", "schemas/rule-registry.schema.json"),
+            @("rule-obligations.json", "schemas/obligation-registry.schema.json")
+        )
+        foreach ($check in $schemaChecks) {
+            if (-not (Test-Json -LiteralPath (Join-Path $actualSpec $check[0]) -SchemaFile (Join-Path $actualSpec $check[1]))) {
+                throw "Schema validation failed: spec/$($check[0])"
+            }
+        }
+        foreach ($jsonFile in Get-ChildItem -Recurse -LiteralPath $actualSpec -Filter "*.json") {
+            if (-not (Test-Json -LiteralPath $jsonFile.FullName)) {
+                throw "Invalid JSON: $($jsonFile.FullName)"
+            }
+        }
+        Write-Host "Authority v$releaseVersion verified: $($result.RuleCount) rules, $($result.ObligationCount) obligations, $($result.DiagnosticCount) diagnostics, graph $($result.GraphHash)."
+    }
+    finally {
+        if (Test-Path -LiteralPath $temporary) {
+            [IO.Directory]::Delete($temporary, $true)
+        }
+    }
+    exit 0
+}
+
+$result = Build-Bundle (Join-Path $repoRoot "spec")
+Write-Host "Generated authority v${releaseVersion}: $($result.RuleCount) rules, $($result.ObligationCount) obligations, $($result.DiagnosticCount) diagnostics, graph $($result.GraphHash)."

@@ -1,0 +1,60 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-executable-manifest/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assurance_policy": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "backend": {
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "compiler_version": {
+      "type": "string"
+    },
+    "dependency_lock_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "edition": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-executable-manifest/0.4.1"
+    },
+    "semantic_configuration_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "target_descriptor_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "edition",
+    "profile",
+    "capabilities",
+    "target_descriptor_hash",
+    "backend",
+    "assurance_policy",
+    "semantic_configuration_hash",
+    "compiler_version",
+    "dependency_lock_hash"
+  ],
+  "title": "ansl-executable-manifest",
+  "type": "object"
+}

@@ -1,0 +1,170 @@
+{
+  "diagnostics": [
+    {
+      "category": "typed_hole",
+      "code": "A7001",
+      "summary": "Analysis contains a typed hole; build rejects it."
+    },
+    {
+      "category": "incomplete_syntax",
+      "code": "A7002",
+      "summary": "Analysis recovered syntax; build rejects it."
+    },
+    {
+      "category": "semantic_slice_incomplete",
+      "code": "A7003",
+      "summary": "Semantic slice is budget-limited; response includes completeness metadata."
+    },
+    {
+      "category": "contract_may_panic_without_effect",
+      "code": "C6001",
+      "summary": "Contract-bearing function lacks `panic`."
+    },
+    {
+      "category": "undeclared_effect",
+      "code": "E5001",
+      "summary": "Inferred effects exceed declared upper bound."
+    },
+    {
+      "category": "effectful_call_in_contract",
+      "code": "E5002",
+      "summary": "Contract contains a non-pure operation."
+    },
+    {
+      "category": "internal_compiler_error",
+      "code": "I9001",
+      "summary": "Compiler invariant was violated."
+    },
+    {
+      "category": "invalid_constant_expression",
+      "code": "K6101",
+      "summary": "Constant initializer uses a forbidden construct or non-const-safe type."
+    },
+    {
+      "category": "constant_cycle",
+      "code": "K6102",
+      "summary": "Constant dependency graph contains a cycle."
+    },
+    {
+      "category": "constant_evaluation_failure",
+      "code": "K6103",
+      "summary": "Checked constant evaluation failed."
+    },
+    {
+      "category": "invalid_utf8",
+      "code": "L1001",
+      "summary": "Source contains an invalid UTF-8 byte sequence."
+    },
+    {
+      "category": "forbidden_bidi_control",
+      "code": "L1002",
+      "summary": "A bidirectional control character appears outside text or comment."
+    },
+    {
+      "category": "unresolved_name",
+      "code": "N2001",
+      "summary": "A name does not resolve in active scope."
+    },
+    {
+      "category": "duplicate_or_shadowed_name",
+      "code": "N2002",
+      "summary": "Declaration duplicates or shadows a visible name."
+    },
+    {
+      "category": "ambiguous_import",
+      "code": "N2003",
+      "summary": "Explicit imports bind the same local name."
+    },
+    {
+      "category": "use_after_take",
+      "code": "O4001",
+      "summary": "Affine value is read after ownership transfer."
+    },
+    {
+      "category": "take_requires_marker",
+      "code": "O4002",
+      "summary": "Moving a named affine place requires `take`."
+    },
+    {
+      "category": "mutation_through_read_access",
+      "code": "O4003",
+      "summary": "Read access is used as mutable."
+    },
+    {
+      "category": "overlapping_inout_access",
+      "code": "O4004",
+      "summary": "`inout` overlaps another active read or `inout`."
+    },
+    {
+      "category": "access_escape",
+      "code": "O4005",
+      "summary": "`read`/`inout` access would escape its boundary."
+    },
+    {
+      "category": "partial_move_not_supported",
+      "code": "O4006",
+      "summary": "Core-0 cannot move one field from an aggregate."
+    },
+    {
+      "category": "expected_token",
+      "code": "P1101",
+      "summary": "Parser expected a required token."
+    },
+    {
+      "category": "unexpected_token",
+      "code": "P1102",
+      "summary": "Token cannot occur at this grammar position."
+    },
+    {
+      "category": "recovery_budget_exhausted",
+      "code": "P1103",
+      "summary": "Analysis recovery reached its declared budget and returned an incomplete tree."
+    },
+    {
+      "category": "type_mismatch",
+      "code": "T3001",
+      "summary": "Actual type does not equal expected type."
+    },
+    {
+      "category": "literal_out_of_range",
+      "code": "T3002",
+      "summary": "Numeric literal does not fit contextual type."
+    },
+    {
+      "category": "implicit_numeric_conversion",
+      "code": "T3003",
+      "summary": "Operation would require a forbidden implicit conversion."
+    },
+    {
+      "category": "optional_value_requires_handling",
+      "code": "T3010",
+      "summary": "`Option<T>` is used where `T` is required."
+    },
+    {
+      "category": "null_not_in_language",
+      "code": "T3011",
+      "summary": "`null`/`nil`/`undefined` is not a language value."
+    },
+    {
+      "category": "non_exhaustive_match",
+      "code": "T3020",
+      "summary": "Closed sum type has unhandled cases."
+    },
+    {
+      "category": "unreachable_match_arm",
+      "code": "T3021",
+      "summary": "Earlier pattern makes an arm unreachable."
+    },
+    {
+      "category": "truthiness_not_supported",
+      "code": "T3030",
+      "summary": "Condition must have type `bool`."
+    },
+    {
+      "category": "operator_not_defined",
+      "code": "T3040",
+      "summary": "Built-in operator is not defined for the operand type combination."
+    }
+  ],
+  "schema": "ansl-diagnostics/0.4.1"
+}

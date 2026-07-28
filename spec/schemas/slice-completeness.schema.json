@@ -1,0 +1,33 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-slice-completeness/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "budget_exhausted": {
+      "type": "boolean"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "included_roots": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "omitted_dependencies": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "complete",
+    "budget_exhausted",
+    "included_roots",
+    "omitted_dependencies"
+  ],
+  "title": "ansl-slice-completeness",
+  "type": "object"
+}

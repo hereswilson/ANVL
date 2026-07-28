@@ -1,0 +1,47 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-patch-envelope/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_version": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "document": {
+      "type": "string"
+    },
+    "operations": {
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "ansl-patch/0.4.1"
+    },
+    "semantic_configuration_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "specification_graph_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "document",
+    "base_version",
+    "specification_graph_hash",
+    "rule_set_hash",
+    "semantic_configuration_hash",
+    "operations"
+  ],
+  "title": "ansl-patch-envelope",
+  "type": "object"
+}

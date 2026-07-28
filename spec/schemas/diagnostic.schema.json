@@ -1,0 +1,132 @@
+{
+  "$id": "https://ansl.dev/schemas/ansl-diagnostic/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "type": "string"
+    },
+    "code": {
+      "pattern": "^[A-Z][0-9]{4}$",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {}
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "id": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "string"
+    },
+    "primary": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "span": {
+          "additionalProperties": false,
+          "properties": {
+            "byte_end": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "byte_start": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "document": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "document",
+            "byte_start",
+            "byte_end"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "node_id",
+        "span"
+      ],
+      "type": "object"
+    },
+    "repairs": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "enum": [
+              "machine_safe",
+              "requires_choice",
+              "unsafe",
+              "none"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "semantic_impact": {
+            "enum": [
+              "preserving",
+              "interface_change",
+              "behavior_change",
+              "authority_change"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "applicability",
+          "semantic_impact"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "ansl-diagnostic/0.4.1"
+    },
+    "severity": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "code",
+    "severity",
+    "phase",
+    "category",
+    "message",
+    "primary",
+    "facts",
+    "repairs"
+  ],
+  "title": "ansl-diagnostic",
+  "type": "object"
+}
