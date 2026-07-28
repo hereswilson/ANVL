@@ -1,0 +1,54 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M0-004",
+  "status": "complete",
+  "objective": "Generate a rule-to-obligation coverage report and fail the aggregate CI gate on orphaned or stale normative assets.",
+  "non_goals": [
+    "No compiler implementation.",
+    "No executable conformance tests for later milestone obligations.",
+    "No claim that registering an obligation means implementing it.",
+    "No change to Core-0 source semantics."
+  ],
+  "rules": [
+    "AUTH-001",
+    "HASH-001",
+    "TST-001",
+    "AGENT-004",
+    "AGENT-009",
+    "IMP-001"
+  ],
+  "depends_on": [
+    "M0-003",
+    "NAME-001"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "tools/specgen.ps1",
+    "spec/**",
+    "crates/anvl-spec/src/generated.rs",
+    "tasks/M0-004.json",
+    "evidence/agent/M0-004.json"
+  ],
+  "acceptance": [
+    "The generated report records total, covered, implemented, and unimplemented counts without conflating registration with implementation.",
+    "Every normative rule has at least one obligation.",
+    "Orphaned, duplicate, or stale obligations fail authority generation.",
+    "Missing, modified, stale, or unmanaged normative assets fail byte-for-byte authority verification.",
+    "The coverage report and its fail-closed schema are hashed into the specification graph.",
+    "The aggregate foundation check passes."
+  ],
+  "required_outputs": [
+    "spec/rule-coverage.json",
+    "spec/schemas/rule-coverage.schema.json",
+    "spec/spec-graph.json",
+    "spec/checksums.sha256",
+    "crates/anvl-spec/src/generated.rs",
+    "tasks/M0-004.json",
+    "evidence/agent/M0-004.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M0-004",
+  "base_revision": "1a6c4e489312ac27361f72c484facf62286b1f61",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AUTH-001",
+      "HASH-001",
+      "TST-001",
+      "AGENT-004",
+      "AGENT-009",
+      "IMP-001"
+    ],
+    "context_hash": "sha256:2ca03c173916ed97719a565445a948955ed015b08e0c4590bad3474c9155831e"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "tools/specgen.ps1",
+      "spec/**",
+      "crates/anvl-spec/src/generated.rs",
+      "tasks/M0-004.json",
+      "evidence/agent/M0-004.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:52f7b2db3f48877f8e0541a4240ed3adc873b5b82ae810b557e4b62dda6da7b2"
+    }
+  ],
+  "results": {
+    "tests_passed": 36,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "All 249 obligations are registered, but executable implementation remains assigned to their later milestones."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

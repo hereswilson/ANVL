@@ -1,0 +1,113 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "by_domain": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "covered_rule_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "rule_count": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain",
+          "rule_count",
+          "covered_rule_count"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "covered_rule_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "duplicate_obligation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "implemented_obligation_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "obligation_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "obligation_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "orphan_obligation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "registration_complete": {
+      "const": true
+    },
+    "rule_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-rule-coverage/0.4.1"
+    },
+    "stale_obligation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "uncovered_rule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "unimplemented_obligation_count": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "rule_set_hash",
+    "obligation_set_hash",
+    "rule_count",
+    "obligation_count",
+    "covered_rule_count",
+    "implemented_obligation_count",
+    "unimplemented_obligation_count",
+    "registration_complete",
+    "uncovered_rule_ids",
+    "orphan_obligation_ids",
+    "duplicate_obligation_ids",
+    "stale_obligation_ids",
+    "by_domain"
+  ],
+  "title": "anvl-rule-coverage",
+  "type": "object"
+}

@@ -254,14 +254,53 @@ function Build-Bundle([string]$OutputRoot) {
             tests = @()
         }
     })
-    $orphanedRules = @(Compare-Object @($rules.id) @($obligations.rule_id))
-    if ($orphanedRules.Count -ne 0 -or $obligations.Count -ne $rules.Count) {
-        throw "Rule-to-obligation coverage is incomplete."
-    }
     Add-Json "rule-obligations.json" ([ordered]@{
         schema = "anvl-rule-obligations/$releaseVersion"
         policy = "Every normative rule has at least one obligation; executable tests are added by the implementing milestone."
         obligations = $obligations
+    })
+
+    $ruleById = @{}
+    foreach ($rule in $rules) { $ruleById[$rule.id] = $rule }
+    $obligationCounts = @{}
+    foreach ($obligation in $obligations) {
+        $ruleId = [string]$obligation.rule_id
+        $obligationCounts[$ruleId] = 1 + [int]$obligationCounts[$ruleId]
+    }
+    $uncoveredRuleIds = @($rules | Where-Object { -not $obligationCounts.ContainsKey($_.id) } | ForEach-Object id)
+    $orphanObligationIds = @($obligations | Where-Object { -not $ruleById.ContainsKey($_.rule_id) } | ForEach-Object id)
+    $duplicateObligationIds = @($obligations | Group-Object id | Where-Object Count -gt 1 | ForEach-Object Name)
+    $staleObligationIds = @($obligations | Where-Object {
+        $ruleById.ContainsKey($_.rule_id) -and
+        $_.expectation -cne $ruleById[$_.rule_id].requirement_markdown
+    } | ForEach-Object id)
+    if ($uncoveredRuleIds.Count -ne 0 -or $orphanObligationIds.Count -ne 0 -or
+        $duplicateObligationIds.Count -ne 0 -or $staleObligationIds.Count -ne 0) {
+        throw "Rule-to-obligation coverage contains uncovered rules or orphaned, duplicate, or stale obligations."
+    }
+    $domainCoverage = @($rules | Group-Object domain | Sort-Object Name | ForEach-Object {
+        [pscustomobject][ordered]@{
+            domain = $_.Name
+            rule_count = $_.Count
+            covered_rule_count = @($_.Group | Where-Object { $obligationCounts.ContainsKey($_.id) }).Count
+        }
+    })
+    $implementedObligationCount = @($obligations | Where-Object status -eq "implemented").Count
+    Add-Json "rule-coverage.json" ([ordered]@{
+        schema = "anvl-rule-coverage/$releaseVersion"
+        rule_set_hash = Get-Sha256 (Join-Path $OutputRoot "rules.json")
+        obligation_set_hash = Get-Sha256 (Join-Path $OutputRoot "rule-obligations.json")
+        rule_count = $rules.Count
+        obligation_count = $obligations.Count
+        covered_rule_count = $rules.Count - $uncoveredRuleIds.Count
+        implemented_obligation_count = $implementedObligationCount
+        unimplemented_obligation_count = $obligations.Count - $implementedObligationCount
+        registration_complete = $true
+        uncovered_rule_ids = $uncoveredRuleIds
+        orphan_obligation_ids = $orphanObligationIds
+        duplicate_obligation_ids = $duplicateObligationIds
+        stale_obligation_ids = $staleObligationIds
+        by_domain = $domainCoverage
     })
 
     $diagnostics = [Collections.Generic.List[object]]::new()
@@ -512,6 +551,22 @@ function Build-Bundle([string]$OutputRoot) {
         schema = [ordered]@{ const = "anvl-rule-obligations/$releaseVersion" }; policy = $string
         obligations = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "status", "expectation", "tests"); properties = [ordered]@{ id = $string; rule_id = $string; kind = [ordered]@{ enum = @("acceptance_rejection", "execution", "schema", "protocol", "property", "policy", "review") }; milestone = $string; status = [ordered]@{ enum = @("unimplemented", "implemented") }; expectation = $string; tests = $stringArray } } }
     })
+    $schemas["rule-coverage.schema.json"] = New-StrictSchema "anvl-rule-coverage" @("schema", "rule_set_hash", "obligation_set_hash", "rule_count", "obligation_count", "covered_rule_count", "implemented_obligation_count", "unimplemented_obligation_count", "registration_complete", "uncovered_rule_ids", "orphan_obligation_ids", "duplicate_obligation_ids", "stale_obligation_ids", "by_domain") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-rule-coverage/$releaseVersion" }
+        rule_set_hash = $hashString
+        obligation_set_hash = $hashString
+        rule_count = [ordered]@{ type = "integer"; minimum = 1 }
+        obligation_count = [ordered]@{ type = "integer"; minimum = 1 }
+        covered_rule_count = [ordered]@{ type = "integer"; minimum = 0 }
+        implemented_obligation_count = [ordered]@{ type = "integer"; minimum = 0 }
+        unimplemented_obligation_count = [ordered]@{ type = "integer"; minimum = 0 }
+        registration_complete = [ordered]@{ const = $true }
+        uncovered_rule_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
+        orphan_obligation_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
+        duplicate_obligation_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
+        stale_obligation_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
+        by_domain = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("domain", "rule_count", "covered_rule_count"); properties = [ordered]@{ domain = $string; rule_count = [ordered]@{ type = "integer"; minimum = 1 }; covered_rule_count = [ordered]@{ type = "integer"; minimum = 0 } } } }
+    })
     $schemas["authority-context.schema.json"] = New-StrictSchema "anvl-authority-context" @("schema", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "edition", "schema_versions") ([ordered]@{
         schema = [ordered]@{ const = "anvl-authority-context/$releaseVersion" }
         specification_graph_hash = $hashString
@@ -675,7 +730,8 @@ if ($Verify) {
         $schemaChecks = @(
             @("spec-graph.json", "schemas/spec-graph.schema.json"),
             @("rules.json", "schemas/rule-registry.schema.json"),
-            @("rule-obligations.json", "schemas/obligation-registry.schema.json")
+            @("rule-obligations.json", "schemas/obligation-registry.schema.json"),
+            @("rule-coverage.json", "schemas/rule-coverage.schema.json")
         )
         foreach ($check in $schemaChecks) {
             if (-not (Test-Json -LiteralPath (Join-Path $actualSpec $check[0]) -SchemaFile (Join-Path $actualSpec $check[1]))) {

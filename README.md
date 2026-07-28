@@ -4,19 +4,21 @@ ANVL (pronounced "anvil") is the AI-Native Versatile Language.
 
 ## Status
 
-M0-000 through M0-003 are complete. The repository contains a generated
+M0-000 through M0-004 are complete. The repository contains a generated
 v0.4.1 authority-bootstrap bundle and dependency-free Rust bindings. It
 preserves Core-0 source semantics v0.3.1 while replacing the unavailable v0.4
 implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:a2544b305791432f36b5fae21c78c0faca82a74666a1c25f5dbd7025f2fa4b36` |
+| Specification graph | `sha256:2ca03c173916ed97719a565445a948955ed015b08e0c4590bad3474c9155831e` |
 | Rule set | `sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The graph records its known bootstrap
 limits; executable obligations remain unimplemented until their milestones.
+The generated `spec/rule-coverage.json` report currently records 249/249 rules
+with registered obligations and 0/249 obligations implemented.
 
 ## Local foundation check
 

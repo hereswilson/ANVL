@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:4e4c6b2a512fc744e4b82fb872ef16de4f08043fccfb92a61882762c7b9086f2",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:0cfe8f24f7213e1098c22a40b0d3378829ddda550ab0af56a3a4778524fca636"
+    "tool_hash": "sha256:97d6b6d98f0c47a5a55a1b025f67ba65de33e021a1bf536779cb3da123bd1169"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -62,6 +62,11 @@
       "kind": "registry",
       "path": "spec/resource-model.json",
       "sha256": "sha256:d97d512ea313b855493f30a8b3cb314b2e0f9b03b05ca2802afb793ca7dc46b7"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/rule-coverage.json",
+      "sha256": "sha256:2b8595cd9dce73491b50cc9a4dfa5026636b76e7084c28f15403f27a5f5af763"
     },
     {
       "kind": "registry",
@@ -125,6 +130,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/rule-coverage.schema.json",
+      "sha256": "sha256:fdfe322bb8700d555c9403b8c6129012b11625ac5aaabd8c03c1b40f7e70f4b6"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/rule-registry.schema.json",
       "sha256": "sha256:cd7cbfc1381e30ae69fac03e6db7c7c0260c44fd9e120568537db27e672af0e4"
     },
@@ -179,6 +189,7 @@
     "https://anvl.dev/schemas/anvl-package/0.4.1",
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
+    "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
     "https://anvl.dev/schemas/anvl-rules/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",

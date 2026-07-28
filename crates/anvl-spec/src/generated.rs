@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:a2544b305791432f36b5fae21c78c0faca82a74666a1c25f5dbd7025f2fa4b36";
+    "sha256:2ca03c173916ed97719a565445a948955ed015b08e0c4590bad3474c9155831e";
 pub const RULE_SET_HASH: &str =
     "sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -5213,6 +5213,12 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         path: "spec/schemas/profile.schema.json",
         sha256: "sha256:a38b6f0bde1b8881b2e016afe073a6057d7452fa8eb8eaa74be552b8eb835e38",
         json: include_str!("../../../spec/schemas/profile.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
+        path: "spec/schemas/rule-coverage.schema.json",
+        sha256: "sha256:fdfe322bb8700d555c9403b8c6129012b11625ac5aaabd8c03c1b40f7e70f4b6",
+        json: include_str!("../../../spec/schemas/rule-coverage.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-rules/0.4.1",
