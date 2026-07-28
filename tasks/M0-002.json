@@ -1,0 +1,52 @@
+{
+  "schema": "ansl-task/0.4.1",
+  "id": "M0-002",
+  "status": "complete",
+  "objective": "Generate dependency-free Rust bindings for the v0.4.1 authority graph.",
+  "non_goals": [
+    "No lexer, parser, type checker, or interpreter implementation.",
+    "No semantic kinds invented beyond the currently open authority schema.",
+    "No runtime JSON parser or third-party Rust dependency."
+  ],
+  "rules": [
+    "HASH-001",
+    "IMP-001",
+    "AGENT-004",
+    "AGENT-009",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M0-000",
+    "M0-001"
+  ],
+  "allowed_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "crates/ansl-spec/**",
+    "tools/bindgen.ps1",
+    "scripts/check.ps1",
+    "README.md",
+    "tasks/M0-002.json",
+    "evidence/agent/M0-002.json"
+  ],
+  "acceptance": [
+    "Rust bindings expose authority hashes, keywords, operators, constant rules, diagnostics, syntax kinds, rules, obligations, and schemas.",
+    "The open semantic-kind authority is represented without invented variants.",
+    "Bindings regenerate byte-for-byte and stale output fails verification.",
+    "The ansl-spec crate has no third-party dependencies.",
+    "Rust formatting, tests, and Clippy pass through the aggregate gate."
+  ],
+  "required_outputs": [
+    "crates/ansl-spec/Cargo.toml",
+    "crates/ansl-spec/src/lib.rs",
+    "crates/ansl-spec/src/generated.rs",
+    "tools/bindgen.ps1",
+    "tasks/M0-002.json",
+    "evidence/agent/M0-002.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "ansl-evidence/0.4.1",
+  "task_id": "M0-002",
+  "base_revision": "34515d67327446f1783a7f7ea10abc3f2de4a987",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANSL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "HASH-001",
+      "IMP-001",
+      "AGENT-004",
+      "AGENT-009",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:0e779918a038288e4283841cc87175d2ceefc2063d1961f72da181f41836731a"
+  },
+  "changes": {
+    "files": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates/ansl-spec/**",
+      "tools/bindgen.ps1",
+      "scripts/check.ps1",
+      "README.md",
+      "tasks/M0-002.json",
+      "evidence/agent/M0-002.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f305648e4c7fc8f3dbe6ed54006044c682280c88bb4d54dc1d16b217db161b15"
+    }
+  ],
+  "results": {
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The semantic-node schema currently defines kind as an open string; SemanticKind remains a typed wrapper until M1D supplies a governed closed registry."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}
