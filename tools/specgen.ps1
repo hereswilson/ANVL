@@ -684,6 +684,20 @@ function Build-Bundle([string]$OutputRoot) {
         authority = $conformanceAuthority
         claims = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("obligation_id", "case_ids"); properties = [ordered]@{ obligation_id = [ordered]@{ type = "string"; pattern = '^OBL-[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }; case_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string" } } } } }
     })
+    $sourcePosition = [ordered]@{ oneOf = @(
+        [ordered]@{ type = "object"; additionalProperties = $false; required = @("offset", "line", "column", "human_line", "human_column"); properties = [ordered]@{ offset = [ordered]@{ type = "integer"; minimum = 0 }; line = [ordered]@{ type = "integer"; minimum = 0 }; column = [ordered]@{ type = "integer"; minimum = 0 }; human_line = [ordered]@{ type = "integer"; minimum = 1 }; human_column = [ordered]@{ type = "integer"; minimum = 1 } } },
+        [ordered]@{ type = "object"; additionalProperties = $false; required = @("offset", "error"); properties = [ordered]@{ offset = [ordered]@{ type = "integer"; minimum = 0 }; error = [ordered]@{ enum = @("invalid_utf8", "out_of_bounds", "not_scalar_boundary") } } }
+    ) }
+    $schemas["source-conformance-case.schema.json"] = New-StrictSchema "anvl-source-conformance-case" @("schema", "id", "input_hex", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-source-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^source\.[a-z0-9][a-z0-9._-]*$' }
+        input_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("accepted", "diagnostics", "positions"); properties = [ordered]@{
+            accepted = [ordered]@{ type = "boolean" }
+            diagnostics = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "severity", "start", "end"); properties = [ordered]@{ code = [ordered]@{ enum = @("L1001", "L1003", "L1004") }; severity = [ordered]@{ enum = @("error", "warning") }; start = [ordered]@{ type = "integer"; minimum = 0 }; end = [ordered]@{ type = "integer"; minimum = 0 } } } }
+            positions = [ordered]@{ type = "array"; uniqueItems = $true; items = $sourcePosition }
+        } }
+    })
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
         schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
         agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }

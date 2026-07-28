@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-source-conformance-case/0.4.1",
+  "id": "source.utf8-coordinates",
+  "input_hex": "61c3a90aceb2",
+  "expected": {
+    "accepted": true,
+    "diagnostics": [],
+    "positions": [
+      { "offset": 0, "line": 0, "column": 0, "human_line": 1, "human_column": 1 },
+      { "offset": 1, "line": 0, "column": 1, "human_line": 1, "human_column": 2 },
+      { "offset": 2, "error": "not_scalar_boundary" },
+      { "offset": 3, "line": 0, "column": 2, "human_line": 1, "human_column": 3 },
+      { "offset": 4, "line": 1, "column": 0, "human_line": 2, "human_column": 1 },
+      { "offset": 6, "line": 1, "column": 1, "human_line": 2, "human_column": 2 },
+      { "offset": 7, "error": "out_of_bounds" }
+    ]
+  }
+}

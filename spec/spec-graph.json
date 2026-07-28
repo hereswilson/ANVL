@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:57aeeba27b0ab51a55fa73e06ad171e6df2cf87bec3cef319c62e2461209eff3",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:4d635557a4c99cdb18db8d92e36a8d4529cf73f1bc931023850a06da8dec6792"
+    "tool_hash": "sha256:ea338b09132c8fe2c71321baa445b62f82e9a2735cfefb822e7bf9729359a32e"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -200,6 +200,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/source-conformance-case.schema.json",
+      "sha256": "sha256:c16304bbfa8354c7a16e869230ced6bc3f05fd2498b7f6e590b912ca1e09ee2c"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/spec-graph.schema.json",
       "sha256": "sha256:eadea0dd31e922658e2cd464fac773fba341bfa9df98c71345d20f7be742a333"
     },
@@ -250,6 +255,7 @@
     "https://anvl.dev/schemas/anvl-rules/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
+    "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
     "https://anvl.dev/schemas/anvl-target/0.4.1",
     "https://anvl.dev/schemas/anvl-task/0.4.1"

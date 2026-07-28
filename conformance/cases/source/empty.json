@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-source-conformance-case/0.4.1",
+  "id": "source.empty",
+  "input_hex": "",
+  "expected": {
+    "accepted": true,
+    "diagnostics": [],
+    "positions": [
+      {
+        "offset": 0,
+        "line": 0,
+        "column": 0,
+        "human_line": 1,
+        "human_column": 1
+      }
+    ]
+  }
+}

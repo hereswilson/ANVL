@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-source-conformance-case/0.4.1",
+  "id": "source.overlong-encoding",
+  "input_hex": "c080",
+  "expected": {
+    "accepted": false,
+    "diagnostics": [
+      { "code": "L1001", "severity": "error", "start": 0, "end": 1 }
+    ],
+    "positions": []
+  }
+}

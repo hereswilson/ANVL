@@ -13,15 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:00ad9ee0ced2faadebe48daa4ce878657476615425c02a1978051c1f4dfe7e7f` |
+| Specification graph | `sha256:29430533e4a29b94510207aaad0c8e6609cc97b84abf5c124a85ab925aec9754` |
 | Rule set | `sha256:f3d9f9c162ae27b34d14c6e832b6f87cac854dfca5024bb4d46b703e389c4d77` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 250/250 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; it currently claims 0/250
-obligations because M1 has not added conformance cases yet.
+`conformance/implementations/stage0.json`; M1A-001 currently claims 3/250
+obligations through seven executable source cases.
 
 ## Local foundation check
 
@@ -71,8 +71,10 @@ assumptions, and implementation overlap. This establishes M0-006 but does not
 claim Core-0 conformance: M1F still requires agreement with the future primary
 and SSA interpreters plus independent acceptance of the dossier.
 
-The next guide task is M1A-001: implement the UTF-8 byte source model, line
-mapping, and invalid-byte diagnostic.
+M1A-001 is complete in `anvl-syntax`: raw source bytes, UTF-8 validation,
+line/scalar coordinates, and L1001/L1003/L1004 diagnostics are covered by the
+source conformance runner. The next guide task is M1A-002: implement the
+lossless lexer with nested comments, literal normalization, and trivia.
 
 ## Governance
 

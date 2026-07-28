@@ -1,0 +1,139 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "L1001",
+                  "L1003",
+                  "L1004"
+                ]
+              },
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "positions": {
+          "items": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "column": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "human_column": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "human_line": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "line": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "offset",
+                  "line",
+                  "column",
+                  "human_line",
+                  "human_column"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "enum": [
+                      "invalid_utf8",
+                      "out_of_bounds",
+                      "not_scalar_boundary"
+                    ]
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "offset",
+                  "error"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "accepted",
+        "diagnostics",
+        "positions"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^source\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "input_hex": {
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-source-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "input_hex",
+    "expected"
+  ],
+  "title": "anvl-source-conformance-case",
+  "type": "object"
+}

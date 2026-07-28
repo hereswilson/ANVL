@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-source-conformance-case/0.4.1",
+  "id": "source.bom",
+  "input_hex": "efbbbf61",
+  "expected": {
+    "accepted": false,
+    "diagnostics": [
+      { "code": "L1003", "severity": "error", "start": 0, "end": 3 }
+    ],
+    "positions": []
+  }
+}

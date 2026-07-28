@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-source-conformance-case/0.4.1",
+  "id": "source.truncated-utf8",
+  "input_hex": "61e282",
+  "expected": {
+    "accepted": false,
+    "diagnostics": [
+      { "code": "L1001", "severity": "error", "start": 1, "end": 3 }
+    ],
+    "positions": []
+  }
+}

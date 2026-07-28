@@ -1,0 +1,72 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-001",
+  "status": "complete",
+  "objective": "Implement the Stage-0 Rust UTF-8 byte source model, deterministic source coordinates, and source-encoding diagnostics with executable conformance claims.",
+  "non_goals": [
+    "No tokenization, identifier handling, comments, literals, or trivia.",
+    "No L1002 bidirectional-control detection before M1A-002 has lexical context.",
+    "No incremental text storage or editor change model.",
+    "No claim beyond SRC-001, SRC-002, and SRC-007."
+  ],
+  "rules": [
+    "SRC-001",
+    "SRC-002",
+    "SRC-007",
+    "AUTH-001",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "AGENT-001",
+    "AGENT-003",
+    "AGENT-004",
+    "AGENT-005",
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-013",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "SRC-COORD-001"
+  ],
+  "allowed_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1A-001.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-001.json",
+    "tools/source-conformance.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "SourceText preserves every input byte and accepts only valid UTF-8 without a leading BOM.",
+    "L1001 covers one offending byte or the complete EOF-truncated scalar suffix.",
+    "L1003 covers a leading UTF-8 BOM at bytes 0..3.",
+    "LF, CRLF, and bare CR each produce one logical line break; only bare CR emits L1004.",
+    "Byte offsets map to zero-based line and Unicode-scalar columns and reject non-boundaries or out-of-range offsets.",
+    "Seven authority-pinned source cases execute deterministically and justify exactly three Stage-0 obligation claims.",
+    "The generated source-case schema and Rust authority bindings reproduce byte-for-byte.",
+    "The aggregate repository check passes."
+  ],
+  "required_outputs": [
+    "crates/anvl-syntax/src/lib.rs",
+    "conformance/cases/source/**",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "spec/schemas/source-conformance-case.schema.json",
+    "tools/source-conformance.ps1",
+    "tasks/M1A-001.json",
+    "evidence/agent/M1A-001.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

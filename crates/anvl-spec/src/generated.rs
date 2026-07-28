@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:00ad9ee0ced2faadebe48daa4ce878657476615425c02a1978051c1f4dfe7e7f";
+    "sha256:29430533e4a29b94510207aaad0c8e6609cc97b84abf5c124a85ab925aec9754";
 pub const RULE_SET_HASH: &str =
     "sha256:f3d9f9c162ae27b34d14c6e832b6f87cac854dfca5024bb4d46b703e389c4d77";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -4813,6 +4813,12 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         path: "spec/schemas/slice-completeness.schema.json",
         sha256: "sha256:34eb6e3c62b1767c7bc941456c9a27a5f2411ed927f11e633b2338d8e36fe6db",
         json: include_str!("../../../spec/schemas/slice-completeness.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
+        path: "spec/schemas/source-conformance-case.schema.json",
+        sha256: "sha256:c16304bbfa8354c7a16e869230ced6bc3f05fd2498b7f6e590b912ca1e09ee2c",
+        json: include_str!("../../../spec/schemas/source-conformance-case.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",

@@ -1,0 +1,69 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-001",
+  "base_revision": "bf6a248b595f5c78a70530837c7d85924d537473",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-001",
+      "SRC-002",
+      "SRC-007",
+      "AUTH-001",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-005",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:29430533e4a29b94510207aaad0c8e6609cc97b84abf5c124a85ab925aec9754"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "README.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/**",
+      "evidence/agent/M1A-001.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-001.json",
+      "tools/source-conformance.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:b90e9c0a379821f50189b946077e57a1a73a96ae14bbad5c88bd59abbdd8d59c"
+    }
+  ],
+  "results": {
+    "tests_passed": 66,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1A-002 must add lexical context, including L1002 bidirectional-control detection.",
+    "Unicode-scalar columns scan from the current line start; add checkpoints only if profiling shows this is material."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}
