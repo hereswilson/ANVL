@@ -1900,7 +1900,7 @@
       "tests": []
     },
     {
-      "expectation": "Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range.",
+      "expectation": "Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range. A leading UTF-8 byte-order mark MUST be rejected before tokenization as L1003 over bytes 0..3.",
       "id": "OBL-SRC-001",
       "kind": "property",
       "milestone": "M1A",
@@ -1909,7 +1909,7 @@
       "tests": []
     },
     {
-      "expectation": "Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break but SHOULD produce a portability warning.",
+      "expectation": "Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break and MUST produce portability warning L1004 over the CR byte.",
       "id": "OBL-SRC-002",
       "kind": "property",
       "milestone": "M1A",

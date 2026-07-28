@@ -61,6 +61,16 @@
       "summary": "A bidirectional control character appears outside text or comment."
     },
     {
+      "category": "forbidden_bom",
+      "code": "L1003",
+      "summary": "Source begins with a forbidden UTF-8 byte-order mark."
+    },
+    {
+      "category": "bare_carriage_return",
+      "code": "L1004",
+      "summary": "A bare carriage return is accepted as a line break but is not portable."
+    },
+    {
       "category": "unresolved_name",
       "code": "N2001",
       "summary": "A name does not resolve in active scope."

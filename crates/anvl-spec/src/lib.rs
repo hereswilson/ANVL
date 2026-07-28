@@ -59,4 +59,18 @@ mod tests {
                 .all(|family| ids.insert(family.family.as_str()))
         );
     }
+
+    #[test]
+    fn source_encoding_diagnostics_are_stable() {
+        let diagnostic = |code| {
+            DIAGNOSTICS
+                .iter()
+                .find(|diagnostic| diagnostic.code == code)
+                .unwrap()
+        };
+
+        assert_eq!(diagnostic("L1001").category, "invalid_utf8");
+        assert_eq!(diagnostic("L1003").category, "forbidden_bom");
+        assert_eq!(diagnostic("L1004").category, "bare_carriage_return");
+    }
 }

@@ -434,11 +434,11 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 
 ## 3. Source text and lexical rules
 
-| SRC-001 | Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range. |
+| SRC-001 | Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range. A leading UTF-8 byte-order mark MUST be rejected before tokenization as L1003 over bytes 0..3. |
 | --- | --- |
 
 
-| SRC-002 | Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break but SHOULD produce a portability warning. |
+| SRC-002 | Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break and MUST produce portability warning L1004 over the CR byte. |
 | --- | --- |
 
 
@@ -1508,6 +1508,8 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | --- | --- | --- |
 | L1001 | invalid_utf8 | Source contains an invalid UTF-8 byte sequence. |
 | L1002 | forbidden_bidi_control | A bidirectional control character appears outside text or comment. |
+| L1003 | forbidden_bom | Source begins with a forbidden UTF-8 byte-order mark. |
+| L1004 | bare_carriage_return | A bare carriage return is accepted as a line break but is not portable. |
 | P1101 | expected_token | Parser expected a required token. |
 | P1102 | unexpected_token | Token cannot occur at this grammar position. |
 | P1103 | recovery_budget_exhausted | Analysis recovery reached its declared budget and returned an incomplete tree. |

@@ -13,8 +13,8 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:8f1ead0c8c0a8887469b0ab5abdee64ae9b47434c8e541db481c16b7e4a1e651` |
-| Rule set | `sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a` |
+| Specification graph | `sha256:8361abfe49c90d381b1bc520a8ad4c1a1d86211ee8af29dbfc1b7b14898ced9a` |
+| Rule set | `sha256:f06e4e041118a451fe66ca9250e2baad8a3f9cbc264e1e67b9bc1a2f854bb4bb` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The graph records its known bootstrap

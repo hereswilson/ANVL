@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DIAG-001",
+  "base_revision": "24a44c1132cce4b0da5d2a95e08e3ca9a929d046",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-001",
+      "SRC-002",
+      "AUTH-001",
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-005",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:8361abfe49c90d381b1bc520a8ad4c1a1d86211ee8af29dbfc1b7b14898ced9a"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "crates/anvl-spec/**",
+      "semantics/independent/fixtures/**",
+      "tools/specgen.ps1",
+      "spec/**",
+      "tasks/DIAG-001.json",
+      "evidence/agent/DIAG-001.json"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:146151007647882c26bcbaa86ddcf2f8276bbdfb1455c18135874ffb4b443284"
+    }
+  ],
+  "results": {
+    "tests_passed": 54,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "This decision fixes diagnostic authority only; M1A-001 still must implement byte validation, line mapping, and warning emission.",
+    "The v0.4.1 authority remains a development candidate identified by its graph hash rather than a tagged stable release."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-accepted"
+  }
+}

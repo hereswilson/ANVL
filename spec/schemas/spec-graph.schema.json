@@ -85,6 +85,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "decision",
               "grammar",
               "registry",
               "schema"

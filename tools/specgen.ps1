@@ -7,6 +7,7 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $guidePath = Join-Path $repoRoot "anvl_unified_development_guide_v0_4.md"
 $decisionPath = Join-Path $repoRoot "spec/decisions/0001-authority-bootstrap.md"
+$decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/decisions") -Filter "*.md" | Sort-Object Name)
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
 $coreVersion = "0.3.1"
@@ -540,7 +541,7 @@ function Build-Bundle([string]$OutputRoot) {
         migration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_guide_version", "unavailable_declared_graph_hash", "decision", "semantics_changed"); properties = [ordered]@{ source_guide_version = $string; unavailable_declared_graph_hash = $hashString; decision = $string; semantics_changed = [ordered]@{ type = "boolean" } } }
         generation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tool", "tool_hash", "serializer", "source_rendering", "source_rendering_hash", "decision_hash"); properties = [ordered]@{ tool = $string; tool_hash = $hashString; serializer = [ordered]@{ const = "anvl-canonical-json/1" }; source_rendering = $string; source_rendering_hash = $hashString; decision_hash = $hashString } }
         rule_set_hash = $hashString; semantic_configuration_hash = $hashString; rule_count = [ordered]@{ type = "integer"; minimum = 1 }; obligation_count = [ordered]@{ type = "integer"; minimum = 1 }; diagnostic_count = [ordered]@{ type = "integer"; minimum = 1 }; schema_ids = $stringArray
-        normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("grammar", "registry", "schema") } } } }
+        normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("decision", "grammar", "registry", "schema") } } } }
         known_limits = $stringArray
     })
     $schemas["rule-registry.schema.json"] = New-StrictSchema "anvl-rules" @("schema", "core_source_semantics", "source_rendering", "rules") ([ordered]@{
@@ -697,6 +698,14 @@ function Build-Bundle([string]$OutputRoot) {
             kind = if ($_ -like "schemas/*") { "schema" } elseif ($_ -like "grammar/*") { "grammar" } else { "registry" }
         }
     })
+    $assetEntries += @($decisionFiles | ForEach-Object {
+        [pscustomobject][ordered]@{
+            path = "spec/decisions/$($_.Name)"
+            sha256 = Get-Sha256 $_.FullName
+            kind = "decision"
+        }
+    })
+    $assetEntries = @($assetEntries | Sort-Object path)
     $schemaIds = @($schemas.Values | ForEach-Object { $_['$id'] } | Sort-Object)
     $graph = [ordered]@{
         schema = "anvl-spec-graph/$releaseVersion"
@@ -764,7 +773,8 @@ function Compare-Bundle([string]$ExpectedRoot, [string]$ActualRoot, [string[]]$F
         }
     }
 
-    $allowedFiles = [string[]]@($Files + "decisions/0001-authority-bootstrap.md")
+    $decisionPaths = @($decisionFiles | ForEach-Object { "decisions/$($_.Name)" })
+    $allowedFiles = [string[]]@($Files + $decisionPaths)
     [Array]::Sort($allowedFiles, [StringComparer]::Ordinal)
     $actualFiles = [string[]]@(Get-ChildItem -Recurse -File -LiteralPath $ActualRoot | ForEach-Object {
         [IO.Path]::GetRelativePath($ActualRoot, $_.FullName).Replace("\", "/")
