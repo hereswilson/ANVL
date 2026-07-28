@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-authority-context/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -11,7 +11,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-authority-context/0.4.1"
+      "const": "anvl-authority-context/0.4.1"
     },
     "schema_versions": {
       "items": {
@@ -37,6 +37,6 @@
     "edition",
     "schema_versions"
   ],
-  "title": "ansl-authority-context",
+  "title": "anvl-authority-context",
   "type": "object"
 }

@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-semantic-node-envelope/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -39,7 +39,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-semantic-node/0.4.1"
+      "const": "anvl-semantic-node/0.4.1"
     },
     "semantic_config_hash": {
       "pattern": "^sha256:[0-9a-f]{64}$",
@@ -67,6 +67,6 @@
     "properties",
     "children"
   ],
-  "title": "ansl-semantic-node-envelope",
+  "title": "anvl-semantic-node-envelope",
   "type": "object"
 }

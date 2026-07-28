@@ -1,5 +1,5 @@
 {
-  "schema": "ansl-task/0.4.1",
+  "schema": "anvl-task/0.4.1",
   "id": "M0-003",
   "status": "complete",
   "objective": "Validate the task, evidence, target, profile, experiment, authority-context, and slice-completeness schemas as fail-closed authority records.",

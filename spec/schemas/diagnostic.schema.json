@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-diagnostic/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -109,7 +109,7 @@
       "type": "array"
     },
     "schema": {
-      "const": "ansl-diagnostic/0.4.1"
+      "const": "anvl-diagnostic/0.4.1"
     },
     "severity": {
       "type": "string"
@@ -127,6 +127,6 @@
     "facts",
     "repairs"
   ],
-  "title": "ansl-diagnostic",
+  "title": "anvl-diagnostic",
   "type": "object"
 }

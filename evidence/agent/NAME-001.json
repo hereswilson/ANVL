@@ -1,0 +1,54 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "NAME-001",
+  "base_revision": "033054969d9de9e87ee50017ceab4558a5b5ddea",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AUTH-001",
+      "HASH-001",
+      "AGENT-004",
+      "AGENT-009",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:a2544b305791432f36b5fae21c78c0faca82a74666a1c25f5dbd7025f2fa4b36"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "Cargo.toml",
+      "Cargo.lock",
+      "anvl_unified_development_guide_v0_4.md",
+      "crates/anvl-spec/**",
+      "tools/**",
+      "spec/**",
+      "tasks/**",
+      "evidence/agent/**"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a391b41d55d86731822425e2153ce811078759926a0f3ff76a14c138ceda47cf"
+    }
+  ],
+  "results": {
+    "tests_passed": 36,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The local workspace directory remains AILang; no remote repository, domain, or package registry is configured."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

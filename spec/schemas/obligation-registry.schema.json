@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-rule-obligations/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -61,7 +61,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-rule-obligations/0.4.1"
+      "const": "anvl-rule-obligations/0.4.1"
     }
   },
   "required": [
@@ -69,6 +69,6 @@
     "policy",
     "obligations"
   ],
-  "title": "ansl-rule-obligations",
+  "title": "anvl-rule-obligations",
   "type": "object"
 }

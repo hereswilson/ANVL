@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-executable-manifest/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -32,7 +32,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-executable-manifest/0.4.1"
+      "const": "anvl-executable-manifest/0.4.1"
     },
     "semantic_configuration_hash": {
       "pattern": "^sha256:[0-9a-f]{64}$",
@@ -55,6 +55,6 @@
     "compiler_version",
     "dependency_lock_hash"
   ],
-  "title": "ansl-executable-manifest",
+  "title": "anvl-executable-manifest",
   "type": "object"
 }

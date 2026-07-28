@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-experiment/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-experiment/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -46,7 +46,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-experiment/0.4.1"
+      "const": "anvl-experiment/0.4.1"
     },
     "search_method": {
       "type": "string"
@@ -77,6 +77,6 @@
     "selection",
     "human_gate"
   ],
-  "title": "ansl-experiment",
+  "title": "anvl-experiment",
   "type": "object"
 }

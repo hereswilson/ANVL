@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-capability/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-capability/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -19,7 +19,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-capability/0.4.1"
+      "const": "anvl-capability/0.4.1"
     },
     "version": {
       "type": "string"
@@ -32,6 +32,6 @@
     "effects",
     "authority"
   ],
-  "title": "ansl-capability",
+  "title": "anvl-capability",
   "type": "object"
 }

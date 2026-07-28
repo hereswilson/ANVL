@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-slice-completeness/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -28,6 +28,6 @@
     "included_roots",
     "omitted_dependencies"
   ],
-  "title": "ansl-slice-completeness",
+  "title": "anvl-slice-completeness",
   "type": "object"
 }

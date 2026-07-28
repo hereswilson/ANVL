@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-profile/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-profile/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -28,7 +28,7 @@
       "type": "array"
     },
     "schema": {
-      "const": "ansl-profile/0.4.1"
+      "const": "anvl-profile/0.4.1"
     }
   },
   "required": [
@@ -39,6 +39,6 @@
     "assurance",
     "runtime_tiers"
   ],
-  "title": "ansl-profile",
+  "title": "anvl-profile",
   "type": "object"
 }

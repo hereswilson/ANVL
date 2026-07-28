@@ -5,7 +5,7 @@ $hash = "sha256:$('0' * 64)"
 $cases = [ordered]@{
     "task" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-task/0.4.1"
+            schema = "anvl-task/0.4.1"
             id = "M0-TEST"
             status = "complete"
             objective = "Validate the task schema."
@@ -22,7 +22,7 @@ $cases = [ordered]@{
     }
     "evidence" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-evidence/0.4.1"
+            schema = "anvl-evidence/0.4.1"
             task_id = "M0-TEST"
             base_revision = "base"
             result_revision = "result"
@@ -39,7 +39,7 @@ $cases = [ordered]@{
     }
     "target" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-target/0.4.1"
+            schema = "anvl-target/0.4.1"
             triple = "x86_64-pc-windows-msvc"
             architecture = "x86_64"
             operating_system = "windows"
@@ -59,7 +59,7 @@ $cases = [ordered]@{
     }
     "profile" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-profile/0.4.1"
+            schema = "anvl-profile/0.4.1"
             name = "core0-hosted"
             edition = "core0-2026"
             capabilities = @("io", "alloc", "panic")
@@ -71,7 +71,7 @@ $cases = [ordered]@{
     }
     "experiment" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-experiment/0.4.1"
+            schema = "anvl-experiment/0.4.1"
             experiment_id = "experiment-test"
             question = "Does the candidate improve the declared metric?"
             baseline = "baseline"
@@ -91,7 +91,7 @@ $cases = [ordered]@{
     }
     "authority-context" = [ordered]@{
         value = [ordered]@{
-            schema = "ansl-authority-context/0.4.1"
+            schema = "anvl-authority-context/0.4.1"
             specification_graph_hash = $hash
             rule_set_hash = $hash
             semantic_configuration_hash = $hash

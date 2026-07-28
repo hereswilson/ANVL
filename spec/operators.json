@@ -271,7 +271,7 @@
       ]
     }
   ],
-  "schema": "ansl-operators/0.4.1",
+  "schema": "anvl-operators/0.4.1",
   "type_families": {
     "bool": {
       "primitive_members": [

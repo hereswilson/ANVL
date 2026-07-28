@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-spec-graph/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -21,7 +21,7 @@
           "type": "string"
         },
         "serializer": {
-          "const": "ansl-canonical-json/1"
+          "const": "anvl-canonical-json/1"
         },
         "source_rendering": {
           "type": "string"
@@ -125,7 +125,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-spec-graph/0.4.1"
+      "const": "anvl-spec-graph/0.4.1"
     },
     "schema_ids": {
       "items": {
@@ -162,6 +162,6 @@
     "normative_assets",
     "known_limits"
   ],
-  "title": "ansl-spec-graph",
+  "title": "anvl-spec-graph",
   "type": "object"
 }

@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-rules/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-rules/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -54,7 +54,7 @@
       "type": "array"
     },
     "schema": {
-      "const": "ansl-rules/0.4.1"
+      "const": "anvl-rules/0.4.1"
     },
     "source_rendering": {
       "type": "string"
@@ -66,6 +66,6 @@
     "source_rendering",
     "rules"
   ],
-  "title": "ansl-rules",
+  "title": "anvl-rules",
   "type": "object"
 }

@@ -85,5 +85,5 @@
     "variant_pattern",
     "while_expression"
   ],
-  "schema": "ansl-syntax-kinds/0.4.1"
+  "schema": "anvl-syntax-kinds/0.4.1"
 }

@@ -166,5 +166,5 @@
       "summary": "Built-in operator is not defined for the operand type combination."
     }
   ],
-  "schema": "ansl-diagnostics/0.4.1"
+  "schema": "anvl-diagnostics/0.4.1"
 }

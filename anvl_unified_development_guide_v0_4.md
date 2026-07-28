@@ -4,7 +4,7 @@
 
 LANGUAGE DEVELOPMENT STANDARD
 
-# AI-Native Safe Systems Language
+# AI-Native Versatile Language
 
 ## Unified Development Guide v0.4 and Core-0 Specification v0.3.1
 
@@ -17,7 +17,7 @@ One authoritative development contract for humans, coding agents, research agent
 | Supersedes | Unified Development Guide v0.3.1 and every earlier design-basis or implementation-candidate guide |
 | Primary readiness target | M0 through Core-0 M1F, followed by portable/native backends, semantic-migration substrate, lean-runtime baselines, and evidence-qualified domain pilots |
 | Not yet claimed | Production stability, production-grade automatic translation, stable native ABI, complete standard library, verified optimizing compiler correctness, or support for every named domain |
-| Companion artifact | ANSL Unified Implementation Kit v0.4, generated from the same authority graph as this guide |
+| Companion artifact | ANVL Unified Implementation Kit v0.4, generated from the same authority graph as this guide |
 | Specification graph hash | `sha256:f08de8b97907171748060d89c46181658d6d8f109fcb81325ae1c6b89158163d` |
 | Rule-set hash | `sha256:843e8c0a9a8e7754ad8f2ca99c523d4055cd9acdb33e2798546b5cf05b537d90` |
 | Semantic-configuration hash | `sha256:aa9cd3712504424ecaecd9769217823922c1a84c2fb18e4707b0a33dfcb0f3e8` |
@@ -25,7 +25,7 @@ One authoritative development contract for humans, coding agents, research agent
 | Unified readiness claim: this document and the companion authority graph form one governed specification system. The prose is the human rendering; the machine graph, generated registries, schemas, grammar, obligations, and fixtures make the same decisions executable. Neither implementation behavior nor AI-generated text may silently become language law. |
 | --- |
 
-Working title only. The design, evidence, and conformance process take precedence over branding.
+ANVL is pronounced "anvil." The design, evidence, and conformance process take precedence over branding.
 
 
 ## Front matter
@@ -187,12 +187,12 @@ An agent receives context in the following order. Each layer is requested only w
 | 5. Tool feedback | Structured parse, type, ownership, effect, SSA, test, and performance records | Supports focused repair and validation |
 | 6. External research | Primary sources required by an experimental task | Used only for unresolved design questions |
 
-The language service SHOULD expose ansl/slice and the build system SHOULD expose a repository task-context command so an agent does not repeatedly ingest unrelated files.
+The language service SHOULD expose anvl/slice and the build system SHOULD expose a repository task-context command so an agent does not repeatedly ingest unrelated files.
 
 ## 0.4 Canonical task card
 
 ```text
-schema: ansl-task/0.3
+schema: anvl-task/0.3
 id: M1A-PARSER-014
 status: ready
 objective: Parse nested block comments without losing trivia.
@@ -208,7 +208,7 @@ acceptance:
   - test: parser.nested_block_comments.valid
   - test: parser.unclosed_block_comment.diagnostic
   - property: lossless_round_trip
-  - command: ansl test --task M1A-PARSER-014 --json
+  - command: anvl test --task M1A-PARSER-014 --json
 required_outputs:
   - code
   - tests
@@ -288,7 +288,7 @@ Agent development is treated as untrusted code contribution. The default executi
 ## 0.9 Evidence packet
 
 ```text
-schema: ansl-evidence/0.3
+schema: anvl-evidence/0.3
 task_id: M1A-PARSER-014
 base_revision: <hash>
 result_revision: <hash>
@@ -303,7 +303,7 @@ changes:
   files: [...]
   semantic_change: false
 commands:
-  - argv: [ansl, test, --task, M1A-PARSER-014, --json]
+  - argv: [anvl, test, --task, M1A-PARSER-014, --json]
     exit_code: 0
     output_hash: <hash>
 results:
@@ -330,7 +330,7 @@ review:
 | Human comprehension | Reviewer accuracy and time when explaining or approving the result. |
 | Cost frontier | Accuracy, latency, model cost, energy, and engineering time reported as a Pareto frontier. |
 
-Compiler access and type-directed feedback have improved compilation and functional outcomes in recent studies, while precise structured optimization remarks outperform ambiguous feedback. These findings support an active compiler-agent loop, but they do not establish universal gains; ANSL therefore benchmarks the complete workflow rather than assuming superiority. [R76] [R78] [R79] [R80] [R81]
+Compiler access and type-directed feedback have improved compilation and functional outcomes in recent studies, while precise structured optimization remarks outperform ambiguous feedback. These findings support an active compiler-agent loop, but they do not establish universal gains; ANVL therefore benchmarks the complete workflow rather than assuming superiority. [R76] [R78] [R79] [R80] [R81]
 
 ## 0.11 Frozen evaluator and anti-gaming requirements
 
@@ -982,7 +982,7 @@ SEMANTIC NODE - READABLE FORM
 
 ```text
 {
-  "schema": "ansl-semantic-node/0.3.1",
+  "schema": "anvl-semantic-node/0.3.1",
   "edition": "core0-2026",
   "semantic_schema": "0.3.1",
   "rule_set_hash": "sha256:cf7f3655bd7fe083561f17516a2e319c81d0455d15549da698b045e56b0ead27",
@@ -1088,7 +1088,7 @@ MACHINE DIAGNOSTIC
 
 ```text
 {
-  "schema": "ansl-diagnostic/0.3.1",
+  "schema": "anvl-diagnostic/0.3.1",
   "id": "d:9412",
   "code": "T3010",
   "severity": "error",
@@ -1129,28 +1129,28 @@ MACHINE DIAGNOSTIC
 
 The protocol is a versioned JSON-RPC service compatible in transport style with LSP 3.18 while exposing language-specific semantic operations. Every initialization pins protocol version 0.3.1, specification-graph hash, rule-set hash, supported schema versions, and limits. Exact payloads are defined by the companion schemas. [R22]
 
-| PRO-001 | Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during ansl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. |
+| PRO-001 | Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. |
 | --- | --- |
 
 
 | Method | Purpose |
 | --- | --- |
-| ansl/initialize | Negotiate schema versions, compact encoding, supported views, limits, and security policy. |
-| ansl/document/open / change | Open a document and apply versioned text edits. Returns a new document version and syntax reuse map. |
-| ansl/parse | Return full-fidelity syntax or a requested subtree, including recovery nodes. |
-| ansl/analyze | Return diagnostics and typed semantic nodes for a document or scope. |
-| ansl/slice | Return a deterministic sufficient semantic slice under declared limits: symbol dependencies, effects, ownership path, callers, or change impact. |
-| ansl/explain | Expand a diagnostic, rule ID, lowering decision, type, effect, or ownership transition. |
-| ansl/hole/complete | Return expected type/effects/access constraints and candidate in-scope constructions for a typed hole. |
-| ansl/patch/validate | Apply a structural patch to an isolated version, analyze it, and report semantic/API/effect/test impact. |
-| ansl/patch/apply | Commit a previously validated patch only when version and hash preconditions still hold. |
-| ansl/cost | Return source/semantic token counts, changed-node count, estimated compile work, and selected runtime cost explanations. |
+| anvl/initialize | Negotiate schema versions, compact encoding, supported views, limits, and security policy. |
+| anvl/document/open / change | Open a document and apply versioned text edits. Returns a new document version and syntax reuse map. |
+| anvl/parse | Return full-fidelity syntax or a requested subtree, including recovery nodes. |
+| anvl/analyze | Return diagnostics and typed semantic nodes for a document or scope. |
+| anvl/slice | Return a deterministic sufficient semantic slice under declared limits: symbol dependencies, effects, ownership path, callers, or change impact. |
+| anvl/explain | Expand a diagnostic, rule ID, lowering decision, type, effect, or ownership transition. |
+| anvl/hole/complete | Return expected type/effects/access constraints and candidate in-scope constructions for a typed hole. |
+| anvl/patch/validate | Apply a structural patch to an isolated version, analyze it, and report semantic/API/effect/test impact. |
+| anvl/patch/apply | Commit a previously validated patch only when version and hash preconditions still hold. |
+| anvl/cost | Return source/semantic token counts, changed-node count, estimated compile work, and selected runtime cost explanations. |
 
 
 
 | Rule | Requirement |
 | --- | --- |
-| PRO-002 | Bounded sufficient slices. `ansl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state. |
+| PRO-002 | Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state. |
 
 ### 17.1 Partial programs and typed holes
 
@@ -1402,7 +1402,7 @@ The v0.3.1 kit expands the seed corpus for operator semantics, constants, patter
 The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved by Section 3 and `spec/lexical.json`.
 
 ```text
-(* ANSL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
+(* ANVL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, ["::", "{", use-item, {",", use-item}, [","], "}"], ";" ;
@@ -1710,7 +1710,7 @@ END OF EMBEDDED CORE-0 SPECIFICATION v0.3.1 - UNIFIED DEVELOPMENT GUIDE CONTINUE
 
 ## 24. One semantic language with explicit configuration dimensions
 
-ANSL supports multiple modes by composing explicit dimensions over one semantic core. A preset is a named bundle of choices; it is not a separate language and cannot silently change ordinary program meaning.
+ANVL supports multiple modes by composing explicit dimensions over one semantic core. A preset is a named bundle of choices; it is not a separate language and cannot silently change ordinary program meaning.
 
 | Dimension | Examples | Compatibility rule |
 | --- | --- | --- |
@@ -1857,7 +1857,7 @@ test        assertions, properties, fuzzing, benchmarks
 
 ## 29. Portable semantics and target separation
 
-ANSL distinguishes build, host, and target platforms. This follows established cross-compilation practice and is necessary for self-hosting, portable compiler artifacts, and multi-architecture CI. [R69] [R70]
+ANVL distinguishes build, host, and target platforms. This follows established cross-compilation practice and is necessary for self-hosting, portable compiler artifacts, and multi-architecture CI. [R69] [R70]
 
 | Term | Meaning | Example |
 | --- | --- | --- |
@@ -1877,7 +1877,7 @@ ANSL distinguishes build, host, and target platforms. This follows established c
 
 ```text
 {
-  "schema": "ansl-target/0.3",
+  "schema": "anvl-target/0.3",
   "triple": "aarch64-apple-darwin",
   "architecture": "aarch64",
   "operating_system": "macos",
@@ -1960,7 +1960,7 @@ Platform services are capability objects or component interfaces rather than amb
 ## 34. Backend portfolio and lowering contracts
 
 ```text
-ANSL source
+ANVL source
   -> full-fidelity syntax
   -> typed semantic graph
   -> Core SSA
@@ -1972,7 +1972,7 @@ ANSL source
             -> later GPU and domain targets
 ```
 
-LLVM offers a mature SSA representation and retargetable code generator with instruction selection, scheduling, virtual and physical registers, register allocation, stack frames, object emission, and target descriptions. MLIR supplies multi-level dialects, conversions, and transform IR for controlled scheduling. ANSL uses these as infrastructure, not as its source semantic authority. [R59] [R60] [R63] [R64]
+LLVM offers a mature SSA representation and retargetable code generator with instruction selection, scheduling, virtual and physical registers, register allocation, stack frames, object emission, and target descriptions. MLIR supplies multi-level dialects, conversions, and transform IR for controlled scheduling. ANVL uses these as infrastructure, not as its source semantic authority. [R59] [R60] [R63] [R64]
 
 | Rule | Requirement |
 | --- | --- |
@@ -1980,7 +1980,7 @@ LLVM offers a mature SSA representation and retargetable code generator with ins
 
 | Rule | Requirement |
 | --- | --- |
-| BACKEND-002 | Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANSL MUST NOT accidentally inherit undefined behavior that its safe source does not permit. |
+| BACKEND-002 | Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANVL MUST NOT accidentally inherit undefined behavior that its safe source does not permit. |
 
 
 | Rule | Requirement |
@@ -1991,7 +1991,7 @@ LLVM offers a mature SSA representation and retargetable code generator with ins
 
 | Boundary | Policy |
 | --- | --- |
-| Internal ANSL ABI | Compiler-versioned until separately stabilized; cross-package optimization may use metadata and canonical interfaces |
+| Internal ANVL ABI | Compiler-versioned until separately stabilized; cross-package optimization may use metadata and canonical interfaces |
 | C ABI | Explicit extern "c" declarations with generated layout and ownership checks |
 | System ABI | Target-specific explicit convention |
 | Component ABI | Preferred portable boundary for WebAssembly components and language-neutral interfaces |
@@ -2009,11 +2009,11 @@ LLVM offers a mature SSA representation and retargetable code generator with ins
 | Rule | Requirement |
 | --- | --- |
 | FFI-003 | Address/provenance separation. A foreign numeric address cannot be dereferenced until an explicit FFI/MMIO operation establishes provenance, bounds, alignment, lifetime, and authority. Exposed-provenance operations are nonportable and excluded from Critical profile unless specifically approved. |
-| ABI-001 | Delayed native ABI commitment. Internal ANSL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96] |
+| ABI-001 | Delayed native ABI commitment. Internal ANVL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96] |
 
 ## 36. Portable WebAssembly path
 
-A pinned WebAssembly Component and WASI interface set provides a portable compiler/runtime path across operating systems. WASI 0.3 was released on 11 June 2026 with native asynchronous Component Model facilities; ANSL records exact interface versions rather than targeting an implicit latest version. [R71]
+A pinned WebAssembly Component and WASI interface set provides a portable compiler/runtime path across operating systems. WASI 0.3 was released on 11 June 2026 with native asynchronous Component Model facilities; ANVL records exact interface versions rather than targeting an implicit latest version. [R71]
 
 | Rule | Requirement |
 | --- | --- |
@@ -2038,11 +2038,11 @@ A pinned WebAssembly Component and WASI interface set provides a portable compil
 ```text
 Stage 0: Rust implementation and/or small portable semantic runner
     builds
-Stage 1: ANSL compiler written in ANSL
+Stage 1: ANVL compiler written in ANVL
     compiles itself
-Stage 2: first self-compiled ANSL compiler
+Stage 2: first self-compiled ANVL compiler
     compiles the same source
-Stage 3: second self-compiled ANSL compiler
+Stage 3: second self-compiled ANVL compiler
 ```
 
 | Rule | Requirement |
@@ -2118,7 +2118,7 @@ Compiler source
 
 ```text
 {
-  "schema": "ansl-bootstrap/0.3",
+  "schema": "anvl-bootstrap/0.3",
   "source_hash": "...",
   "spec_hash": "...",
   "stage0_hash": "...",
@@ -2214,7 +2214,7 @@ The compiler service should evolve toward a demand-driven query graph with stabl
 | --- | --- |
 | OPT-002 | Performance measurements select among semantically valid candidates. They never establish validity. |
 
-LLVM testing separates unit, regression, and whole-program suites; Alive2 and Optimuzz show complementary translation-validation and optimization-directed fuzzing approaches. ANSL should combine these layers rather than rely on any one method. [R61] [R73] [R74]
+LLVM testing separates unit, regression, and whole-program suites; Alive2 and Optimuzz show complementary translation-validation and optimization-directed fuzzing approaches. ANVL should combine these layers rather than rely on any one method. [R61] [R73] [R74]
 
 ## 47. Adaptive program optimization
 
@@ -2260,16 +2260,16 @@ candidate schedules
 ## 49. First-party toolchain
 
 ```text
-ansl build       ansl run         ansl check
-ansl test        ansl bench       ansl fmt
-ansl lint        ansl doc         ansl repl
-ansl profile     ansl explain     ansl migrate
-ansl audit       ansl fuzz        ansl prove
-ansl tune        ansl publish     ansl task
-ansl spec        ansl evidence    ansl bootstrap
+anvl build       anvl run         anvl check
+anvl test        anvl bench       anvl fmt
+anvl lint        anvl doc         anvl repl
+anvl profile     anvl explain     anvl migrate
+anvl audit       anvl fuzz        anvl prove
+anvl tune        anvl publish     anvl task
+anvl spec        anvl evidence    anvl bootstrap
 ```
 
-LSP 3.18 supplies standard editor interoperability. ANSL-specific semantic slices, typed holes, structural patches, evidence records, and cost explanations remain negotiated companion extensions. [R65]
+LSP 3.18 supplies standard editor interoperability. ANVL-specific semantic slices, typed holes, structural patches, evidence records, and cost explanations remain negotiated companion extensions. [R65]
 
 | Rule | Requirement |
 | --- | --- |
@@ -2450,7 +2450,7 @@ selection: pareto_frontier_with_profile_recommendation
 
 ## 60. Compiler-active agent development
 
-ANSL should let the compiler participate during generation rather than only reject a finished patch. Type-constrained generation, compiler access, partial-program sealing, and structured remarks provide current evidence for this direction. [R78] [R79] [R80] [R81]
+ANVL should let the compiler participate during generation rather than only reject a finished patch. Type-constrained generation, compiler access, partial-program sealing, and structured remarks provide current evidence for this direction. [R78] [R79] [R80] [R81]
 
 | Capability | Agent benefit |
 | --- | --- |
@@ -2464,7 +2464,7 @@ ANSL should let the compiler participate during generation rather than only reje
 
 ## 61. Agentic review of compiler changes
 
-Compiler optimizations require particularly strict review because a plausible patch can miscompile rare programs. Recent Archer work proposes obligation-guided agent review with deterministic validation evidence; ANSL adopts the architectural principle while treating the reported preprint results as provisional until replicated. [R82]
+Compiler optimizations require particularly strict review because a plausible patch can miscompile rare programs. Recent Archer work proposes obligation-guided agent review with deterministic validation evidence; ANVL adopts the architectural principle while treating the reported preprint results as provisional until replicated. [R82]
 
 | Rule | Requirement |
 | --- | --- |
@@ -2570,7 +2570,7 @@ W0 Specification harness and generated assets
 | M1D-001 | Implement Core SSA and verifier. |
 | M1D-002 | Implement SSA interpreter and semantic-path differential generation. |
 | M1E-001 | Implement structured diagnostics, completeness metadata, and repair applicability. |
-| M1E-002 | Implement LSP 3.18 baseline and authority-pinned ANSL initialization. |
+| M1E-002 | Implement LSP 3.18 baseline and authority-pinned ANVL initialization. |
 | M1E-003 | Implement bounded semantic slicing, typed-hole queries, and patch validation. |
 | M1E-004 | Build the first 100-task source-only versus semantic-slice agent benchmark. |
 | M1F-001 | Implement independent semantic model or mechanized executable subset and compare corpora. |
@@ -2648,20 +2648,20 @@ The language should dogfood its compiler and tooling, but outside proof applicat
 
 ## 71. Source-to-practice matrix
 
-| Source family | What ANSL takes | What it does not assume |
+| Source family | What ANVL takes | What it does not assume |
 | --- | --- | --- |
 | Dragon Book | Compiler pipeline, parsing, data flow, ILP, locality, interprocedural analysis | That a classical compiler text covers incremental IDEs, ownership, supply chain, or AI agents |
 | Engineering a Compiler 3e | Modern implementation order, IR, elaboration, code shape, optimization, selection, scheduling, allocation | That one implementation sequence determines language semantics |
 | Programming Pearls | Problem definition, correctness, estimation, cost models, measurement, time-space tradeoffs | Micro-optimization before evidence |
 | Code Complete | Complexity management, defensive construction, collaboration, safe refactoring, debugging, quality throughout | Style advice as a substitute for formal semantics or testing |
 | PFPL and formal PL work | Static/dynamic semantics, compositional language analysis, type safety, cost and concurrency foundations | That all ordinary users must write proofs |
-| LLVM/MLIR | Production SSA/backend infrastructure, target codegen, multi-level dialects, transform schedules | That LLVM IR defines safe ANSL semantics |
+| LLVM/MLIR | Production SSA/backend infrastructure, target codegen, multi-level dialects, transform schedules | That LLVM IR defines safe ANVL semantics |
 | WebAssembly/SpecTec | Machine-authoritative single-source specification, generated prose/tests/proof artifacts, portable components | That AI should replace deterministic specification generation |
 | Rust/Hylo/Koka/Effekt/Erlang | Ownership/access, strict-provenance lessons, effects, diagnostics, value semantics, fault isolation | Wholesale copying of each language and its complexity |
 | CompCert/CakeML/Alive2/compiler fuzzing | Verified compilation and bootstrap precedents, translation validation, directed and semantic-path miscompilation testing | That one technique covers the whole compiler or removes the need for independent oracles |
 | Agentic research | Compiler-active feedback, structured remarks, evolutionary evaluation, agent review | That recent preprints establish universal or autonomous optimality |
 | Bun rewrite and C2Rust | Mechanical behavior preservation, independent tests, mapping manifests, pilot slices, separate adversarial review, and safety lifting after compatibility | That every rewrite should be all-at-once or that generated code is automatically safe |
-| Swift and Carbon interoperability | Incremental mixed-language adoption, generated interfaces, and semantic-level interop where justified | That foreign semantics should silently permeate safe ANSL or force permanent core complexity |
+| Swift and Carbon interoperability | Incremental mixed-language adoption, generated interfaces, and semantic-level interop where justified | That foreign semantics should silently permeate safe ANVL or force permanent core complexity |
 | Embedded Rust and Embedded Swift | Platform-agnostic core, no mandatory allocator or OS, reuse of existing SDKs, and meaningful small artifacts | That every application should be freestanding or that smallness comes without explicit engineering budgets |
 | MLIR dialects and WebAssembly Components | Preserve domain intent through staged lowering and use typed language-neutral component boundaries | That every domain belongs in Core-0 or that a backend interface alone proves a domain production-ready |
 
@@ -2670,7 +2670,7 @@ The language should dogfood its compiler and tooling, but outside proof applicat
 | Class | Use |
 | --- | --- |
 | Normative standard/specification | Defines external compatibility or a directly adopted contract |
-| Peer-reviewed research | Strong design evidence; still evaluated for ANSL context |
+| Peer-reviewed research | Strong design evidence; still evaluated for ANVL context |
 | Mechanized or executable artifact | High-value evidence when assumptions and scope match |
 | Official implementation documentation | Engineering precedent and current behavior, not necessarily a language guarantee |
 | Preprint or early project | Hypothesis and experiment input; never sole authority for stable promotion |
@@ -2773,7 +2773,7 @@ The v0.3.1 hardening release removes the identified critical design ambiguities 
 
 ## 76. Strategic product thesis
 
-ANSL is both a programming language and a modernization platform. New projects should receive a coherent, safe, fast toolchain; existing projects should be able to adopt ANSL through interoperable modules, components, services, and mechanically assisted migration rather than a mandatory rewrite. Broad domain ambition is implemented through evidence-qualified capability packs over a small core, not by placing every domain feature into the language grammar.
+ANVL is both a programming language and a modernization platform. New projects should receive a coherent, safe, fast toolchain; existing projects should be able to adopt ANVL through interoperable modules, components, services, and mechanically assisted migration rather than a mandatory rewrite. Broad domain ambition is implemented through evidence-qualified capability packs over a small core, not by placing every domain feature into the language grammar.
 
 The product promise is four-dimensional:
 
@@ -2795,11 +2795,11 @@ Python / Ruby / Java / C# / Swift / Kotlin / other sources
                          -> Foreign Semantic Graph (FSG)
                          -> mapping manifest and unresolved obligations
                          -> checked adapters and foreign boundaries
-                         -> ANSL Typed Semantic Graph
+                         -> ANVL Typed Semantic Graph
                          -> Core SSA and target backends
 ```
 
-The FSG preserves source-language meaning before the translator attempts to express the program in safe ANSL. It records evaluation order, source types, dynamic behavior, ownership and lifetime facts where known, exceptions or error paths, concurrency behavior, foreign effects, and source provenance. It is not a claim that all foreign programs can be made safe automatically.
+The FSG preserves source-language meaning before the translator attempts to express the program in safe ANVL. It records evaluation order, source types, dynamic behavior, ownership and lifetime facts where known, exceptions or error paths, concurrency behavior, foreign effects, and source provenance. It is not a claim that all foreign programs can be made safe automatically.
 
 | Status | Meaning |
 | --- | --- |
@@ -2814,17 +2814,17 @@ The FSG preserves source-language meaning before the translator attempts to expr
 | Rule | Requirement |
 | --- | --- |
 | MIG-001 | Automated or agent-assisted translation MUST first preserve source-observable behavior and declared compatibility before safety lifting, idiomatization, or optimization. |
-| MIG-002 | Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANSL elaboration. |
+| MIG-002 | Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANVL elaboration. |
 | MIG-003 | Every translated construct MUST be classified as exact, adapter, checked, foreign, unsafe_obligation, manual_choice, or unsupported. Unsupported or unresolved constructs MUST NOT be silently guessed. |
-| MIG-004 | Every generated ANSL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback. |
+| MIG-004 | Every generated ANVL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback. |
 | MIG-005 | Mechanical translation, compatibility verification, safety lifting, idiomatization, and optimization MUST be separate reviewable stages with separate evidence. |
 | MIG-006 | A behavior-preservation claim MUST use source-versus-target differential tests or an independent oracle that covers return values, failures, effects, external I/O, explicitly observable resource contracts, and supported target platforms. |
 | MIG-007 | Mixed-language repositories and incremental module replacement MUST be supported as valid stable adoption states. A complete rewrite MUST NOT be required before a project receives value. |
-| MIG-008 | Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANSL. Safety may be claimed only after obligations are discharged or guarded by checked adapters. |
+| MIG-008 | Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANVL. Safety may be claimed only after obligations are discharged or guarded by checked adapters. |
 | MIG-009 | A tool MUST NOT claim lossless round-trip translation unless both directions preserve the defined source and target semantics for the stated subset. Otherwise it reports directional fidelity, retained foreign behavior, and known losses. |
 | MIG-010 | A migration plan MUST select whole-program, subsystem, or incremental strategy from coupling, test independence, release constraints, platform coverage, and rollback evidence rather than treating one strategy as universally superior. |
 | MIG-011 | A large migration SHOULD use implementation-language-independent tests, a pilot slice, separate implementer and adversarial-review contexts, and process-level fixes for recurring defect classes. |
-| MIG-012 | A source-language feature that would force pervasive foreign semantics into the ANSL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process. |
+| MIG-012 | A source-language feature that would force pervasive foreign semantics into the ANVL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process. |
 
 
 ## 78. Migration workflow and review model
@@ -2838,19 +2838,19 @@ The default migration pipeline separates concerns that are too risky to combine:
 3. Perform a behavior-preserving mechanical translation.
 4. Drive compilation and compatibility failures to zero using bounded work queues.
 5. Run source-versus-target tests on every supported platform.
-6. Lift explicit foreign and unsafe obligations into safe ANSL abstractions where evidence permits.
-7. Refactor into idiomatic ANSL without changing validated behavior.
+6. Lift explicit foreign and unsafe obligations into safe ANVL abstractions where evidence permits.
+7. Refactor into idiomatic ANVL without changing validated behavior.
 8. Optimize only after compatibility and safety gates pass.
 9. Cut over with rollback, provenance, and retained source mappings.
 ```
 
-Bun’s 2026 Rust rewrite is a useful process precedent: it used a mechanical port, explicit mapping and lifetime artifacts, an implementation-language-independent test suite, pilot files, separate adversarial reviewers, and full Windows/macOS/Linux x86-64/ARM64 validation before release claims. ANSL adopts the process lessons, not the claim that every project should use an all-at-once rewrite. C2Rust reinforces the distinction between functionality-preserving translation and later safety work. [R103] [R104]
+Bun’s 2026 Rust rewrite is a useful process precedent: it used a mechanical port, explicit mapping and lifetime artifacts, an implementation-language-independent test suite, pilot files, separate adversarial reviewers, and full Windows/macOS/Linux x86-64/ARM64 validation before release claims. ANVL adopts the process lessons, not the claim that every project should use an all-at-once rewrite. C2Rust reinforces the distinction between functionality-preserving translation and later safety work. [R103] [R104]
 
 The migration planner evaluates coupling, test independence, release cadence, temporary adapter cost, team capacity, and rollback. A tightly coupled runtime with a language-independent test suite may justify a coordinated rewrite; most enterprises will prefer incremental module replacement.
 
 ## 79. Interoperability and ecosystem bridges
 
-ANSL supports coexistence before replacement:
+ANVL supports coexistence before replacement:
 
 - C and system ABI bindings for native libraries and operating systems;
 - generated C++ semantic adapters where the supported subset is understood;
@@ -2860,13 +2860,13 @@ ANSL supports coexistence before replacement:
 - JVM, .NET, Swift/Objective-C, and Kotlin/Java adapters for enterprise and mobile integration;
 - process, RPC, database, and schema interfaces when in-process semantic mapping is too costly or unsafe.
 
-Swift demonstrates gradual C++ integration and stronger safe-interoperability modes. Carbon demonstrates why deep C++ interop must operate at the semantic level rather than pretending an ABI is enough. ANSL takes the incremental-adoption lesson while keeping foreign semantics explicitly fenced from the safe core. [R105] [R106]
+Swift demonstrates gradual C++ integration and stronger safe-interoperability modes. Carbon demonstrates why deep C++ interop must operate at the semantic level rather than pretending an ABI is enough. ANVL takes the incremental-adoption lesson while keeping foreign semantics explicitly fenced from the safe core. [R105] [R106]
 
 Portable public boundaries SHOULD prefer typed WebAssembly Component interfaces where their capability and performance model fits. Components permit independently implemented modules to communicate through canonical typed contracts without requiring every participant to share one runtime. [R110]
 
 ## 80. Lean runtime and anti-bloat standard
 
-ANSL runtime services are layered and selected by reachability and explicit capabilities:
+ANVL runtime services are layered and selected by reachability and explicit capabilities:
 
 ```text
 core             values, control, Option/Result, fixed storage, target primitives
@@ -2913,10 +2913,10 @@ For each artifact, CI records binary and package size, startup, peak and idle me
 The first-party toolchain exposes commands such as:
 
 ```text
-ansl size --explain
-ansl build --why-runtime managed
-ansl build --why-symbol <symbol>
-ansl profile compiler
+anvl size --explain
+anvl build --why-runtime managed
+anvl build --why-symbol <symbol>
+anvl profile compiler
 ```
 
 These reports identify runtime tiers, standard-library modules, generic instantiations, metadata, Unicode tables, TLS/network stacks, and application code that contribute to cost.
@@ -2949,7 +2949,7 @@ A small core can serve many domains when domain intent is retained in libraries,
 | DOMAIN-006 | The project MAY target broad applicability but MUST qualify one domain at a time and MUST NOT equate syntactic expressibility with production readiness. |
 
 
-MLIR’s existing tensor, shape, linalg, vector, sparse-tensor, GPU, architecture, quantization, and transformation dialects are useful lowering infrastructure for domain packs. ANSL treats those dialects as implementation assets, not evidence that every corresponding domain is already supported. [R109]
+MLIR’s existing tensor, shape, linalg, vector, sparse-tensor, GPU, architecture, quantization, and transformation dialects are useful lowering infrastructure for domain packs. ANVL treats those dialects as implementation assets, not evidence that every corresponding domain is already supported. [R109]
 
 ## 82. Startup and enterprise adoption contracts
 
@@ -2967,27 +2967,27 @@ MLIR’s existing tensor, shape, linalg, vector, sparse-tensor, GPU, architectur
 | ADOPT-005 | Startup and enterprise pilots MUST measure time-to-first-run, first-test, first-deploy, incremental feedback, artifact size, operational dependencies, migration effort, review burden, and defect rate. |
 | ADOPT-006 | Stable adoption promises MUST state source, semantic, component, native ABI, package, edition, profile, and target compatibility separately. |
 | ADOPT-007 | Each stable profile and domain pack MUST include an end-to-end tutorial, migration guide, diagnostic examples, production deployment guide, and support and deprecation policy. |
-| ADOPT-008 | Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANSL runtime or package ecosystem. |
+| ADOPT-008 | Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANVL runtime or package ecosystem. |
 
 
 The startup reference workflow is intentionally compact:
 
 ```text
-ansl doctor
-ansl new service
-ansl run
-ansl test
-ansl deploy --target <declared-target>
+anvl doctor
+anvl new service
+anvl run
+anvl test
+anvl deploy --target <declared-target>
 ```
 
 The enterprise workflow adds policy and evidence rather than a second language:
 
 ```text
-ansl audit --policy organization.toml
-ansl build --offline --reproducible
-ansl migrate plan --from <language-or-edition>
-ansl evidence verify
-ansl package verify-update-metadata
+anvl audit --policy organization.toml
+anvl build --offline --reproducible
+anvl migrate plan --from <language-or-edition>
+anvl evidence verify
+anvl package verify-update-metadata
 ```
 
 Adoption is not declared successful because a demo compiles. Pilot evidence includes onboarding time, incremental feedback, deployment footprint, mixed-language boundary burden, migration and review effort, escaped defects, supportability, and upgrade behavior.
@@ -3019,8 +3019,8 @@ This traceability artifact is not itself semantic authority over Core-0. It is a
 
 | Decision | Status |
 | --- | --- |
-| ANSL is both a language and an incremental modernization platform | Normative product direction |
-| Foreign Semantic Graph precedes safe ANSL translation | Normative migration architecture |
+| ANVL is both a language and an incremental modernization platform | Normative product direction |
+| Foreign Semantic Graph precedes safe ANVL translation | Normative migration architecture |
 | Mechanical compatibility, safety lifting, idiomatization, and optimization are separate stages | Normative migration process |
 | Mixed-language operation is a supported stable state | Normative adoption policy |
 | Runtime services are pay-for-use over a freestanding core | Normative lean-runtime policy |
@@ -3071,7 +3071,7 @@ human_gate: required
 ### F.3 Optimization tuning manifest
 
 ```text
-schema: ansl-tuning/0.3.1
+schema: anvl-tuning/0.3.1
 program_hash: <hash>
 compiler_hash: <hash>
 target_hash: <hash>

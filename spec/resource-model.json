@@ -30,5 +30,5 @@
     "ordinary_observable_behavior": false,
     "unwinding_guaranteed": false
   },
-  "schema": "ansl-resource-model/0.4.1"
+  "schema": "anvl-resource-model/0.4.1"
 }

@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-package/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-package/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -30,7 +30,7 @@
       "type": "string"
     },
     "schema": {
-      "const": "ansl-package/0.4.1"
+      "const": "anvl-package/0.4.1"
     },
     "source_revision": {
       "type": "string"
@@ -52,6 +52,6 @@
     "rule_set_hash",
     "capabilities"
   ],
-  "title": "ansl-package",
+  "title": "anvl-package",
   "type": "object"
 }

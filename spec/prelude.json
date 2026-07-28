@@ -112,7 +112,7 @@
     "text",
     "never"
   ],
-  "schema": "ansl-prelude/0.4.1",
+  "schema": "anvl-prelude/0.4.1",
   "unresolved_machine_contracts": [
     {
       "fixed_behavior": "fallible allocation returns this error type",

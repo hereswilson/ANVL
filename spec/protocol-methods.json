@@ -1,18 +1,18 @@
 {
   "baseline": "LSP 3.18 compatible transport style",
   "methods": [
-    "ansl/initialize",
-    "ansl/document/open",
-    "ansl/document/change",
-    "ansl/parse",
-    "ansl/analyze",
-    "ansl/slice",
-    "ansl/explain",
-    "ansl/hole/complete",
-    "ansl/patch/validate",
-    "ansl/patch/apply",
-    "ansl/cost"
+    "anvl/initialize",
+    "anvl/document/open",
+    "anvl/document/change",
+    "anvl/parse",
+    "anvl/analyze",
+    "anvl/slice",
+    "anvl/explain",
+    "anvl/hole/complete",
+    "anvl/patch/validate",
+    "anvl/patch/apply",
+    "anvl/cost"
   ],
-  "schema": "ansl-protocol-methods/0.4.1",
+  "schema": "anvl-protocol-methods/0.4.1",
   "transport": "JSON-RPC 2.0"
 }

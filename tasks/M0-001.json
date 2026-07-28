@@ -1,5 +1,5 @@
 {
-  "schema": "ansl-task/0.4.1",
+  "schema": "anvl-task/0.4.1",
   "id": "M0-001",
   "status": "complete",
   "objective": "Establish the governed repository foundation for ANSL development.",

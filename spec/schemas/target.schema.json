@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-target/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-target/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -46,7 +46,7 @@
       "type": "integer"
     },
     "schema": {
-      "const": "ansl-target/0.4.1"
+      "const": "anvl-target/0.4.1"
     },
     "standard_library_profile": {
       "type": "string"
@@ -74,6 +74,6 @@
     "unwind_model",
     "standard_library_profile"
   ],
-  "title": "ansl-target",
+  "title": "anvl-target",
   "type": "object"
 }

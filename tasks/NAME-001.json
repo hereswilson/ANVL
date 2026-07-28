@@ -1,0 +1,54 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "NAME-001",
+  "status": "complete",
+  "objective": "Adopt ANVL, the AI-Native Versatile Language, as the project identity before public release.",
+  "non_goals": [
+    "No change to Core-0 source semantics.",
+    "No compatibility aliases for the unreleased previous namespace.",
+    "No rewriting of pre-rename task and evidence history beyond required schema migration.",
+    "No remote repository, domain, or package-registry changes."
+  ],
+  "rules": [
+    "AUTH-001",
+    "HASH-001",
+    "AGENT-004",
+    "AGENT-009",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M0-003"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "Cargo.toml",
+    "Cargo.lock",
+    "anvl_unified_development_guide_v0_4.md",
+    "crates/anvl-spec/**",
+    "tools/**",
+    "spec/**",
+    "tasks/**",
+    "evidence/agent/**"
+  ],
+  "acceptance": [
+    "ANVL expands to AI-Native Versatile Language and is pronounced anvil.",
+    "Active project paths, documentation, code, schemas, and protocols contain no previous-brand or namespace references.",
+    "Pre-rename task and evidence descriptions remain historically accurate while their schema envelopes migrate to ANVL.",
+    "The Rust crate, schema IDs, protocol methods, and generated bindings use the ANVL namespace.",
+    "Authority assets and bindings regenerate byte-for-byte under their new identities.",
+    "The aggregate foundation check passes without changing Core-0 behavior."
+  ],
+  "required_outputs": [
+    "anvl_unified_development_guide_v0_4.md",
+    "crates/anvl-spec/Cargo.toml",
+    "crates/anvl-spec/src/generated.rs",
+    "spec/spec-graph.json",
+    "tasks/NAME-001.json",
+    "evidence/agent/NAME-001.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

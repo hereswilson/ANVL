@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-task/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-task/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -69,7 +69,7 @@
       "type": "array"
     },
     "schema": {
-      "const": "ansl-task/0.4.1"
+      "const": "anvl-task/0.4.1"
     },
     "status": {
       "type": "string"
@@ -88,6 +88,6 @@
     "required_outputs",
     "constraints"
   ],
-  "title": "ansl-task",
+  "title": "anvl-task",
   "type": "object"
 }

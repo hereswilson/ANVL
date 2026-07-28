@@ -1,5 +1,5 @@
 {
-  "$id": "https://ansl.dev/schemas/ansl-evidence/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-evidence/0.4.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -140,7 +140,7 @@
       "type": "object"
     },
     "schema": {
-      "const": "ansl-evidence/0.4.1"
+      "const": "anvl-evidence/0.4.1"
     },
     "task_id": {
       "type": "string"
@@ -159,6 +159,6 @@
     "known_limits",
     "review"
   ],
-  "title": "ansl-evidence",
+  "title": "anvl-evidence",
   "type": "object"
 }

@@ -4,11 +4,11 @@
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
-    "serializer": "ansl-canonical-json/1",
-    "source_rendering": "ansl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:4036e265029fa3ffb2d379a31acb70f061d1d0a39c3b44121b48d087b11463bd",
+    "serializer": "anvl-canonical-json/1",
+    "source_rendering": "anvl_unified_development_guide_v0_4.md",
+    "source_rendering_hash": "sha256:4e4c6b2a512fc744e4b82fb872ef16de4f08043fccfb92a61882762c7b9086f2",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:aa3152a5e26748f0f05885bf4f464cd09a58dd2ef4a483191eb92f56791d4cc2"
+    "tool_hash": "sha256:0cfe8f24f7213e1098c22a40b0d3378829ddda550ab0af56a3a4778524fca636"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -26,168 +26,168 @@
     {
       "kind": "registry",
       "path": "spec/const-eval.json",
-      "sha256": "sha256:c9dbfa4f091ed98d8ad3778688350574c1b83b0f97eed400bf16530e966e4eef"
+      "sha256": "sha256:859d2db1d0c703ebe4ae0753458ebbbec84bb62033421106b5ecd237b9369773"
     },
     {
       "kind": "registry",
       "path": "spec/diagnostics.json",
-      "sha256": "sha256:19a268cbfc328abd205407bc4308833fb903b88b410720d6b3e1408e5d75486b"
+      "sha256": "sha256:3880eaac393a6b7875edff3b9551840c47e5d9a5c9728b1955b390fb0adc228f"
     },
     {
       "kind": "grammar",
       "path": "spec/grammar/core0.ebnf",
-      "sha256": "sha256:5b62682825732828307015508b6a02d549ae6feb6f52dba52309a6fa877bafe4"
+      "sha256": "sha256:867f76a3b296850f0a5ed06563effe0ded0768f9318816a244c1c88a79703b03"
     },
     {
       "kind": "registry",
       "path": "spec/lexical.json",
-      "sha256": "sha256:d7089d24be2d4973741b5c09371e181506dee08669d4f75f77643988d3bc146a"
+      "sha256": "sha256:8c425ba31dfb4f0b369edb1017609c8fdd06bcb85bd5020a10406d3421ea33a0"
     },
     {
       "kind": "registry",
       "path": "spec/operators.json",
-      "sha256": "sha256:db9cb10f7e2d1be45e5794ab8ba6bce65af1cf95e595d39234b4be017847e6f3"
+      "sha256": "sha256:d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca"
     },
     {
       "kind": "registry",
       "path": "spec/prelude.json",
-      "sha256": "sha256:2a43b16e379d69cd1b2f1dfd22180a3c6a2495445becbe5142da9e2d919dafd0"
+      "sha256": "sha256:9e19345350dbeecb45d51616b3b3bcd1674c039e4d9a53781efb8f11c26d4fbb"
     },
     {
       "kind": "registry",
       "path": "spec/protocol-methods.json",
-      "sha256": "sha256:f84ec6279ee8507dc714e3e56867f0aff87799ab1d0c83badc35f65cb893c69a"
+      "sha256": "sha256:ac481730d84c27706acfb6f4cddfdd0699375390cf31ca1f6b6bdc5598b5cbb1"
     },
     {
       "kind": "registry",
       "path": "spec/resource-model.json",
-      "sha256": "sha256:a041096551c65861d7b5793f7a7ec79e857d469a58d09ffae2dcbbaa001dfb4b"
+      "sha256": "sha256:d97d512ea313b855493f30a8b3cb314b2e0f9b03b05ca2802afb793ca7dc46b7"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:dc23ec8efca31234ae4c5640fecbad67a2ac1a21fc41f21c038f7e96dee75254"
+      "sha256": "sha256:a192724b8e52d677ee5a6002b568f09d48c012e7fbe3c7935e92566d8ddb4f83"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:81d9363920289c5f58fffe4232d8c2417af9fe5ba1eae026b6b45644337da441"
+      "sha256": "sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/authority-context.schema.json",
-      "sha256": "sha256:a9b7648db557dab41f0b71ac2f00cd004dbf60c1b8ab85216b659483a3b47858"
+      "sha256": "sha256:4f8e3689cabbbad45315925e212d004eb008e86f76131edf08d263e38d43aaf6"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/capability.schema.json",
-      "sha256": "sha256:5c37a7c555c1452a60d6a3428337a31d12b1d45cc4f78c3d8a6eeed13e23f29d"
+      "sha256": "sha256:e58c263eb20e24f83b4cc1e95bd8e729e850483db62b6e3886aef4892ae4b571"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/diagnostic.schema.json",
-      "sha256": "sha256:e4c952b3af1d0bebe8070c1cc234d1379dd1e373a1dbcfab9c8b032bf3f56db6"
+      "sha256": "sha256:a721fff5978d5f87530e35a719d03b4ae1fd12bef9baa3ea6cdb26c932c2d678"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/evidence.schema.json",
-      "sha256": "sha256:d4ed265d4bfed870582126a131788896ccf7296770dbe9daf27460682d0bba22"
+      "sha256": "sha256:7a5ca7bb733f31feac1da9642cd5fe4657294dc7aaf5ce5524da6a0ca665a1c0"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/executable-manifest.schema.json",
-      "sha256": "sha256:7b6d2a0cfc1d763eb2a0a188e9618da3baad540990aa3e825bf43971391a8f4a"
+      "sha256": "sha256:0fbc55fabc8de681890b70388dc4007690c6ef2d59bce86b62bccfe7ac0f152f"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/experiment.schema.json",
-      "sha256": "sha256:789f5d9a60ca64b8d6525cd709b6c4955097a617c0adc38dc8002a26a74ffa68"
+      "sha256": "sha256:6701e557f3cb1553a3bc1314796a5600b403e97adc21fce10bf5e67b9bd1c7b6"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/obligation-registry.schema.json",
-      "sha256": "sha256:78deee48ccccc603ceddc085b509f8b49b12e9b2dc5606cf409543dfb5fe136f"
+      "sha256": "sha256:34562b4b3426dfbec1d84938905e75f4832f6b614aa81dc160c05fa92137a54d"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/package.schema.json",
-      "sha256": "sha256:09530998b8a247a9e8b1a1aab003e651fdfd5d2ad357d2f0f2aa114196e5cf62"
+      "sha256": "sha256:c3633be7a0623d2f22ea39c0ed3bdfee14c28380df251b1ef50d5c94f51bfcad"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/patch-envelope.schema.json",
-      "sha256": "sha256:9b4ffd6e6fded07c735373e60cd127006610b2edaae7dc75861cf896425e0cc4"
+      "sha256": "sha256:8006b07a5336994da3f2c74742c6f0e739caddb9c1d923b284b00dc7eba6ddf6"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/profile.schema.json",
-      "sha256": "sha256:080e0f67e55dbb3a99498f009708e8e7c0d40df156cc9c9e4b3aef9b8357a851"
+      "sha256": "sha256:a38b6f0bde1b8881b2e016afe073a6057d7452fa8eb8eaa74be552b8eb835e38"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/rule-registry.schema.json",
-      "sha256": "sha256:5285e4bae752863a671dfdb802ec41221e356b1b695dc878efe1b86b477bde34"
+      "sha256": "sha256:cd7cbfc1381e30ae69fac03e6db7c7c0260c44fd9e120568537db27e672af0e4"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-node-envelope.schema.json",
-      "sha256": "sha256:40118f689cc0d34d2b28d752439ab74358a9f363904c98024ef216551a5c3ab4"
+      "sha256": "sha256:be0b476fc66c71205a11833c42171a51bf5a6a4e2671ccdad8d2dd6e8cf86a80"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/slice-completeness.schema.json",
-      "sha256": "sha256:3e63963b7927fc8dff56d8f129ad0b11f2ca90161574bec3fb47c4b91ad92fa2"
+      "sha256": "sha256:34eb6e3c62b1767c7bc941456c9a27a5f2411ed927f11e633b2338d8e36fe6db"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/spec-graph.schema.json",
-      "sha256": "sha256:d65602106c574175eee22a924ee4d57281cbe595f130064012f76505d7e73deb"
+      "sha256": "sha256:1bed9c53e7ba30b12baabf9f4db8cc9f2cc54b08861cd8df11069e9c047d49e1"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/target.schema.json",
-      "sha256": "sha256:d3425d0e1c170b2a283fd7dbe4533caee99c70bc44ca18891da58392e7a91023"
+      "sha256": "sha256:613857a82eec0afc91e53d4e090fbce29044d9a24bad41cce2796b9aa53f4c18"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/task.schema.json",
-      "sha256": "sha256:623c94a7ecf01b50925a85c4b8a8f7fc36121fc3cfd83fd5d52fde80f9b03000"
+      "sha256": "sha256:eb7ec186cfb3bde1a3ad466a81918714a4ca98db7faa2cbdd14f355f9872feaf"
     },
     {
       "kind": "registry",
       "path": "spec/semantic-config.json",
-      "sha256": "sha256:df80ec66cffa6a6a0889483f75b7cfaed8139a24d5b560e90064edee7fcd6402"
+      "sha256": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
     },
     {
       "kind": "registry",
       "path": "spec/syntax-kinds.json",
-      "sha256": "sha256:da4ed890e6018f90c5b30d6b747bc61a5395612229300b2a300aed7edbb8694a"
+      "sha256": "sha256:a99bcb6ab1db55f44b61f3fe6db2dc6a0232132db8d67c095622063a7c4a389b"
     }
   ],
   "obligation_count": 249,
   "release_date": "2026-07-27",
   "rule_count": 249,
-  "rule_set_hash": "sha256:81d9363920289c5f58fffe4232d8c2417af9fe5ba1eae026b6b45644337da441",
-  "schema": "ansl-spec-graph/0.4.1",
+  "rule_set_hash": "sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a",
+  "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
-    "https://ansl.dev/schemas/ansl-authority-context/0.4.1",
-    "https://ansl.dev/schemas/ansl-capability/0.4.1",
-    "https://ansl.dev/schemas/ansl-diagnostic/0.4.1",
-    "https://ansl.dev/schemas/ansl-evidence/0.4.1",
-    "https://ansl.dev/schemas/ansl-executable-manifest/0.4.1",
-    "https://ansl.dev/schemas/ansl-experiment/0.4.1",
-    "https://ansl.dev/schemas/ansl-package/0.4.1",
-    "https://ansl.dev/schemas/ansl-patch-envelope/0.4.1",
-    "https://ansl.dev/schemas/ansl-profile/0.4.1",
-    "https://ansl.dev/schemas/ansl-rule-obligations/0.4.1",
-    "https://ansl.dev/schemas/ansl-rules/0.4.1",
-    "https://ansl.dev/schemas/ansl-semantic-node-envelope/0.4.1",
-    "https://ansl.dev/schemas/ansl-slice-completeness/0.4.1",
-    "https://ansl.dev/schemas/ansl-spec-graph/0.4.1",
-    "https://ansl.dev/schemas/ansl-target/0.4.1",
-    "https://ansl.dev/schemas/ansl-task/0.4.1"
+    "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability/0.4.1",
+    "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
+    "https://anvl.dev/schemas/anvl-evidence/0.4.1",
+    "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
+    "https://anvl.dev/schemas/anvl-experiment/0.4.1",
+    "https://anvl.dev/schemas/anvl-package/0.4.1",
+    "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
+    "https://anvl.dev/schemas/anvl-profile/0.4.1",
+    "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
+    "https://anvl.dev/schemas/anvl-rules/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
+    "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
+    "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
+    "https://anvl.dev/schemas/anvl-target/0.4.1",
+    "https://anvl.dev/schemas/anvl-task/0.4.1"
   ],
-  "semantic_configuration_hash": "sha256:df80ec66cffa6a6a0889483f75b7cfaed8139a24d5b560e90064edee7fcd6402",
+  "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
   "specification_version": "0.4.1",
   "status": "development_candidate_authority_bootstrap"
 }

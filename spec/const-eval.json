@@ -39,7 +39,7 @@
   "host_effects": false,
   "required_explicit_type": true,
   "runtime_numeric_semantics": true,
-  "schema": "ansl-const-eval/0.4.1",
+  "schema": "anvl-const-eval/0.4.1",
   "storage": {
     "forbidden": [
       "text",

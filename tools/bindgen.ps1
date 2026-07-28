@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$outputPath = Join-Path $repoRoot "crates/ansl-spec/src/generated.rs"
+$outputPath = Join-Path $repoRoot "crates/anvl-spec/src/generated.rs"
 
 & (Join-Path $PSScriptRoot "specgen.ps1") -Verify
 if ($LASTEXITCODE -ne 0) {
@@ -359,11 +359,11 @@ function Build-Bindings([string]$Path) {
 }
 
 if ($Verify) {
-    $temporary = Join-Path ([IO.Path]::GetTempPath()) "ansl-bindings-$([Guid]::NewGuid().ToString('N')).rs"
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) "anvl-bindings-$([Guid]::NewGuid().ToString('N')).rs"
     try {
         Build-Bindings $temporary
         if (-not (Test-Path -LiteralPath $outputPath -PathType Leaf)) {
-            throw "Missing generated Rust bindings: crates/ansl-spec/src/generated.rs"
+            throw "Missing generated Rust bindings: crates/anvl-spec/src/generated.rs"
         }
         if ((Get-Sha256 $temporary) -ne (Get-Sha256 $outputPath)) {
             throw "Generated Rust bindings are stale or modified."

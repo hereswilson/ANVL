@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$guidePath = Join-Path $repoRoot "ansl_unified_development_guide_v0_4.md"
+$guidePath = Join-Path $repoRoot "anvl_unified_development_guide_v0_4.md"
 $decisionPath = Join-Path $repoRoot "spec/decisions/0001-authority-bootstrap.md"
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
@@ -175,7 +175,7 @@ function Get-Milestone([string]$Domain) {
 function New-StrictSchema([string]$Name, [string[]]$Required, [object]$Properties) {
     [ordered]@{
         '$schema' = "https://json-schema.org/draft/2020-12/schema"
-        '$id' = "https://ansl.dev/schemas/$Name/$releaseVersion"
+        '$id' = "https://anvl.dev/schemas/$Name/$releaseVersion"
         title = $Name
         type = "object"
         additionalProperties = $false
@@ -201,7 +201,7 @@ function Build-Bundle([string]$OutputRoot) {
 
     $grammarMatch = [regex]::Match(
         $guide,
-        '(?s)## Appendix A - Normative EBNF.*?```text\r?\n(?<grammar>\(\* ANSL Core-0 normative grammar.*?\r?\nEOF\s+=.*?;)\r?\n```'
+        '(?s)## Appendix A - Normative EBNF.*?```text\r?\n(?<grammar>\(\* ANVL Core-0 normative grammar.*?\r?\nEOF\s+=.*?;)\r?\n```'
     )
     if (-not $grammarMatch.Success) {
         throw "Could not extract Appendix A grammar."
@@ -225,7 +225,7 @@ function Build-Bundle([string]$OutputRoot) {
                 section = $section
                 requirement_markdown = $Matches.requirement.Trim()
                 source = [ordered]@{
-                    path = "ansl_unified_development_guide_v0_4.md"
+                    path = "anvl_unified_development_guide_v0_4.md"
                     line = $index + 1
                 }
             })
@@ -237,9 +237,9 @@ function Build-Bundle([string]$OutputRoot) {
         throw "Rule extraction produced duplicates or no rules."
     }
     Add-Json "rules.json" ([ordered]@{
-        schema = "ansl-rules/$releaseVersion"
+        schema = "anvl-rules/$releaseVersion"
         core_source_semantics = $coreVersion
-        source_rendering = "ansl_unified_development_guide_v0_4.md"
+        source_rendering = "anvl_unified_development_guide_v0_4.md"
         rules = $rules
     })
 
@@ -259,7 +259,7 @@ function Build-Bundle([string]$OutputRoot) {
         throw "Rule-to-obligation coverage is incomplete."
     }
     Add-Json "rule-obligations.json" ([ordered]@{
-        schema = "ansl-rule-obligations/$releaseVersion"
+        schema = "anvl-rule-obligations/$releaseVersion"
         policy = "Every normative rule has at least one obligation; executable tests are added by the implementing milestone."
         obligations = $obligations
     })
@@ -279,7 +279,7 @@ function Build-Bundle([string]$OutputRoot) {
         throw "Could not extract diagnostics."
     }
     Add-Json "diagnostics.json" ([ordered]@{
-        schema = "ansl-diagnostics/$releaseVersion"
+        schema = "anvl-diagnostics/$releaseVersion"
         diagnostics = $diagnostics
     })
 
@@ -289,13 +289,13 @@ function Build-Bundle([string]$OutputRoot) {
             Sort-Object -Unique
     )
     Add-Json "syntax-kinds.json" ([ordered]@{
-        schema = "ansl-syntax-kinds/$releaseVersion"
+        schema = "anvl-syntax-kinds/$releaseVersion"
         derivation = "Appendix A production names with hyphens normalized to underscores."
         kinds = $syntaxKinds
     })
 
     Add-Json "lexical.json" ([ordered]@{
-        schema = "ansl-lexical/$releaseVersion"
+        schema = "anvl-lexical/$releaseVersion"
         encoding = [ordered]@{
             name = "UTF-8"
             byte_order_mark = "reject"
@@ -387,7 +387,7 @@ function Build-Bundle([string]$OutputRoot) {
         [ordered]@{ symbols = @("-"); operands = @([ordered]@{ family = "signed_numeric" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "strict"; failures = @("signed_min_negation"); const_eligible = $true }
     )
     Add-Json "operators.json" ([ordered]@{
-        schema = "ansl-operators/$releaseVersion"
+        schema = "anvl-operators/$releaseVersion"
         implicit_conversions = $false
         user_defined_operators = $false
         type_families = $typeFamilies
@@ -397,7 +397,7 @@ function Build-Bundle([string]$OutputRoot) {
     })
 
     Add-Json "const-eval.json" ([ordered]@{
-        schema = "ansl-const-eval/$releaseVersion"
+        schema = "anvl-const-eval/$releaseVersion"
         required_explicit_type = $true
         storage = [ordered]@{
             must_be_copy = $true
@@ -421,7 +421,7 @@ function Build-Bundle([string]$OutputRoot) {
     })
 
     Add-Json "resource-model.json" ([ordered]@{
-        schema = "ansl-resource-model/$releaseVersion"
+        schema = "anvl-resource-model/$releaseVersion"
         effects = @("io", "alloc", "panic")
         infallible_allocation = [ordered]@{
             operations = @("box", "text::clone", "text::concat")
@@ -440,7 +440,7 @@ function Build-Bundle([string]$OutputRoot) {
     })
 
     Add-Json "prelude.json" ([ordered]@{
-        schema = "ansl-prelude/$releaseVersion"
+        schema = "anvl-prelude/$releaseVersion"
         primitive_types = @("unit", "bool", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize", "f32", "f64", "char", "text", "never")
         nominal_types = @(
             [ordered]@{ name = "Option"; parameters = @("T"); definition = "enum Option<T> { Some(T), None }"; copy = "iff T is Copy" },
@@ -468,7 +468,7 @@ function Build-Bundle([string]$OutputRoot) {
     })
 
     Add-Json "semantic-config.json" ([ordered]@{
-        schema = "ansl-semantic-config/$releaseVersion"
+        schema = "anvl-semantic-config/$releaseVersion"
         edition = $edition
         core_source_semantics = $coreVersion
         evaluation_order = "strict-left-to-right-once"
@@ -485,10 +485,10 @@ function Build-Bundle([string]$OutputRoot) {
     })
 
     Add-Json "protocol-methods.json" ([ordered]@{
-        schema = "ansl-protocol-methods/$releaseVersion"
+        schema = "anvl-protocol-methods/$releaseVersion"
         transport = "JSON-RPC 2.0"
         baseline = "LSP 3.18 compatible transport style"
-        methods = @("ansl/initialize", "ansl/document/open", "ansl/document/change", "ansl/parse", "ansl/analyze", "ansl/slice", "ansl/explain", "ansl/hole/complete", "ansl/patch/validate", "ansl/patch/apply", "ansl/cost")
+        methods = @("anvl/initialize", "anvl/document/open", "anvl/document/change", "anvl/parse", "anvl/analyze", "anvl/slice", "anvl/explain", "anvl/hole/complete", "anvl/patch/validate", "anvl/patch/apply", "anvl/cost")
     })
 
     $string = [ordered]@{ type = "string" }
@@ -496,38 +496,38 @@ function Build-Bundle([string]$OutputRoot) {
     $stringArray = [ordered]@{ type = "array"; items = [ordered]@{ type = "string" } }
     $schemas = [ordered]@{}
 
-    $schemas["spec-graph.schema.json"] = New-StrictSchema "ansl-spec-graph" @("schema", "specification_version", "core_source_semantics", "edition", "release_date", "status", "migration", "generation", "rule_set_hash", "semantic_configuration_hash", "rule_count", "obligation_count", "diagnostic_count", "schema_ids", "normative_assets", "known_limits") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-spec-graph/$releaseVersion" }; specification_version = [ordered]@{ const = $releaseVersion }; core_source_semantics = [ordered]@{ const = $coreVersion }; edition = [ordered]@{ const = $edition }; release_date = [ordered]@{ type = "string"; format = "date" }; status = $string
+    $schemas["spec-graph.schema.json"] = New-StrictSchema "anvl-spec-graph" @("schema", "specification_version", "core_source_semantics", "edition", "release_date", "status", "migration", "generation", "rule_set_hash", "semantic_configuration_hash", "rule_count", "obligation_count", "diagnostic_count", "schema_ids", "normative_assets", "known_limits") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-spec-graph/$releaseVersion" }; specification_version = [ordered]@{ const = $releaseVersion }; core_source_semantics = [ordered]@{ const = $coreVersion }; edition = [ordered]@{ const = $edition }; release_date = [ordered]@{ type = "string"; format = "date" }; status = $string
         migration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_guide_version", "unavailable_declared_graph_hash", "decision", "semantics_changed"); properties = [ordered]@{ source_guide_version = $string; unavailable_declared_graph_hash = $hashString; decision = $string; semantics_changed = [ordered]@{ type = "boolean" } } }
-        generation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tool", "tool_hash", "serializer", "source_rendering", "source_rendering_hash", "decision_hash"); properties = [ordered]@{ tool = $string; tool_hash = $hashString; serializer = [ordered]@{ const = "ansl-canonical-json/1" }; source_rendering = $string; source_rendering_hash = $hashString; decision_hash = $hashString } }
+        generation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tool", "tool_hash", "serializer", "source_rendering", "source_rendering_hash", "decision_hash"); properties = [ordered]@{ tool = $string; tool_hash = $hashString; serializer = [ordered]@{ const = "anvl-canonical-json/1" }; source_rendering = $string; source_rendering_hash = $hashString; decision_hash = $hashString } }
         rule_set_hash = $hashString; semantic_configuration_hash = $hashString; rule_count = [ordered]@{ type = "integer"; minimum = 1 }; obligation_count = [ordered]@{ type = "integer"; minimum = 1 }; diagnostic_count = [ordered]@{ type = "integer"; minimum = 1 }; schema_ids = $stringArray
         normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("grammar", "registry", "schema") } } } }
         known_limits = $stringArray
     })
-    $schemas["rule-registry.schema.json"] = New-StrictSchema "ansl-rules" @("schema", "core_source_semantics", "source_rendering", "rules") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-rules/$releaseVersion" }; core_source_semantics = [ordered]@{ const = $coreVersion }; source_rendering = $string
+    $schemas["rule-registry.schema.json"] = New-StrictSchema "anvl-rules" @("schema", "core_source_semantics", "source_rendering", "rules") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-rules/$releaseVersion" }; core_source_semantics = [ordered]@{ const = $coreVersion }; source_rendering = $string
         rules = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "domain", "section", "requirement_markdown", "source"); properties = [ordered]@{ id = [ordered]@{ type = "string"; pattern = '^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }; domain = $string; section = $string; requirement_markdown = $string; source = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "line"); properties = [ordered]@{ path = $string; line = [ordered]@{ type = "integer"; minimum = 1 } } } } } }
     })
-    $schemas["obligation-registry.schema.json"] = New-StrictSchema "ansl-rule-obligations" @("schema", "policy", "obligations") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-rule-obligations/$releaseVersion" }; policy = $string
+    $schemas["obligation-registry.schema.json"] = New-StrictSchema "anvl-rule-obligations" @("schema", "policy", "obligations") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-rule-obligations/$releaseVersion" }; policy = $string
         obligations = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "status", "expectation", "tests"); properties = [ordered]@{ id = $string; rule_id = $string; kind = [ordered]@{ enum = @("acceptance_rejection", "execution", "schema", "protocol", "property", "policy", "review") }; milestone = $string; status = [ordered]@{ enum = @("unimplemented", "implemented") }; expectation = $string; tests = $stringArray } } }
     })
-    $schemas["authority-context.schema.json"] = New-StrictSchema "ansl-authority-context" @("schema", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "edition", "schema_versions") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-authority-context/$releaseVersion" }
+    $schemas["authority-context.schema.json"] = New-StrictSchema "anvl-authority-context" @("schema", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "edition", "schema_versions") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-authority-context/$releaseVersion" }
         specification_graph_hash = $hashString
         rule_set_hash = $hashString
         semantic_configuration_hash = $hashString
         edition = $string
         schema_versions = [ordered]@{ type = "array"; items = $string; uniqueItems = $true }
     })
-    $schemas["task.schema.json"] = New-StrictSchema "ansl-task" @("schema", "id", "status", "objective", "non_goals", "rules", "depends_on", "allowed_paths", "acceptance", "required_outputs", "constraints") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-task/$releaseVersion" }
+    $schemas["task.schema.json"] = New-StrictSchema "anvl-task" @("schema", "id", "status", "objective", "non_goals", "rules", "depends_on", "allowed_paths", "acceptance", "required_outputs", "constraints") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-task/$releaseVersion" }
         id = $string; status = $string; objective = $string
         non_goals = $stringArray; rules = $stringArray; depends_on = $stringArray; allowed_paths = $stringArray; acceptance = $stringArray; required_outputs = $stringArray
         constraints = [ordered]@{ type = "object"; additionalProperties = $false; required = @("semantic_change", "public_schema_change", "network"); properties = [ordered]@{ semantic_change = [ordered]@{ type = "boolean" }; public_schema_change = [ordered]@{ type = "boolean" }; network = [ordered]@{ enum = @("denied", "allowed") } } }
     })
-    $schemas["evidence.schema.json"] = New-StrictSchema "ansl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
+    $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
         agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }
         inputs = [ordered]@{ type = "object"; additionalProperties = $false; required = @("spec_rules", "context_hash"); properties = [ordered]@{ spec_rules = $stringArray; context_hash = $hashString } }
         changes = [ordered]@{ type = "object"; additionalProperties = $false; required = @("files", "semantic_change"); properties = [ordered]@{ files = $stringArray; semantic_change = [ordered]@{ type = "boolean" } } }
@@ -536,42 +536,42 @@ function Build-Bundle([string]$OutputRoot) {
         known_limits = $stringArray
         review = [ordered]@{ type = "object"; additionalProperties = $false; required = @("reviewer", "status"); properties = [ordered]@{ reviewer = $string; status = $string } }
     })
-    $schemas["slice-completeness.schema.json"] = New-StrictSchema "ansl-slice-completeness" @("complete", "budget_exhausted", "included_roots", "omitted_dependencies") ([ordered]@{
+    $schemas["slice-completeness.schema.json"] = New-StrictSchema "anvl-slice-completeness" @("complete", "budget_exhausted", "included_roots", "omitted_dependencies") ([ordered]@{
         complete = [ordered]@{ type = "boolean" }; budget_exhausted = [ordered]@{ type = "boolean" }; included_roots = $stringArray; omitted_dependencies = $stringArray
     })
-    $schemas["target.schema.json"] = New-StrictSchema "ansl-target" @("schema", "triple", "architecture", "operating_system", "environment", "pointer_width", "endianness", "baseline_cpu", "optional_features", "atomic_widths", "object_format", "calling_convention", "unwind_model", "standard_library_profile") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-target/$releaseVersion" }; triple = $string; architecture = $string; operating_system = $string; environment = $string
+    $schemas["target.schema.json"] = New-StrictSchema "anvl-target" @("schema", "triple", "architecture", "operating_system", "environment", "pointer_width", "endianness", "baseline_cpu", "optional_features", "atomic_widths", "object_format", "calling_convention", "unwind_model", "standard_library_profile") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-target/$releaseVersion" }; triple = $string; architecture = $string; operating_system = $string; environment = $string
         pointer_width = [ordered]@{ type = "integer"; minimum = 1 }; endianness = [ordered]@{ enum = @("little", "big") }; baseline_cpu = $string; optional_features = $stringArray
         atomic_widths = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 1 }; uniqueItems = $true }; object_format = $string; calling_convention = $string; unwind_model = $string; standard_library_profile = $string
     })
-    $schemas["profile.schema.json"] = New-StrictSchema "ansl-profile" @("schema", "name", "edition", "capabilities", "assurance", "runtime_tiers") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-profile/$releaseVersion" }; name = $string; edition = $string; capabilities = $stringArray; assurance = $stringArray; runtime_tiers = $stringArray
+    $schemas["profile.schema.json"] = New-StrictSchema "anvl-profile" @("schema", "name", "edition", "capabilities", "assurance", "runtime_tiers") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-profile/$releaseVersion" }; name = $string; edition = $string; capabilities = $stringArray; assurance = $stringArray; runtime_tiers = $stringArray
     })
-    $schemas["experiment.schema.json"] = New-StrictSchema "ansl-experiment" @("schema", "experiment_id", "question", "baseline", "hard_constraints", "candidates", "common_subset", "metrics", "holdouts", "targets", "models_or_agents", "search_method", "selection", "human_gate") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-experiment/$releaseVersion" }; experiment_id = $string; question = $string; baseline = $string; hard_constraints = $stringArray; candidates = $stringArray; common_subset = $string; metrics = $stringArray; holdouts = $string; targets = $stringArray; models_or_agents = $stringArray; search_method = $string; selection = $string; human_gate = [ordered]@{ const = "required" }
+    $schemas["experiment.schema.json"] = New-StrictSchema "anvl-experiment" @("schema", "experiment_id", "question", "baseline", "hard_constraints", "candidates", "common_subset", "metrics", "holdouts", "targets", "models_or_agents", "search_method", "selection", "human_gate") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-experiment/$releaseVersion" }; experiment_id = $string; question = $string; baseline = $string; hard_constraints = $stringArray; candidates = $stringArray; common_subset = $string; metrics = $stringArray; holdouts = $string; targets = $stringArray; models_or_agents = $stringArray; search_method = $string; selection = $string; human_gate = [ordered]@{ const = "required" }
     })
-    $schemas["capability.schema.json"] = New-StrictSchema "ansl-capability" @("schema", "name", "version", "effects", "authority") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-capability/$releaseVersion" }; name = $string; version = $string; effects = $stringArray; authority = $stringArray
+    $schemas["capability.schema.json"] = New-StrictSchema "anvl-capability" @("schema", "name", "version", "effects", "authority") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-capability/$releaseVersion" }; name = $string; version = $string; effects = $stringArray; authority = $stringArray
     })
-    $schemas["diagnostic.schema.json"] = New-StrictSchema "ansl-diagnostic" @("schema", "id", "code", "severity", "phase", "category", "message", "primary", "facts", "repairs") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-diagnostic/$releaseVersion" }; id = $string; code = [ordered]@{ type = "string"; pattern = '^[A-Z][0-9]{4}$' }; severity = $string; phase = $string; category = $string; message = $string
+    $schemas["diagnostic.schema.json"] = New-StrictSchema "anvl-diagnostic" @("schema", "id", "code", "severity", "phase", "category", "message", "primary", "facts", "repairs") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-diagnostic/$releaseVersion" }; id = $string; code = [ordered]@{ type = "string"; pattern = '^[A-Z][0-9]{4}$' }; severity = $string; phase = $string; category = $string; message = $string
         primary = [ordered]@{ type = "object"; additionalProperties = $false; required = @("node_id", "span"); properties = [ordered]@{ node_id = $string; span = [ordered]@{ type = "object"; additionalProperties = $false; required = @("document", "byte_start", "byte_end"); properties = [ordered]@{ document = $string; byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 } } } } }
         facts = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "value"); properties = [ordered]@{ kind = $string; value = @{} } } }
         repairs = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "title", "applicability", "semantic_impact"); properties = [ordered]@{ id = $string; title = $string; applicability = [ordered]@{ enum = @("machine_safe", "requires_choice", "unsafe", "none") }; semantic_impact = [ordered]@{ enum = @("preserving", "interface_change", "behavior_change", "authority_change") } } } }
     })
-    $schemas["semantic-node-envelope.schema.json"] = New-StrictSchema "ansl-semantic-node-envelope" @("schema", "edition", "semantic_schema", "rule_set_hash", "semantic_config_hash", "node_id", "kind", "content_hash", "type", "effects", "access", "properties", "children") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-semantic-node/$releaseVersion" }; edition = $string; semantic_schema = $string; rule_set_hash = $hashString; semantic_config_hash = $hashString; node_id = $string; kind = $string; content_hash = $hashString
+    $schemas["semantic-node-envelope.schema.json"] = New-StrictSchema "anvl-semantic-node-envelope" @("schema", "edition", "semantic_schema", "rule_set_hash", "semantic_config_hash", "node_id", "kind", "content_hash", "type", "effects", "access", "properties", "children") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-node/$releaseVersion" }; edition = $string; semantic_schema = $string; rule_set_hash = $hashString; semantic_config_hash = $hashString; node_id = $string; kind = $string; content_hash = $hashString
         type = [ordered]@{ type = "object" }; effects = $stringArray; access = $string; properties = [ordered]@{ type = "object" }; children = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" } }
     })
-    $schemas["patch-envelope.schema.json"] = New-StrictSchema "ansl-patch-envelope" @("schema", "document", "base_version", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "operations") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-patch/$releaseVersion" }; document = $string; base_version = [ordered]@{ type = "integer"; minimum = 0 }; specification_graph_hash = $hashString; rule_set_hash = $hashString; semantic_configuration_hash = $hashString
+    $schemas["patch-envelope.schema.json"] = New-StrictSchema "anvl-patch-envelope" @("schema", "document", "base_version", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "operations") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-patch/$releaseVersion" }; document = $string; base_version = [ordered]@{ type = "integer"; minimum = 0 }; specification_graph_hash = $hashString; rule_set_hash = $hashString; semantic_configuration_hash = $hashString
         operations = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" }; minItems = 1 }
     })
-    $schemas["package.schema.json"] = New-StrictSchema "ansl-package" @("schema", "name", "publisher", "source_revision", "content_hash", "edition", "profile", "specification_graph_hash", "rule_set_hash", "capabilities") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-package/$releaseVersion" }; name = $string; publisher = $string; source_revision = $string; content_hash = $hashString; edition = $string; profile = $string; specification_graph_hash = $hashString; rule_set_hash = $hashString; capabilities = $stringArray
+    $schemas["package.schema.json"] = New-StrictSchema "anvl-package" @("schema", "name", "publisher", "source_revision", "content_hash", "edition", "profile", "specification_graph_hash", "rule_set_hash", "capabilities") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-package/$releaseVersion" }; name = $string; publisher = $string; source_revision = $string; content_hash = $hashString; edition = $string; profile = $string; specification_graph_hash = $hashString; rule_set_hash = $hashString; capabilities = $stringArray
     })
-    $schemas["executable-manifest.schema.json"] = New-StrictSchema "ansl-executable-manifest" @("schema", "edition", "profile", "capabilities", "target_descriptor_hash", "backend", "assurance_policy", "semantic_configuration_hash", "compiler_version", "dependency_lock_hash") ([ordered]@{
-        schema = [ordered]@{ const = "ansl-executable-manifest/$releaseVersion" }; edition = $string; profile = $string; capabilities = $stringArray; target_descriptor_hash = $hashString; backend = $string; assurance_policy = $stringArray; semantic_configuration_hash = $hashString; compiler_version = $string; dependency_lock_hash = $hashString
+    $schemas["executable-manifest.schema.json"] = New-StrictSchema "anvl-executable-manifest" @("schema", "edition", "profile", "capabilities", "target_descriptor_hash", "backend", "assurance_policy", "semantic_configuration_hash", "compiler_version", "dependency_lock_hash") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-executable-manifest/$releaseVersion" }; edition = $string; profile = $string; capabilities = $stringArray; target_descriptor_hash = $hashString; backend = $string; assurance_policy = $stringArray; semantic_configuration_hash = $hashString; compiler_version = $string; dependency_lock_hash = $hashString
     })
 
     foreach ($schemaFile in $schemas.Keys) {
@@ -588,7 +588,7 @@ function Build-Bundle([string]$OutputRoot) {
     })
     $schemaIds = @($schemas.Values | ForEach-Object { $_['$id'] } | Sort-Object)
     $graph = [ordered]@{
-        schema = "ansl-spec-graph/$releaseVersion"
+        schema = "anvl-spec-graph/$releaseVersion"
         specification_version = $releaseVersion
         core_source_semantics = $coreVersion
         edition = $edition
@@ -603,8 +603,8 @@ function Build-Bundle([string]$OutputRoot) {
         generation = [ordered]@{
             tool = "tools/specgen.ps1"
             tool_hash = Get-Sha256 $generatorPath
-            serializer = "ansl-canonical-json/1"
-            source_rendering = "ansl_unified_development_guide_v0_4.md"
+            serializer = "anvl-canonical-json/1"
+            source_rendering = "anvl_unified_development_guide_v0_4.md"
             source_rendering_hash = Get-Sha256 $guidePath
             decision_hash = Get-Sha256 $decisionPath
         }
@@ -666,7 +666,7 @@ function Compare-Bundle([string]$ExpectedRoot, [string]$ActualRoot, [string[]]$F
 }
 
 if ($Verify) {
-    $temporary = Join-Path ([IO.Path]::GetTempPath()) "ansl-spec-$([Guid]::NewGuid().ToString('N'))"
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) "anvl-spec-$([Guid]::NewGuid().ToString('N'))"
     $temporarySpec = Join-Path $temporary "spec"
     try {
         $result = Build-Bundle $temporarySpec

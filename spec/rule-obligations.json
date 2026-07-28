@@ -1,7 +1,7 @@
 {
   "obligations": [
     {
-      "expectation": "Delayed native ABI commitment. Internal ANSL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96]",
+      "expectation": "Delayed native ABI commitment. Internal ANVL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96]",
       "id": "OBL-ABI-001",
       "kind": "property",
       "milestone": "M2+",
@@ -109,7 +109,7 @@
       "tests": []
     },
     {
-      "expectation": "Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANSL runtime or package ecosystem.",
+      "expectation": "Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANVL runtime or package ecosystem.",
       "id": "OBL-ADOPT-008",
       "kind": "policy",
       "milestone": "ongoing",
@@ -343,7 +343,7 @@
       "tests": []
     },
     {
-      "expectation": "Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANSL MUST NOT accidentally inherit undefined behavior that its safe source does not permit.",
+      "expectation": "Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANVL MUST NOT accidentally inherit undefined behavior that its safe source does not permit.",
       "id": "OBL-BACKEND-002",
       "kind": "property",
       "milestone": "M2+",
@@ -1387,7 +1387,7 @@
       "tests": []
     },
     {
-      "expectation": "Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANSL elaboration.",
+      "expectation": "Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANVL elaboration.",
       "id": "OBL-MIG-002",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1405,7 +1405,7 @@
       "tests": []
     },
     {
-      "expectation": "Every generated ANSL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback.",
+      "expectation": "Every generated ANVL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback.",
       "id": "OBL-MIG-004",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1441,7 +1441,7 @@
       "tests": []
     },
     {
-      "expectation": "Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANSL. Safety may be claimed only after obligations are discharged or guarded by checked adapters.",
+      "expectation": "Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANVL. Safety may be claimed only after obligations are discharged or guarded by checked adapters.",
       "id": "OBL-MIG-008",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1477,7 +1477,7 @@
       "tests": []
     },
     {
-      "expectation": "A source-language feature that would force pervasive foreign semantics into the ANSL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process.",
+      "expectation": "A source-language feature that would force pervasive foreign semantics into the ANVL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process.",
       "id": "OBL-MIG-012",
       "kind": "policy",
       "milestone": "ongoing",
@@ -1783,7 +1783,7 @@
       "tests": []
     },
     {
-      "expectation": "Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during ansl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent.",
+      "expectation": "Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent.",
       "id": "OBL-PRO-001",
       "kind": "protocol",
       "milestone": "M1E",
@@ -1792,7 +1792,7 @@
       "tests": []
     },
     {
-      "expectation": "Bounded sufficient slices. `ansl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state.",
+      "expectation": "Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state.",
       "id": "OBL-PRO-002",
       "kind": "protocol",
       "milestone": "M1E",
@@ -2243,5 +2243,5 @@
     }
   ],
   "policy": "Every normative rule has at least one obligation; executable tests are added by the implementing milestone.",
-  "schema": "ansl-rule-obligations/0.4.1"
+  "schema": "anvl-rule-obligations/0.4.1"
 }

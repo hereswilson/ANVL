@@ -1,5 +1,5 @@
 {
-  "schema": "ansl-task/0.4.1",
+  "schema": "anvl-task/0.4.1",
   "id": "M0-000",
   "status": "complete",
   "objective": "Create an honest v0.4.1 authority-bootstrap bundle from the available v0.4 guide without claiming the unavailable v0.4 hashes.",

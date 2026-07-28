@@ -1,6 +1,6 @@
-# ANSL
+# ANVL
 
-ANSL is the working name for the AI-Native Safe Systems Language.
+ANVL (pronounced "anvil") is the AI-Native Versatile Language.
 
 ## Status
 
@@ -11,9 +11,9 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:0e779918a038288e4283841cc87175d2ceefc2063d1961f72da181f41836731a` |
-| Rule set | `sha256:81d9363920289c5f58fffe4232d8c2417af9fe5ba1eae026b6b45644337da441` |
-| Semantic configuration | `sha256:df80ec66cffa6a6a0889483f75b7cfaed8139a24d5b560e90064edee7fcd6402` |
+| Specification graph | `sha256:a2544b305791432f36b5fae21c78c0faca82a74666a1c25f5dbd7025f2fa4b36` |
+| Rule set | `sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a` |
+| Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The graph records its known bootstrap
 limits; executable obligations remain unimplemented until their milestones.
@@ -36,7 +36,7 @@ Regenerate or directly verify the authority bundle with:
 ./tools/bindgen.ps1 -Verify
 ```
 
-Rust is pinned to 1.96.0. The `ansl-spec` crate exposes the generated authority
+Rust is pinned to 1.96.0. The `anvl-spec` crate exposes the generated authority
 tables that later compiler crates consume.
 
 ## Governance
