@@ -44,6 +44,30 @@
       },
       "type": "array"
     },
+    "development": {
+      "additionalProperties": false,
+      "properties": {
+        "behavior_change": {
+          "type": "boolean"
+        },
+        "rationale": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "strategy": {
+          "enum": [
+            "tdd",
+            "validation_first"
+          ]
+        }
+      },
+      "required": [
+        "behavior_change",
+        "strategy",
+        "rationale"
+      ],
+      "type": "object"
+    },
     "id": {
       "type": "string"
     },

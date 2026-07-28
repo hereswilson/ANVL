@@ -13,8 +13,8 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:29430533e4a29b94510207aaad0c8e6609cc97b84abf5c124a85ab925aec9754` |
-| Rule set | `sha256:f3d9f9c162ae27b34d14c6e832b6f87cac854dfca5024bb4d46b703e389c4d77` |
+| Specification graph | `sha256:9cb543bcb5373f3a16dc6b69c5291185f8f4697892c0bfbd73df9131b70de0f3` |
+| Rule set | `sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
@@ -81,5 +81,7 @@ lossless lexer with nested comments, literal normalization, and trivia.
 - Ownership: `@hereswilson` through `.github/CODEOWNERS`.
 - CI: GitHub Actions through `.github/workflows/ci.yml`.
 - License: Apache-2.0.
+- Development: observable behavior uses recorded red-green TDD; authority and
+  infrastructure use declared validation-first evidence.
 
 The provider-neutral entry point for future CI is `scripts/check.ps1`.

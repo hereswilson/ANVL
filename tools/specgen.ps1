@@ -605,6 +605,7 @@ function Build-Bundle([string]$OutputRoot) {
         schema = [ordered]@{ const = "anvl-task/$releaseVersion" }
         id = $string; status = $string; objective = $string
         non_goals = $stringArray; rules = $stringArray; depends_on = $stringArray; allowed_paths = $stringArray; acceptance = $stringArray; required_outputs = $stringArray
+        development = [ordered]@{ type = "object"; additionalProperties = $false; required = @("behavior_change", "strategy", "rationale"); properties = [ordered]@{ behavior_change = [ordered]@{ type = "boolean" }; strategy = [ordered]@{ enum = @("tdd", "validation_first") }; rationale = [ordered]@{ type = "string"; minLength = 1 } } }
         constraints = [ordered]@{ type = "object"; additionalProperties = $false; required = @("semantic_change", "public_schema_change", "network"); properties = [ordered]@{ semantic_change = [ordered]@{ type = "boolean" }; public_schema_change = [ordered]@{ type = "boolean" }; network = [ordered]@{ enum = @("denied", "allowed") } } }
     })
     $commandCapture = [ordered]@{
@@ -698,12 +699,15 @@ function Build-Bundle([string]$OutputRoot) {
             positions = [ordered]@{ type = "array"; uniqueItems = $true; items = $sourcePosition }
         } }
     })
+    $evidenceCommandCapture = [ordered]@{ type = "object"; additionalProperties = $false; required = @("argv", "exit_code", "output_hash"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString } }
+    $redCommandCapture = [ordered]@{ type = @("object", "null"); additionalProperties = $false; required = @("argv", "exit_code", "output_hash", "expected_failure"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString; expected_failure = [ordered]@{ type = "string"; minLength = 1 } } }
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
         schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
         agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }
         inputs = [ordered]@{ type = "object"; additionalProperties = $false; required = @("spec_rules", "context_hash"); properties = [ordered]@{ spec_rules = $stringArray; context_hash = $hashString } }
         changes = [ordered]@{ type = "object"; additionalProperties = $false; required = @("files", "semantic_change"); properties = [ordered]@{ files = $stringArray; semantic_change = [ordered]@{ type = "boolean" } } }
-        commands = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("argv", "exit_code", "output_hash"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString } } }
+        development = [ordered]@{ type = "object"; additionalProperties = $false; required = @("strategy", "red", "green"); properties = [ordered]@{ strategy = [ordered]@{ enum = @("tdd", "validation_first") }; red = $redCommandCapture; green = $evidenceCommandCapture } }
+        commands = [ordered]@{ type = "array"; items = $evidenceCommandCapture }
         results = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tests_passed", "tests_failed", "schema_valid"); properties = [ordered]@{ tests_passed = [ordered]@{ type = "integer"; minimum = 0 }; tests_failed = [ordered]@{ type = "integer"; minimum = 0 }; schema_valid = [ordered]@{ type = "boolean" } } }
         known_limits = $stringArray
         review = [ordered]@{ type = "object"; additionalProperties = $false; required = @("reviewer", "status"); properties = [ordered]@{ reviewer = $string; status = $string } }

@@ -106,7 +106,7 @@
       "rule_id": "AGENT-002"
     },
     {
-      "expectation": "Test-linked work. Every semantic change MUST name the governing rule IDs and add or update positive, negative, diagnostic, and runtime tests as applicable.",
+      "expectation": "Test-linked work. Every task MUST declare whether it changes observable implementation behavior. Behavior-changing implementation tasks MUST use red-green-refactor: record the smallest governing check failing for the intended reason, implement the minimum change, record the same check passing, and refactor only while green. Non-behavioral authority, documentation, generated-asset, and infrastructure tasks MUST declare validation_first and record deterministic passing validation; they MUST NOT manufacture a meaningless failure. Every change names its governing rule IDs and adds or updates positive, negative, diagnostic, runtime, schema, or reproducibility checks as applicable.",
       "id": "OBL-AGENT-003",
       "kind": "review",
       "milestone": "ongoing",

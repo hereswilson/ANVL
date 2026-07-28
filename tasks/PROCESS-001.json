@@ -1,0 +1,63 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-001",
+  "status": "complete",
+  "objective": "Require every new task to use recorded red-green TDD for observable behavior changes or declared validation-first evidence for non-behavioral work.",
+  "non_goals": [
+    "No retroactive claim that historical tasks used strict TDD.",
+    "No manufactured failing checks for documentation, authority, generated assets, or infrastructure.",
+    "No change to Core-0 source or runtime semantics."
+  ],
+  "rules": [
+    "AGENT-003",
+    "AGENT-004",
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-013",
+    "AUTH-001",
+    "TST-001",
+    "CODE-003"
+  ],
+  "depends_on": ["M1A-001"],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/PROCESS-001.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/PROCESS-001.json",
+    "tools/development-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Every non-grandfathered task and evidence pair declares the same development strategy.",
+    "Observable behavior changes require tdd; non-behavioral work requires validation_first.",
+    "TDD evidence requires the same focused command to fail and pass with distinct output hashes and a named intended failure.",
+    "Validation-first evidence rejects a fabricated red run and requires passing green validation.",
+    "CI exercises positive TDD plus missing-classification, missing-red, changed-command, and fabricated-red negative cases.",
+    "Task and evidence schemas expose the development method without invalidating historical records.",
+    "The accepted policy decision is hashed into the specification graph.",
+    "The aggregate repository check passes."
+  ],
+  "required_outputs": [
+    "spec/decisions/0005-development-method-enforcement.md",
+    "spec/schemas/task.schema.json",
+    "spec/schemas/evidence.schema.json",
+    "tools/development-check.ps1",
+    "tasks/PROCESS-001.json",
+    "evidence/agent/PROCESS-001.json"
+  ],
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "This changes authority and CI validation, not observable compiler behavior."
+  },
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

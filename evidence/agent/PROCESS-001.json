@@ -1,0 +1,69 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-001",
+  "base_revision": "0a786b77b915a7bcc453e34c6df942e8717a0e48",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-013",
+      "AUTH-001",
+      "TST-001",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:9cb543bcb5373f3a16dc6b69c5291185f8f4697892c0bfbd73df9131b70de0f3"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/PROCESS-001.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/PROCESS-001.json",
+      "tools/development-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": ["pwsh", "-File", "tools/development-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3b793454516476768a416213d82d85159af4b94d5b6a7538e9d7cfce8f8d1eee"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:e2eec89e81c5a4d80bf3e338592e784e13cc2fb812138034721ed25d88941dd8"
+    }
+  ],
+  "results": {
+    "tests_passed": 71,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Tasks completed through the boundary revision remain historical and are not relabeled as TDD.",
+    "CI verifies recorded command identity, exit status, and hashes; code review remains responsible for confirming the named red failure is substantively relevant."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

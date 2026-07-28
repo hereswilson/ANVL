@@ -72,6 +72,79 @@
       },
       "type": "array"
     },
+    "development": {
+      "additionalProperties": false,
+      "properties": {
+        "green": {
+          "additionalProperties": false,
+          "properties": {
+            "argv": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "exit_code": {
+              "type": "integer"
+            },
+            "output_hash": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "argv",
+            "exit_code",
+            "output_hash"
+          ],
+          "type": "object"
+        },
+        "red": {
+          "additionalProperties": false,
+          "properties": {
+            "argv": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "exit_code": {
+              "type": "integer"
+            },
+            "expected_failure": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "output_hash": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "argv",
+            "exit_code",
+            "output_hash",
+            "expected_failure"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "strategy": {
+          "enum": [
+            "tdd",
+            "validation_first"
+          ]
+        }
+      },
+      "required": [
+        "strategy",
+        "red",
+        "green"
+      ],
+      "type": "object"
+    },
     "inputs": {
       "additionalProperties": false,
       "properties": {

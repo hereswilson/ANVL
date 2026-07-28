@@ -131,7 +131,7 @@ The graph itself does not hash its own bytes. The release checksum manifest hash
 
 | Rule | Requirement |
 | --- | --- |
-| AGENT-003 | Test-linked work. Every semantic change MUST name the governing rule IDs and add or update positive, negative, diagnostic, and runtime tests as applicable. |
+| AGENT-003 | Test-linked work. Every task MUST declare whether it changes observable implementation behavior. Behavior-changing implementation tasks MUST use red-green-refactor: record the smallest governing check failing for the intended reason, implement the minimum change, record the same check passing, and refactor only while green. Non-behavioral authority, documentation, generated-asset, and infrastructure tasks MUST declare validation_first and record deterministic passing validation; they MUST NOT manufacture a meaningless failure. Every change names its governing rule IDs and adds or updates positive, negative, diagnostic, runtime, schema, or reproducibility checks as applicable. |
 
 | Rule | Requirement |
 | --- | --- |
@@ -213,6 +213,10 @@ required_outputs:
   - code
   - tests
   - evidence/agent/M1A-PARSER-014.json
+development:
+  behavior_change: true
+  strategy: tdd
+  rationale: Parser acceptance and diagnostics are observable compiler behavior.
 constraints:
   semantic_change: false
   public_schema_change: false
@@ -229,7 +233,7 @@ Task cards are versioned data. The human issue description may render this infor
 
 1. Run the baseline command and preserve its machine-readable result.
 
-1. Add or identify the smallest failing test that represents the task.
+1. Apply the declared development method. For tdd, record the smallest governing check failing for the intended reason. For validation_first, preserve a deterministic baseline and do not manufacture a failure.
 
 1. Implement the smallest change that satisfies the rule and test.
 
@@ -302,6 +306,17 @@ inputs:
 changes:
   files: [...]
   semantic_change: false
+development:
+  strategy: tdd
+  red:
+    argv: [anvl, test, --task, M1A-PARSER-014, --case, parser.nested_block_comments.valid]
+    exit_code: 1
+    output_hash: <hash>
+    expected_failure: nested block comments are not yet recognized
+  green:
+    argv: [anvl, test, --task, M1A-PARSER-014, --case, parser.nested_block_comments.valid]
+    exit_code: 0
+    output_hash: <hash>
 commands:
   - argv: [anvl, test, --task, M1A-PARSER-014, --json]
     exit_code: 0

@@ -105,5 +105,10 @@ foreach ($taskId in $requiredM0Tasks) {
     }
 }
 
+& (Join-Path $repoRoot "tools/development-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 Write-Host "Task and evidence records verified; M0-000 through M0-006 are complete."
 exit 0
