@@ -1,0 +1,53 @@
+{
+  "schema": "ansl-task/0.4.1",
+  "id": "M0-003",
+  "status": "complete",
+  "objective": "Validate the task, evidence, target, profile, experiment, authority-context, and slice-completeness schemas as fail-closed authority records.",
+  "non_goals": [
+    "No change to Core-0 source semantics.",
+    "No semantic-node or patch payload schema expansion.",
+    "No third-party schema validator dependency."
+  ],
+  "rules": [
+    "SCHEMA-001",
+    "AGENT-004",
+    "AGENT-009"
+  ],
+  "depends_on": [
+    "M0-000",
+    "M0-001",
+    "M0-002"
+  ],
+  "allowed_paths": [
+    "spec/schemas/*.schema.json",
+    "tools/schema-check.ps1",
+    "scripts/check.ps1",
+    "README.md",
+    "tasks/M0-003.json",
+    "evidence/agent/M0-003.json"
+  ],
+  "acceptance": [
+    "All seven M0-003 authority schemas accept a minimal valid instance.",
+    "Every object node in those schemas sets additionalProperties to false.",
+    "Unknown fields and missing required fields are rejected for every schema.",
+    "Invalid types, constants, enums, and hashes are rejected by representative cases.",
+    "The aggregate foundation gate runs the schema validator."
+  ],
+  "required_outputs": [
+    "spec/schemas/task.schema.json",
+    "spec/schemas/evidence.schema.json",
+    "spec/schemas/target.schema.json",
+    "spec/schemas/profile.schema.json",
+    "spec/schemas/experiment.schema.json",
+    "spec/schemas/authority-context.schema.json",
+    "spec/schemas/slice-completeness.schema.json",
+    "tools/schema-check.ps1",
+    "tasks/M0-003.json",
+    "evidence/agent/M0-003.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}

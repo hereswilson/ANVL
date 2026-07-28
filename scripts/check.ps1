@@ -18,6 +18,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "tools/schema-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

@@ -1,0 +1,53 @@
+{
+  "schema": "ansl-evidence/0.4.1",
+  "task_id": "M0-003",
+  "base_revision": "8ce9ef9db7434aa2a3444807589376d3c7c863cc",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANSL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SCHEMA-001",
+      "AGENT-004",
+      "AGENT-009"
+    ],
+    "context_hash": "sha256:0e779918a038288e4283841cc87175d2ceefc2063d1961f72da181f41836731a"
+  },
+  "changes": {
+    "files": [
+      "tools/schema-check.ps1",
+      "scripts/check.ps1",
+      "README.md",
+      "tasks/M0-003.json",
+      "evidence/agent/M0-003.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:56fd5b2fd54472889a88219c38f564125d7db71d1a1c9dc14bb4bd486624cb74"
+    },
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f5d50bf537506684a362e0f9bc03d33c0f84c44418451bd88a0f3a22f673cbc2"
+    }
+  ],
+  "results": {
+    "tests_passed": 35,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Semantic-node and patch kind-specific payload schemas remain governed M1C/M1E work and are outside M0-003."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

@@ -4,7 +4,7 @@ ANSL is the working name for the AI-Native Safe Systems Language.
 
 ## Status
 
-M0-000 through M0-002 are complete. The repository contains a generated
+M0-000 through M0-003 are complete. The repository contains a generated
 v0.4.1 authority-bootstrap bundle and dependency-free Rust bindings. It
 preserves Core-0 source semantics v0.3.1 while replacing the unavailable v0.4
 implementation-kit hashes through the accepted bootstrap decision.
@@ -25,7 +25,7 @@ limits; executable obligations remain unimplemented until their milestones.
 ```
 
 `scripts/check.ps1` verifies byte-for-byte specification and Rust-binding
-regeneration, graph hashes, schemas, formatting, tests, and Clippy.
+regeneration, fail-closed authority schemas, formatting, tests, and Clippy.
 
 Regenerate or directly verify the authority bundle with:
 
