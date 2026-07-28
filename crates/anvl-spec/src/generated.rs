@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:1116582c2251e2d0f33dcf3758be8656f5f2da68ff637b152fb1905cc37a6cde";
+    "sha256:8f1ead0c8c0a8887469b0ab5abdee64ae9b47434c8e541db481c16b7e4a1e651";
 pub const RULE_SET_HASH: &str =
     "sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -5201,6 +5201,24 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         path: "spec/schemas/obligation-registry.schema.json",
         sha256: "sha256:34562b4b3426dfbec1d84938905e75f4832f6b614aa81dc160c05fa92137a54d",
         json: include_str!("../../../spec/schemas/obligation-registry.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
+        path: "spec/schemas/oracle-corpus.schema.json",
+        sha256: "sha256:f709551d453d83667aaa393868f186a6d46f17780d6fba0e9ae57eb60ce51021",
+        json: include_str!("../../../spec/schemas/oracle-corpus.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
+        path: "spec/schemas/oracle-dossier.schema.json",
+        sha256: "sha256:20619312fe404b6a18fd3767b96e263ca59d6450a24a9f7519454378c47cacc8",
+        json: include_str!("../../../spec/schemas/oracle-dossier.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
+        path: "spec/schemas/oracle-result.schema.json",
+        sha256: "sha256:d1cb06c43961d0768cafd7256081fa085bfa6d1bd00493921f23488b3e82d2f0",
+        json: include_str!("../../../spec/schemas/oracle-result.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-package/0.4.1",

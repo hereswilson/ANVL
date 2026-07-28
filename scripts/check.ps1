@@ -38,6 +38,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "tools/oracle-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo clippy --workspace --all-targets -- -D warnings
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -48,6 +53,7 @@ $evidenceRoot = Join-Path $repoRoot "evidence/agent"
 $taskSchema = Join-Path $repoRoot "spec/schemas/task.schema.json"
 $evidenceSchema = Join-Path $repoRoot "spec/schemas/evidence.schema.json"
 $taskIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$taskStatuses = @{}
 
 foreach ($taskFile in Get-ChildItem -File -LiteralPath $taskRoot -Filter "*.json") {
     if (-not (Test-Json -LiteralPath $taskFile.FullName -SchemaFile $taskSchema)) {
@@ -59,6 +65,7 @@ foreach ($taskFile in Get-ChildItem -File -LiteralPath $taskRoot -Filter "*.json
         [Console]::Error.WriteLine("Invalid or duplicate task identity: tasks/$($taskFile.Name)")
         exit 4
     }
+    $taskStatuses[$task.id] = $task.status
 
     $evidencePath = Join-Path $evidenceRoot "$($task.id).json"
     if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf) -or
@@ -80,5 +87,13 @@ foreach ($evidenceFile in Get-ChildItem -File -LiteralPath $evidenceRoot -Filter
     }
 }
 
-Write-Host "Task and evidence records verified."
+$requiredM0Tasks = 0..6 | ForEach-Object { "M0-$($_.ToString('000'))" }
+foreach ($taskId in $requiredM0Tasks) {
+    if (-not $taskStatuses.ContainsKey($taskId) -or $taskStatuses[$taskId] -cne "complete") {
+        [Console]::Error.WriteLine("M0 is incomplete: $taskId is missing or not complete.")
+        exit 4
+    }
+}
+
+Write-Host "Task and evidence records verified; M0-000 through M0-006 are complete."
 exit 0

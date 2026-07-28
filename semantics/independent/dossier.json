@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-oracle-dossier/0.4.1",
+  "status": "skeleton",
+  "provenance": {
+    "track": "independent-semantics",
+    "implementation": "semantics/independent/model.ps1",
+    "language": "PowerShell 7",
+    "runtime": "pwsh on .NET",
+    "primary_language": "Rust",
+    "authorship": "Initial skeleton implemented in the primary repository; independent review remains required before M1F acceptance."
+  },
+  "claimed_subset": {
+    "model": "checked-i8-add/1",
+    "rules": [
+      "DYN-002",
+      "INT-001"
+    ],
+    "operations": [
+      "i8_add"
+    ],
+    "core0_conformance": false
+  },
+  "overlap": {
+    "shared": [
+      "Versioned JSON schemas and authority hashes",
+      "Frozen conformance inputs"
+    ],
+    "excluded": [
+      "Rust primary-interpreter code",
+      "Semantic helper libraries",
+      "Execution-rule and result-computation code"
+    ]
+  },
+  "assumptions": [
+    "Inputs have already been type-checked as i8 operands.",
+    "Only built-in i8 addition and Overflow are modeled.",
+    "Source parsing, host effects, inout outputs, and allocation are outside this seed model."
+  ],
+  "promotion_gates": [
+    "Implement the independently claimed Core-0 subset without importing primary-interpreter execution code.",
+    "Compare the frozen corpus with the future primary and SSA interpreters.",
+    "Record value or PanicInfo, host-effect trace, inout outputs, and allocator responses where applicable.",
+    "Obtain independent review of provenance, assumptions, overlap, and corpus agreement before M1F acceptance."
+  ]
+}

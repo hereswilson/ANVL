@@ -1,0 +1,76 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "semantic_configuration_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "specification_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "specification_graph_hash",
+        "rule_set_hash",
+        "semantic_configuration_hash"
+      ],
+      "type": "object"
+    },
+    "cases": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lhs": {
+            "maximum": 127,
+            "minimum": -128,
+            "type": "integer"
+          },
+          "operation": {
+            "const": "i8_add"
+          },
+          "rhs": {
+            "maximum": 127,
+            "minimum": -128,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "operation",
+          "lhs",
+          "rhs"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "model": {
+      "const": "checked-i8-add/1"
+    },
+    "schema": {
+      "const": "anvl-oracle-corpus/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "model",
+    "authority",
+    "cases"
+  ],
+  "title": "anvl-oracle-corpus",
+  "type": "object"
+}

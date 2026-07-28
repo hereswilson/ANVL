@@ -1,0 +1,122 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "claimed_subset": {
+      "additionalProperties": false,
+      "properties": {
+        "core0_conformance": {
+          "const": false
+        },
+        "model": {
+          "const": "checked-i8-add/1"
+        },
+        "operations": {
+          "items": {
+            "const": "i8_add"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "rules": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "model",
+        "rules",
+        "operations",
+        "core0_conformance"
+      ],
+      "type": "object"
+    },
+    "overlap": {
+      "additionalProperties": false,
+      "properties": {
+        "excluded": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "shared": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "shared",
+        "excluded"
+      ],
+      "type": "object"
+    },
+    "promotion_gates": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "authorship": {
+          "type": "string"
+        },
+        "implementation": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "primary_language": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "track": {
+          "const": "independent-semantics"
+        }
+      },
+      "required": [
+        "track",
+        "implementation",
+        "language",
+        "runtime",
+        "primary_language",
+        "authorship"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-oracle-dossier/0.4.1"
+    },
+    "status": {
+      "const": "skeleton"
+    }
+  },
+  "required": [
+    "schema",
+    "status",
+    "provenance",
+    "claimed_subset",
+    "overlap",
+    "assumptions",
+    "promotion_gates"
+  ],
+  "title": "anvl-oracle-dossier",
+  "type": "object"
+}

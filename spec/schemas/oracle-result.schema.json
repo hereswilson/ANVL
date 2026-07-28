@@ -1,0 +1,83 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "semantic_configuration_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "specification_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "specification_graph_hash",
+        "rule_set_hash",
+        "semantic_configuration_hash"
+      ],
+      "type": "object"
+    },
+    "model": {
+      "const": "checked-i8-add/1"
+    },
+    "results": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "value",
+              "panic"
+            ]
+          },
+          "panic_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "maximum": 127,
+            "minimum": -128,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "value",
+          "panic_code"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "anvl-oracle-result/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "model",
+    "authority",
+    "results"
+  ],
+  "title": "anvl-oracle-result",
+  "type": "object"
+}

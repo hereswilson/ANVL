@@ -606,6 +606,37 @@ function Build-Bundle([string]$OutputRoot) {
         stdout = $commandCapture
         stderr = $commandCapture
     })
+    $oracleAuthority = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("specification_graph_hash", "rule_set_hash", "semantic_configuration_hash")
+        properties = [ordered]@{
+            specification_graph_hash = $hashString
+            rule_set_hash = $hashString
+            semantic_configuration_hash = $hashString
+        }
+    }
+    $schemas["oracle-corpus.schema.json"] = New-StrictSchema "anvl-oracle-corpus" @("schema", "model", "authority", "cases") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-oracle-corpus/$releaseVersion" }
+        model = [ordered]@{ const = "checked-i8-add/1" }
+        authority = $oracleAuthority
+        cases = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "operation", "lhs", "rhs"); properties = [ordered]@{ id = $string; operation = [ordered]@{ const = "i8_add" }; lhs = [ordered]@{ type = "integer"; minimum = -128; maximum = 127 }; rhs = [ordered]@{ type = "integer"; minimum = -128; maximum = 127 } } } }
+    })
+    $schemas["oracle-result.schema.json"] = New-StrictSchema "anvl-oracle-result" @("schema", "model", "authority", "results") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-oracle-result/$releaseVersion" }
+        model = [ordered]@{ const = "checked-i8-add/1" }
+        authority = $oracleAuthority
+        results = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "outcome", "value", "panic_code"); properties = [ordered]@{ id = $string; outcome = [ordered]@{ enum = @("value", "panic") }; value = [ordered]@{ type = @("integer", "null"); minimum = -128; maximum = 127 }; panic_code = [ordered]@{ type = @("string", "null") } } } }
+    })
+    $schemas["oracle-dossier.schema.json"] = New-StrictSchema "anvl-oracle-dossier" @("schema", "status", "provenance", "claimed_subset", "overlap", "assumptions", "promotion_gates") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-oracle-dossier/$releaseVersion" }
+        status = [ordered]@{ const = "skeleton" }
+        provenance = [ordered]@{ type = "object"; additionalProperties = $false; required = @("track", "implementation", "language", "runtime", "primary_language", "authorship"); properties = [ordered]@{ track = [ordered]@{ const = "independent-semantics" }; implementation = $string; language = $string; runtime = $string; primary_language = $string; authorship = $string } }
+        claimed_subset = [ordered]@{ type = "object"; additionalProperties = $false; required = @("model", "rules", "operations", "core0_conformance"); properties = [ordered]@{ model = [ordered]@{ const = "checked-i8-add/1" }; rules = $stringArray; operations = [ordered]@{ type = "array"; items = [ordered]@{ const = "i8_add" }; minItems = 1; maxItems = 1 }; core0_conformance = [ordered]@{ const = $false } } }
+        overlap = [ordered]@{ type = "object"; additionalProperties = $false; required = @("shared", "excluded"); properties = [ordered]@{ shared = $stringArray; excluded = $stringArray } }
+        assumptions = $stringArray
+        promotion_gates = $stringArray
+    })
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
         schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
         agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }

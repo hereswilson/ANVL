@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:4e4c6b2a512fc744e4b82fb872ef16de4f08043fccfb92a61882762c7b9086f2",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:8a15cafb2db2d6b2ad252f258e9cf28921cc13d97824b4fbf0cf4b0dc402b1e1"
+    "tool_hash": "sha256:8b73512758f77905f36252f954739c8ead8afbc1aeafc6ba8992c4be66158c30"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -120,6 +120,21 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/oracle-corpus.schema.json",
+      "sha256": "sha256:f709551d453d83667aaa393868f186a6d46f17780d6fba0e9ae57eb60ce51021"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/oracle-dossier.schema.json",
+      "sha256": "sha256:20619312fe404b6a18fd3767b96e263ca59d6450a24a9f7519454378c47cacc8"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/oracle-result.schema.json",
+      "sha256": "sha256:d1cb06c43961d0768cafd7256081fa085bfa6d1bd00493921f23488b3e82d2f0"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/package.schema.json",
       "sha256": "sha256:c3633be7a0623d2f22ea39c0ed3bdfee14c28380df251b1ef50d5c94f51bfcad"
     },
@@ -192,6 +207,9 @@
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
     "https://anvl.dev/schemas/anvl-experiment/0.4.1",
+    "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
+    "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
+    "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
     "https://anvl.dev/schemas/anvl-package/0.4.1",
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
