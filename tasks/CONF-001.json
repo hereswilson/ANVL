@@ -1,0 +1,62 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "CONF-001",
+  "status": "complete",
+  "objective": "Separate normative conformance obligations from per-implementation coverage and provide an authority-pinned Stage-0 claim path.",
+  "non_goals": [
+    "No claim that any Stage-0 language obligation is implemented.",
+    "No M1 conformance case or language implementation.",
+    "No change to Core-0 source or runtime semantics.",
+    "No storage of transient pass/fail results in the specification graph."
+  ],
+  "rules": [
+    "AUTH-001",
+    "TST-001",
+    "TST-003",
+    "AGENT-002",
+    "AGENT-004",
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-013",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "DIAG-001"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/CONF-001.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/CONF-001.json",
+    "tools/bindgen.ps1",
+    "tools/conformance-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Normative obligations contain no implementation status or test fields.",
+    "Registration coverage continues to reject uncovered rules and orphaned, duplicate, or stale obligations.",
+    "Stage-0 claims are stored outside the specification authority and pin the current graph, rule set, and semantic configuration.",
+    "Claims link obligations to stable case IDs whose indexed cases name the corresponding rules.",
+    "Unknown, duplicate, stale, missing, unrelated, or out-of-root cases and claims fail CI.",
+    "The empty Stage-0 manifest honestly reports 0/249 claims until M1 adds cases.",
+    "The aggregate foundation check passes."
+  ],
+  "required_outputs": [
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "spec/schemas/conformance-case-index.schema.json",
+    "spec/schemas/conformance-implementation.schema.json",
+    "tools/conformance-check.ps1",
+    "tasks/CONF-001.json",
+    "evidence/agent/CONF-001.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

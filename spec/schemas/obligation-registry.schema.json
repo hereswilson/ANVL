@@ -29,18 +29,6 @@
           },
           "rule_id": {
             "type": "string"
-          },
-          "status": {
-            "enum": [
-              "unimplemented",
-              "implemented"
-            ]
-          },
-          "tests": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
           }
         },
         "required": [
@@ -48,9 +36,7 @@
           "rule_id",
           "kind",
           "milestone",
-          "status",
-          "expectation",
-          "tests"
+          "expectation"
         ],
         "type": "object"
       },

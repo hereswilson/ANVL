@@ -332,10 +332,10 @@ function Build-Bindings([string]$Path) {
     $lines.Add("")
 
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
-    $lines.Add("pub struct ObligationBinding { pub id: &'static str, pub rule_id: &'static str, pub kind: &'static str, pub milestone: &'static str, pub status: &'static str, pub expectation: &'static str, pub tests: &'static [&'static str] }")
+    $lines.Add("pub struct ObligationBinding { pub id: &'static str, pub rule_id: &'static str, pub kind: &'static str, pub milestone: &'static str, pub expectation: &'static str }")
     $lines.Add("pub const OBLIGATIONS: &[ObligationBinding] = &[")
     foreach ($obligation in $obligations.obligations) {
-        $lines.Add("    ObligationBinding { id: $(ConvertTo-RustString $obligation.id), rule_id: $(ConvertTo-RustString $obligation.rule_id), kind: $(ConvertTo-RustString $obligation.kind), milestone: $(ConvertTo-RustString $obligation.milestone), status: $(ConvertTo-RustString $obligation.status), expectation: $(ConvertTo-RustString $obligation.expectation), tests: $(Format-StringSlice @($obligation.tests)) },")
+        $lines.Add("    ObligationBinding { id: $(ConvertTo-RustString $obligation.id), rule_id: $(ConvertTo-RustString $obligation.rule_id), kind: $(ConvertTo-RustString $obligation.kind), milestone: $(ConvertTo-RustString $obligation.milestone), expectation: $(ConvertTo-RustString $obligation.expectation) },")
     }
     $lines.Add("];")
     $lines.Add("")

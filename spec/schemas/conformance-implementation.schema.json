@@ -1,0 +1,71 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-conformance-implementation/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "semantic_configuration_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "specification_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "specification_graph_hash",
+        "rule_set_hash",
+        "semantic_configuration_hash"
+      ],
+      "type": "object"
+    },
+    "claims": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "obligation_id": {
+            "pattern": "^OBL-[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "obligation_id",
+          "case_ids"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "implementation": {
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-conformance-implementation/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "implementation",
+    "authority",
+    "claims"
+  ],
+  "title": "anvl-conformance-implementation",
+  "type": "object"
+}

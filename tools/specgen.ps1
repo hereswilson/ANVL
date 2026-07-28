@@ -250,14 +250,12 @@ function Build-Bundle([string]$OutputRoot) {
             rule_id = $_.id
             kind = Get-ObligationKind $_.domain
             milestone = Get-Milestone $_.domain
-            status = "unimplemented"
             expectation = $_.requirement_markdown
-            tests = @()
         }
     })
     Add-Json "rule-obligations.json" ([ordered]@{
         schema = "anvl-rule-obligations/$releaseVersion"
-        policy = "Every normative rule has at least one obligation; executable tests are added by the implementing milestone."
+        policy = "Every normative rule has at least one implementation-neutral obligation; implementation claims and linked cases are tracked separately."
         obligations = $obligations
     })
 
@@ -286,7 +284,6 @@ function Build-Bundle([string]$OutputRoot) {
             covered_rule_count = @($_.Group | Where-Object { $obligationCounts.ContainsKey($_.id) }).Count
         }
     })
-    $implementedObligationCount = @($obligations | Where-Object status -eq "implemented").Count
     Add-Json "rule-coverage.json" ([ordered]@{
         schema = "anvl-rule-coverage/$releaseVersion"
         rule_set_hash = Get-Sha256 (Join-Path $OutputRoot "rules.json")
@@ -294,8 +291,6 @@ function Build-Bundle([string]$OutputRoot) {
         rule_count = $rules.Count
         obligation_count = $obligations.Count
         covered_rule_count = $rules.Count - $uncoveredRuleIds.Count
-        implemented_obligation_count = $implementedObligationCount
-        unimplemented_obligation_count = $obligations.Count - $implementedObligationCount
         registration_complete = $true
         uncovered_rule_ids = $uncoveredRuleIds
         orphan_obligation_ids = $orphanObligationIds
@@ -550,17 +545,15 @@ function Build-Bundle([string]$OutputRoot) {
     })
     $schemas["obligation-registry.schema.json"] = New-StrictSchema "anvl-rule-obligations" @("schema", "policy", "obligations") ([ordered]@{
         schema = [ordered]@{ const = "anvl-rule-obligations/$releaseVersion" }; policy = $string
-        obligations = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "status", "expectation", "tests"); properties = [ordered]@{ id = $string; rule_id = $string; kind = [ordered]@{ enum = @("acceptance_rejection", "execution", "schema", "protocol", "property", "policy", "review") }; milestone = $string; status = [ordered]@{ enum = @("unimplemented", "implemented") }; expectation = $string; tests = $stringArray } } }
+        obligations = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "expectation"); properties = [ordered]@{ id = $string; rule_id = $string; kind = [ordered]@{ enum = @("acceptance_rejection", "execution", "schema", "protocol", "property", "policy", "review") }; milestone = $string; expectation = $string } } }
     })
-    $schemas["rule-coverage.schema.json"] = New-StrictSchema "anvl-rule-coverage" @("schema", "rule_set_hash", "obligation_set_hash", "rule_count", "obligation_count", "covered_rule_count", "implemented_obligation_count", "unimplemented_obligation_count", "registration_complete", "uncovered_rule_ids", "orphan_obligation_ids", "duplicate_obligation_ids", "stale_obligation_ids", "by_domain") ([ordered]@{
+    $schemas["rule-coverage.schema.json"] = New-StrictSchema "anvl-rule-coverage" @("schema", "rule_set_hash", "obligation_set_hash", "rule_count", "obligation_count", "covered_rule_count", "registration_complete", "uncovered_rule_ids", "orphan_obligation_ids", "duplicate_obligation_ids", "stale_obligation_ids", "by_domain") ([ordered]@{
         schema = [ordered]@{ const = "anvl-rule-coverage/$releaseVersion" }
         rule_set_hash = $hashString
         obligation_set_hash = $hashString
         rule_count = [ordered]@{ type = "integer"; minimum = 1 }
         obligation_count = [ordered]@{ type = "integer"; minimum = 1 }
         covered_rule_count = [ordered]@{ type = "integer"; minimum = 0 }
-        implemented_obligation_count = [ordered]@{ type = "integer"; minimum = 0 }
-        unimplemented_obligation_count = [ordered]@{ type = "integer"; minimum = 0 }
         registration_complete = [ordered]@{ const = $true }
         uncovered_rule_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
         orphan_obligation_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $string }
@@ -637,6 +630,27 @@ function Build-Bundle([string]$OutputRoot) {
         overlap = [ordered]@{ type = "object"; additionalProperties = $false; required = @("shared", "excluded"); properties = [ordered]@{ shared = $stringArray; excluded = $stringArray } }
         assumptions = $stringArray
         promotion_gates = $stringArray
+    })
+    $conformanceAuthority = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("specification_graph_hash", "rule_set_hash", "semantic_configuration_hash")
+        properties = [ordered]@{
+            specification_graph_hash = $hashString
+            rule_set_hash = $hashString
+            semantic_configuration_hash = $hashString
+        }
+    }
+    $schemas["conformance-case-index.schema.json"] = New-StrictSchema "anvl-conformance-case-index" @("schema", "authority", "cases") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-conformance-case-index/$releaseVersion" }
+        authority = $conformanceAuthority
+        cases = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "path", "rules"); properties = [ordered]@{ id = [ordered]@{ type = "string"; pattern = '^[a-z0-9][a-z0-9._-]*$' }; path = [ordered]@{ type = "string"; pattern = '^conformance/cases/[A-Za-z0-9._/-]+\.json$' }; rules = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $string } } } }
+    })
+    $schemas["conformance-implementation.schema.json"] = New-StrictSchema "anvl-conformance-implementation" @("schema", "implementation", "authority", "claims") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-conformance-implementation/$releaseVersion" }
+        implementation = [ordered]@{ type = "string"; pattern = '^[a-z0-9][a-z0-9._-]*$' }
+        authority = $conformanceAuthority
+        claims = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("obligation_id", "case_ids"); properties = [ordered]@{ obligation_id = [ordered]@{ type = "string"; pattern = '^OBL-[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }; case_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string" } } } } }
     })
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
         schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
@@ -737,7 +751,7 @@ function Build-Bundle([string]$OutputRoot) {
         normative_assets = $assetEntries
         known_limits = @(
             "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
-            "Seed obligations are registered but remain unimplemented until their milestones add executable tests.",
+            "Specification obligations are implementation-neutral; Stage-0 implementation claims remain empty until M1 adds linked conformance cases.",
             "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
             "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
         )

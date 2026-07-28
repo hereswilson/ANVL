@@ -13,14 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:8361abfe49c90d381b1bc520a8ad4c1a1d86211ee8af29dbfc1b7b14898ced9a` |
+| Specification graph | `sha256:cc19f17e492a6224ec504ad41d62e567dbd00813f4ae3c1471be2cfdf9a80499` |
 | Rule set | `sha256:f06e4e041118a451fe66ca9250e2baad8a3f9cbc264e1e67b9bc1a2f854bb4bb` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
-Authority root: `spec/spec-graph.json`. The graph records its known bootstrap
-limits; executable obligations remain unimplemented until their milestones.
-The generated `spec/rule-coverage.json` report currently records 249/249 rules
-with registered obligations and 0/249 obligations implemented.
+Authority root: `spec/spec-graph.json`. The generated
+`spec/rule-coverage.json` report records 249/249 rules with registered,
+implementation-neutral obligations. Stage-0 coverage is tracked separately in
+`conformance/implementations/stage0.json`; it currently claims 0/249
+obligations because M1 has not added conformance cases yet.
 
 ## Local foundation check
 
@@ -30,8 +31,8 @@ with registered obligations and 0/249 obligations implemented.
 
 `scripts/check.ps1` verifies byte-for-byte specification and Rust-binding
 regeneration, fail-closed authority schemas, deterministic runner and
-independent-model behavior, formatting, tests, Clippy, and the complete M0
-task/evidence chain.
+independent-model behavior, per-implementation conformance claims, formatting,
+tests, Clippy, and the complete M0 task/evidence chain.
 
 Regenerate or directly verify the authority bundle with:
 

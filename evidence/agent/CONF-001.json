@@ -1,0 +1,65 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "CONF-001",
+  "base_revision": "d27c9b1bb39c8be79d88a8a46d1682088c6b6a47",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AUTH-001",
+      "TST-001",
+      "TST-003",
+      "AGENT-002",
+      "AGENT-004",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:cc19f17e492a6224ec504ad41d62e567dbd00813f4ae3c1471be2cfdf9a80499"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/CONF-001.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/CONF-001.json",
+      "tools/bindgen.ps1",
+      "tools/conformance-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:dd0262f1e2b2164dd7c1d8a423c339bfe2c5a02ec82ac8fcecf0bd1370dc71b0"
+    }
+  ],
+  "results": {
+    "tests_passed": 55,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The Stage-0 manifest has no claims until M1A-001 adds executable, indexed cases.",
+    "Phase-specific conformance case schemas and runners are added with their implementing milestones."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}
