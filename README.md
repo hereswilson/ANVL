@@ -4,8 +4,9 @@ ANSL is the working name for the AI-Native Safe Systems Language.
 
 ## Status
 
-The repository contains a generated v0.4.1 authority-bootstrap bundle. It
-preserves Core-0 source semantics v0.3.1 while replacing the unavailable v0.4
+M0-000 and M0-001 are complete. The repository contains a generated v0.4.1
+authority-bootstrap bundle and its governed Rust workspace. It preserves
+Core-0 source semantics v0.3.1 while replacing the unavailable v0.4
 implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
@@ -38,8 +39,7 @@ added through rule-linked tasks using the v0.4.1 authority context.
 
 ## Governance
 
-- Ownership: sole project owner; a GitHub `CODEOWNERS` identity will be added
-  when the repository owner's GitHub username is known.
+- Ownership: `@hereswilson` through `.github/CODEOWNERS`.
 - CI: GitHub Actions through `.github/workflows/ci.yml`.
 - License: Apache-2.0.
 

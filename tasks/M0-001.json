@@ -1,0 +1,54 @@
+{
+  "schema": "ansl-task/0.4.1",
+  "id": "M0-001",
+  "status": "complete",
+  "objective": "Establish the governed repository foundation for ANSL development.",
+  "non_goals": [
+    "No compiler implementation.",
+    "No change to Core-0 source semantics.",
+    "No remote repository creation or publication."
+  ],
+  "rules": [
+    "AGENT-002",
+    "AGENT-004",
+    "AGENT-009",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M0-000"
+  ],
+  "allowed_paths": [
+    ".github/**",
+    "CONTRIBUTING.md",
+    "README.md",
+    "Cargo.toml",
+    "LICENSE",
+    "scripts/check.ps1",
+    "tasks/M0-000.json",
+    "tasks/M0-001.json",
+    "evidence/agent/M0-000.json",
+    "evidence/agent/M0-001.json"
+  ],
+  "acceptance": [
+    "The repository is a Rust monorepo workspace.",
+    "Apache-2.0 is the project license.",
+    "Contribution and generated-artifact policies are explicit.",
+    "CODEOWNERS assigns the repository to @hereswilson.",
+    "GitHub Actions runs the provider-neutral foundation check.",
+    "Every task has schema-valid, identity-matched evidence."
+  ],
+  "required_outputs": [
+    "Cargo.toml",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    ".github/CODEOWNERS",
+    ".github/workflows/ci.yml",
+    "tasks/M0-001.json",
+    "evidence/agent/M0-001.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}

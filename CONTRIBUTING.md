@@ -1,8 +1,7 @@
 # Contributing
 
-Until `M0-000` is complete, changes are limited to repository infrastructure,
-authority-bundle import, and validation code. Do not infer language behavior
-from the guide or implementation.
+Changes are scoped by the accepted records under `tasks/`. Do not infer
+language behavior from the guide or implementation.
 
 Every change must:
 
@@ -13,8 +12,9 @@ Every change must:
    explicitly authorizes them; and
 5. record unresolved specification questions instead of choosing silently.
 
-Generated assets must be reproduced from their authority source and reviewed
-through that source or generator. Hand-edited generated output is not accepted.
+Generated assets required by the specification graph are committed. Their
+generator and regenerated output must change together and pass byte-for-byte
+verification; hand-edited generated output is not accepted.
 
 Semantic changes require an independent reviewer or frozen deterministic
 evaluator; the implementer cannot be the sole approver.

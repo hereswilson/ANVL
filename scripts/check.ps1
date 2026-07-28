@@ -18,13 +18,39 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$records = @(
-    @("tasks/M0-000.json", "spec/schemas/task.schema.json"),
-    @("evidence/agent/M0-000.json", "spec/schemas/evidence.schema.json")
-)
-foreach ($record in $records) {
-    if (-not (Test-Json -LiteralPath (Join-Path $repoRoot $record[0]) -SchemaFile (Join-Path $repoRoot $record[1]))) {
-        [Console]::Error.WriteLine("Schema validation failed: $($record[0])")
+$taskRoot = Join-Path $repoRoot "tasks"
+$evidenceRoot = Join-Path $repoRoot "evidence/agent"
+$taskSchema = Join-Path $repoRoot "spec/schemas/task.schema.json"
+$evidenceSchema = Join-Path $repoRoot "spec/schemas/evidence.schema.json"
+$taskIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+
+foreach ($taskFile in Get-ChildItem -File -LiteralPath $taskRoot -Filter "*.json") {
+    if (-not (Test-Json -LiteralPath $taskFile.FullName -SchemaFile $taskSchema)) {
+        [Console]::Error.WriteLine("Schema validation failed: tasks/$($taskFile.Name)")
+        exit 4
+    }
+    $task = Get-Content -Raw -LiteralPath $taskFile.FullName | ConvertFrom-Json
+    if ($taskFile.BaseName -cne $task.id -or -not $taskIds.Add($task.id)) {
+        [Console]::Error.WriteLine("Invalid or duplicate task identity: tasks/$($taskFile.Name)")
+        exit 4
+    }
+
+    $evidencePath = Join-Path $evidenceRoot "$($task.id).json"
+    if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf) -or
+        -not (Test-Json -LiteralPath $evidencePath -SchemaFile $evidenceSchema)) {
+        [Console]::Error.WriteLine("Missing or invalid evidence: evidence/agent/$($task.id).json")
+        exit 4
+    }
+    $evidence = Get-Content -Raw -LiteralPath $evidencePath | ConvertFrom-Json
+    if ($evidence.task_id -cne $task.id) {
+        [Console]::Error.WriteLine("Task/evidence identity mismatch: $($task.id)")
+        exit 4
+    }
+}
+
+foreach ($evidenceFile in Get-ChildItem -File -LiteralPath $evidenceRoot -Filter "*.json") {
+    if (-not $taskIds.Contains($evidenceFile.BaseName)) {
+        [Console]::Error.WriteLine("Orphan evidence record: evidence/agent/$($evidenceFile.Name)")
         exit 4
     }
 }

@@ -2,7 +2,7 @@
   "schema": "ansl-evidence/0.4.1",
   "task_id": "M0-000",
   "base_revision": "unborn",
-  "result_revision": "working-tree",
+  "result_revision": "826b9dce473f28091c7851317f4621ef67d732bd",
   "agent": {
     "system": "OpenAI Codex desktop",
     "model": "runtime-managed",
@@ -63,7 +63,7 @@
     "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
   ],
   "review": {
-    "reviewer": "pending-independent-review",
-    "status": "required"
+    "reviewer": "hereswilson",
+    "status": "approved"
   }
 }
