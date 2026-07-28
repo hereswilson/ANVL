@@ -581,6 +581,31 @@ function Build-Bundle([string]$OutputRoot) {
         non_goals = $stringArray; rules = $stringArray; depends_on = $stringArray; allowed_paths = $stringArray; acceptance = $stringArray; required_outputs = $stringArray
         constraints = [ordered]@{ type = "object"; additionalProperties = $false; required = @("semantic_change", "public_schema_change", "network"); properties = [ordered]@{ semantic_change = [ordered]@{ type = "boolean" }; public_schema_change = [ordered]@{ type = "boolean" }; network = [ordered]@{ enum = @("denied", "allowed") } } }
     })
+    $commandCapture = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("encoding", "data", "captured_byte_count", "truncated")
+        properties = [ordered]@{
+            encoding = [ordered]@{ const = "base64" }
+            data = [ordered]@{ type = "string"; pattern = '^[A-Za-z0-9+/]*={0,2}$' }
+            captured_byte_count = [ordered]@{ type = "integer"; minimum = 0 }
+            truncated = [ordered]@{ type = "boolean" }
+        }
+    }
+    $schemas["command-result.schema.json"] = New-StrictSchema "anvl-command-result" @("schema", "runner_version", "argv", "cwd", "environment", "timeout_ms", "max_output_bytes", "status", "exit_code", "error", "stdout", "stderr") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-command-result/$releaseVersion" }
+        runner_version = $string
+        argv = [ordered]@{ type = "array"; minItems = 1; items = $string }
+        cwd = $string
+        environment = [ordered]@{ type = "object"; additionalProperties = $string }
+        timeout_ms = [ordered]@{ type = "integer"; minimum = 1 }
+        max_output_bytes = [ordered]@{ type = "integer"; minimum = 1 }
+        status = [ordered]@{ enum = @("exited", "timed_out", "output_limit_exceeded", "spawn_failed", "runner_error") }
+        exit_code = [ordered]@{ type = @("integer", "null") }
+        error = [ordered]@{ type = @("string", "null") }
+        stdout = $commandCapture
+        stderr = $commandCapture
+    })
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
         schema = [ordered]@{ const = "anvl-evidence/$releaseVersion" }; task_id = $string; base_revision = $string; result_revision = $string
         agent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("system", "model", "policy"); properties = [ordered]@{ system = $string; model = $string; policy = $string } }

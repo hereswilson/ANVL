@@ -1,0 +1,59 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M0-005",
+  "status": "complete",
+  "objective": "Create a deterministic command runner with a versioned, fail-closed JSON result envelope.",
+  "non_goals": [
+    "No shell parsing or command-string execution.",
+    "No claim that arbitrary child programs are themselves deterministic.",
+    "No operating-system sandbox, network isolation, or descendant process-tree control.",
+    "No change to Core-0 source semantics."
+  ],
+  "rules": [
+    "TOOL-002",
+    "BOOT-003",
+    "SCHEMA-001",
+    "AGENT-004",
+    "AGENT-009",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M0-004"
+  ],
+  "allowed_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "crates/anvl-runner/**",
+    "crates/anvl-spec/src/generated.rs",
+    "scripts/check.ps1",
+    "tools/runner-check.ps1",
+    "tools/specgen.ps1",
+    "spec/**",
+    "tasks/M0-005.json",
+    "evidence/agent/M0-005.json"
+  ],
+  "acceptance": [
+    "The runner invokes an absolute executable directly without a shell and with stdin closed.",
+    "The inherited environment is cleared and only sorted, explicit environment entries reach the child.",
+    "Working directory, timeout, output limit, and result-schema version are explicit and validated.",
+    "Successive equivalent invocations emit byte-identical JSON envelopes with exact base64 output bytes.",
+    "Child exit, timeout, output-limit, spawn-failure, and runner-failure outcomes have deterministic statuses and exit codes.",
+    "The fail-closed command-result schema is hashed into the authority graph.",
+    "Unit checks and process-boundary checks cover success, child failure, timeout, and output limiting.",
+    "The aggregate foundation check passes without third-party dependencies."
+  ],
+  "required_outputs": [
+    "crates/anvl-runner/Cargo.toml",
+    "crates/anvl-runner/src/main.rs",
+    "spec/schemas/command-result.schema.json",
+    "tools/runner-check.ps1",
+    "tasks/M0-005.json",
+    "evidence/agent/M0-005.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

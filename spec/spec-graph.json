@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:4e4c6b2a512fc744e4b82fb872ef16de4f08043fccfb92a61882762c7b9086f2",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:97d6b6d98f0c47a5a55a1b025f67ba65de33e021a1bf536779cb3da123bd1169"
+    "tool_hash": "sha256:8a15cafb2db2d6b2ad252f258e9cf28921cc13d97824b4fbf0cf4b0dc402b1e1"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -87,6 +87,11 @@
       "kind": "schema",
       "path": "spec/schemas/capability.schema.json",
       "sha256": "sha256:e58c263eb20e24f83b4cc1e95bd8e729e850483db62b6e3886aef4892ae4b571"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/command-result.schema.json",
+      "sha256": "sha256:5d95bd5373176e3f312b9f3467b6346bf975e053c4ff225290a258e5638b8fe7"
     },
     {
       "kind": "schema",
@@ -182,6 +187,7 @@
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
     "https://anvl.dev/schemas/anvl-capability/0.4.1",
+    "https://anvl.dev/schemas/anvl-command-result/0.4.1",
     "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",

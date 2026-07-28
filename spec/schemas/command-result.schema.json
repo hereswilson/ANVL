@@ -1,0 +1,126 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-command-result/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "argv": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "cwd": {
+      "type": "string"
+    },
+    "environment": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "max_output_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "runner_version": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-command-result/0.4.1"
+    },
+    "status": {
+      "enum": [
+        "exited",
+        "timed_out",
+        "output_limit_exceeded",
+        "spawn_failed",
+        "runner_error"
+      ]
+    },
+    "stderr": {
+      "additionalProperties": false,
+      "properties": {
+        "captured_byte_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "data": {
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+          "type": "string"
+        },
+        "encoding": {
+          "const": "base64"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "encoding",
+        "data",
+        "captured_byte_count",
+        "truncated"
+      ],
+      "type": "object"
+    },
+    "stdout": {
+      "additionalProperties": false,
+      "properties": {
+        "captured_byte_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "data": {
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+          "type": "string"
+        },
+        "encoding": {
+          "const": "base64"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "encoding",
+        "data",
+        "captured_byte_count",
+        "truncated"
+      ],
+      "type": "object"
+    },
+    "timeout_ms": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "runner_version",
+    "argv",
+    "cwd",
+    "environment",
+    "timeout_ms",
+    "max_output_bytes",
+    "status",
+    "exit_code",
+    "error",
+    "stdout",
+    "stderr"
+  ],
+  "title": "anvl-command-result",
+  "type": "object"
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M0-005",
+  "base_revision": "b58c4aec2c6fcfe55444d7e7dfcf73121886308a",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "TOOL-002",
+      "BOOT-003",
+      "SCHEMA-001",
+      "AGENT-004",
+      "AGENT-009",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:1116582c2251e2d0f33dcf3758be8656f5f2da68ff637b152fb1905cc37a6cde"
+  },
+  "changes": {
+    "files": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "README.md",
+      "crates/anvl-runner/**",
+      "crates/anvl-spec/src/generated.rs",
+      "scripts/check.ps1",
+      "tools/runner-check.ps1",
+      "tools/specgen.ps1",
+      "spec/**",
+      "tasks/M0-005.json",
+      "evidence/agent/M0-005.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "tools/runner-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:4ca1c7d78a0cf26b9a76d84f84fa99281897f966ea819f1ed61cbfe0ffe9b299"
+    },
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5a6053b19beadc7136693708fc1e781c3a857b2f8e1fbc95ff955af366bda6ac"
+    }
+  ],
+  "results": {
+    "tests_passed": 43,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The runner kills only its direct child; operating-system job objects or process groups are required before descendant process trees are admitted.",
+    "The runner bounds and records a child process but does not sandbox filesystem or network access.",
+    "Command metadata must be representable as Unicode; captured stdout and stderr preserve arbitrary bytes as base64."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

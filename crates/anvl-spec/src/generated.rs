@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:2ca03c173916ed97719a565445a948955ed015b08e0c4590bad3474c9155831e";
+    "sha256:1116582c2251e2d0f33dcf3758be8656f5f2da68ff637b152fb1905cc37a6cde";
 pub const RULE_SET_HASH: &str =
     "sha256:583ccd6b995156e3c5d517f1937ada5440e9325ebfbc4e16a22099a9fff8370a";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -5165,6 +5165,12 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         path: "spec/schemas/capability.schema.json",
         sha256: "sha256:e58c263eb20e24f83b4cc1e95bd8e729e850483db62b6e3886aef4892ae4b571",
         json: include_str!("../../../spec/schemas/capability.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-command-result/0.4.1",
+        path: "spec/schemas/command-result.schema.json",
+        sha256: "sha256:5d95bd5373176e3f312b9f3467b6346bf975e053c4ff225290a258e5638b8fe7",
+        json: include_str!("../../../spec/schemas/command-result.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",

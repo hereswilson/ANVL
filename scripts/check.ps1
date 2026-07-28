@@ -33,6 +33,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "tools/runner-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo clippy --workspace --all-targets -- -D warnings
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
