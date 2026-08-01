@@ -13,15 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:9cb543bcb5373f3a16dc6b69c5291185f8f4697892c0bfbd73df9131b70de0f3` |
-| Rule set | `sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead` |
+| Specification graph | `sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461` |
+| Rule set | `sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 250/250 rules with registered,
+`spec/rule-coverage.json` report records 269/269 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; M1A-001 currently claims 3/250
-obligations through seven executable source cases.
+`conformance/implementations/stage0.json`; M1A-003 currently claims 20/269
+obligations through 19 executable source, lexer, and tree cases.
 
 ## Local foundation check
 
@@ -31,8 +31,8 @@ obligations through seven executable source cases.
 
 `scripts/check.ps1` verifies byte-for-byte specification and Rust-binding
 regeneration, fail-closed authority schemas, deterministic runner and
-independent-model behavior, per-implementation conformance claims, formatting,
-tests, Clippy, and the complete M0 task/evidence chain.
+independent-model behavior, per-implementation conformance claims, derived
+status freshness, formatting, tests, Clippy, and the task/evidence chain.
 
 Regenerate or directly verify the authority bundle with:
 
@@ -71,10 +71,13 @@ assumptions, and implementation overlap. This establishes M0-006 but does not
 claim Core-0 conformance: M1F still requires agreement with the future primary
 and SSA interpreters plus independent acceptance of the dossier.
 
-M1A-001 is complete in `anvl-syntax`: raw source bytes, UTF-8 validation,
-line/scalar coordinates, and L1001/L1003/L1004 diagnostics are covered by the
-source conformance runner. The next guide task is M1A-002: implement the
-lossless lexer with nested comments, literal normalization, and trivia.
+M1A-001 through M1A-003 are complete in `anvl-syntax`: raw-source validation and
+coordinates now feed a lossless Unicode 17 lexer with nested and documentation
+comments, normalized identifiers and literals, stable recovery diagnostics,
+and declared limits. A safe, immutable, full-fidelity green tree adds stable
+process-local allocation identity, parent/range/sibling navigation, and bounded
+path-copy replacement. Source, lexer, and tree conformance runners cover 19
+cases; the next guide task is M1A-004, parser recovery and lossless construction.
 
 ## Governance
 

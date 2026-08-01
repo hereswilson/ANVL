@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-lexer-conformance-case/0.4.1",
+  "id": "lexer.literal-errors",
+  "input_hex": "225c712220272720226f6f7073",
+  "max_source_bytes": 1024,
+  "expected": {
+    "complete": true,
+    "diagnostics": [
+      { "code": "L1010", "severity": "error", "start": 1, "end": 3 },
+      { "code": "L1011", "severity": "error", "start": 5, "end": 7 },
+      { "code": "L1008", "severity": "error", "start": 8, "end": 13 }
+    ],
+    "items": [
+      { "kind": "token", "name": "text_literal", "start": 0, "end": 4, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 4, "end": 5, "normalized": null },
+      { "kind": "token", "name": "character_literal", "start": 5, "end": 7, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 7, "end": 8, "normalized": null },
+      { "kind": "token", "name": "text_literal", "start": 8, "end": 13, "normalized": null },
+      { "kind": "token", "name": "eof", "start": 13, "end": 13, "normalized": null }
+    ]
+  }
+}

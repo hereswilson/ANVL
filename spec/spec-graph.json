@@ -1,18 +1,18 @@
 {
   "core_source_semantics": "0.3.1",
-  "diagnostic_count": 35,
+  "diagnostic_count": 44,
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:1563c26e2a8e4ddbbe0e8ee424ea9270dc3baed6650c8c6453ed35a7bc8d2873",
+    "source_rendering_hash": "sha256:5a38d307b82cd842bbdc0e0735f4e900b2984c32448a26b9cd6329e2ce46bfd2",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:245297ef48a2444e2601bfe6a8e4b79b00e6109baf90cc72bd403aa49c61e289"
+    "tool_hash": "sha256:f37cf2b03de32d4b5d837b0e3b87eafb2f81d457f0bea2a001beb3a2eb84d916"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
-    "Specification obligations are implementation-neutral; Stage-0 implementation claims remain empty until M1 adds linked conformance cases.",
+    "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
     "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
     "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
   ],
@@ -54,9 +54,44 @@
       "sha256": "sha256:6ce87ac04f3594bc693b5b819cda906276f3a28cf777f9ce116379dbf0df972e"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0006-staged-verification-gates.md",
+      "sha256": "sha256:ee1c449503452cbed2e71651f279cae073e4ea5709f3ec2b40f87046661a3dad"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0007-separate-artifact-interface-transport.md",
+      "sha256": "sha256:814c00e344bd725e4b5347bbcb54deead8ddf8c62c37ba24716c8f2ad1ff8d0c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0008-cross-build-publication-contract.md",
+      "sha256": "sha256:72a4284762d9410309ce04a14adee4f0e28b13bd06404b5c1e47a32ef4dabe4e"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0009-lifecycle-wide-agent-plane.md",
+      "sha256": "sha256:6071ab794c5733073062e861ba9ee32c556945cbcf3e40102b5ebf28151f0a07"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0010-staged-proof-application-portfolio.md",
+      "sha256": "sha256:9ae6c13a39c1083cabac6a3cc6685c714a64686b46ea23a567618b9585ddc0e1"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0011-unicode-17-lossless-lexer.md",
+      "sha256": "sha256:ad4e6b23748d34cf2f3230e90f3f0bc87ccc1d500a0b01a00c845c2ba6855ce4"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0012-safe-stdlib-full-fidelity-trees.md",
+      "sha256": "sha256:dd8e11bf949473a6aad1a637d64c855d967dd29ff78c83c3f3e932ceae90986d"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
-      "sha256": "sha256:9bc42ede5e5e919a29f272dd972f719d34ad660af652aee40294272d37c1fac4"
+      "sha256": "sha256:356d3862a6468d10a4bcb4369d87db69f80b1706d0e6079e9c0a6fced7cef6f7"
     },
     {
       "kind": "grammar",
@@ -66,7 +101,7 @@
     {
       "kind": "registry",
       "path": "spec/lexical.json",
-      "sha256": "sha256:38fb06dcf74e837779e2fc44146b6163b2362c4f43ef4c6b9396bfb186e22da7"
+      "sha256": "sha256:e1dace80ae5553f84016e76b531a0e7ca6ae1039a4d5c73f7f2a19d2d31f3880"
     },
     {
       "kind": "registry",
@@ -91,17 +126,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:0cd4cc244224f47c2725273aba8c7bd85af6ccdc1b2a9c619529a8b8243038b3"
+      "sha256": "sha256:c48a88254794281c80d24e8feca2fdc9c6c0f1fe01a5386dac5526f2e4a022f4"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:9c57cd1edcfb913163e8c6b17d4fcdedef768c2853b70eab9074a988d1ab2a62"
+      "sha256": "sha256:8d2d5249a059f30280a219f7c6ca413bab766623bbaf53efbb98cd2bacc643fc"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead"
+      "sha256": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed"
     },
     {
       "kind": "schema",
@@ -147,6 +182,11 @@
       "kind": "schema",
       "path": "spec/schemas/experiment.schema.json",
       "sha256": "sha256:6701e557f3cb1553a3bc1314796a5600b403e97adc21fce10bf5e67b9bd1c7b6"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/lexer-conformance-case.schema.json",
+      "sha256": "sha256:4bf6383f24a6e613436f26a8f365a120ab253d30e29c7941affe5ad4fe4af1be"
     },
     {
       "kind": "schema",
@@ -224,6 +264,11 @@
       "sha256": "sha256:3537f056abad3c5dbde719f5fe502897397adfa9b2cd6f72a16779c399c40334"
     },
     {
+      "kind": "schema",
+      "path": "spec/schemas/tree-conformance-case.schema.json",
+      "sha256": "sha256:2312af427f050e3b99963d5bec00381844146bd9e7e92c005e91113fa32f7802"
+    },
+    {
       "kind": "registry",
       "path": "spec/semantic-config.json",
       "sha256": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
@@ -231,13 +276,13 @@
     {
       "kind": "registry",
       "path": "spec/syntax-kinds.json",
-      "sha256": "sha256:a99bcb6ab1db55f44b61f3fe6db2dc6a0232132db8d67c095622063a7c4a389b"
+      "sha256": "sha256:98aa997f9ed70bf5e2949fb6ac2a9fcc8c27111fe8aaa5083625aed5edc5cf63"
     }
   ],
-  "obligation_count": 250,
+  "obligation_count": 269,
   "release_date": "2026-07-27",
-  "rule_count": 250,
-  "rule_set_hash": "sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead",
+  "rule_count": 269,
+  "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -249,6 +294,7 @@
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
     "https://anvl.dev/schemas/anvl-experiment/0.4.1",
+    "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
@@ -263,7 +309,8 @@
     "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
     "https://anvl.dev/schemas/anvl-target/0.4.1",
-    "https://anvl.dev/schemas/anvl-task/0.4.1"
+    "https://anvl.dev/schemas/anvl-task/0.4.1",
+    "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1"
   ],
   "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
   "specification_version": "0.4.1",

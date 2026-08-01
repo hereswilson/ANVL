@@ -327,10 +327,116 @@ function Build-Bundle([string]$OutputRoot) {
         schema = "anvl-syntax-kinds/$releaseVersion"
         derivation = "Appendix A production names with hyphens normalized to underscores."
         kinds = $syntaxKinds
+        tree_model = [ordered]@{
+            nodes = [ordered]@{
+                grammar = "kinds"
+                meta = @("error")
+            }
+            leaves = [ordered]@{
+                variants = @("token", "trivia", "missing", "skipped")
+                exact_text = @("token", "trivia", "skipped")
+                zero_width = @("eof", "missing")
+                normalized_values = "outside_green_tree"
+            }
+            identity = [ordered]@{
+                scope = "process_local_green_allocation"
+                structurally_equal_allocations_are_distinct = $true
+                serialization = "forbidden"
+                occurrence_locator = "document_version_plus_path_or_byte_range"
+                automatic_content_interning = $false
+            }
+            construction = [ordered]@{
+                checked_width_sum = $true
+                caller_declares_max_text_bytes = $true
+                caller_declares_max_elements = $true
+                caller_declares_max_open_node_depth = $true
+                limit_relationship = "no_greater_than_preceding_lexer_limits"
+                malformed_or_limited_result = "no_partial_root"
+                replacement = "path_copy_ancestors_and_reuse_unaffected_children"
+            }
+        }
     })
+
+    $keywords = @("module", "use", "as", "pub", "struct", "enum", "type", "const", "fn", "let", "var", "read", "inout", "take", "if", "else", "match", "loop", "while", "break", "continue", "return", "requires", "ensures", "assert", "panic", "true", "false")
+    $tokenDefinitions = @(
+        [ordered]@{ kind = "identifier"; class = "identifier" },
+        [ordered]@{ kind = "integer_literal"; class = "literal" },
+        [ordered]@{ kind = "float_literal"; class = "literal" },
+        [ordered]@{ kind = "character_literal"; class = "literal" },
+        [ordered]@{ kind = "text_literal"; class = "literal" }
+    )
+    $tokenDefinitions += @($keywords | ForEach-Object {
+        [ordered]@{ kind = "kw_$_"; class = "keyword"; spelling = $_ }
+    })
+    $tokenDefinitions += @(
+        [ordered]@{ kind = "underscore"; class = "punctuation"; spelling = "_" },
+        [ordered]@{ kind = "left_paren"; class = "punctuation"; spelling = "(" },
+        [ordered]@{ kind = "right_paren"; class = "punctuation"; spelling = ")" },
+        [ordered]@{ kind = "left_brace"; class = "punctuation"; spelling = "{" },
+        [ordered]@{ kind = "right_brace"; class = "punctuation"; spelling = "}" },
+        [ordered]@{ kind = "left_bracket"; class = "punctuation"; spelling = "[" },
+        [ordered]@{ kind = "right_bracket"; class = "punctuation"; spelling = "]" },
+        [ordered]@{ kind = "comma"; class = "punctuation"; spelling = "," },
+        [ordered]@{ kind = "semicolon"; class = "punctuation"; spelling = ";" },
+        [ordered]@{ kind = "colon"; class = "punctuation"; spelling = ":" },
+        [ordered]@{ kind = "path_separator"; class = "punctuation"; spelling = "::" },
+        [ordered]@{ kind = "dot"; class = "punctuation"; spelling = "." },
+        [ordered]@{ kind = "thin_arrow"; class = "punctuation"; spelling = "->" },
+        [ordered]@{ kind = "fat_arrow"; class = "punctuation"; spelling = "=>" },
+        [ordered]@{ kind = "assign"; class = "punctuation"; spelling = "=" },
+        [ordered]@{ kind = "logical_or"; class = "punctuation"; spelling = "||" },
+        [ordered]@{ kind = "logical_and"; class = "punctuation"; spelling = "&&" },
+        [ordered]@{ kind = "equal_equal"; class = "punctuation"; spelling = "==" },
+        [ordered]@{ kind = "bang_equal"; class = "punctuation"; spelling = "!=" },
+        [ordered]@{ kind = "less"; class = "punctuation"; spelling = "<" },
+        [ordered]@{ kind = "less_equal"; class = "punctuation"; spelling = "<=" },
+        [ordered]@{ kind = "greater"; class = "punctuation"; spelling = ">" },
+        [ordered]@{ kind = "greater_equal"; class = "punctuation"; spelling = ">=" },
+        [ordered]@{ kind = "pipe"; class = "punctuation"; spelling = "|" },
+        [ordered]@{ kind = "caret"; class = "punctuation"; spelling = "^" },
+        [ordered]@{ kind = "ampersand"; class = "punctuation"; spelling = "&" },
+        [ordered]@{ kind = "shift_left"; class = "punctuation"; spelling = "<<" },
+        [ordered]@{ kind = "shift_right"; class = "punctuation"; spelling = ">>" },
+        [ordered]@{ kind = "plus"; class = "punctuation"; spelling = "+" },
+        [ordered]@{ kind = "minus"; class = "punctuation"; spelling = "-" },
+        [ordered]@{ kind = "star"; class = "punctuation"; spelling = "*" },
+        [ordered]@{ kind = "slash"; class = "punctuation"; spelling = "/" },
+        [ordered]@{ kind = "percent"; class = "punctuation"; spelling = "%" },
+        [ordered]@{ kind = "bang"; class = "punctuation"; spelling = "!" },
+        [ordered]@{ kind = "tilde"; class = "punctuation"; spelling = "~" },
+        [ordered]@{ kind = "question"; class = "punctuation"; spelling = "?" },
+        [ordered]@{ kind = "error"; class = "error" },
+        [ordered]@{ kind = "eof"; class = "eof" }
+    )
+    $triviaDefinitions = @(
+        [ordered]@{ kind = "horizontal_whitespace"; class = "whitespace" },
+        [ordered]@{ kind = "line_break"; class = "whitespace" },
+        [ordered]@{ kind = "line_comment"; class = "comment" },
+        [ordered]@{ kind = "block_comment"; class = "comment" },
+        [ordered]@{ kind = "documentation_line_comment"; class = "documentation" },
+        [ordered]@{ kind = "documentation_block_comment"; class = "documentation" }
+    )
 
     Add-Json "lexical.json" ([ordered]@{
         schema = "anvl-lexical/$releaseVersion"
+        unicode = [ordered]@{
+            version = "17.0.0"
+            xid_source = [ordered]@{
+                url = "https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt"
+                bytes = 1134783
+                sha256 = "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
+            }
+            nfc_test_source = [ordered]@{
+                url = "https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt"
+                bytes = 2827429
+                sha256 = "sha256:5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db"
+            }
+            implementation = [ordered]@{
+                xid_crate = "unicode-ident=1.0.24"
+                nfc_crate = "unicode-normalization=0.1.25"
+                required_reported_version = "17.0.0"
+            }
+        }
         encoding = [ordered]@{
             name = "UTF-8"
             byte_order_mark = [ordered]@{
@@ -371,22 +477,36 @@ function Build-Bundle([string]$OutputRoot) {
             line_at_offset = "complete_preceding_logical_break_count"
         }
         identifiers = [ordered]@{
-            start = "Unicode XID_Start"
+            start = "Unicode XID_Start or U+005F"
             continue = "Unicode XID_Continue"
+            standalone_underscore = "wildcard_token"
             identity_normalization = "NFC"
             preserve_spelling = $true
             bidi_controls = [ordered]@{
                 policy = "reject_outside_text_and_comments"
                 diagnostic = "L1002"
+                code_points = @("U+061C", "U+200E..U+200F", "U+202A..U+202E", "U+2066..U+2069")
             }
+            confusable_analysis = "defer_to_scoped_name_resolution"
         }
+        horizontal_whitespace = @("U+0009", "U+0020")
         comments = [ordered]@{
             line_prefix = "//"
             block_open = "/*"
             block_close = "*/"
             block_comments_nest = $true
+            documentation_line = [ordered]@{ prefix = "///"; excluded_prefix = "////" }
+            documentation_block = [ordered]@{ prefix = "/**"; excluded_prefix = "/***" }
+            unterminated_diagnostic = "L1006"
         }
-        keywords = @("module", "use", "as", "pub", "struct", "enum", "type", "const", "fn", "let", "var", "read", "inout", "take", "if", "else", "match", "loop", "while", "break", "continue", "return", "requires", "ensures", "assert", "panic", "true", "false")
+        matching = [ordered]@{
+            policy = "longest_registered_spelling_then_lexical_class"
+            accepted_source_coverage = "contiguous_exactly_once"
+            eof = "zero_width_final_token"
+        }
+        tokens = $tokenDefinitions
+        trivia = $triviaDefinitions
+        keywords = $keywords
         reserved_for_diagnostic = [ordered]@{
             spellings = @("null", "undefined", "nil")
             diagnostic = "T3011"
@@ -394,21 +514,54 @@ function Build-Bundle([string]$OutputRoot) {
         literals = [ordered]@{
             integer = [ordered]@{
                 radices = @(2, 8, 10, 16)
-                separators = "underscore between digits only"
+                prefixes = @("0b", "0B", "0o", "0O", "0x", "0X")
+                separators = "underscore between radix-valid digits only"
                 suffixes = @("_i8", "_i16", "_i32", "_i64", "_i128", "_u8", "_u16", "_u32", "_u64", "_u128", "_usize")
-                unsuffixed_default = "i32 when representable; otherwise explicit type required"
+                unsuffixed_default = "i32 when representable; otherwise contextual type required"
+                normalization = "radix plus separator-free lowercase digits plus separate suffix"
+                malformed_diagnostic = "L1007"
+                range_diagnostic = "L1012"
             }
             float = [ordered]@{
+                forms = @("decimal_digits '.' decimal_digits exponent?", "decimal_digits exponent")
+                exponent = "[eE][+-]?decimal_digits"
                 suffixes = @("_f32", "_f64")
                 unsuffixed_default = "f64"
                 special_literals = $false
+                hexadecimal = $false
+                normalization = "separator-free digits with lowercase e plus separate suffix"
+                malformed_diagnostic = "L1007"
             }
-            character = "exactly one Unicode scalar value or one escape"
+            character = [ordered]@{
+                delimiter = "'"
+                decoded_scalars = 1
+                unterminated_diagnostic = "L1009"
+                cardinality_diagnostic = "L1011"
+            }
             text = [ordered]@{
                 encoding = "UTF-8"
-                escapes = @("\\", '\"', "\n", "\r", "\t", "\0", "\u{HEX}")
+                delimiter = '"'
+                unterminated_diagnostic = "L1008"
+            }
+            escapes = [ordered]@{
+                simple = @("\\", '\"', "\'", "\n", "\r", "\t", "\0")
+                unicode = "\u{H} with one through six hexadecimal digits denoting a Unicode scalar"
+                invalid_diagnostic = "L1010"
             }
             boolean = @("true", "false")
+            malformed_candidate = "maximal adjacent ASCII alphanumeric, underscore, exponent sign, and participating decimal point"
+        }
+        recovery = [ordered]@{
+            invalid_character_diagnostic = "L1005"
+            malformed_item_preserves_span = $true
+            minimum_progress = "one_unicode_scalar_or_eof"
+            deterministic = $true
+        }
+        resource_limits = [ordered]@{
+            caller_declares_max_source_bytes = $true
+            exceeded_diagnostic = "L1013"
+            exceeded_representation = "one_error_token_over_entire_source"
+            maximum_items = "source_bytes_plus_eof"
         }
     })
 
@@ -699,6 +852,113 @@ function Build-Bundle([string]$OutputRoot) {
             positions = [ordered]@{ type = "array"; uniqueItems = $true; items = $sourcePosition }
         } }
     })
+    $schemas["lexer-conformance-case.schema.json"] = New-StrictSchema "anvl-lexer-conformance-case" @("schema", "id", "input_hex", "max_source_bytes", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-lexer-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^lexer\.[a-z0-9][a-z0-9._-]*$' }
+        input_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        max_source_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("complete", "diagnostics", "items"); properties = [ordered]@{
+            complete = [ordered]@{ type = "boolean" }
+            diagnostics = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "severity", "start", "end"); properties = [ordered]@{ code = [ordered]@{ enum = @("L1002", "L1004", "L1005", "L1006", "L1007", "L1008", "L1009", "L1010", "L1011", "L1012", "L1013") }; severity = [ordered]@{ enum = @("error", "warning") }; start = [ordered]@{ type = "integer"; minimum = 0 }; end = [ordered]@{ type = "integer"; minimum = 0 } } } }
+            items = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "name", "start", "end", "normalized"); properties = [ordered]@{ kind = [ordered]@{ enum = @("token", "trivia") }; name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }; start = [ordered]@{ type = "integer"; minimum = 0 }; end = [ordered]@{ type = "integer"; minimum = 0 }; normalized = [ordered]@{ type = @("string", "null") } } } }
+        } }
+    })
+    $treePath = [ordered]@{ type = "string"; pattern = '^(?:[0-9]+(?:/[0-9]+)*)?$' }
+    $treeNode = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "kind", "start", "end", "parent"); properties = [ordered]@{
+        path = $treePath
+        kind = [ordered]@{ enum = @($syntaxKinds) + @("error") }
+        start = [ordered]@{ type = "integer"; minimum = 0 }
+        end = [ordered]@{ type = "integer"; minimum = 0 }
+        parent = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9]+(?:/[0-9]+)*)?$' }
+    } }
+    $treeLeaf = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "kind", "name", "start", "end", "text_hex"); properties = [ordered]@{
+        path = $treePath
+        kind = [ordered]@{ enum = @("token", "trivia", "missing", "skipped") }
+        name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }
+        start = [ordered]@{ type = "integer"; minimum = 0 }
+        end = [ordered]@{ type = "integer"; minimum = 0 }
+        text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+    } }
+    $treeCheck = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "passed"); properties = [ordered]@{
+        name = $string
+        passed = [ordered]@{ type = "boolean" }
+    } }
+    $treeErrorNames = @("invalid_leaf_text", "invalid_lexical_span", "leaf_outside_node", "finish_without_node", "root_already_complete", "no_root", "unclosed_node", "invalid_child_index", "width_overflow", "text_bytes", "elements", "open_node_depth")
+    $treeLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_text_bytes", "max_elements", "max_open_node_depth"); properties = [ordered]@{
+        max_text_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+        max_elements = [ordered]@{ type = "integer"; minimum = 0 }
+        max_open_node_depth = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $treeStartEvent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("op", "kind"); properties = [ordered]@{
+        op = [ordered]@{ const = "start" }
+        kind = [ordered]@{ enum = @($syntaxKinds) + @("error") }
+    } }
+    $treeLeafEvent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("op", "kind", "name", "text_hex"); properties = [ordered]@{
+        op = [ordered]@{ const = "leaf" }
+        kind = [ordered]@{ enum = @("token", "trivia", "missing", "skipped") }
+        name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }
+        text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+    } }
+    $treeLexicalEvent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("op", "kind", "name", "source_hex", "start", "end"); properties = [ordered]@{
+        op = [ordered]@{ const = "lexical" }
+        kind = [ordered]@{ enum = @("token", "trivia") }
+        name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }
+        source_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        start = [ordered]@{ type = "integer"; minimum = 0 }
+        end = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $treeFinishNodeEvent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("op"); properties = [ordered]@{ op = [ordered]@{ const = "finish_node" } } }
+    $treeFinishTreeEvent = [ordered]@{ type = "object"; additionalProperties = $false; required = @("op"); properties = [ordered]@{ op = [ordered]@{ const = "finish_tree" } } }
+    $treeProgram = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "limits", "expected_error", "events"); properties = [ordered]@{
+        id = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        limits = $treeLimits
+        expected_error = [ordered]@{ enum = @($null) + $treeErrorNames }
+        events = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ oneOf = @($treeStartEvent, $treeLeafEvent, $treeLexicalEvent, $treeFinishNodeEvent, $treeFinishTreeEvent) } }
+    } }
+    $treeTokenEdit = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_tree", "path", "kind", "name", "text_hex", "result_tree"); properties = [ordered]@{
+        source_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        path = $treePath
+        kind = [ordered]@{ enum = @("token", "trivia", "missing", "skipped") }
+        name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }
+        text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        result_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+    } }
+    $treeNodeEdit = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_tree", "path", "replacement_tree", "result_tree"); properties = [ordered]@{
+        source_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        path = $treePath
+        replacement_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        result_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+    } }
+    $treeAssertion = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "predicate", "left_tree", "left_path", "right_tree", "right_path", "text_hex", "other_text_hex"); properties = [ordered]@{
+        name = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        predicate = [ordered]@{ enum = @("text_eq", "parent_id_eq", "siblings_text_eq", "width_eq", "node_id_eq", "node_id_ne") }
+        left_tree = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]*$' }
+        left_path = $treePath
+        right_tree = [ordered]@{ type = "string"; pattern = '^(?:[a-z][a-z0-9_]*)?$' }
+        right_path = $treePath
+        text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        other_text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+    } }
+    $treeInput = [ordered]@{ type = "object"; additionalProperties = $false; required = @("programs", "token_edits", "node_edits", "report_tree", "assertions"); properties = [ordered]@{
+        programs = [ordered]@{ type = "array"; minItems = 1; items = $treeProgram }
+        token_edits = [ordered]@{ type = "array"; items = $treeTokenEdit }
+        node_edits = [ordered]@{ type = "array"; items = $treeNodeEdit }
+        report_tree = [ordered]@{ type = @("string", "null"); pattern = '^[a-z][a-z0-9_]*$' }
+        assertions = [ordered]@{ type = "array"; items = $treeAssertion }
+    } }
+    $schemas["tree-conformance-case.schema.json"] = New-StrictSchema "anvl-tree-conformance-case" @("schema", "id", "scenario", "input", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-tree-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^tree\.[a-z0-9][a-z0-9._-]*$' }
+        scenario = [ordered]@{ enum = @("navigation", "reuse", "limits") }
+        input = $treeInput
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("text_hex", "nodes", "leaves", "checks", "errors"); properties = [ordered]@{
+            text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+            nodes = [ordered]@{ type = "array"; items = $treeNode }
+            leaves = [ordered]@{ type = "array"; items = $treeLeaf }
+            checks = [ordered]@{ type = "array"; items = $treeCheck }
+            errors = [ordered]@{ type = "array"; items = [ordered]@{ enum = $treeErrorNames } }
+        } }
+    })
     $evidenceCommandCapture = [ordered]@{ type = "object"; additionalProperties = $false; required = @("argv", "exit_code", "output_hash"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString } }
     $redCommandCapture = [ordered]@{ type = @("object", "null"); additionalProperties = $false; required = @("argv", "exit_code", "output_hash", "expected_failure"); properties = [ordered]@{ argv = $stringArray; exit_code = [ordered]@{ type = "integer" }; output_hash = $hashString; expected_failure = [ordered]@{ type = "string"; minLength = 1 } } }
     $schemas["evidence.schema.json"] = New-StrictSchema "anvl-evidence" @("schema", "task_id", "base_revision", "result_revision", "agent", "inputs", "changes", "commands", "results", "known_limits", "review") ([ordered]@{
@@ -801,7 +1061,7 @@ function Build-Bundle([string]$OutputRoot) {
         normative_assets = $assetEntries
         known_limits = @(
             "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
-            "Specification obligations are implementation-neutral; Stage-0 implementation claims remain empty until M1 adds linked conformance cases.",
+            "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
             "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
             "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
         )

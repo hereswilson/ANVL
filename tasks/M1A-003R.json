@@ -1,0 +1,70 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-003R",
+  "status": "complete",
+  "objective": "Close the M1A-003 review by making tree conformance inputs implementation-neutral and adding a deterministic freshness gate for derived repository status.",
+  "non_goals": [
+    "No parser, grammar recovery, typed AST, formatter, or incremental parsing work.",
+    "No new runtime or test dependency and no general-purpose conformance virtual machine.",
+    "No change to Core-0 source semantics or the accepted green/red tree contract.",
+    "No claim that configured GitHub operating systems have executed before the checkpoint is pushed."
+  ],
+  "rules": [
+    "FST-002",
+    "FST-004",
+    "FST-005",
+    "FST-006",
+    "AUTH-001",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "REPRO-001",
+    "AGENT-009",
+    "AGENT-013",
+    "CODE-003"
+  ],
+  "depends_on": ["M1A-003"],
+  "allowed_paths": [
+    "README.md",
+    "conformance/cases/tree/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/src/bin/anvl-tree-inspect.rs",
+    "evidence/agent/M1A-003R.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-003R.json",
+    "tools/bindgen.ps1",
+    "tools/specgen.ps1",
+    "tools/status-check.ps1",
+    "tools/tree-conformance.ps1"
+  ],
+  "acceptance": [
+    "Every tree conformance fixture contains complete limits, construction events, edits, report selection, and assertions needed by another implementation without reading Stage-0 Rust source.",
+    "The Stage-0 tree inspector executes fixture-derived operations rather than selecting hard-coded construction scenarios.",
+    "The generated authority graph no longer contains stale implementation-status prose.",
+    "A deterministic aggregate freshness check binds README authority hashes, rule/claim/case counts, current completed M1A milestone, next milestone, and graph status to their source records.",
+    "The focused tree conformance check is recorded red against the old hard-coded inspector and green after the data-driven implementation.",
+    "Authority regeneration, schema checks, formatting, tests, Clippy, conformance, and the aggregate repository check pass without a new dependency."
+  ],
+  "required_outputs": [
+    "conformance/cases/tree/navigation.json",
+    "conformance/cases/tree/reuse.json",
+    "conformance/cases/tree/limits.json",
+    "crates/anvl-syntax/src/bin/anvl-tree-inspect.rs",
+    "spec/schemas/tree-conformance-case.schema.json",
+    "tools/status-check.ps1",
+    "evidence/agent/M1A-003R.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "denied"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The conformance runner must change observably from hidden scenario construction to executing portable fixture input; the same focused check governs red and green."
+  }
+}

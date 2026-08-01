@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-tree-conformance-case/0.4.1",
+  "id": "tree.limits",
+  "scenario": "limits",
+  "input": {
+    "programs": [
+      { "id": "invalid_leaf_text", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "invalid_leaf_text", "events": [{ "op": "start", "kind": "source_file" }, { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "" }] },
+      { "id": "invalid_lexical_span", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "invalid_lexical_span", "events": [{ "op": "start", "kind": "source_file" }, { "op": "lexical", "kind": "token", "name": "identifier", "source_hex": "78", "start": 0, "end": 2 }] },
+      { "id": "leaf_outside_node", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "leaf_outside_node", "events": [{ "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "78" }] },
+      { "id": "finish_without_node", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "finish_without_node", "events": [{ "op": "finish_node" }] },
+      { "id": "root_already_complete", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "root_already_complete", "events": [{ "op": "start", "kind": "source_file" }, { "op": "finish_node" }, { "op": "start", "kind": "error" }] },
+      { "id": "no_root", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "no_root", "events": [{ "op": "finish_tree" }] },
+      { "id": "unclosed_node", "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 }, "expected_error": "unclosed_node", "events": [{ "op": "start", "kind": "source_file" }, { "op": "finish_tree" }] },
+      { "id": "text_bytes", "limits": { "max_text_bytes": 1, "max_elements": 10, "max_open_node_depth": 4 }, "expected_error": "text_bytes", "events": [{ "op": "start", "kind": "source_file" }, { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "7878" }] },
+      { "id": "elements", "limits": { "max_text_bytes": 10, "max_elements": 1, "max_open_node_depth": 4 }, "expected_error": "elements", "events": [{ "op": "start", "kind": "source_file" }, { "op": "leaf", "kind": "token", "name": "eof", "text_hex": "" }] },
+      { "id": "open_node_depth", "limits": { "max_text_bytes": 10, "max_elements": 10, "max_open_node_depth": 1 }, "expected_error": "open_node_depth", "events": [{ "op": "start", "kind": "source_file" }, { "op": "start", "kind": "error" }] }
+    ],
+    "token_edits": [],
+    "node_edits": [],
+    "report_tree": null,
+    "assertions": []
+  },
+  "expected": {
+    "text_hex": "",
+    "nodes": [],
+    "leaves": [],
+    "checks": [],
+    "errors": [
+      "invalid_leaf_text",
+      "invalid_lexical_span",
+      "leaf_outside_node",
+      "finish_without_node",
+      "root_already_complete",
+      "no_root",
+      "unclosed_node",
+      "text_bytes",
+      "elements",
+      "open_node_depth"
+    ]
+  }
+}

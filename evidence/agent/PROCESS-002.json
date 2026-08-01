@@ -1,0 +1,84 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-002",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-009",
+      "AGENT-013",
+      "AGENT-SEC-003",
+      "SRC-003",
+      "SRC-005",
+      "LIT-001",
+      "FST-001",
+      "DIA-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "TST-006",
+      "LEAN-004",
+      "REPRO-001",
+      "PORT-002",
+      "MODE-002",
+      "WASM-001",
+      "ABI-001",
+      "SUPPLY-001",
+      "TOOL-002",
+      "ADOPT-003",
+      "LEAN-010",
+      "DOMAIN-003",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:8420ce321d2657949c7b1e309dd53026447cbdb0515c3d89fb36fe7e747c341b"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/PROCESS-002.json",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/PROCESS-002.json"
+    ],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": ["pwsh", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:54f15479520f8854e97edfb4f08a9058c383317d48d49ac08179d584f143a23d"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a01ee4a2ea15979ea6cb90a73d894f16571e54bece8895c4bf0de18246c4c75a"
+    }
+  ],
+  "results": {
+    "tests_passed": 71,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The record creates gates; separate tasks must implement the lexical authority patch, Linux CI job, and lexer fuzz target.",
+    "Exact hashes for imported Unicode data are recorded when those files or their implementing dependency are selected.",
+    "OCI transport and platform packaging remain M7 implementation work; this task defines their relationship to artifacts and interfaces only.",
+    "Target SDK installation, release manifests, and publish command behavior remain implementation work at M2, M3, and M7; this task defines their contracts only."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

@@ -71,6 +71,51 @@
       "summary": "A bare carriage return is accepted as a line break but is not portable."
     },
     {
+      "category": "invalid_source_character",
+      "code": "L1005",
+      "summary": "Source contains a character that is not valid in its lexical position."
+    },
+    {
+      "category": "unterminated_block_comment",
+      "code": "L1006",
+      "summary": "A block comment reaches end of input before its matching delimiter."
+    },
+    {
+      "category": "malformed_numeric_literal",
+      "code": "L1007",
+      "summary": "A numeric literal has an invalid radix digit, separator, fraction, exponent, or suffix."
+    },
+    {
+      "category": "unterminated_text_literal",
+      "code": "L1008",
+      "summary": "A text literal reaches a logical line break or end of input before its closing quote."
+    },
+    {
+      "category": "unterminated_character_literal",
+      "code": "L1009",
+      "summary": "A character literal reaches a logical line break or end of input before its closing quote."
+    },
+    {
+      "category": "invalid_escape_sequence",
+      "code": "L1010",
+      "summary": "A text or character literal contains an invalid escape sequence."
+    },
+    {
+      "category": "invalid_character_literal",
+      "code": "L1011",
+      "summary": "A character literal does not decode to exactly one Unicode scalar value."
+    },
+    {
+      "category": "lexical_numeric_out_of_range",
+      "code": "L1012",
+      "summary": "A numeric literal exceeds u128 or its explicit fixed-width suffix range."
+    },
+    {
+      "category": "lexical_resource_limit",
+      "code": "L1013",
+      "summary": "Lexing was not attempted because the declared source-byte limit was exceeded."
+    },
+    {
       "category": "unresolved_name",
       "code": "N2001",
       "summary": "A name does not resolve in active scope."

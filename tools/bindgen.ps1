@@ -145,6 +145,9 @@ function Build-Bindings([string]$Path) {
     $lines.Add("pub const DIAGNOSTIC_COUNT: usize = $($graph.diagnostic_count);")
     $lines.Add("")
     $lines.Add("pub const KEYWORDS: &[&str] = $(Format-StringSlice @($lexical.keywords));")
+    $lines.Add("pub const UNICODE_VERSION: &str = $(ConvertTo-RustString $lexical.unicode.version);")
+    $lines.Add("pub const UNICODE_XID_SOURCE_SHA256: &str = $(ConvertTo-RustString $lexical.unicode.xid_source.sha256);")
+    $lines.Add("pub const UNICODE_NFC_TEST_SOURCE_SHA256: &str = $(ConvertTo-RustString $lexical.unicode.nfc_test_source.sha256);")
     $lines.Add("pub const SOURCE_ENCODING: &str = $(ConvertTo-RustString $lexical.encoding.name);")
     $lines.Add("pub const SOURCE_BOM_POLICY: &str = $(ConvertTo-RustString $lexical.encoding.byte_order_mark.policy);")
     $lines.Add("pub const SOURCE_BOM_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.encoding.byte_order_mark.diagnostic);")
@@ -159,6 +162,74 @@ function Build-Bindings([string]$Path) {
     $lines.Add("pub const SOURCE_LINE_INDEXING: &str = $(ConvertTo-RustString $lexical.source_coordinates.line_index);")
     $lines.Add("pub const SOURCE_COLUMN_INDEXING: &str = $(ConvertTo-RustString $lexical.source_coordinates.column_index);")
     $lines.Add("pub const SOURCE_HUMAN_INDEXING: &str = $(ConvertTo-RustString $lexical.source_coordinates.human_index);")
+    $lines.Add("pub const LEX_INVALID_CHARACTER_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.recovery.invalid_character_diagnostic);")
+    $lines.Add("pub const LEX_UNTERMINATED_BLOCK_COMMENT_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.comments.unterminated_diagnostic);")
+    $lines.Add("pub const LEX_MALFORMED_NUMBER_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.integer.malformed_diagnostic);")
+    $lines.Add("pub const LEX_UNTERMINATED_TEXT_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.text.unterminated_diagnostic);")
+    $lines.Add("pub const LEX_UNTERMINATED_CHARACTER_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.character.unterminated_diagnostic);")
+    $lines.Add("pub const LEX_INVALID_ESCAPE_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.escapes.invalid_diagnostic);")
+    $lines.Add("pub const LEX_INVALID_CHARACTER_LITERAL_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.character.cardinality_diagnostic);")
+    $lines.Add("pub const LEX_NUMBER_OUT_OF_RANGE_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.integer.range_diagnostic);")
+    $lines.Add("pub const LEX_RESOURCE_LIMIT_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.resource_limits.exceeded_diagnostic);")
+    $lines.Add("")
+
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]")
+    $lines.Add("pub enum TokenKind {")
+    foreach ($token in $lexical.tokens) {
+        $lines.Add("    $(ConvertTo-RustVariant $token.kind),")
+    }
+    $lines.Add("}")
+    $lines.Add("")
+    $lines.Add("impl TokenKind {")
+    $lines.Add("    pub const fn as_str(self) -> &'static str {")
+    $lines.Add("        match self {")
+    foreach ($token in $lexical.tokens) {
+        $lines.Add("            Self::$(ConvertTo-RustVariant $token.kind) => $(ConvertTo-RustString $token.kind),")
+    }
+    $lines.Add("        }")
+    $lines.Add("    }")
+    $lines.Add("")
+    $lines.Add("    pub const fn spelling(self) -> Option<&'static str> {")
+    $lines.Add("        match self {")
+    foreach ($token in $lexical.tokens) {
+        $lines.Add("            Self::$(ConvertTo-RustVariant $token.kind) => $(Format-OptionalString $token 'spelling'),")
+    }
+    $lines.Add("        }")
+    $lines.Add("    }")
+    $lines.Add("}")
+    $lines.Add("")
+    $tokenVariants = @($lexical.tokens | ForEach-Object { "TokenKind::$(ConvertTo-RustVariant $_.kind)" })
+    $lines.Add("pub const TOKEN_KINDS: &[TokenKind] = &[$($tokenVariants -join ', ')];")
+    $lines.Add("")
+    $lines.Add("pub fn token_kind_from_spelling(value: &str) -> Option<TokenKind> {")
+    $lines.Add("    match value {")
+    foreach ($token in @($lexical.tokens | Where-Object { $null -ne $_.spelling })) {
+        $lines.Add("        $(ConvertTo-RustString $token.spelling) => Some(TokenKind::$(ConvertTo-RustVariant $token.kind)),")
+    }
+    $lines.Add("        _ => None,")
+    $lines.Add("    }")
+    $lines.Add("}")
+    $lines.Add("")
+
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]")
+    $lines.Add("pub enum TriviaKind {")
+    foreach ($trivia in $lexical.trivia) {
+        $lines.Add("    $(ConvertTo-RustVariant $trivia.kind),")
+    }
+    $lines.Add("}")
+    $lines.Add("")
+    $lines.Add("impl TriviaKind {")
+    $lines.Add("    pub const fn as_str(self) -> &'static str {")
+    $lines.Add("        match self {")
+    foreach ($trivia in $lexical.trivia) {
+        $lines.Add("            Self::$(ConvertTo-RustVariant $trivia.kind) => $(ConvertTo-RustString $trivia.kind),")
+    }
+    $lines.Add("        }")
+    $lines.Add("    }")
+    $lines.Add("}")
+    $lines.Add("")
+    $triviaVariants = @($lexical.trivia | ForEach-Object { "TriviaKind::$(ConvertTo-RustVariant $_.kind)" })
+    $lines.Add("pub const TRIVIA_KINDS: &[TriviaKind] = &[$($triviaVariants -join ', ')];")
     $lines.Add("")
 
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]")

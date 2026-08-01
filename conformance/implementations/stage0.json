@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:9cb543bcb5373f3a16dc6b69c5291185f8f4697892c0bfbd73df9131b70de0f3",
-    "rule_set_hash": "sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead",
+    "specification_graph_hash": "sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461",
+    "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "claims": [
@@ -22,6 +22,22 @@
       "case_ids": ["source.line-endings"]
     },
     {
+      "obligation_id": "OBL-SRC-003",
+      "case_ids": ["lexer.malformed", "lexer.unicode-identifiers"]
+    },
+    {
+      "obligation_id": "OBL-SRC-004",
+      "case_ids": ["lexer.comments"]
+    },
+    {
+      "obligation_id": "OBL-SRC-005",
+      "case_ids": ["lexer.comments", "lexer.unterminated-comment"]
+    },
+    {
+      "obligation_id": "OBL-SRC-006",
+      "case_ids": ["lexer.unicode-identifiers"]
+    },
+    {
       "obligation_id": "OBL-SRC-007",
       "case_ids": [
         "source.empty",
@@ -31,6 +47,78 @@
         "source.truncated-utf8",
         "source.utf8-coordinates"
       ]
+    },
+    {
+      "obligation_id": "OBL-SRC-008",
+      "case_ids": [
+        "lexer.comments",
+        "lexer.literals",
+        "lexer.punctuation",
+        "lexer.unicode-identifiers"
+      ]
+    },
+    {
+      "obligation_id": "OBL-SRC-009",
+      "case_ids": [
+        "lexer.literal-errors",
+        "lexer.malformed",
+        "lexer.unterminated-character",
+        "lexer.unterminated-comment"
+      ]
+    },
+    {
+      "obligation_id": "OBL-SRC-010",
+      "case_ids": ["lexer.unicode-identifiers"]
+    },
+    {
+      "obligation_id": "OBL-SRC-011",
+      "case_ids": ["lexer.resource-limit"]
+    },
+    {
+      "obligation_id": "OBL-LIT-001",
+      "case_ids": ["lexer.literals"]
+    },
+    {
+      "obligation_id": "OBL-LIT-002",
+      "case_ids": ["lexer.malformed"]
+    },
+    {
+      "obligation_id": "OBL-LIT-003",
+      "case_ids": ["lexer.malformed"]
+    },
+    {
+      "obligation_id": "OBL-LIT-004",
+      "case_ids": ["lexer.literal-errors", "lexer.malformed", "lexer.unterminated-character"]
+    },
+    {
+      "obligation_id": "OBL-FST-001",
+      "case_ids": [
+        "lexer.comments",
+        "lexer.literal-errors",
+        "lexer.literals",
+        "lexer.malformed",
+        "lexer.punctuation",
+        "lexer.resource-limit",
+        "lexer.unicode-identifiers",
+        "lexer.unterminated-character",
+        "lexer.unterminated-comment"
+      ]
+    },
+    {
+      "obligation_id": "OBL-FST-002",
+      "case_ids": ["tree.navigation", "tree.reuse"]
+    },
+    {
+      "obligation_id": "OBL-FST-004",
+      "case_ids": ["tree.reuse"]
+    },
+    {
+      "obligation_id": "OBL-FST-005",
+      "case_ids": ["tree.limits", "tree.navigation"]
+    },
+    {
+      "obligation_id": "OBL-FST-006",
+      "case_ids": ["tree.limits", "tree.reuse"]
     }
   ]
 }

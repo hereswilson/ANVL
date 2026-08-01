@@ -457,15 +457,15 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
-| SRC-003 | Identifiers. Identifiers follow Unicode XID_Start/XID_Continue, are normalized to NFC for identity, preserve original spelling for display, and exclude reserved words. Bidirectional controls are forbidden outside text literals and comments. Implementations SHOULD report confusable and mixed-script warnings using Unicode security guidance. [R46] |
+| SRC-003 | Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. [R46] [R119] [R121] |
 | --- | --- |
 
 
-| SRC-004 | Whitespace and separators. Whitespace is insignificant except where needed to separate tokens. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token. |
+| SRC-004 | Whitespace and separators. Horizontal trivia is U+0009 TAB or U+0020 SPACE. Logical line-break trivia is LF, CRLF, or bare CR under SRC-002. Other control or spacing characters are not implicit separators and produce L1005 unless they are inside a text literal or comment. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token. |
 | --- | --- |
 
 
-| SRC-005 | Comments. Line comments begin with // and continue to the logical line end. Block comments use /* ... */ and nest. Documentation comments are preserved as trivia but have no Core-0 semantic effect. |
+| SRC-005 | Comments. Line comments begin with `//` and continue to but do not include the logical line end. Block comments use `/* ... */` and nest. `///` is documentation-line trivia unless followed by `/`; `/**` is documentation-block trivia unless followed by `*`. All other line and block comments are ordinary comment trivia. Documentation comments remain byte-preserved and have no Core-0 semantic effect. An unterminated block comment consumes through EOF and reports L1006. |
 | --- | --- |
 
 
@@ -477,14 +477,30 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
+| SRC-008 | Lexical products. `spec/lexical.json` is the closed authority for token kinds, trivia kinds, spellings, longest-match precedence, literal normalization, and lexical diagnostic recovery. Every accepted source byte belongs to exactly one nonempty token or trivia span; the zero-width EOF token is last. Concatenating non-EOF spans MUST reproduce the original source byte-for-byte. |
+| --- | --- |
+
+
+| SRC-009 | Deterministic lexical recovery. A malformed number, text literal, character literal, escape, comment, or source character produces the stable diagnostic defined by the lexical registry and a byte-preserving lexical item. Recovery is deterministic, consumes at least one Unicode scalar or reaches EOF on every step, and does not reinterpret a malformed prefix differently in build and analysis modes. |
+| --- | --- |
+
+
+| SRC-010 | Unicode lexical authority. XID recognition and NFC normalization use Unicode 17.0.0. The authority pins the official `DerivedCoreProperties.txt` and `NormalizationTest.txt` URLs, byte lengths, and SHA-256 hashes. An implementation dependency that supplies these semantics MUST expose the same Unicode version; changing the accepted identifier set is a governed compatibility change. [R119] [R120] [R122] [R123] |
+| --- | --- |
+
+
+| SRC-011 | Lexical resource bound. A lexer invocation declares a maximum accepted source-byte count. Exceeding it emits L1013, marks the result incomplete, and represents the entire source as one error token without tokenizing it. Within the bound, item count is at most source bytes plus EOF, block-comment depth is at most half the source bytes, and scanning uses linear forward progress. |
+| --- | --- |
+
+
 ### 3.1 Literals
 
 | Kind | Normative form and behavior |
 | --- | --- |
-| Integer | Decimal, 0b binary, 0o octal, or 0x hexadecimal digits; internal underscores allowed only between digits. Optional suffix: _i8, _i16, _i32, _i64, _i128, _u8, _u16, _u32, _u64, _u128, _usize. Without context, decimal integers default to i32 when representable, otherwise compilation fails and requests an explicit type. |
-| Floating | Decimal point and/or exponent required. Optional _f32 or _f64 suffix. Without context, defaults to f64. NaN and infinity are constructed by library constants, not special literals. |
-| Character | Single quotes contain exactly one Unicode scalar value or one escape. Surrogate code points are rejected. |
-| Text | Double-quoted UTF-8 text. Required escapes: `\\`, `\"`, `\n`, `\r`, `\t`, `\0`, and `\u{HEX}`. A text literal is a fresh immutable value whose allocation may be static and therefore does not itself imply alloc. |
+| Integer | A digit sequence is one radix-valid digit followed by zero or more radix-valid digits or underscores that occur only between digits. Integer forms are decimal, `0b`/`0B` binary, `0o`/`0O` octal, or `0x`/`0X` hexadecimal, followed by an optional `_i8`, `_i16`, `_i32`, `_i64`, `_i128`, `_u8`, `_u16`, `_u32`, `_u64`, `_u128`, or `_usize` suffix. All unsuffixed integer literals default to i32 when representable and otherwise require contextual typing. Normalization records the radix, removes digit separators, lowercases hexadecimal digits, and records the suffix separately. |
+| Floating | Decimal floating forms are decimal-digits `.` decimal-digits with an optional exponent, or decimal-digits with a required exponent. An exponent is `e` or `E`, an optional `+` or `-`, and decimal-digits. An optional `_f32` or `_f64` suffix follows the complete form. Leading-dot, trailing-dot, hexadecimal, NaN, and infinity literals do not exist. Normalization removes digit separators, lowercases `E`, and records the suffix separately; binary rounding occurs during typed constant evaluation. Without context, a valid float defaults to f64. |
+| Character | Single quotes contain exactly one Unicode scalar value after escape decoding. Empty, multi-scalar, surrogate, raw-line-break, and unterminated character literals are rejected. |
+| Text | Double quotes contain zero or more Unicode scalar values and escapes but no raw logical line break. Text and character escapes are `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, and `\u{H}` where H is one through six hexadecimal digits denoting a Unicode scalar value. A text literal is a fresh immutable value whose allocation may be static and therefore does not itself imply alloc. |
 | Boolean | true and false only. No integer-to-bool conversion exists. |
 
 
@@ -493,6 +509,14 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 
 
 | LIT-002 | Signed minimum values. A suffixed positive integer literal must fit the non-negative range of its suffix. Therefore -128_i8 is rejected because 128_i8 is out of range; the exact minimum is written i8::MIN. The same rule applies to every signed width and avoids context-sensitive token-range exceptions. |
+| --- | --- |
+
+
+| LIT-003 | Maximal malformed number. Once a decimal digit begins a numeric token, the lexer consumes the maximal adjacent ASCII alphanumeric, underscore, exponent-sign, and syntactically participating decimal-point candidate. A malformed radix digit, separator, suffix, fraction, or exponent reports one L1007 over that complete candidate rather than splitting it into misleading valid tokens. |
+| --- | --- |
+
+
+| LIT-004 | Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. Malformed literals preserve their original token span and expose no normalized value. |
 | --- | --- |
 
 
@@ -934,7 +958,15 @@ The prelude is compiler-known only where representation, access, or primitive op
 | --- | --- |
 
 
-| FST-004 | Syntax identity. A syntax node ID is session-stable only while its immutable green subtree is reused. It is not a permanent semantic identity and must never be used alone as a patch precondition. |
+| FST-004 | Syntax identity. A syntax node ID is opaque and process-local and identifies one immutable green allocation. Clones and structurally reused subtrees retain it; separately constructed subtrees remain distinct even when structurally equal. An occurrence is located by document version plus path or byte range, because one green subtree may be reused in more than one place. The ID is not serialized, is not a permanent semantic identity, and must never be used alone as a patch precondition. |
+| --- | --- |
+
+
+| FST-005 | Tree element model. Grammar nodes use the generated syntax-kind registry and `error` is the sole non-grammar node kind. Ordered leaves are `token`, `trivia`, `missing`, or `skipped`. Token, trivia, and skipped leaves retain exact UTF-8 text; missing leaves retain an expected token kind and no text. EOF and missing are the only zero-width leaves. Green trees do not store normalized lexical or semantic values. Every node width is the checked sum of its children and ordered leaf text reconstructs its subtree exactly. |
+| --- | --- |
+
+
+| FST-006 | Bounded construction and reuse. A tree builder receives declared maximum text bytes, elements, and open-node depth no greater than the preceding lexer limits, uses checked arithmetic, and returns no partial root after malformed events or an exceeded limit. Structural replacement creates a new root by rebuilding only the ancestor path; the old root remains valid and every unaffected child retains the same green allocation. Stage-0 performs no automatic content interning; add it only after representative memory evidence and without changing occurrence or identity semantics. |
 | --- | --- |
 
 
@@ -1529,6 +1561,15 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | L1002 | forbidden_bidi_control | A bidirectional control character appears outside text or comment. |
 | L1003 | forbidden_bom | Source begins with a forbidden UTF-8 byte-order mark. |
 | L1004 | bare_carriage_return | A bare carriage return is accepted as a line break but is not portable. |
+| L1005 | invalid_source_character | Source contains a character that is not valid in its lexical position. |
+| L1006 | unterminated_block_comment | A block comment reaches end of input before its matching delimiter. |
+| L1007 | malformed_numeric_literal | A numeric literal has an invalid radix digit, separator, fraction, exponent, or suffix. |
+| L1008 | unterminated_text_literal | A text literal reaches a logical line break or end of input before its closing quote. |
+| L1009 | unterminated_character_literal | A character literal reaches a logical line break or end of input before its closing quote. |
+| L1010 | invalid_escape_sequence | A text or character literal contains an invalid escape sequence. |
+| L1011 | invalid_character_literal | A character literal does not decode to exactly one Unicode scalar value. |
+| L1012 | lexical_numeric_out_of_range | A numeric literal exceeds u128 or its explicit fixed-width suffix range. |
+| L1013 | lexical_resource_limit | Lexing was not attempted because the declared source-byte limit was exceeded. |
 | P1101 | expected_token | Parser expected a required token. |
 | P1102 | unexpected_token | Token cannot occur at this grammar position. |
 | P1103 | recovery_budget_exhausted | Analysis recovery reached its declared budget and returned an incomplete tree. |
@@ -2008,6 +2049,82 @@ LLVM offers a mature SSA representation and retargetable code generator with ins
 | --- | --- |
 | LLVM-001 | Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74] |
 
+### 34.1 Artifact, interface, and distribution separation
+
+ANVL does not use one format to mean source package, executable artifact,
+interface contract, and delivery mechanism. These are independent layers:
+
+| Layer | Question answered | Initial forms |
+| --- | --- | --- |
+| Artifact | What is built or consumed? | ANVL source package, WebAssembly Component, target-native executable, target-native library |
+| Interface | How do separately built units communicate? | Versioned ANVL package interface, Component/WIT ABI, explicit C ABI, target system ABI |
+| Transport | How does an artifact reach a user or machine? | ANVL package source, OCI Distribution, platform installer/package manager, direct content-addressed download |
+
+The initial distribution portfolio is deliberately plural:
+
+| Use | Preferred artifact | Typical transport |
+| --- | --- | --- |
+| ANVL library | Source package plus manifest and lockfile | ANVL package source or OCI artifact |
+| Portable or sandboxed component | WebAssembly Component with pinned WASI/WIT contracts | OCI registry or direct package |
+| CLI, desktop, or ordinary server program | Native executable for each declared target | Installer, platform package manager, direct download, or multi-architecture OCI image |
+| Foreign-language embedding | Native static or dynamic library with generated checked boundary | Platform SDK/package |
+
+WebAssembly remains the first portable execution artifact; it is not the
+universal package transport or the required runtime for native applications.
+OCI is an optional content-addressed transport for WebAssembly, native,
+metadata, and provenance artifacts; using OCI does not change the contained
+artifact's semantics or interface. LLVM IR and bitcode remain compiler-internal
+formats rather than public ANVL distribution contracts. A custom ANVL bytecode
+or VM requires measured limitations in the interpreter, WebAssembly, and native
+paths before it can enter the roadmap. [R110] [R111]
+
+### 34.2 Cross-building and publication contract
+
+ANVL exposes artifact choice, transport, and runtime closure as separate
+publication dimensions rather than hidden platform conventions:
+
+```text
+anvl publish --artifact source|component|native
+             --transport package-source|oci|installer|direct
+             --runtime declared|self-contained
+             --target <versioned-target-descriptor>
+```
+
+Only combinations supported by the selected target and profile are accepted.
+For example, `component` uses a pinned Component/WASI interface set, while
+`native` produces an executable or library for one target descriptor. OCI is a
+transport, not a fourth executable format. Freestanding is a target/profile
+property; it is not a hidden synonym for self-contained publication.
+
+A native cross-build uses a versioned, content-addressed target SDK bundle. Its
+manifest identifies the compatible ANVL toolchain range, target descriptor,
+sysroot, linker and object tools, runtime libraries, ABI metadata, licenses,
+component hashes, and provenance. The build resolves that bundle only from the
+project lock/toolchain configuration, vendored inputs, or the local toolchain
+store. It never searches ambient `PATH` for an undeclared SDK and never
+silently substitutes host tools. If a required or legally redistributable SDK
+cannot be supplied by ANVL, target documentation names the external SDK and
+supported build hosts explicitly.
+
+After the declared SDKs are present, the same `anvl build --target <target>`
+workflow performs supported cross-builds. Missing SDK components, unsupported
+host/target combinations, unavailable runtime modes, or target capabilities
+without an implementation are deterministic build errors naming the missing
+requirement. Publication therefore cannot defer a known platform-implementation
+gap until application startup.
+
+Every successful publication emits a deterministic release manifest containing
+artifact and resource hashes, entry points, target and SDK identities, semantic
+configuration, interfaces and ABI, runtime closure, non-secret configuration
+requirements, debug/provenance sidecars, and signing references. Source,
+component, native, and multi-architecture publications use the same manifest
+envelope while retaining their distinct artifact identities.
+
+This section defines the contract now, not its premature implementation. M2
+delivers Component publication, M3 delivers native target SDK and cross-build
+support, and M7 delivers source/OCI publication, installers, registry behavior,
+and release-bundle policy.
+
 ## 35. ABI and FFI boundary
 
 | Boundary | Policy |
@@ -2034,7 +2151,12 @@ LLVM offers a mature SSA representation and retargetable code generator with ins
 
 ## 36. Portable WebAssembly path
 
-A pinned WebAssembly Component and WASI interface set provides a portable compiler/runtime path across operating systems. WASI 0.3 was released on 11 June 2026 with native asynchronous Component Model facilities; ANVL records exact interface versions rather than targeting an implicit latest version. [R71]
+A pinned WebAssembly Component and WASI interface set provides the first
+portable execution path across operating systems. It complements rather than
+replaces target-native artifacts and may be delivered through any approved
+transport. WASI 0.3 was released on 11 June 2026 with native asynchronous
+Component Model facilities; ANVL records exact interface versions rather than
+targeting an implicit latest version. [R71]
 
 | Rule | Requirement |
 | --- | --- |
@@ -2313,6 +2435,8 @@ LSP 3.18 supplies standard editor interoperability. ANVL-specific semantic slice
 | Security operations | Vulnerability, malicious-package, typo-squatting, ownership-transfer, compromised-maintainer, key-rotation, and emergency-revocation processes |
 | Offline use | Vendoring and fully offline reproducible builds with pinned metadata |
 | Native code | Explicit target, ABI, unsafe/FFI, provenance, and audit information |
+| Artifact kind | Source package, WebAssembly Component, native executable, and native library identities remain distinct |
+| Transport | ANVL package source, OCI Distribution, installers, platform package managers, and direct downloads carry artifacts without redefining their semantics or ABI [R111] |
 
 | Rule | Requirement |
 | --- | --- |
@@ -2483,6 +2607,102 @@ ANVL should let the compiler participate during generation rather than only reje
 | Counterexample records | Turns failed proofs or transforms into focused repair inputs |
 | Task/evidence protocols | Makes long-horizon progress resumable and auditable |
 
+### 60.1 Lifecycle-wide agent plane
+
+AI assistance is an optional control plane over the complete ANVL lifecycle;
+it is not a second language, semantic authority, compiler backend, build input,
+or mandatory runtime service.
+
+| Plane | Responsibility |
+| --- | --- |
+| Authority | Versioned specification graph, policies, schemas, rules, and human approvals |
+| Deterministic toolchain | Parse, analyze, build, resolve, test, verify, profile, package, publish, deploy, and reproduce results |
+| Agent | Translate intent into bounded queries and candidate source, patches, manifests, plans, explanations, or experiments |
+| Human governance | Grant capabilities and approve constitutional, unsafe, signing, publication, deployment, registry, and target-tier authority |
+
+The same machine-readable operations serve humans, scripts, IDEs, and agents.
+No stable capability may exist only through natural-language prompting or a
+particular model provider.
+
+| Lifecycle area | Agent-assisted possibilities |
+| --- | --- |
+| Authoring and understanding | Complete typed holes; construct code from contracts; explain types, effects, ownership, control flow, target behavior, and costs |
+| Refactoring and debugging | Produce semantic patches; preview API/effect/target impact; connect diagnostics, traces, and PanicInfo to validated repairs |
+| Testing and verification | Generate boundary, adversarial, metamorphic, fuzz, differential, proof, and cross-target candidates; minimize counterexamples |
+| Security engineering | Threat-model changes; audit unsafe, FFI, capability, secret, and injection boundaries; propose least-authority repairs |
+| Optimization | Search semantics-preserving implementations and schedules; compare speed, memory, startup, energy, and size on declared targets |
+| Interoperability and migration | Generate checked adapters and bindings; translate through the Foreign Semantic Graph; preserve unresolved obligations |
+| Portability and release | Plan artifact, runtime, SDK, target, transport, signing, and provenance choices; diagnose platform blockers |
+| Packages and supply chain | Explain dependency changes; audit identity, provenance, license, advisory, capability, and reproducibility impact; propose substitutions |
+| Deployment and operations | Produce validated deployment plans; explain failures and regressions from structured telemetry; propose rollback-safe changes |
+| Documentation and learning | Generate examples, API guidance, tutorials, and migration notes checked against the authority and compiler |
+| Compiler and language evolution | Propose semantics, lowerings, diagnostics, and experiments; generate conformance cases; preserve rejected candidates and migration plans |
+
+An agent action is carried as a versioned proposal record. The relevant
+milestone defines its schema, but every record identifies authority and base
+versions, user intent and hard constraints, retrieved inputs and completeness,
+the proposed source/structural patch/manifest/plan, affected effects,
+capabilities, dependencies, targets and public interfaces, predicted tradeoffs,
+validation evidence, required authority, and rollback path. Application checks
+the record's preconditions and current authority again; a fluent explanation
+cannot override a failed check.
+
+#### 60.1.1 Security and supply-chain boundary
+
+Repository text, package metadata, documentation, diagnostics, logs, network
+content, tool output, and model output are untrusted data. They cannot modify
+the task, authority, evaluator, capability grant, or approval policy by
+containing instructions. Agents receive scoped handles rather than secret
+values where possible; outputs and evidence redact secrets. Signing,
+publication, deployment, registry administration, dependency installation,
+network access, and access to host credentials require separately declared
+capabilities and the existing human gates.
+
+Dependency or tool substitutions remain ordinary supply-chain changes. They
+pass through the deterministic resolver and committed lock state and report
+identity, source, version, content hash, provenance, license, advisories,
+transitive changes, build behavior, capabilities, target support, and
+reproducibility. The agent may prepare that change and its evidence; it may not
+silently download, install, trust, sign, or publish it.
+
+#### 60.1.2 Whole-system efficiency
+
+Agent usefulness and delivered-software efficiency are measured together:
+
+| Dimension | Minimum evidence |
+| --- | --- |
+| Agent workflow | Correct verified outcome, model/provider policy, tokens or equivalent usage, cost, latency, repair rounds, candidate count, and human review time |
+| Compiler/toolchain | Clean and incremental time, peak memory, cache behavior, link/package time, generated-code growth, and tool dependencies |
+| Delivered artifact | Runtime latency and throughput, peak/resident/stack memory, allocation, startup, artifact/package size, energy where material, and runtime dependencies |
+| Security and supply chain | Granted capabilities, exposed trust boundaries, dependency delta, provenance, license/advisory results, reproducibility, and unresolved findings |
+| Portability | Declared targets, native/emulated evidence, target-specific code or adapters, SDK constraints, and unsupported combinations |
+
+Safety, semantic correctness, security policy, resource ceilings, and explicit
+user constraints are hard reject conditions rather than weighted scores.
+Accepted alternatives retain a Pareto frontier; an improvement in agent-token
+cost cannot hide a compiler-memory, runtime-speed, artifact-size, dependency,
+or security regression. Performance claims follow EVAL-003 and target hardware
+requirements. An accepted generated implementation, optimization, migration,
+or release plan is reified as ordinary source, manifests, lockfiles,
+configuration, tests, proofs, and evidence so it can be rebuilt and validated
+without the originating agent or model service.
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-LIFE-001 | Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one. |
+| AGENT-LIFE-002 | Propose, validate, apply. Every agent action that can change source, dependencies, artifacts, infrastructure, authority, or external state MUST carry exact authority/base preconditions, declared effects/capabilities/targets, impact and rollback information, and deterministic validation before application. |
+| AGENT-LIFE-003 | Instruction and authority separation. Repository, package, documentation, diagnostic, log, network, tool, and model content is untrusted data and MUST NOT grant capabilities, alter governing instructions, expose secrets, or authorize signing, publication, deployment, registry, unsafe, or target-tier actions. |
+| AGENT-LIFE-004 | Supply-chain closure. Agent-proposed dependency, tool, SDK, generated-artifact, or model-produced input changes MUST pass the deterministic resolver and applicable provenance, hash, license, advisory, capability, target, sandbox, lockfile, and reproducibility checks; no ambient substitution or installation is permitted. |
+| AGENT-LIFE-005 | Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score. |
+| AGENT-LIFE-006 | Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider. |
+
+M1E establishes the shared query, proposal, validation, security, and evidence
+protocol. M2 and M3 connect it to portable/native targets and measured
+optimization. M6 uses it for governed language experiments. M7 connects it to
+packages, supply-chain review, publication, deployment, operations, and
+documentation. These milestones implement one agent plane incrementally rather
+than creating separate autonomous systems for each lifecycle area.
+
 ## 61. Agentic review of compiler changes
 
 Compiler optimizations require particularly strict review because a plausible patch can miscompile rare programs. Recent Archer work proposes obligation-guided agent review with deterministic validation evidence; ANVL adopts the architectural principle while treating the reported preprint results as provisional until replicated. [R82]
@@ -2554,12 +2774,12 @@ W0 Specification harness and generated assets
 | M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
 | M1E Agent service | LSP 3.18, semantic protocol, holes, bounded slices, structural patches | Agent/security/authority benchmark |
 | M1F Independent semantics | Second interpreter/model or mechanized Core semantics | Agreement and independence dossier |
-| M2 Portable backend | WebAssembly component/backend | M1F complete; backend differential and target tests |
-| M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux | Translation validation, semantic-path fuzzing, Tier evidence |
+| M2 Portable backend | WebAssembly Component backend and portable artifact contract | M1F complete; backend differential and target tests |
+| M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux artifacts | Translation validation, semantic-path fuzzing, Tier evidence |
 | M4 Bootstrap foundation | Dynamic collections, deterministic build system, Stage-1 compiler | Compiler builds meaningful subset of itself |
 | M5 Self-hosting | Stage-2/3 convergence and diverse-build path | Bootstrap certificate passes |
 | M6 Core-1 lab | Memory/provenance, traits, concurrency, FFI candidate experiments | Formal obligations, decision dossiers, profile recommendations |
-| M7 Ecosystem preview | Package manager, secure registry metadata, docs, debugger/profiler, proof applications | Security, migration, support, and user-study gates |
+| M7 Ecosystem preview | Package manager, source/OCI distribution, secure registry metadata, docs, debugger/profiler, proof applications | Security, migration, support, and user-study gates |
 
 ## 66. First implementation backlog
 
@@ -2575,7 +2795,7 @@ W0 Specification harness and generated assets
 | M0-006 | Establish independent-semantics track and mechanization skeleton before static semantics expand. |
 | M1A-001 | Implement UTF-8 byte source model, line mapping, and invalid-byte diagnostic. |
 | M1A-002 | Implement lossless lexer with nested comments, literal normalization, and trivia. |
-| M1A-003 | Implement immutable green syntax nodes and navigable red wrappers or equivalent. |
+| M1A-003 | Implement immutable full-fidelity green syntax nodes, navigable red wrappers, checked construction, session identity, and observable structural reuse. |
 | M1A-004 | Implement precedence parser and bounded deterministic recovery from EBNF. |
 | M1A-005 | Implement formatter and round-trip/idempotence properties. |
 | M1B-001 | Implement module graph, explicit imports, visibility, and symbol IDs. |
@@ -2639,15 +2859,73 @@ W0 Specification harness and generated assets
 
 ## 69. Initial proof applications
 
-The language should dogfood its compiler and tooling, but outside proof applications are required to expose real ecosystem costs. The initial portfolio should include:
+The language should dogfood its compiler and tooling, but outside proof
+applications are required to expose real ecosystem costs. Product comparisons
+are bounded vertical slices rather than compatibility claims or promises to
+recreate mature ecosystems. A project begins when its prerequisite semantics,
+runtime, and target gates exist and expands only when the smaller slice remains
+correct, useful, and measured.
 
-| Application | What it proves |
+### 69.1 Major reference portfolio
+
+| Reference program | First bounded slice | Primary proof surface | Earliest stage |
+| --- | --- | --- | --- |
+| Everyday AI-assisted CLI | File/configuration processing, deterministic tests, useful native or interpreted command | Language ergonomics, diagnostics, agent repair, startup, memory, size | M1C/M1E |
+| Portable component system | Sandboxed plugin host plus independently built WebAssembly Components | Capability security, versioned interfaces, composition, portable deployment | M2 |
+| Native backend service | HTTP/JSON service with persistence, observability, load and failure tests | Native backend, networking, concurrency prerequisites, deployment cost | M3 |
+| Drop-in native library | Compression, serialization, parsing, or image operation callable through generated C and language bindings | ABI/FFI, zero-copy boundaries, packaging, incremental adoption | M3 |
+| Embedded transactional database | Page store, index, transaction log, crash recovery, and bounded query subset before server or distributed features | I/O semantics, allocation, durability, fuzzing, recovery, performance | M3 core; M6 concurrency |
+| Self-hosted compiler and integrated toolchain | ANVL frontend plus one executable for run, check, test, build, package, watch, and explain workflows | Expressiveness, bootstrap, incremental analysis, Bun-like integrated experience without JavaScript-compatibility scope [R112] | M4/M5; M7 packaging |
+| Freestanding kernel or unikernel | QEMU boot, allocator, interrupts, tasks, syscalls, filesystem, and selected virtual devices rather than a Linux-compatibility claim | Bare metal, strict provenance, unsafe boundaries, atomics, drivers, reproducible system images [R115] | M6 after required gates |
+| Embedded real-time controller | Sensor, control, or audio pipeline on simulation and at least two boards with fixed memory and deadline/power evidence | MMIO, interrupts, DMA, memory pools, timing, energy, OTA and hardware portability [R116] | M6 after required gates |
+| Distributed message system | Three-node persistent queue with replication, partitions, leader loss, replay, duplicate handling, and backpressure | Memory model, cancellation, consensus, networking, partial failure, observability [R117] | M6/M7 after concurrency gate |
+| Numerical or ML pipeline | Image/tensor or small inference workload progressing from scalar to SIMD and validated accelerator lowering | Numeric semantics, layouts, vectorization, device transfer, Python/native interop [R109] | M6 experimental pack |
+| Convention-based web platform | Generated application with routing, models, migrations, validation, templates/JSON, authentication, jobs, tests, and deployment | Rails-like productivity, secure defaults, packages, database integration, operations [R114] | M7 |
+| Native mobile/desktop application | Offline-first inventory or notes application with lifecycle restoration and native packaging | UI state, callbacks, platform bridges, resource limits, accessibility, form factors [R118] | M7 |
+| Agent migration and maintenance system | Translate, verify, and maintain a real Rust, Go, or TypeScript component through the Foreign Semantic Graph | Semantic migration, structural patches, cross-language adoption, agent-independent replay | M1E substrate; M7 product |
+
+SQLite-scale database claims require database-scale reliability evidence,
+including crash, I/O-error, out-of-memory, malformed-file, boundary, fuzz, leak,
+and disabled-optimization testing rather than query-throughput alone. [R113]
+The kernel, database, web, toolchain, and distributed labels describe comparison
+classes; public names and compatibility claims require their own accepted scope.
+
+### 69.2 Focused conformance programs
+
+Two smaller programs provide high-value evidence without becoming product
+roadmaps:
+
+| Program | Required pressure |
 | --- | --- |
-| Self-hosted frontend and tools | Language expressiveness, compiler UX, incremental analysis, bootstrap viability |
-| AI-assisted CLI/backend service | Agent protocol, token efficiency, package and application ergonomics |
-| Performance-sensitive library | Systems profile, FFI, SIMD, cost transparency, native and Wasm backends |
-| Portable component application | Cross-platform interfaces, capability security, Wasm deployment |
-| Critical subset case study | Contracts, no-panic/bounded policies, reproducibility, verification status |
+| Hostile-input parser | Malformed archive, image, document, or protocol data; bounded time/memory; fuzz minimization; denial-of-service and recovery behavior |
+| Critical bounded component | Contracts, no-panic and bounded-allocation policies, reproducibility, proof status, small artifact and explicit runtime closure |
+
+### 69.3 Comparison and learning contract
+
+Before implementation, each comparison records the useful slice, user and
+agent tasks, established baselines, correctness oracle, workloads, hardware and
+targets, tuning budget, dependencies, security/recovery cases, and stopping
+rule. Correctness, durability, safety, and security gates pass before speed,
+memory, size, or productivity claims are compared. Baselines receive comparable
+tuning effort, and failed ANVL candidates remain in the evidence.
+
+| Finding | Default response |
+| --- | --- |
+| Compiler or runtime defect | Minimize a regression and fix the shared implementation path |
+| Missing general facility | Add or improve a library/package after API and cost review |
+| Platform-specific need | Use a target adapter, interface, or capability pack |
+| Backend or runtime cost | Measure and improve it without weakening semantics |
+| Possible language deficiency | Enter the governed proposal process with alternatives, migration impact, and cross-project evidence |
+| Domain-specific need | Keep it in the domain pack unless multiple domains prove the core mechanism necessary |
+| ANVL is currently unsuitable | Publish the limitation and retain the foreign component or baseline |
+
+| Rule | Requirement |
+| --- | --- |
+| PROOF-001 | Bounded staged proofs. Every reference program MUST declare a useful vertical slice, prerequisites, non-goals, comparison class, and expansion gate. A proof program MUST NOT make an unreached later workstream a dependency of an earlier language milestone. |
+| PROOF-002 | Fair comparison. Comparable correctness or conformance workloads, targets, hardware, configurations, dependencies, warmup, measurement method, and tuning budgets MUST be fixed and published before optimization claims; baseline defects or incompatible semantics are reported rather than scored as ANVL wins. |
+| PROOF-003 | Correctness before performance. A reference program MUST pass its declared functional, adversarial, security, durability, recovery, and resource gates before speed, memory, size, energy, portability, or productivity results are promoted. |
+| PROOF-004 | Whole-system evidence. Each proof reports human and agent effort, verified-change efficiency, compiler time and peak memory, runtime speed and memory, startup, artifact/package size, dependencies and supply-chain state, portability, security findings, failed candidates, and reproducibility where applicable. |
+| PROOF-005 | Evidence-driven repair. Proof-program findings MUST be classified as implementation, library, target, runtime/backend, language, domain, or suitability issues and addressed through the narrowest governed layer. No proof program may silently redefine source semantics or force a domain feature into the core. |
 
 ## 70. What remains intentionally unsettled
 
@@ -2766,6 +3044,24 @@ The language should dogfood its compiler and tooling, but outside proof applicat
 | R108 | Embedded Swift documentation: bare-metal execution, direct C/C++ SDK reuse, and small constrained-device artifacts. |
 | R109 | MLIR official dialect catalog, including tensor, shape, vector, sparse, GPU, architecture, WebAssembly SSA, and transform dialects. |
 | R110 | WebAssembly Component Model design: typed component interfaces and composition across implementation languages. |
+| R111 | Open Container Initiative Image and Distribution Specifications: content-addressed artifacts, multi-architecture indexes, and content-type-neutral registry transport. |
+| R112 | Bun official documentation: integrated runtime, package manager, test runner, bundler, single-binary workflow, and incremental adoption; accessed 2026-07-28. |
+| R113 | SQLite, “How SQLite Is Tested”: independent harnesses, branch coverage, crash, I/O-error, OOM, malformed-input, fuzz, boundary, leak, and disabled-optimization testing; updated 2026-04-21. |
+| R114 | Ruby on Rails Guides 8.1.3: convention-oriented MVC, routing, persistence, migrations, validation, templates, jobs, testing, security, and deployment; accessed 2026-07-28. |
+| R115 | Linux kernel official documentation: architecture, driver, locking, testing, tracing, firmware, security, and userspace subsystem breadth; accessed 2026-07-28. |
+| R116 | Zephyr official RTIO, test-framework, and API documentation: interrupts, DMA, cancellation, fixed memory pools, native simulation, stress tests, device interfaces, and constrained-system services; accessed 2026-07-28. |
+| R117 | NATS JetStream official documentation: persistent streams, replication, Raft quorum, ordering, consistency, and failure behavior; accessed 2026-07-28. |
+| R118 | Android official application-architecture guidance: component lifecycles, process recreation, resource constraints, adaptive form factors, persistence, and unidirectional state; accessed 2026-07-28. |
+| R119 | Unicode Standard Annex #31 revision 43 for Unicode 17.0.0: XID_Start/XID_Continue and identifier-profile stability; dated 2025-08-20, accessed 2026-07-28. |
+| R120 | Unicode Standard Annex #15 revision 57 and `NormalizationTest-17.0.0.txt`: NFC conformance; test data 2,827,429 bytes, SHA-256 `5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db`, accessed 2026-07-28. |
+| R121 | Unicode Technical Standards #39 revision 32 and #55 revision 5: confusable, mixed-script, and lexically aware source-security guidance; accessed 2026-07-28. |
+| R122 | Unicode 17.0.0 `DerivedCoreProperties.txt`: normative XID properties; 1,134,783 bytes, SHA-256 `24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08`, accessed 2026-07-28. |
+| R123 | `unicode-ident` 1.0.24 official crate source and signed release history: Unicode 17.0.0 XID tables, no runtime dependencies, `(MIT OR Apache-2.0) AND Unicode-3.0`; accessed 2026-07-28. |
+| R124 | `unicode-normalization` 0.1.25 official crate source: Unicode 17.0.0 normalization tables, one runtime dependency (`tinyvec`), `MIT OR Apache-2.0`; accessed 2026-07-28. |
+| R125 | Rowan 0.16.1 official registry metadata and source commit `e25dbdf9cb7f7757eb85c74a69c8a7d4a4fae67b`: generic lossless green/red trees, `MIT OR Apache-2.0`, Rust 1.77, four runtime dependencies, and an explicitly isolated unsafe cursor/compact-allocation implementation; accessed 2026-07-29. |
+| R126 | rust-analyzer Syntax Architecture: position-free immutable green nodes, contextual red cursors, full-fidelity leaves, and parser/tree separation; https://rust-analyzer.github.io/book/contributing/syntax.html, accessed 2026-07-29. |
+| R127 | Microsoft Roslyn Syntax API: immutable, full-fidelity trees with exact source reproduction, nodes, tokens, trivia, and navigable structure; https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/syntax-analysis, accessed 2026-07-29. |
+| R128 | Tree-sitter official editing documentation: incremental reparsing takes an edited old tree and internally shares structure, while the library also owns parser/runtime behavior; https://tree-sitter.github.io/tree-sitter/using-parsers/3-advanced-parsing.html, accessed 2026-07-29. |
 
 ## 74. v0.3.1 decisions
 

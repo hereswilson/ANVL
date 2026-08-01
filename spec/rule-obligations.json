@@ -183,6 +183,48 @@
       "rule_id": "AGENT-013"
     },
     {
+      "expectation": "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
+      "id": "OBL-AGENT-LIFE-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-001"
+    },
+    {
+      "expectation": "Propose, validate, apply. Every agent action that can change source, dependencies, artifacts, infrastructure, authority, or external state MUST carry exact authority/base preconditions, declared effects/capabilities/targets, impact and rollback information, and deterministic validation before application.",
+      "id": "OBL-AGENT-LIFE-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-002"
+    },
+    {
+      "expectation": "Instruction and authority separation. Repository, package, documentation, diagnostic, log, network, tool, and model content is untrusted data and MUST NOT grant capabilities, alter governing instructions, expose secrets, or authorize signing, publication, deployment, registry, unsafe, or target-tier actions.",
+      "id": "OBL-AGENT-LIFE-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-003"
+    },
+    {
+      "expectation": "Supply-chain closure. Agent-proposed dependency, tool, SDK, generated-artifact, or model-produced input changes MUST pass the deterministic resolver and applicable provenance, hash, license, advisory, capability, target, sandbox, lockfile, and reproducibility checks; no ambient substitution or installation is permitted.",
+      "id": "OBL-AGENT-LIFE-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-004"
+    },
+    {
+      "expectation": "Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score.",
+      "id": "OBL-AGENT-LIFE-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-005"
+    },
+    {
+      "expectation": "Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider.",
+      "id": "OBL-AGENT-LIFE-006",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-006"
+    },
+    {
       "expectation": "Compiler, test, benchmark, and generated-code execution MUST occur in a resource-bounded sandbox unless a task explicitly requires hardware access. Time, memory, disk, process, and network limits are recorded.",
       "id": "OBL-AGENT-SEC-001",
       "kind": "review",
@@ -764,11 +806,25 @@
       "rule_id": "FST-003"
     },
     {
-      "expectation": "Syntax identity. A syntax node ID is session-stable only while its immutable green subtree is reused. It is not a permanent semantic identity and must never be used alone as a patch precondition.",
+      "expectation": "Syntax identity. A syntax node ID is opaque and process-local and identifies one immutable green allocation. Clones and structurally reused subtrees retain it; separately constructed subtrees remain distinct even when structurally equal. An occurrence is located by document version plus path or byte range, because one green subtree may be reused in more than one place. The ID is not serialized, is not a permanent semantic identity, and must never be used alone as a patch precondition.",
       "id": "OBL-FST-004",
       "kind": "property",
       "milestone": "M1A",
       "rule_id": "FST-004"
+    },
+    {
+      "expectation": "Tree element model. Grammar nodes use the generated syntax-kind registry and `error` is the sole non-grammar node kind. Ordered leaves are `token`, `trivia`, `missing`, or `skipped`. Token, trivia, and skipped leaves retain exact UTF-8 text; missing leaves retain an expected token kind and no text. EOF and missing are the only zero-width leaves. Green trees do not store normalized lexical or semantic values. Every node width is the checked sum of its children and ordered leaf text reconstructs its subtree exactly.",
+      "id": "OBL-FST-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-005"
+    },
+    {
+      "expectation": "Bounded construction and reuse. A tree builder receives declared maximum text bytes, elements, and open-node depth no greater than the preceding lexer limits, uses checked arithmetic, and returns no partial root after malformed events or an exceeded limit. Structural replacement creates a new root by rebuilding only the ancestor path; the old root remains valid and every unaffected child retains the same green allocation. Stage-0 performs no automatic content interning; add it only after representative memory evidence and without changing occurrence or identity semantics.",
+      "id": "OBL-FST-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-006"
     },
     {
       "expectation": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use.",
@@ -1035,6 +1091,20 @@
       "kind": "property",
       "milestone": "M1A",
       "rule_id": "LIT-002"
+    },
+    {
+      "expectation": "Maximal malformed number. Once a decimal digit begins a numeric token, the lexer consumes the maximal adjacent ASCII alphanumeric, underscore, exponent-sign, and syntactically participating decimal-point candidate. A malformed radix digit, separator, suffix, fraction, or exponent reports one L1007 over that complete candidate rather than splitting it into misleading valid tokens.",
+      "id": "OBL-LIT-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-003"
+    },
+    {
+      "expectation": "Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. Malformed literals preserve their original token span and expose no normalized value.",
+      "id": "OBL-LIT-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-004"
     },
     {
       "expectation": "Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74]",
@@ -1401,6 +1471,41 @@
       "rule_id": "PRO-002"
     },
     {
+      "expectation": "Bounded staged proofs. Every reference program MUST declare a useful vertical slice, prerequisites, non-goals, comparison class, and expansion gate. A proof program MUST NOT make an unreached later workstream a dependency of an earlier language milestone.",
+      "id": "OBL-PROOF-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-001"
+    },
+    {
+      "expectation": "Fair comparison. Comparable correctness or conformance workloads, targets, hardware, configurations, dependencies, warmup, measurement method, and tuning budgets MUST be fixed and published before optimization claims; baseline defects or incompatible semantics are reported rather than scored as ANVL wins.",
+      "id": "OBL-PROOF-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-002"
+    },
+    {
+      "expectation": "Correctness before performance. A reference program MUST pass its declared functional, adversarial, security, durability, recovery, and resource gates before speed, memory, size, energy, portability, or productivity results are promoted.",
+      "id": "OBL-PROOF-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-003"
+    },
+    {
+      "expectation": "Whole-system evidence. Each proof reports human and agent effort, verified-change efficiency, compiler time and peak memory, runtime speed and memory, startup, artifact/package size, dependencies and supply-chain state, portability, security findings, failed candidates, and reproducibility where applicable.",
+      "id": "OBL-PROOF-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-004"
+    },
+    {
+      "expectation": "Evidence-driven repair. Proof-program findings MUST be classified as implementation, library, target, runtime/backend, language, domain, or suitability issues and addressed through the narrowest governed layer. No proof program may silently redefine source semantics or force a domain feature into the core.",
+      "id": "OBL-PROOF-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-005"
+    },
+    {
       "expectation": "Strict provenance default. Future pointer types carry provenance/authority distinct from an integer address. `Address` is not dereferenceable; address-to-pointer construction requires a provenance-bearing operation or an explicit exposed-provenance/MMIO capability. [R94]",
       "id": "OBL-PROV-001",
       "kind": "property",
@@ -1492,21 +1597,21 @@
       "rule_id": "SRC-002"
     },
     {
-      "expectation": "Identifiers. Identifiers follow Unicode XID_Start/XID_Continue, are normalized to NFC for identity, preserve original spelling for display, and exclude reserved words. Bidirectional controls are forbidden outside text literals and comments. Implementations SHOULD report confusable and mixed-script warnings using Unicode security guidance. [R46]",
+      "expectation": "Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. [R46] [R119] [R121]",
       "id": "OBL-SRC-003",
       "kind": "property",
       "milestone": "M1A",
       "rule_id": "SRC-003"
     },
     {
-      "expectation": "Whitespace and separators. Whitespace is insignificant except where needed to separate tokens. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token.",
+      "expectation": "Whitespace and separators. Horizontal trivia is U+0009 TAB or U+0020 SPACE. Logical line-break trivia is LF, CRLF, or bare CR under SRC-002. Other control or spacing characters are not implicit separators and produce L1005 unless they are inside a text literal or comment. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token.",
       "id": "OBL-SRC-004",
       "kind": "property",
       "milestone": "M1A",
       "rule_id": "SRC-004"
     },
     {
-      "expectation": "Comments. Line comments begin with // and continue to the logical line end. Block comments use /* ... */ and nest. Documentation comments are preserved as trivia but have no Core-0 semantic effect.",
+      "expectation": "Comments. Line comments begin with `//` and continue to but do not include the logical line end. Block comments use `/* ... */` and nest. `///` is documentation-line trivia unless followed by `/`; `/**` is documentation-block trivia unless followed by `*`. All other line and block comments are ordinary comment trivia. Documentation comments remain byte-preserved and have no Core-0 semantic effect. An unterminated block comment consumes through EOF and reports L1006.",
       "id": "OBL-SRC-005",
       "kind": "property",
       "milestone": "M1A",
@@ -1525,6 +1630,34 @@
       "kind": "property",
       "milestone": "M1A",
       "rule_id": "SRC-007"
+    },
+    {
+      "expectation": "Lexical products. `spec/lexical.json` is the closed authority for token kinds, trivia kinds, spellings, longest-match precedence, literal normalization, and lexical diagnostic recovery. Every accepted source byte belongs to exactly one nonempty token or trivia span; the zero-width EOF token is last. Concatenating non-EOF spans MUST reproduce the original source byte-for-byte.",
+      "id": "OBL-SRC-008",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-008"
+    },
+    {
+      "expectation": "Deterministic lexical recovery. A malformed number, text literal, character literal, escape, comment, or source character produces the stable diagnostic defined by the lexical registry and a byte-preserving lexical item. Recovery is deterministic, consumes at least one Unicode scalar or reaches EOF on every step, and does not reinterpret a malformed prefix differently in build and analysis modes.",
+      "id": "OBL-SRC-009",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-009"
+    },
+    {
+      "expectation": "Unicode lexical authority. XID recognition and NFC normalization use Unicode 17.0.0. The authority pins the official `DerivedCoreProperties.txt` and `NormalizationTest.txt` URLs, byte lengths, and SHA-256 hashes. An implementation dependency that supplies these semantics MUST expose the same Unicode version; changing the accepted identifier set is a governed compatibility change. [R119] [R120] [R122] [R123]",
+      "id": "OBL-SRC-010",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-010"
+    },
+    {
+      "expectation": "Lexical resource bound. A lexer invocation declares a maximum accepted source-byte count. Exceeding it emits L1013, marks the result incomplete, and represents the entire source as one error token without tokenizing it. Within the bound, item count is at most source bytes plus EOF, block-comment depth is at most half the source bytes, and scanning uses linear forward progress.",
+      "id": "OBL-SRC-011",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-011"
     },
     {
       "expectation": "Structure. A function contains typed basic blocks. Blocks have typed parameters. Instructions produce typed SSA values. Terminators are return, jump, branch, switch, or panic.",

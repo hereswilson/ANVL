@@ -1,0 +1,207 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "L1002",
+                  "L1004",
+                  "L1005",
+                  "L1006",
+                  "L1007",
+                  "L1008",
+                  "L1009",
+                  "L1010",
+                  "L1011",
+                  "L1012",
+                  "L1013"
+                ]
+              },
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "token",
+                  "trivia"
+                ]
+              },
+              "name": {
+                "enum": [
+                  "identifier",
+                  "integer_literal",
+                  "float_literal",
+                  "character_literal",
+                  "text_literal",
+                  "kw_module",
+                  "kw_use",
+                  "kw_as",
+                  "kw_pub",
+                  "kw_struct",
+                  "kw_enum",
+                  "kw_type",
+                  "kw_const",
+                  "kw_fn",
+                  "kw_let",
+                  "kw_var",
+                  "kw_read",
+                  "kw_inout",
+                  "kw_take",
+                  "kw_if",
+                  "kw_else",
+                  "kw_match",
+                  "kw_loop",
+                  "kw_while",
+                  "kw_break",
+                  "kw_continue",
+                  "kw_return",
+                  "kw_requires",
+                  "kw_ensures",
+                  "kw_assert",
+                  "kw_panic",
+                  "kw_true",
+                  "kw_false",
+                  "underscore",
+                  "left_paren",
+                  "right_paren",
+                  "left_brace",
+                  "right_brace",
+                  "left_bracket",
+                  "right_bracket",
+                  "comma",
+                  "semicolon",
+                  "colon",
+                  "path_separator",
+                  "dot",
+                  "thin_arrow",
+                  "fat_arrow",
+                  "assign",
+                  "logical_or",
+                  "logical_and",
+                  "equal_equal",
+                  "bang_equal",
+                  "less",
+                  "less_equal",
+                  "greater",
+                  "greater_equal",
+                  "pipe",
+                  "caret",
+                  "ampersand",
+                  "shift_left",
+                  "shift_right",
+                  "plus",
+                  "minus",
+                  "star",
+                  "slash",
+                  "percent",
+                  "bang",
+                  "tilde",
+                  "question",
+                  "error",
+                  "eof",
+                  "horizontal_whitespace",
+                  "line_break",
+                  "line_comment",
+                  "block_comment",
+                  "documentation_line_comment",
+                  "documentation_block_comment"
+                ]
+              },
+              "normalized": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "start",
+              "end",
+              "normalized"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "complete",
+        "diagnostics",
+        "items"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^lexer\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "input_hex": {
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "type": "string"
+    },
+    "max_source_bytes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-lexer-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "input_hex",
+    "max_source_bytes",
+    "expected"
+  ],
+  "title": "anvl-lexer-conformance-case",
+  "type": "object"
+}

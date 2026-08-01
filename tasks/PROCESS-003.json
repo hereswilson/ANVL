@@ -1,0 +1,86 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-003",
+  "status": "complete",
+  "objective": "Establish a lifecycle-wide optional agent plane with deterministic validation, security and supply-chain boundaries, and whole-system efficiency evidence.",
+  "non_goals": [
+    "No agent protocol, model integration, package operation, deployment operation, or runtime implementation.",
+    "No AI model requirement for building, running, reproducing, or operating ordinary ANVL programs.",
+    "No relaxation of human approval, sandbox, authority, supply-chain, semantic, safety, or target-tier gates.",
+    "No unmeasured performance, portability, security, or productivity claim.",
+    "No change to Core-0 source or runtime semantics."
+  ],
+  "rules": [
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-012",
+    "AGENT-SEC-001",
+    "AGENT-SEC-003",
+    "AGENT-LIFE-001",
+    "AGENT-LIFE-002",
+    "AGENT-LIFE-003",
+    "AGENT-LIFE-004",
+    "AGENT-LIFE-005",
+    "AGENT-LIFE-006",
+    "TOOL-001",
+    "TOOL-002",
+    "EVAL-002",
+    "EVAL-003",
+    "SUPPLY-001",
+    "SUPPLY-002",
+    "LEAN-001",
+    "LEAN-004",
+    "LEAN-005",
+    "REPRO-001",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "PROCESS-002"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/PROCESS-003.json",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/PROCESS-003.json"
+  ],
+  "acceptance": [
+    "The guide defines one optional agent plane spanning the complete language and software lifecycle without creating agent-only semantics or tools.",
+    "Agent actions use versioned proposals, exact preconditions, deterministic validation, explicit authority, evidence, and rollback information.",
+    "Prompt injection, secrets, capability grants, signing, publication, deployment, registry, unsafe, and target-tier boundaries are explicit.",
+    "Agent-proposed dependencies, tools, SDKs, generated artifacts, and model-produced inputs remain subject to deterministic supply-chain closure.",
+    "Evaluation measures agent cost, compiler time and memory, delivered runtime speed and memory, startup, size, dependencies, and energy where material without compensating for hard failures.",
+    "Accepted results replay without the originating agent, prompt transcript, model, or provider.",
+    "The authority bundle and aggregate repository check reproduce."
+  ],
+  "required_outputs": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "crates/anvl-spec/src/generated.rs",
+    "evidence/agent/PROCESS-003.json",
+    "semantics/independent/fixtures/checked-i8-add.json",
+    "semantics/independent/fixtures/checked-i8-add.expected.json",
+    "spec/decisions/0009-lifecycle-wide-agent-plane.md",
+    "spec/rules.json",
+    "spec/rule-obligations.json",
+    "spec/rule-coverage.json",
+    "spec/spec-graph.json",
+    "spec/checksums.sha256",
+    "tasks/PROCESS-003.json"
+  ],
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "This records cross-cutting architecture, security, supply-chain, and evidence requirements without changing observable implementation behavior."
+  },
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}

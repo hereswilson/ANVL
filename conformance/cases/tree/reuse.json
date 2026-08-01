@@ -1,0 +1,106 @@
+{
+  "schema": "anvl-tree-conformance-case/0.4.1",
+  "id": "tree.reuse",
+  "scenario": "reuse",
+  "input": {
+    "programs": [
+      {
+        "id": "old",
+        "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 },
+        "expected_error": null,
+        "events": [
+          { "op": "start", "kind": "source_file" },
+          { "op": "leaf", "kind": "token", "name": "kw_fn", "text_hex": "666e" },
+          { "op": "leaf", "kind": "trivia", "name": "horizontal_whitespace", "text_hex": "20" },
+          { "op": "start", "kind": "function_decl" },
+          { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "6f6c64" },
+          { "op": "start", "kind": "parameter_list" },
+          { "op": "leaf", "kind": "token", "name": "left_paren", "text_hex": "28" },
+          { "op": "leaf", "kind": "token", "name": "right_paren", "text_hex": "29" },
+          { "op": "finish_node" },
+          { "op": "finish_node" },
+          { "op": "leaf", "kind": "token", "name": "eof", "text_hex": "" },
+          { "op": "finish_node" },
+          { "op": "finish_tree" }
+        ]
+      },
+      {
+        "id": "equal",
+        "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 },
+        "expected_error": null,
+        "events": [
+          { "op": "start", "kind": "source_file" },
+          { "op": "leaf", "kind": "token", "name": "kw_fn", "text_hex": "666e" },
+          { "op": "leaf", "kind": "trivia", "name": "horizontal_whitespace", "text_hex": "20" },
+          { "op": "start", "kind": "function_decl" },
+          { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "6e6577" },
+          { "op": "start", "kind": "parameter_list" },
+          { "op": "leaf", "kind": "token", "name": "left_paren", "text_hex": "28" },
+          { "op": "leaf", "kind": "token", "name": "right_paren", "text_hex": "29" },
+          { "op": "finish_node" },
+          { "op": "finish_node" },
+          { "op": "leaf", "kind": "token", "name": "eof", "text_hex": "" },
+          { "op": "finish_node" },
+          { "op": "finish_tree" }
+        ]
+      },
+      {
+        "id": "whole_function",
+        "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 },
+        "expected_error": null,
+        "events": [
+          { "op": "start", "kind": "function_decl" },
+          { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "77686f6c65" },
+          { "op": "start", "kind": "parameter_list" },
+          { "op": "leaf", "kind": "token", "name": "left_paren", "text_hex": "28" },
+          { "op": "leaf", "kind": "token", "name": "right_paren", "text_hex": "29" },
+          { "op": "finish_node" },
+          { "op": "finish_node" },
+          { "op": "finish_tree" }
+        ]
+      }
+    ],
+    "token_edits": [
+      { "source_tree": "old", "path": "2/0", "kind": "token", "name": "identifier", "text_hex": "6e6577", "result_tree": "new" }
+    ],
+    "node_edits": [
+      { "source_tree": "new", "path": "2", "replacement_tree": "whole_function", "result_tree": "newest" }
+    ],
+    "report_tree": "new",
+    "assertions": [
+      { "name": "old_root_unchanged", "predicate": "text_eq", "left_tree": "old", "left_path": "", "right_tree": "", "right_path": "", "text_hex": "666e206f6c642829", "other_text_hex": "" },
+      { "name": "new_root_text", "predicate": "text_eq", "left_tree": "new", "left_path": "", "right_tree": "", "right_path": "", "text_hex": "666e206e65772829", "other_text_hex": "" },
+      { "name": "root_identity_changed", "predicate": "node_id_ne", "left_tree": "old", "left_path": "", "right_tree": "new", "right_path": "", "text_hex": "", "other_text_hex": "" },
+      { "name": "ancestor_identity_changed", "predicate": "node_id_ne", "left_tree": "old", "left_path": "2", "right_tree": "new", "right_path": "2", "text_hex": "", "other_text_hex": "" },
+      { "name": "unaffected_child_reused", "predicate": "node_id_eq", "left_tree": "old", "left_path": "2/1", "right_tree": "new", "right_path": "2/1", "text_hex": "", "other_text_hex": "" },
+      { "name": "separate_equal_tree_distinct", "predicate": "node_id_ne", "left_tree": "new", "left_path": "", "right_tree": "equal", "right_path": "", "text_hex": "", "other_text_hex": "" },
+      { "name": "node_replacement", "predicate": "text_eq", "left_tree": "newest", "left_path": "", "right_tree": "", "right_path": "", "text_hex": "666e2077686f6c652829", "other_text_hex": "" }
+    ]
+  },
+  "expected": {
+    "text_hex": "666e206e65772829",
+    "nodes": [
+      { "path": "", "kind": "source_file", "start": 0, "end": 8, "parent": null },
+      { "path": "2", "kind": "function_decl", "start": 3, "end": 8, "parent": "" },
+      { "path": "2/1", "kind": "parameter_list", "start": 6, "end": 8, "parent": "2" }
+    ],
+    "leaves": [
+      { "path": "0", "kind": "token", "name": "kw_fn", "start": 0, "end": 2, "text_hex": "666e" },
+      { "path": "1", "kind": "trivia", "name": "horizontal_whitespace", "start": 2, "end": 3, "text_hex": "20" },
+      { "path": "2/0", "kind": "token", "name": "identifier", "start": 3, "end": 6, "text_hex": "6e6577" },
+      { "path": "2/1/0", "kind": "token", "name": "left_paren", "start": 6, "end": 7, "text_hex": "28" },
+      { "path": "2/1/1", "kind": "token", "name": "right_paren", "start": 7, "end": 8, "text_hex": "29" },
+      { "path": "3", "kind": "token", "name": "eof", "start": 8, "end": 8, "text_hex": "" }
+    ],
+    "checks": [
+      { "name": "old_root_unchanged", "passed": true },
+      { "name": "new_root_text", "passed": true },
+      { "name": "root_identity_changed", "passed": true },
+      { "name": "ancestor_identity_changed", "passed": true },
+      { "name": "unaffected_child_reused", "passed": true },
+      { "name": "separate_equal_tree_distinct", "passed": true },
+      { "name": "node_replacement", "passed": true }
+    ],
+    "errors": []
+  }
+}

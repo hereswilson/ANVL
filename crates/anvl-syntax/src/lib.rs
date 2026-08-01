@@ -6,6 +6,12 @@ use anvl_spec::{
     SOURCE_BARE_CR_DIAGNOSTIC, SOURCE_BOM_DIAGNOSTIC, SOURCE_INVALID_SEQUENCE_DIAGNOSTIC,
 };
 
+mod lexer;
+mod tree;
+
+pub use lexer::*;
+pub use tree::*;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ByteSpan {
     pub start: usize,

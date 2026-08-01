@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-lexer-conformance-case/0.4.1",
+  "id": "lexer.unterminated-comment",
+  "input_hex": "2f2a",
+  "max_source_bytes": 1024,
+  "expected": {
+    "complete": true,
+    "diagnostics": [
+      { "code": "L1006", "severity": "error", "start": 0, "end": 2 }
+    ],
+    "items": [
+      { "kind": "trivia", "name": "block_comment", "start": 0, "end": 2, "normalized": null },
+      { "kind": "token", "name": "eof", "start": 2, "end": 2, "normalized": null }
+    ]
+  }
+}

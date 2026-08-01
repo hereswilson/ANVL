@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-lexer-conformance-case/0.4.1",
+  "id": "lexer.comments",
+  "input_hex": "2f2f2f20646f630d0a2f2a2a206f75746572202f2a20696e6e6572202a2f20656e64202a2f202f2f207461696c0a2f2f2f2f20706c61696e",
+  "max_source_bytes": 1024,
+  "expected": {
+    "complete": true,
+    "diagnostics": [],
+    "items": [
+      { "kind": "trivia", "name": "documentation_line_comment", "start": 0, "end": 7, "normalized": null },
+      { "kind": "trivia", "name": "line_break", "start": 7, "end": 9, "normalized": null },
+      { "kind": "trivia", "name": "documentation_block_comment", "start": 9, "end": 37, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 37, "end": 38, "normalized": null },
+      { "kind": "trivia", "name": "line_comment", "start": 38, "end": 45, "normalized": null },
+      { "kind": "trivia", "name": "line_break", "start": 45, "end": 46, "normalized": null },
+      { "kind": "trivia", "name": "line_comment", "start": 46, "end": 56, "normalized": null },
+      { "kind": "token", "name": "eof", "start": 56, "end": 56, "normalized": null }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-002",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-003",
+      "SRC-004",
+      "SRC-005",
+      "SRC-006",
+      "SRC-007",
+      "SRC-008",
+      "SRC-009",
+      "SRC-010",
+      "SRC-011",
+      "LIT-001",
+      "LIT-002",
+      "LIT-003",
+      "LIT-004",
+      "FST-001",
+      "DIA-001",
+      "AUTH-001",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "TST-006",
+      "LEAN-004",
+      "REPRO-001",
+      "AGENT-009",
+      "AGENT-013",
+      "AGENT-SEC-003",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:79940d847f659bea637f8825d45343a81e5bfcf2a65eb7323392860a34f75bef"
+  },
+  "changes": {
+    "files": [
+      ".github/workflows/ci.yml",
+      "Cargo.lock",
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/**",
+      "evidence/agent/M1A-002.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-002.json",
+      "tools/bindgen.ps1",
+      "tools/lexer-conformance.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:13b7a80f941814bf091398b56a07e40ca10e0bb60bcc574395eb87f7acb9eb14"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "lexer"],
+      "exit_code": 101,
+      "output_hash": "sha256:fe05246c69f9d07d881e38b88da1cc11a250f8d3c2e8cfef54412f01aecd288d",
+      "expected_failure": "The focused lexer suite failed to compile because the required lexer API did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "lexer"],
+      "exit_code": 0,
+      "output_hash": "sha256:3f6ba364bac8f5daf4831c4c3a58fc3c66fe49530795387cb120f00ca6150d16"
+    }
+  },
+  "results": {
+    "tests_passed": 18,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Scoped confusable and mixed-script comparison remains M1B name-resolution work.",
+    "Incremental re-lexing and syntax-tree integration begin with the remaining M1A parser and formatter tasks.",
+    "Contextual numeric typing and binary floating-point rounding remain later semantic work."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

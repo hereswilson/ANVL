@@ -85,5 +85,47 @@
     "variant_pattern",
     "while_expression"
   ],
-  "schema": "anvl-syntax-kinds/0.4.1"
+  "schema": "anvl-syntax-kinds/0.4.1",
+  "tree_model": {
+    "construction": {
+      "caller_declares_max_elements": true,
+      "caller_declares_max_open_node_depth": true,
+      "caller_declares_max_text_bytes": true,
+      "checked_width_sum": true,
+      "limit_relationship": "no_greater_than_preceding_lexer_limits",
+      "malformed_or_limited_result": "no_partial_root",
+      "replacement": "path_copy_ancestors_and_reuse_unaffected_children"
+    },
+    "identity": {
+      "automatic_content_interning": false,
+      "occurrence_locator": "document_version_plus_path_or_byte_range",
+      "scope": "process_local_green_allocation",
+      "serialization": "forbidden",
+      "structurally_equal_allocations_are_distinct": true
+    },
+    "leaves": {
+      "exact_text": [
+        "token",
+        "trivia",
+        "skipped"
+      ],
+      "normalized_values": "outside_green_tree",
+      "variants": [
+        "token",
+        "trivia",
+        "missing",
+        "skipped"
+      ],
+      "zero_width": [
+        "eof",
+        "missing"
+      ]
+    },
+    "nodes": {
+      "grammar": "kinds",
+      "meta": [
+        "error"
+      ]
+    }
+  }
 }

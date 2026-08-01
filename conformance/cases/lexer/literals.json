@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-lexer-conformance-case/0.4.1",
+  "id": "lexer.literals",
+  "input_hex": "307866665f753820315f30303020312e3235652b325f66363420275c757b31463630307d272022615c6e5c757b45397d22",
+  "max_source_bytes": 1024,
+  "expected": {
+    "complete": true,
+    "diagnostics": [],
+    "items": [
+      { "kind": "token", "name": "integer_literal", "start": 0, "end": 7, "normalized": "integer:16:ff:u8" },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 7, "end": 8, "normalized": null },
+      { "kind": "token", "name": "integer_literal", "start": 8, "end": 13, "normalized": "integer:10:1000:-" },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 13, "end": 14, "normalized": null },
+      { "kind": "token", "name": "float_literal", "start": 14, "end": 25, "normalized": "float:1.25e+2:f64" },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 25, "end": 26, "normalized": null },
+      { "kind": "token", "name": "character_literal", "start": 26, "end": 37, "normalized": "character:U+1F600" },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 37, "end": 38, "normalized": null },
+      { "kind": "token", "name": "text_literal", "start": 38, "end": 49, "normalized": "text-utf8:610ac3a9" },
+      { "kind": "token", "name": "eof", "start": 49, "end": 49, "normalized": null }
+    ]
+  }
+}

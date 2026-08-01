@@ -1,11 +1,56 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:9cb543bcb5373f3a16dc6b69c5291185f8f4697892c0bfbd73df9131b70de0f3",
-    "rule_set_hash": "sha256:d64a430eeb16331c32c91384adad4e4c3b94ce9c5d28ffa0a62e0ef7b10ecead",
+    "specification_graph_hash": "sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461",
+    "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "cases": [
+    {
+      "id": "lexer.comments",
+      "path": "conformance/cases/lexer/comments.json",
+      "rules": ["SRC-004", "SRC-005", "SRC-008", "FST-001"]
+    },
+    {
+      "id": "lexer.literal-errors",
+      "path": "conformance/cases/lexer/literal-errors.json",
+      "rules": ["SRC-009", "LIT-004", "FST-001"]
+    },
+    {
+      "id": "lexer.literals",
+      "path": "conformance/cases/lexer/literals.json",
+      "rules": ["SRC-008", "LIT-001", "FST-001"]
+    },
+    {
+      "id": "lexer.malformed",
+      "path": "conformance/cases/lexer/malformed.json",
+      "rules": ["SRC-003", "SRC-009", "LIT-002", "LIT-003", "LIT-004", "FST-001"]
+    },
+    {
+      "id": "lexer.punctuation",
+      "path": "conformance/cases/lexer/punctuation.json",
+      "rules": ["SRC-008", "FST-001"]
+    },
+    {
+      "id": "lexer.resource-limit",
+      "path": "conformance/cases/lexer/resource-limit.json",
+      "rules": ["SRC-011", "FST-001"]
+    },
+    {
+      "id": "lexer.unicode-identifiers",
+      "path": "conformance/cases/lexer/unicode-identifiers.json",
+      "rules": ["SRC-003", "SRC-006", "SRC-008", "SRC-010", "FST-001"]
+    },
+    {
+      "id": "lexer.unterminated-character",
+      "path": "conformance/cases/lexer/unterminated-character.json",
+      "rules": ["SRC-009", "LIT-004", "FST-001"]
+    },
+    {
+      "id": "lexer.unterminated-comment",
+      "path": "conformance/cases/lexer/unterminated-comment.json",
+      "rules": ["SRC-005", "SRC-009", "FST-001"]
+    },
     {
       "id": "source.bom",
       "path": "conformance/cases/source/bom.json",
@@ -40,6 +85,21 @@
       "id": "source.utf8-coordinates",
       "path": "conformance/cases/source/utf8-coordinates.json",
       "rules": ["SRC-001", "SRC-007"]
+    },
+    {
+      "id": "tree.limits",
+      "path": "conformance/cases/tree/limits.json",
+      "rules": ["FST-005", "FST-006"]
+    },
+    {
+      "id": "tree.navigation",
+      "path": "conformance/cases/tree/navigation.json",
+      "rules": ["FST-002", "FST-005"]
+    },
+    {
+      "id": "tree.reuse",
+      "path": "conformance/cases/tree/reuse.json",
+      "rules": ["FST-002", "FST-004", "FST-006"]
     }
   ]
 }

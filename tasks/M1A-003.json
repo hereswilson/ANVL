@@ -1,0 +1,78 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-003",
+  "status": "complete",
+  "objective": "Freeze and implement the safe Stage-0 immutable full-fidelity green tree, navigable red wrappers, checked builder, opaque allocation identity, and observable path-copy reuse required by the future parser.",
+  "non_goals": [
+    "No grammar parser, precedence handling, diagnostic recovery strategy, or incremental re-lexing/reparsing.",
+    "No typed AST wrappers, typed semantic graph, formatter, query engine, or serialized syntax-node identity.",
+    "No content interning or cursor unsafe optimization before representative M1A-exit measurements justify it.",
+    "No Rowan or Tree-sitter dependency while the safe standard-library core satisfies the frozen contract."
+  ],
+  "rules": [
+    "FST-001",
+    "FST-002",
+    "FST-004",
+    "FST-005",
+    "FST-006",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "LEAN-004",
+    "REPRO-001",
+    "AGENT-009",
+    "AGENT-013",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1A-002",
+    "PROCESS-002"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1A-003.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-003.json",
+    "tools/bindgen.ps1",
+    "tools/specgen.ps1",
+    "tools/tree-conformance.ps1"
+  ],
+  "acceptance": [
+    "Decision 0012 records the primary-source comparison and freezes tree elements, exact text, zero-width leaves, checked limits, identity, non-interning, and replacement reuse without changing Core-0 source semantics.",
+    "The public tree API uses only ANVL types and the Rust standard library, remains free of unsafe code, and covers every generated syntax, token, and trivia kind.",
+    "Green nodes and leaves are immutable, cache checked byte widths, reconstruct exact UTF-8 text, distinguish separately built equal nodes, and expose actual shared-allocation identity.",
+    "Red wrappers provide parent, ordered child, sibling, token, text, and absolute byte-range navigation without storing positions in green nodes.",
+    "Structural node and token replacement returns a new root, leaves the old root unchanged, rebuilds changed ancestors, and reuses unaffected green children.",
+    "Malformed event streams, empty non-EOF/non-missing leaves, width overflow, and declared text, element, and depth limits return deterministic errors without a partial root.",
+    "Recorded red-green TDD, bounded generated-tree properties, executable conformance for FST-002/FST-004/FST-005/FST-006, strict formatting/linting, Windows/Linux CI configuration, and the aggregate repository check pass."
+  ],
+  "required_outputs": [
+    "crates/anvl-syntax/src/tree.rs",
+    "crates/anvl-syntax/tests/tree.rs",
+    "conformance/cases/tree/**",
+    "spec/decisions/0012-safe-stdlib-full-fidelity-trees.md",
+    "spec/syntax-kinds.json",
+    "tasks/M1A-003.json",
+    "evidence/agent/M1A-003.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The tree adds observable construction, identity, navigation, range, text, limit, and structural-reuse behavior; its focused integration suite must fail before implementation and govern the green run."
+  }
+}

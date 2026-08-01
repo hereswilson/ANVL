@@ -1,0 +1,82 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-003R",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "FST-002",
+      "FST-004",
+      "FST-005",
+      "FST-006",
+      "AUTH-001",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "REPRO-001",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "conformance/cases/tree/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/src/bin/anvl-tree-inspect.rs",
+      "evidence/agent/M1A-003R.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-003R.json",
+      "tools/bindgen.ps1",
+      "tools/specgen.ps1",
+      "tools/status-check.ps1",
+      "tools/tree-conformance.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:80d58a004c80fcf5d79e017299b71b3ea95d041eefbc4c7f5b8c47b28ab68c97"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-File", "tools/tree-conformance.ps1"],
+      "exit_code": 2,
+      "output_hash": "sha256:d5ed93bc52646707ffd31228fce9d96a10bc9fe6bccd56621b845bad2cf5021e",
+      "expected_failure": "The focused conformance runner failed because the old inspector rejected fixture-derived construction, edit, and assertion arguments."
+    },
+    "green": {
+      "argv": ["pwsh", "-File", "tools/tree-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:6d91daa56459a08994df41ad74dc914bd967335553498ddfca326dfac9afa294"
+    }
+  },
+  "results": {
+    "tests_passed": 26,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The Windows and Linux GitHub Actions matrix is configured but cannot execute this uncommitted checkpoint until a remote is configured and the commit is pushed.",
+    "Grammar parser construction and recovery remain M1A-004 work.",
+    "Immutable evidence revision anchoring remains a repository-process follow-up; current packets identify the reviewed working tree and base revision."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

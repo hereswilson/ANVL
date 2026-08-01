@@ -1,0 +1,86 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-003",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "FST-001",
+      "FST-002",
+      "FST-004",
+      "FST-005",
+      "FST-006",
+      "AUTH-001",
+      "ENG-001",
+      "ENG-002",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "LEAN-004",
+      "REPRO-001",
+      "AGENT-009",
+      "AGENT-013",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:52941ba5dfb31f4fa92f2ed39cc9a83f0d55e243a25bd09bcfd474cb73b8aee0"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/**",
+      "evidence/agent/M1A-003.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-003.json",
+      "tools/bindgen.ps1",
+      "tools/specgen.ps1",
+      "tools/tree-conformance.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:960d2da52db1f21ae941b767190856b4fbc3397b64069db0ca2ff62be727a95d"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "tree"],
+      "exit_code": 101,
+      "output_hash": "sha256:3883615c9498b12e5a809f4b327b61d121342a64f1f43a81add1608ae7272429",
+      "expected_failure": "The focused tree suite failed to compile because the required green/red tree API did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "tree"],
+      "exit_code": 0,
+      "output_hash": "sha256:544e2ec5e4c8995b14967f0d7e0c85bc0b5ae0f83c2e8b79922b82d4f5ccc2b3"
+    }
+  },
+  "results": {
+    "tests_passed": 26,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Grammar parsing, recovery, and incremental reparsing remain M1A-004 work.",
+    "Typed AST wrappers and formatting remain later M1A tasks.",
+    "Token traversal currently materializes each visited node's children; representative M1A-exit profiles must justify any cursor optimization."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

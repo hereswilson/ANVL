@@ -3,7 +3,16 @@
     "block_close": "*/",
     "block_comments_nest": true,
     "block_open": "/*",
-    "line_prefix": "//"
+    "documentation_block": {
+      "excluded_prefix": "/***",
+      "prefix": "/**"
+    },
+    "documentation_line": {
+      "excluded_prefix": "////",
+      "prefix": "///"
+    },
+    "line_prefix": "//",
+    "unterminated_diagnostic": "L1006"
   },
   "encoding": {
     "byte_order_mark": {
@@ -21,15 +30,27 @@
     },
     "name": "UTF-8"
   },
+  "horizontal_whitespace": [
+    "U+0009",
+    "U+0020"
+  ],
   "identifiers": {
     "bidi_controls": {
+      "code_points": [
+        "U+061C",
+        "U+200E..U+200F",
+        "U+202A..U+202E",
+        "U+2066..U+2069"
+      ],
       "diagnostic": "L1002",
       "policy": "reject_outside_text_and_comments"
     },
+    "confusable_analysis": "defer_to_scoped_name_resolution",
     "continue": "Unicode XID_Continue",
     "identity_normalization": "NFC",
     "preserve_spelling": true,
-    "start": "Unicode XID_Start"
+    "standalone_underscore": "wildcard_token",
+    "start": "Unicode XID_Start or U+005F"
   },
   "keywords": [
     "module",
@@ -82,8 +103,34 @@
       "true",
       "false"
     ],
-    "character": "exactly one Unicode scalar value or one escape",
+    "character": {
+      "cardinality_diagnostic": "L1011",
+      "decoded_scalars": 1,
+      "delimiter": "'",
+      "unterminated_diagnostic": "L1009"
+    },
+    "escapes": {
+      "invalid_diagnostic": "L1010",
+      "simple": [
+        "\\\\",
+        "\\\"",
+        "\\'",
+        "\\n",
+        "\\r",
+        "\\t",
+        "\\0"
+      ],
+      "unicode": "\\u{H} with one through six hexadecimal digits denoting a Unicode scalar"
+    },
     "float": {
+      "exponent": "[eE][+-]?decimal_digits",
+      "forms": [
+        "decimal_digits '.' decimal_digits exponent?",
+        "decimal_digits exponent"
+      ],
+      "hexadecimal": false,
+      "malformed_diagnostic": "L1007",
+      "normalization": "separator-free digits with lowercase e plus separate suffix",
       "special_literals": false,
       "suffixes": [
         "_f32",
@@ -92,13 +139,24 @@
       "unsuffixed_default": "f64"
     },
     "integer": {
+      "malformed_diagnostic": "L1007",
+      "normalization": "radix plus separator-free lowercase digits plus separate suffix",
+      "prefixes": [
+        "0b",
+        "0B",
+        "0o",
+        "0O",
+        "0x",
+        "0X"
+      ],
       "radices": [
         2,
         8,
         10,
         16
       ],
-      "separators": "underscore between digits only",
+      "range_diagnostic": "L1012",
+      "separators": "underscore between radix-valid digits only",
       "suffixes": [
         "_i8",
         "_i16",
@@ -112,20 +170,25 @@
         "_u128",
         "_usize"
       ],
-      "unsuffixed_default": "i32 when representable; otherwise explicit type required"
+      "unsuffixed_default": "i32 when representable; otherwise contextual type required"
     },
+    "malformed_candidate": "maximal adjacent ASCII alphanumeric, underscore, exponent sign, and participating decimal point",
     "text": {
+      "delimiter": "\"",
       "encoding": "UTF-8",
-      "escapes": [
-        "\\\\",
-        "\\\"",
-        "\\n",
-        "\\r",
-        "\\t",
-        "\\0",
-        "\\u{HEX}"
-      ]
+      "unterminated_diagnostic": "L1008"
     }
+  },
+  "matching": {
+    "accepted_source_coverage": "contiguous_exactly_once",
+    "eof": "zero_width_final_token",
+    "policy": "longest_registered_spelling_then_lexical_class"
+  },
+  "recovery": {
+    "deterministic": true,
+    "invalid_character_diagnostic": "L1005",
+    "malformed_item_preserves_span": true,
+    "minimum_progress": "one_unicode_scalar_or_eof"
   },
   "reserved_for_diagnostic": {
     "diagnostic": "T3011",
@@ -134,6 +197,12 @@
       "undefined",
       "nil"
     ]
+  },
+  "resource_limits": {
+    "caller_declares_max_source_bytes": true,
+    "exceeded_diagnostic": "L1013",
+    "exceeded_representation": "one_error_token_over_entire_source",
+    "maximum_items": "source_bytes_plus_eof"
   },
   "schema": "anvl-lexical/0.4.1",
   "source_coordinates": {
@@ -145,5 +214,399 @@
     "line_index": "zero_based",
     "raw_bytes": "preserve",
     "valid_position": "utf8_scalar_boundary_or_eof"
+  },
+  "tokens": [
+    {
+      "class": "identifier",
+      "kind": "identifier"
+    },
+    {
+      "class": "literal",
+      "kind": "integer_literal"
+    },
+    {
+      "class": "literal",
+      "kind": "float_literal"
+    },
+    {
+      "class": "literal",
+      "kind": "character_literal"
+    },
+    {
+      "class": "literal",
+      "kind": "text_literal"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_module",
+      "spelling": "module"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_use",
+      "spelling": "use"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_as",
+      "spelling": "as"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_pub",
+      "spelling": "pub"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_struct",
+      "spelling": "struct"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_enum",
+      "spelling": "enum"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_type",
+      "spelling": "type"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_const",
+      "spelling": "const"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_fn",
+      "spelling": "fn"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_let",
+      "spelling": "let"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_var",
+      "spelling": "var"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_read",
+      "spelling": "read"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_inout",
+      "spelling": "inout"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_take",
+      "spelling": "take"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_if",
+      "spelling": "if"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_else",
+      "spelling": "else"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_match",
+      "spelling": "match"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_loop",
+      "spelling": "loop"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_while",
+      "spelling": "while"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_break",
+      "spelling": "break"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_continue",
+      "spelling": "continue"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_return",
+      "spelling": "return"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_requires",
+      "spelling": "requires"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_ensures",
+      "spelling": "ensures"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_assert",
+      "spelling": "assert"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_panic",
+      "spelling": "panic"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_true",
+      "spelling": "true"
+    },
+    {
+      "class": "keyword",
+      "kind": "kw_false",
+      "spelling": "false"
+    },
+    {
+      "class": "punctuation",
+      "kind": "underscore",
+      "spelling": "_"
+    },
+    {
+      "class": "punctuation",
+      "kind": "left_paren",
+      "spelling": "("
+    },
+    {
+      "class": "punctuation",
+      "kind": "right_paren",
+      "spelling": ")"
+    },
+    {
+      "class": "punctuation",
+      "kind": "left_brace",
+      "spelling": "{"
+    },
+    {
+      "class": "punctuation",
+      "kind": "right_brace",
+      "spelling": "}"
+    },
+    {
+      "class": "punctuation",
+      "kind": "left_bracket",
+      "spelling": "["
+    },
+    {
+      "class": "punctuation",
+      "kind": "right_bracket",
+      "spelling": "]"
+    },
+    {
+      "class": "punctuation",
+      "kind": "comma",
+      "spelling": ","
+    },
+    {
+      "class": "punctuation",
+      "kind": "semicolon",
+      "spelling": ";"
+    },
+    {
+      "class": "punctuation",
+      "kind": "colon",
+      "spelling": ":"
+    },
+    {
+      "class": "punctuation",
+      "kind": "path_separator",
+      "spelling": "::"
+    },
+    {
+      "class": "punctuation",
+      "kind": "dot",
+      "spelling": "."
+    },
+    {
+      "class": "punctuation",
+      "kind": "thin_arrow",
+      "spelling": "->"
+    },
+    {
+      "class": "punctuation",
+      "kind": "fat_arrow",
+      "spelling": "=>"
+    },
+    {
+      "class": "punctuation",
+      "kind": "assign",
+      "spelling": "="
+    },
+    {
+      "class": "punctuation",
+      "kind": "logical_or",
+      "spelling": "||"
+    },
+    {
+      "class": "punctuation",
+      "kind": "logical_and",
+      "spelling": "&&"
+    },
+    {
+      "class": "punctuation",
+      "kind": "equal_equal",
+      "spelling": "=="
+    },
+    {
+      "class": "punctuation",
+      "kind": "bang_equal",
+      "spelling": "!="
+    },
+    {
+      "class": "punctuation",
+      "kind": "less",
+      "spelling": "<"
+    },
+    {
+      "class": "punctuation",
+      "kind": "less_equal",
+      "spelling": "<="
+    },
+    {
+      "class": "punctuation",
+      "kind": "greater",
+      "spelling": ">"
+    },
+    {
+      "class": "punctuation",
+      "kind": "greater_equal",
+      "spelling": ">="
+    },
+    {
+      "class": "punctuation",
+      "kind": "pipe",
+      "spelling": "|"
+    },
+    {
+      "class": "punctuation",
+      "kind": "caret",
+      "spelling": "^"
+    },
+    {
+      "class": "punctuation",
+      "kind": "ampersand",
+      "spelling": "&"
+    },
+    {
+      "class": "punctuation",
+      "kind": "shift_left",
+      "spelling": "<<"
+    },
+    {
+      "class": "punctuation",
+      "kind": "shift_right",
+      "spelling": ">>"
+    },
+    {
+      "class": "punctuation",
+      "kind": "plus",
+      "spelling": "+"
+    },
+    {
+      "class": "punctuation",
+      "kind": "minus",
+      "spelling": "-"
+    },
+    {
+      "class": "punctuation",
+      "kind": "star",
+      "spelling": "*"
+    },
+    {
+      "class": "punctuation",
+      "kind": "slash",
+      "spelling": "/"
+    },
+    {
+      "class": "punctuation",
+      "kind": "percent",
+      "spelling": "%"
+    },
+    {
+      "class": "punctuation",
+      "kind": "bang",
+      "spelling": "!"
+    },
+    {
+      "class": "punctuation",
+      "kind": "tilde",
+      "spelling": "~"
+    },
+    {
+      "class": "punctuation",
+      "kind": "question",
+      "spelling": "?"
+    },
+    {
+      "class": "error",
+      "kind": "error"
+    },
+    {
+      "class": "eof",
+      "kind": "eof"
+    }
+  ],
+  "trivia": [
+    {
+      "class": "whitespace",
+      "kind": "horizontal_whitespace"
+    },
+    {
+      "class": "whitespace",
+      "kind": "line_break"
+    },
+    {
+      "class": "comment",
+      "kind": "line_comment"
+    },
+    {
+      "class": "comment",
+      "kind": "block_comment"
+    },
+    {
+      "class": "documentation",
+      "kind": "documentation_line_comment"
+    },
+    {
+      "class": "documentation",
+      "kind": "documentation_block_comment"
+    }
+  ],
+  "unicode": {
+    "implementation": {
+      "nfc_crate": "unicode-normalization=0.1.25",
+      "required_reported_version": "17.0.0",
+      "xid_crate": "unicode-ident=1.0.24"
+    },
+    "nfc_test_source": {
+      "bytes": 2827429,
+      "sha256": "sha256:5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt"
+    },
+    "version": "17.0.0",
+    "xid_source": {
+      "bytes": 1134783,
+      "sha256": "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt"
+    }
   }
 }

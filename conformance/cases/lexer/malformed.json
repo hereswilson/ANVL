@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-lexer-conformance-case/0.4.1",
+  "id": "lexer.malformed",
+  "input_hex": "3062313032203235365f7538204020e280ae",
+  "max_source_bytes": 1024,
+  "expected": {
+    "complete": true,
+    "diagnostics": [
+      { "code": "L1007", "severity": "error", "start": 0, "end": 5 },
+      { "code": "L1012", "severity": "error", "start": 6, "end": 12 },
+      { "code": "L1005", "severity": "error", "start": 13, "end": 14 },
+      { "code": "L1002", "severity": "error", "start": 15, "end": 18 }
+    ],
+    "items": [
+      { "kind": "token", "name": "integer_literal", "start": 0, "end": 5, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 5, "end": 6, "normalized": null },
+      { "kind": "token", "name": "integer_literal", "start": 6, "end": 12, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 12, "end": 13, "normalized": null },
+      { "kind": "token", "name": "error", "start": 13, "end": 14, "normalized": null },
+      { "kind": "trivia", "name": "horizontal_whitespace", "start": 14, "end": 15, "normalized": null },
+      { "kind": "token", "name": "error", "start": 15, "end": 18, "normalized": null },
+      { "kind": "token", "name": "eof", "start": 18, "end": 18, "normalized": null }
+    ]
+  }
+}

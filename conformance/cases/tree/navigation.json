@@ -1,0 +1,61 @@
+{
+  "schema": "anvl-tree-conformance-case/0.4.1",
+  "id": "tree.navigation",
+  "scenario": "navigation",
+  "input": {
+    "programs": [
+      {
+        "id": "original",
+        "limits": { "max_text_bytes": 4096, "max_elements": 512, "max_open_node_depth": 32 },
+        "expected_error": null,
+        "events": [
+          { "op": "start", "kind": "source_file" },
+          { "op": "leaf", "kind": "token", "name": "kw_fn", "text_hex": "666e" },
+          { "op": "leaf", "kind": "trivia", "name": "horizontal_whitespace", "text_hex": "20" },
+          { "op": "start", "kind": "function_decl" },
+          { "op": "leaf", "kind": "token", "name": "identifier", "text_hex": "6e616d65" },
+          { "op": "start", "kind": "parameter_list" },
+          { "op": "leaf", "kind": "token", "name": "left_paren", "text_hex": "28" },
+          { "op": "leaf", "kind": "token", "name": "right_paren", "text_hex": "29" },
+          { "op": "finish_node" },
+          { "op": "finish_node" },
+          { "op": "leaf", "kind": "token", "name": "eof", "text_hex": "" },
+          { "op": "finish_node" },
+          { "op": "finish_tree" }
+        ]
+      }
+    ],
+    "token_edits": [],
+    "node_edits": [],
+    "report_tree": "original",
+    "assertions": [
+      { "name": "exact_reconstruction", "predicate": "text_eq", "left_tree": "original", "left_path": "", "right_tree": "", "right_path": "", "text_hex": "666e206e616d652829", "other_text_hex": "" },
+      { "name": "parent_navigation", "predicate": "parent_id_eq", "left_tree": "original", "left_path": "2/1", "right_tree": "original", "right_path": "2", "text_hex": "", "other_text_hex": "" },
+      { "name": "sibling_navigation", "predicate": "siblings_text_eq", "left_tree": "original", "left_path": "2", "right_tree": "", "right_path": "", "text_hex": "20", "other_text_hex": "" },
+      { "name": "checked_widths", "predicate": "width_eq", "left_tree": "original", "left_path": "", "right_tree": "", "right_path": "", "text_hex": "", "other_text_hex": "" }
+    ]
+  },
+  "expected": {
+    "text_hex": "666e206e616d652829",
+    "nodes": [
+      { "path": "", "kind": "source_file", "start": 0, "end": 9, "parent": null },
+      { "path": "2", "kind": "function_decl", "start": 3, "end": 9, "parent": "" },
+      { "path": "2/1", "kind": "parameter_list", "start": 7, "end": 9, "parent": "2" }
+    ],
+    "leaves": [
+      { "path": "0", "kind": "token", "name": "kw_fn", "start": 0, "end": 2, "text_hex": "666e" },
+      { "path": "1", "kind": "trivia", "name": "horizontal_whitespace", "start": 2, "end": 3, "text_hex": "20" },
+      { "path": "2/0", "kind": "token", "name": "identifier", "start": 3, "end": 7, "text_hex": "6e616d65" },
+      { "path": "2/1/0", "kind": "token", "name": "left_paren", "start": 7, "end": 8, "text_hex": "28" },
+      { "path": "2/1/1", "kind": "token", "name": "right_paren", "start": 8, "end": 9, "text_hex": "29" },
+      { "path": "3", "kind": "token", "name": "eof", "start": 9, "end": 9, "text_hex": "" }
+    ],
+    "checks": [
+      { "name": "exact_reconstruction", "passed": true },
+      { "name": "parent_navigation", "passed": true },
+      { "name": "sibling_navigation", "passed": true },
+      { "name": "checked_widths", "passed": true }
+    ],
+    "errors": []
+  }
+}

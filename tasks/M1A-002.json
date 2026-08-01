@@ -1,0 +1,92 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-002",
+  "status": "complete",
+  "objective": "Freeze and implement the Stage-0 Rust lossless lexer with Unicode 17 identifiers, nested and documentation comments, trivia, longest-match tokens, normalized literals, stable recovery diagnostics, and bounded deterministic behavior.",
+  "non_goals": [
+    "No syntax tree, parser, incremental re-lexing, formatter, name resolution, or type checking.",
+    "No context-free confusable or mixed-script warning; M1B performs scoped identifier-security comparison.",
+    "No binary floating-point rounding or contextual literal typing.",
+    "No custom Unicode table generator while pinned crates satisfy the exact authority."
+  ],
+  "rules": [
+    "SRC-003",
+    "SRC-004",
+    "SRC-005",
+    "SRC-006",
+    "SRC-007",
+    "SRC-008",
+    "SRC-009",
+    "SRC-010",
+    "SRC-011",
+    "LIT-001",
+    "LIT-002",
+    "LIT-003",
+    "LIT-004",
+    "FST-001",
+    "DIA-001",
+    "AUTH-001",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-006",
+    "LEAN-004",
+    "REPRO-001",
+    "AGENT-009",
+    "AGENT-013",
+    "AGENT-SEC-003",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1A-001",
+    "PROCESS-002"
+  ],
+  "allowed_paths": [
+    ".github/workflows/ci.yml",
+    "Cargo.lock",
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1A-002.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-002.json",
+    "tools/bindgen.ps1",
+    "tools/lexer-conformance.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "The lexical authority pins Unicode 17.0.0, official XID and NFC data hashes, complete token/trivia kinds, documentation-comment spellings, literal grammar, recovery, resource policy, and L1002/L1005 through L1013 diagnostics.",
+    "The selected single-pass scanner and pinned dependency choice are justified against standard-library, vendored-table, regex/generated, and parser-combinator alternatives.",
+    "Every accepted source byte belongs to exactly one ordered nonempty token or trivia span and the final EOF token is zero-width; concatenated spans reconstruct the original bytes.",
+    "Identifiers use Unicode 17 XID plus underscore-start, preserve source spelling, carry NFC identity, classify normalized reserved words, and reject the exact Bidi_Control set only outside text and comments.",
+    "The lexer recognizes every authority token spelling by longest match, nested and documentation comments, horizontal and line-break trivia, and every valid integer, float, character, text, and escape form.",
+    "Malformed lexemes emit stable diagnostics, preserve a deterministic maximal span, make forward progress, and expose no invalid normalized value.",
+    "A declared byte limit produces L1013, one error token over the source, EOF, and complete false without tokenization.",
+    "Recorded red-green TDD, bounded raw-byte generation, executable conformance, Unicode-version assertions, Windows/Linux CI, and the aggregate repository check pass."
+  ],
+  "required_outputs": [
+    "Cargo.lock",
+    "crates/anvl-syntax/src/lib.rs",
+    "crates/anvl-syntax/tests/lexer.rs",
+    "conformance/cases/lexer/**",
+    "spec/decisions/0011-unicode-17-lossless-lexer.md",
+    "spec/lexical.json",
+    "tasks/M1A-002.json",
+    "evidence/agent/M1A-002.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The lexer adds observable token, value, trivia, diagnostic, and resource-limit behavior; the focused integration suite was written and run red before implementation."
+  }
+}

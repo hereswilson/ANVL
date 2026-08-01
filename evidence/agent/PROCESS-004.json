@@ -1,0 +1,83 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-004",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "PROOF-001",
+      "PROOF-002",
+      "PROOF-003",
+      "PROOF-004",
+      "PROOF-005",
+      "DOMAIN-001",
+      "DOMAIN-002",
+      "DOMAIN-003",
+      "DOMAIN-006",
+      "EVAL-002",
+      "EVAL-003",
+      "EVAL-004",
+      "TST-002",
+      "TST-004",
+      "TST-006",
+      "LEAN-004",
+      "LEAN-005",
+      "ROADMAP-001",
+      "AGENT-LIFE-005",
+      "AGENT-LIFE-006",
+      "REPRO-001",
+      "CODE-002",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:7affda7eb9f9e60ff3b2b6ab43311cae584061ca5b8064402657373ecc539a7f"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/PROCESS-004.json",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/PROCESS-004.json"
+    ],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": ["pwsh", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:00cdcd8c7ec160567c21401e685fe4894df2a46e62097ad2af432901e611c888"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:62f66dd0cd7ea6ec507ed470132ffb241da57d521a70a18ee16ef35776c616af"
+    }
+  ],
+  "results": {
+    "tests_passed": 71,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "This task governs proof-program scope and evidence; it does not implement or claim support for any listed application or domain.",
+    "Each program receives a separate task, baseline dossier, and current primary-source review when its prerequisite milestone is reached.",
+    "Exact benchmark corpora, hardware, comparable versions, tuning budgets, compatibility surfaces, and product names remain program-specific decisions.",
+    "Later evidence may reject, narrow, replace, or retain a foreign implementation instead of expanding ANVL."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

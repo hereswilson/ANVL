@@ -1,0 +1,81 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-003",
+  "base_revision": "cbcde5796941a02767b2b24438fb64d1a9ffa5e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-012",
+      "AGENT-SEC-001",
+      "AGENT-SEC-003",
+      "AGENT-LIFE-001",
+      "AGENT-LIFE-002",
+      "AGENT-LIFE-003",
+      "AGENT-LIFE-004",
+      "AGENT-LIFE-005",
+      "AGENT-LIFE-006",
+      "TOOL-001",
+      "TOOL-002",
+      "EVAL-002",
+      "EVAL-003",
+      "SUPPLY-001",
+      "SUPPLY-002",
+      "LEAN-001",
+      "LEAN-004",
+      "LEAN-005",
+      "REPRO-001",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:c3d1b91c6e32a12912b0f0ac0352f372fb08d4ec1d89301796cef714f75c6b48"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/PROCESS-003.json",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/PROCESS-003.json"
+    ],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": ["pwsh", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:65539b597359282c8a9d7944a8be1ec00e6bf8dd683c52deaf9d4de885213e82"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:94a1997cc22aba40a4598e9dcc0020bf36e9b0aca4bc23daf7ac8cda44a608db"
+    }
+  ],
+  "results": {
+    "tests_passed": 71,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "This task defines the lifecycle-wide contract; protocol methods and action-record schemas remain M1E implementation work.",
+    "Target-aware optimization and portability workflows remain M2 and M3 work; package, publication, deployment, operations, and documentation workflows remain M7 work.",
+    "No productivity, security, memory, runtime, energy, or portability benefit is claimed until the required measurements exist."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

@@ -1,0 +1,977 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "passed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "passed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "errors": {
+          "items": {
+            "enum": [
+              "invalid_leaf_text",
+              "invalid_lexical_span",
+              "leaf_outside_node",
+              "finish_without_node",
+              "root_already_complete",
+              "no_root",
+              "unclosed_node",
+              "invalid_child_index",
+              "width_overflow",
+              "text_bytes",
+              "elements",
+              "open_node_depth"
+            ]
+          },
+          "type": "array"
+        },
+        "leaves": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "token",
+                  "trivia",
+                  "missing",
+                  "skipped"
+                ]
+              },
+              "name": {
+                "enum": [
+                  "identifier",
+                  "integer_literal",
+                  "float_literal",
+                  "character_literal",
+                  "text_literal",
+                  "kw_module",
+                  "kw_use",
+                  "kw_as",
+                  "kw_pub",
+                  "kw_struct",
+                  "kw_enum",
+                  "kw_type",
+                  "kw_const",
+                  "kw_fn",
+                  "kw_let",
+                  "kw_var",
+                  "kw_read",
+                  "kw_inout",
+                  "kw_take",
+                  "kw_if",
+                  "kw_else",
+                  "kw_match",
+                  "kw_loop",
+                  "kw_while",
+                  "kw_break",
+                  "kw_continue",
+                  "kw_return",
+                  "kw_requires",
+                  "kw_ensures",
+                  "kw_assert",
+                  "kw_panic",
+                  "kw_true",
+                  "kw_false",
+                  "underscore",
+                  "left_paren",
+                  "right_paren",
+                  "left_brace",
+                  "right_brace",
+                  "left_bracket",
+                  "right_bracket",
+                  "comma",
+                  "semicolon",
+                  "colon",
+                  "path_separator",
+                  "dot",
+                  "thin_arrow",
+                  "fat_arrow",
+                  "assign",
+                  "logical_or",
+                  "logical_and",
+                  "equal_equal",
+                  "bang_equal",
+                  "less",
+                  "less_equal",
+                  "greater",
+                  "greater_equal",
+                  "pipe",
+                  "caret",
+                  "ampersand",
+                  "shift_left",
+                  "shift_right",
+                  "plus",
+                  "minus",
+                  "star",
+                  "slash",
+                  "percent",
+                  "bang",
+                  "tilde",
+                  "question",
+                  "error",
+                  "eof",
+                  "horizontal_whitespace",
+                  "line_break",
+                  "line_comment",
+                  "block_comment",
+                  "documentation_line_comment",
+                  "documentation_block_comment"
+                ]
+              },
+              "path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "text_hex": {
+                "pattern": "^(?:[0-9a-f]{2})*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "kind",
+              "name",
+              "start",
+              "end",
+              "text_hex"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "access_mode",
+                  "additive",
+                  "argument",
+                  "argument_list",
+                  "array_expression",
+                  "array_type",
+                  "assignment_statement",
+                  "bit_and",
+                  "bit_or",
+                  "bit_xor",
+                  "block",
+                  "break_statement",
+                  "call_suffix",
+                  "char_literal",
+                  "comparison",
+                  "const_decl",
+                  "continue_statement",
+                  "contract_clause",
+                  "contract_expression",
+                  "effect_clause",
+                  "effect_name",
+                  "enum_decl",
+                  "equality",
+                  "expression",
+                  "expression_statement",
+                  "field_decl",
+                  "field_init",
+                  "field_pattern",
+                  "field_suffix",
+                  "float_literal",
+                  "function_decl",
+                  "function_type",
+                  "generic_params",
+                  "identifier",
+                  "if_expression",
+                  "index_suffix",
+                  "integer_literal",
+                  "item",
+                  "let_statement",
+                  "literal",
+                  "logical_and",
+                  "logical_or",
+                  "loop_expression",
+                  "match_arm",
+                  "match_expression",
+                  "module_decl",
+                  "multiplicative",
+                  "parameter",
+                  "parameter_list",
+                  "parameter_type",
+                  "parameter_type_list",
+                  "path",
+                  "path_primary",
+                  "pattern",
+                  "place",
+                  "postfix",
+                  "primary",
+                  "primary_type",
+                  "qualified_path",
+                  "record_initializer",
+                  "record_pattern",
+                  "return_statement",
+                  "shift",
+                  "source_file",
+                  "statement",
+                  "struct_decl",
+                  "text_literal",
+                  "try_suffix",
+                  "tuple_or_group",
+                  "tuple_pattern",
+                  "tuple_type",
+                  "type",
+                  "type_alias",
+                  "type_arguments",
+                  "type_list",
+                  "typed_hole",
+                  "unary",
+                  "use_decl",
+                  "use_item",
+                  "var_statement",
+                  "variant_decl",
+                  "variant_pattern",
+                  "while_expression",
+                  "error"
+                ]
+              },
+              "parent": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "kind",
+              "start",
+              "end",
+              "parent"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "text_hex": {
+          "pattern": "^(?:[0-9a-f]{2})*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_hex",
+        "nodes",
+        "leaves",
+        "checks",
+        "errors"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^tree\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "assertions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "left_path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "left_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "name": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "other_text_hex": {
+                "pattern": "^(?:[0-9a-f]{2})*$",
+                "type": "string"
+              },
+              "predicate": {
+                "enum": [
+                  "text_eq",
+                  "parent_id_eq",
+                  "siblings_text_eq",
+                  "width_eq",
+                  "node_id_eq",
+                  "node_id_ne"
+                ]
+              },
+              "right_path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "right_tree": {
+                "pattern": "^(?:[a-z][a-z0-9_]*)?$",
+                "type": "string"
+              },
+              "text_hex": {
+                "pattern": "^(?:[0-9a-f]{2})*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "predicate",
+              "left_tree",
+              "left_path",
+              "right_tree",
+              "right_path",
+              "text_hex",
+              "other_text_hex"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "node_edits": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "replacement_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "result_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "source_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_tree",
+              "path",
+              "replacement_tree",
+              "result_tree"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "access_mode",
+                            "additive",
+                            "argument",
+                            "argument_list",
+                            "array_expression",
+                            "array_type",
+                            "assignment_statement",
+                            "bit_and",
+                            "bit_or",
+                            "bit_xor",
+                            "block",
+                            "break_statement",
+                            "call_suffix",
+                            "char_literal",
+                            "comparison",
+                            "const_decl",
+                            "continue_statement",
+                            "contract_clause",
+                            "contract_expression",
+                            "effect_clause",
+                            "effect_name",
+                            "enum_decl",
+                            "equality",
+                            "expression",
+                            "expression_statement",
+                            "field_decl",
+                            "field_init",
+                            "field_pattern",
+                            "field_suffix",
+                            "float_literal",
+                            "function_decl",
+                            "function_type",
+                            "generic_params",
+                            "identifier",
+                            "if_expression",
+                            "index_suffix",
+                            "integer_literal",
+                            "item",
+                            "let_statement",
+                            "literal",
+                            "logical_and",
+                            "logical_or",
+                            "loop_expression",
+                            "match_arm",
+                            "match_expression",
+                            "module_decl",
+                            "multiplicative",
+                            "parameter",
+                            "parameter_list",
+                            "parameter_type",
+                            "parameter_type_list",
+                            "path",
+                            "path_primary",
+                            "pattern",
+                            "place",
+                            "postfix",
+                            "primary",
+                            "primary_type",
+                            "qualified_path",
+                            "record_initializer",
+                            "record_pattern",
+                            "return_statement",
+                            "shift",
+                            "source_file",
+                            "statement",
+                            "struct_decl",
+                            "text_literal",
+                            "try_suffix",
+                            "tuple_or_group",
+                            "tuple_pattern",
+                            "tuple_type",
+                            "type",
+                            "type_alias",
+                            "type_arguments",
+                            "type_list",
+                            "typed_hole",
+                            "unary",
+                            "use_decl",
+                            "use_item",
+                            "var_statement",
+                            "variant_decl",
+                            "variant_pattern",
+                            "while_expression",
+                            "error"
+                          ]
+                        },
+                        "op": {
+                          "const": "start"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "kind"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "token",
+                            "trivia",
+                            "missing",
+                            "skipped"
+                          ]
+                        },
+                        "name": {
+                          "enum": [
+                            "identifier",
+                            "integer_literal",
+                            "float_literal",
+                            "character_literal",
+                            "text_literal",
+                            "kw_module",
+                            "kw_use",
+                            "kw_as",
+                            "kw_pub",
+                            "kw_struct",
+                            "kw_enum",
+                            "kw_type",
+                            "kw_const",
+                            "kw_fn",
+                            "kw_let",
+                            "kw_var",
+                            "kw_read",
+                            "kw_inout",
+                            "kw_take",
+                            "kw_if",
+                            "kw_else",
+                            "kw_match",
+                            "kw_loop",
+                            "kw_while",
+                            "kw_break",
+                            "kw_continue",
+                            "kw_return",
+                            "kw_requires",
+                            "kw_ensures",
+                            "kw_assert",
+                            "kw_panic",
+                            "kw_true",
+                            "kw_false",
+                            "underscore",
+                            "left_paren",
+                            "right_paren",
+                            "left_brace",
+                            "right_brace",
+                            "left_bracket",
+                            "right_bracket",
+                            "comma",
+                            "semicolon",
+                            "colon",
+                            "path_separator",
+                            "dot",
+                            "thin_arrow",
+                            "fat_arrow",
+                            "assign",
+                            "logical_or",
+                            "logical_and",
+                            "equal_equal",
+                            "bang_equal",
+                            "less",
+                            "less_equal",
+                            "greater",
+                            "greater_equal",
+                            "pipe",
+                            "caret",
+                            "ampersand",
+                            "shift_left",
+                            "shift_right",
+                            "plus",
+                            "minus",
+                            "star",
+                            "slash",
+                            "percent",
+                            "bang",
+                            "tilde",
+                            "question",
+                            "error",
+                            "eof",
+                            "horizontal_whitespace",
+                            "line_break",
+                            "line_comment",
+                            "block_comment",
+                            "documentation_line_comment",
+                            "documentation_block_comment"
+                          ]
+                        },
+                        "op": {
+                          "const": "leaf"
+                        },
+                        "text_hex": {
+                          "pattern": "^(?:[0-9a-f]{2})*$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "kind",
+                        "name",
+                        "text_hex"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "end": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "kind": {
+                          "enum": [
+                            "token",
+                            "trivia"
+                          ]
+                        },
+                        "name": {
+                          "enum": [
+                            "identifier",
+                            "integer_literal",
+                            "float_literal",
+                            "character_literal",
+                            "text_literal",
+                            "kw_module",
+                            "kw_use",
+                            "kw_as",
+                            "kw_pub",
+                            "kw_struct",
+                            "kw_enum",
+                            "kw_type",
+                            "kw_const",
+                            "kw_fn",
+                            "kw_let",
+                            "kw_var",
+                            "kw_read",
+                            "kw_inout",
+                            "kw_take",
+                            "kw_if",
+                            "kw_else",
+                            "kw_match",
+                            "kw_loop",
+                            "kw_while",
+                            "kw_break",
+                            "kw_continue",
+                            "kw_return",
+                            "kw_requires",
+                            "kw_ensures",
+                            "kw_assert",
+                            "kw_panic",
+                            "kw_true",
+                            "kw_false",
+                            "underscore",
+                            "left_paren",
+                            "right_paren",
+                            "left_brace",
+                            "right_brace",
+                            "left_bracket",
+                            "right_bracket",
+                            "comma",
+                            "semicolon",
+                            "colon",
+                            "path_separator",
+                            "dot",
+                            "thin_arrow",
+                            "fat_arrow",
+                            "assign",
+                            "logical_or",
+                            "logical_and",
+                            "equal_equal",
+                            "bang_equal",
+                            "less",
+                            "less_equal",
+                            "greater",
+                            "greater_equal",
+                            "pipe",
+                            "caret",
+                            "ampersand",
+                            "shift_left",
+                            "shift_right",
+                            "plus",
+                            "minus",
+                            "star",
+                            "slash",
+                            "percent",
+                            "bang",
+                            "tilde",
+                            "question",
+                            "error",
+                            "eof",
+                            "horizontal_whitespace",
+                            "line_break",
+                            "line_comment",
+                            "block_comment",
+                            "documentation_line_comment",
+                            "documentation_block_comment"
+                          ]
+                        },
+                        "op": {
+                          "const": "lexical"
+                        },
+                        "source_hex": {
+                          "pattern": "^(?:[0-9a-f]{2})*$",
+                          "type": "string"
+                        },
+                        "start": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "kind",
+                        "name",
+                        "source_hex",
+                        "start",
+                        "end"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "const": "finish_node"
+                        }
+                      },
+                      "required": [
+                        "op"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "op": {
+                          "const": "finish_tree"
+                        }
+                      },
+                      "required": [
+                        "op"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "expected_error": {
+                "enum": [
+                  null,
+                  "invalid_leaf_text",
+                  "invalid_lexical_span",
+                  "leaf_outside_node",
+                  "finish_without_node",
+                  "root_already_complete",
+                  "no_root",
+                  "unclosed_node",
+                  "invalid_child_index",
+                  "width_overflow",
+                  "text_bytes",
+                  "elements",
+                  "open_node_depth"
+                ]
+              },
+              "id": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "limits": {
+                "additionalProperties": false,
+                "properties": {
+                  "max_elements": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "max_open_node_depth": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "max_text_bytes": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "max_text_bytes",
+                  "max_elements",
+                  "max_open_node_depth"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "limits",
+              "expected_error",
+              "events"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "report_tree": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token_edits": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "token",
+                  "trivia",
+                  "missing",
+                  "skipped"
+                ]
+              },
+              "name": {
+                "enum": [
+                  "identifier",
+                  "integer_literal",
+                  "float_literal",
+                  "character_literal",
+                  "text_literal",
+                  "kw_module",
+                  "kw_use",
+                  "kw_as",
+                  "kw_pub",
+                  "kw_struct",
+                  "kw_enum",
+                  "kw_type",
+                  "kw_const",
+                  "kw_fn",
+                  "kw_let",
+                  "kw_var",
+                  "kw_read",
+                  "kw_inout",
+                  "kw_take",
+                  "kw_if",
+                  "kw_else",
+                  "kw_match",
+                  "kw_loop",
+                  "kw_while",
+                  "kw_break",
+                  "kw_continue",
+                  "kw_return",
+                  "kw_requires",
+                  "kw_ensures",
+                  "kw_assert",
+                  "kw_panic",
+                  "kw_true",
+                  "kw_false",
+                  "underscore",
+                  "left_paren",
+                  "right_paren",
+                  "left_brace",
+                  "right_brace",
+                  "left_bracket",
+                  "right_bracket",
+                  "comma",
+                  "semicolon",
+                  "colon",
+                  "path_separator",
+                  "dot",
+                  "thin_arrow",
+                  "fat_arrow",
+                  "assign",
+                  "logical_or",
+                  "logical_and",
+                  "equal_equal",
+                  "bang_equal",
+                  "less",
+                  "less_equal",
+                  "greater",
+                  "greater_equal",
+                  "pipe",
+                  "caret",
+                  "ampersand",
+                  "shift_left",
+                  "shift_right",
+                  "plus",
+                  "minus",
+                  "star",
+                  "slash",
+                  "percent",
+                  "bang",
+                  "tilde",
+                  "question",
+                  "error",
+                  "eof",
+                  "horizontal_whitespace",
+                  "line_break",
+                  "line_comment",
+                  "block_comment",
+                  "documentation_line_comment",
+                  "documentation_block_comment"
+                ]
+              },
+              "path": {
+                "pattern": "^(?:[0-9]+(?:/[0-9]+)*)?$",
+                "type": "string"
+              },
+              "result_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "source_tree": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "text_hex": {
+                "pattern": "^(?:[0-9a-f]{2})*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_tree",
+              "path",
+              "kind",
+              "name",
+              "text_hex",
+              "result_tree"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "programs",
+        "token_edits",
+        "node_edits",
+        "report_tree",
+        "assertions"
+      ],
+      "type": "object"
+    },
+    "scenario": {
+      "enum": [
+        "navigation",
+        "reuse",
+        "limits"
+      ]
+    },
+    "schema": {
+      "const": "anvl-tree-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "scenario",
+    "input",
+    "expected"
+  ],
+  "title": "anvl-tree-conformance-case",
+  "type": "object"
+}

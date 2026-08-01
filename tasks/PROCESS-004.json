@@ -1,0 +1,87 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-004",
+  "status": "complete",
+  "objective": "Adopt a milestone-gated proof-application portfolio with fair comparison, whole-system evidence, and governed issue classification.",
+  "non_goals": [
+    "No proof-application implementation, compatibility promise, domain-support claim, or benchmark result.",
+    "No requirement to build the portfolio simultaneously or before its declared prerequisites.",
+    "No product-name, API, source, ecosystem, Linux, JavaScript, SQLite, Rails, NATS, Zephyr, or Android compatibility claim.",
+    "No proof-program authority to redefine Core-0 or bypass language, security, supply-chain, target, or release gates.",
+    "No change to Core-0 source or runtime semantics."
+  ],
+  "rules": [
+    "PROOF-001",
+    "PROOF-002",
+    "PROOF-003",
+    "PROOF-004",
+    "PROOF-005",
+    "DOMAIN-001",
+    "DOMAIN-002",
+    "DOMAIN-003",
+    "DOMAIN-006",
+    "EVAL-002",
+    "EVAL-003",
+    "EVAL-004",
+    "TST-002",
+    "TST-004",
+    "TST-006",
+    "LEAN-004",
+    "LEAN-005",
+    "ROADMAP-001",
+    "AGENT-LIFE-005",
+    "AGENT-LIFE-006",
+    "REPRO-001",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "PROCESS-003"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/PROCESS-004.json",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/PROCESS-004.json"
+  ],
+  "acceptance": [
+    "The guide names major and focused proof programs that cover application, systems, portability, data, distributed, embedded, numerical, UI, interop, security, and AI-native workflows.",
+    "Every proof program has a bounded first slice, primary proof surface, and earliest prerequisite stage.",
+    "Comparisons freeze comparable correctness workloads, environments, configurations, dependencies, and tuning budgets before optimization claims.",
+    "Correctness, durability, safety, security, recovery, and resource gates precede performance and productivity promotion.",
+    "Results report whole-system human, agent, compiler, runtime, memory, size, dependency, portability, security, failure, and reproducibility evidence where applicable.",
+    "Findings are classified and repaired through the narrowest governed layer without silently changing semantics or bloating the core.",
+    "The authority bundle and aggregate repository check reproduce."
+  ],
+  "required_outputs": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "crates/anvl-spec/src/generated.rs",
+    "evidence/agent/PROCESS-004.json",
+    "semantics/independent/fixtures/checked-i8-add.json",
+    "semantics/independent/fixtures/checked-i8-add.expected.json",
+    "spec/decisions/0010-staged-proof-application-portfolio.md",
+    "spec/rules.json",
+    "spec/rule-obligations.json",
+    "spec/rule-coverage.json",
+    "spec/spec-graph.json",
+    "spec/checksums.sha256",
+    "tasks/PROCESS-004.json"
+  ],
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "This records proof-program scope, comparison, and evidence policy without changing observable implementation behavior."
+  },
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  }
+}
