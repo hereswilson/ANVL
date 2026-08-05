@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461",
-    "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
+    "specification_graph_hash": "sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb",
+    "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "claims": [
@@ -109,6 +109,10 @@
       "case_ids": ["tree.navigation", "tree.reuse"]
     },
     {
+      "obligation_id": "OBL-FST-003",
+      "case_ids": ["parser.budget", "parser.missing-token", "parser.unexpected-token"]
+    },
+    {
       "obligation_id": "OBL-FST-004",
       "case_ids": ["tree.reuse"]
     },
@@ -119,6 +123,36 @@
     {
       "obligation_id": "OBL-FST-006",
       "case_ids": ["tree.limits", "tree.reuse"]
+    },
+    {
+      "obligation_id": "OBL-PAR-001",
+      "case_ids": [
+        "parser.budget",
+        "parser.control-head",
+        "parser.grammar",
+        "parser.missing-token",
+        "parser.nested-generics",
+        "parser.parenthesized-record",
+        "parser.precedence",
+        "parser.typed-hole",
+        "parser.unexpected-token"
+      ]
+    },
+    {
+      "obligation_id": "OBL-PAR-002",
+      "case_ids": ["parser.grammar", "parser.precedence"]
+    },
+    {
+      "obligation_id": "OBL-PAR-003",
+      "case_ids": ["parser.control-head", "parser.parenthesized-record"]
+    },
+    {
+      "obligation_id": "OBL-PAR-004",
+      "case_ids": ["parser.budget", "parser.missing-token", "parser.unexpected-token"]
+    },
+    {
+      "obligation_id": "OBL-PAR-005",
+      "case_ids": ["parser.nested-generics"]
     }
   ]
 }

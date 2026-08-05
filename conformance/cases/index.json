@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:73fbfff8db4732fb05105d37cdda4524fc3328dcf684d525580c8bc489fe8461",
-    "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
+    "specification_graph_hash": "sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb",
+    "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "cases": [
@@ -50,6 +50,51 @@
       "id": "lexer.unterminated-comment",
       "path": "conformance/cases/lexer/unterminated-comment.json",
       "rules": ["SRC-005", "SRC-009", "FST-001"]
+    },
+    {
+      "id": "parser.budget",
+      "path": "conformance/cases/parser/budget.json",
+      "rules": ["PAR-001", "PAR-004", "FST-001", "FST-003"]
+    },
+    {
+      "id": "parser.control-head",
+      "path": "conformance/cases/parser/control-head.json",
+      "rules": ["PAR-001", "PAR-003", "FST-001"]
+    },
+    {
+      "id": "parser.grammar",
+      "path": "conformance/cases/parser/grammar.json",
+      "rules": ["PAR-001", "PAR-002", "FST-001", "FST-005"]
+    },
+    {
+      "id": "parser.missing-token",
+      "path": "conformance/cases/parser/missing-token.json",
+      "rules": ["PAR-001", "PAR-004", "FST-001", "FST-003"]
+    },
+    {
+      "id": "parser.nested-generics",
+      "path": "conformance/cases/parser/nested-generics.json",
+      "rules": ["PAR-001", "PAR-005", "FST-001"]
+    },
+    {
+      "id": "parser.parenthesized-record",
+      "path": "conformance/cases/parser/parenthesized-record.json",
+      "rules": ["PAR-001", "PAR-003", "FST-001"]
+    },
+    {
+      "id": "parser.precedence",
+      "path": "conformance/cases/parser/precedence.json",
+      "rules": ["PAR-001", "PAR-002", "FST-001"]
+    },
+    {
+      "id": "parser.typed-hole",
+      "path": "conformance/cases/parser/typed-hole.json",
+      "rules": ["PAR-001", "AGT-001", "FST-001"]
+    },
+    {
+      "id": "parser.unexpected-token",
+      "path": "conformance/cases/parser/unexpected-token.json",
+      "rules": ["PAR-001", "PAR-004", "FST-001", "FST-003"]
     },
     {
       "id": "source.bom",

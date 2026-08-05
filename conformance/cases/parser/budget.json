@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.budget",
+  "input_hex": "666e20662829207b2072657475726e20313b207d0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 1, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": false, "recovered": true, "build_accepted": false, "diagnostics": [{ "code": "P1103", "start": 3, "end": 3, "expected": null, "found": "identifier" }], "required_nodes": ["source_file", "error"], "forbidden_nodes": [], "required_leaves": [{ "kind": "skipped", "name": "kw_fn", "text_hex": "666e", "count": 1 }], "operators": [] }
+}

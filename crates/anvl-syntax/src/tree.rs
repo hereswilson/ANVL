@@ -166,6 +166,18 @@ pub enum GreenElement {
     Token(GreenToken),
 }
 
+impl From<GreenNode> for GreenElement {
+    fn from(node: GreenNode) -> Self {
+        Self::Node(node)
+    }
+}
+
+impl From<GreenToken> for GreenElement {
+    fn from(token: GreenToken) -> Self {
+        Self::Token(token)
+    }
+}
+
 impl GreenElement {
     pub fn text_len(&self) -> usize {
         match self {

@@ -7,9 +7,11 @@ use anvl_spec::{
 };
 
 mod lexer;
+mod parser;
 mod tree;
 
 pub use lexer::*;
+pub use parser::*;
 pub use tree::*;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

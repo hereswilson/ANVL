@@ -123,6 +123,10 @@ function Build-Bindings([string]$Path) {
     $rules = Read-Authority "spec/rules.json"
     $obligations = Read-Authority "spec/rule-obligations.json"
     $schemaAssets = @($graph.normative_assets | Where-Object kind -eq "schema")
+    $diagnosticByCategory = @{}
+    foreach ($diagnostic in $diagnostics.diagnostics) {
+        $diagnosticByCategory[$diagnostic.category] = $diagnostic.code
+    }
 
     if ($rules.rules.Count -ne $graph.rule_count -or
         $obligations.obligations.Count -ne $graph.obligation_count -or
@@ -171,6 +175,9 @@ function Build-Bindings([string]$Path) {
     $lines.Add("pub const LEX_INVALID_CHARACTER_LITERAL_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.character.cardinality_diagnostic);")
     $lines.Add("pub const LEX_NUMBER_OUT_OF_RANGE_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.literals.integer.range_diagnostic);")
     $lines.Add("pub const LEX_RESOURCE_LIMIT_DIAGNOSTIC: &str = $(ConvertTo-RustString $lexical.resource_limits.exceeded_diagnostic);")
+    $lines.Add("pub const PARSER_EXPECTED_TOKEN_DIAGNOSTIC: &str = $(ConvertTo-RustString $diagnosticByCategory.expected_token);")
+    $lines.Add("pub const PARSER_UNEXPECTED_TOKEN_DIAGNOSTIC: &str = $(ConvertTo-RustString $diagnosticByCategory.unexpected_token);")
+    $lines.Add("pub const PARSER_RESOURCE_LIMIT_DIAGNOSTIC: &str = $(ConvertTo-RustString $diagnosticByCategory.recovery_budget_exhausted);")
     $lines.Add("")
 
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]")

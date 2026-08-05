@@ -547,7 +547,8 @@ Appendix A and `grammar/core0.ebnf` are normative. The following table is the pr
 | PAR-001 | Full-fidelity recovery. A parser MUST produce a navigable immutable full-fidelity tree for valid, invalid, and incomplete source. Missing-token and error nodes are permitted in analysis trees; build mode rejects every missing or recovered node. |
 | PAR-002 | Precedence and associativity. The table and normative EBNF jointly define parsing. Postfix forms bind tighter than prefix forms; prefix forms nest right-to-left; ordinary binary operators are left-associative. |
 | PAR-003 | Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized. |
-| PAR-004 | Bounded deterministic recovery. Analysis recovery MUST use a declared operation/node/time budget, deterministic tie-breaking, guaranteed forward progress, and a fallback error node. It MUST NOT claim globally minimum edit distance. When the budget limits recovery, the analysis result reports `complete: false` and may emit P1103. |
+| PAR-004 | Bounded deterministic recovery. Analysis recovery MUST use declared deterministic operation and node budgets, deterministic tie-breaking, guaranteed forward progress, grammar-specific synchronization, and a fallback error node. A caller MAY additionally impose a wall-clock deadline or cancellation, but that aborts the invocation without an authoritative recovered tree; elapsed time MUST NOT change a completed conformance result. Recovery MUST NOT claim globally minimum edit distance. When a deterministic budget limits recovery, the analysis result reports `complete: false` and emits P1103. |
+| PAR-005 | Nested generic close. Under maximal-munch lexing, while closing type arguments the parser MUST contextually decompose one `>>` lexical token into two ordered `>` syntax-token leaves with exact one-byte text. No other compound punctuation is contextually decomposed; whitespace is required where another compound spelling would otherwise be formed. |
 
 ## 5. Modules, imports, and names
 
@@ -954,7 +955,7 @@ The prelude is compiler-known only where representation, access, or primitive op
 | --- | --- |
 
 
-| FST-003 | Recovery. The parser inserts missing-token nodes and groups unexpected tokens into error nodes. Recovery MUST make forward progress, remain deterministic for one declared configuration, obey explicit resource limits, and use grammar-specific synchronization. It does not promise a globally minimum edit. |
+| FST-003 | Recovery. The parser inserts missing-token nodes and groups unexpected tokens into error nodes. Recovery MUST make forward progress, remain deterministic for one declared configuration, obey explicit deterministic operation and node limits, and use grammar-specific synchronization. An external wall-clock deadline aborts without publishing an authoritative recovered tree. Recovery does not promise a globally minimum edit. |
 | --- | --- |
 
 

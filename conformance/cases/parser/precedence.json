@@ -1,0 +1,39 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.precedence",
+  "input_hex": "636f6e737420783a20693332203d2061207c7c20622026262063203d3d206420213d2065203c2066203c3d2067203e2068203e3d2069207c206a205e206b2026206c203c3c206d203e3e206e202b206f202d2070202a2071202f207220252021202d207e2074616b65207328292e6669656c645b305d3f3b0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": {
+    "complete": true,
+    "recovered": false,
+    "build_accepted": true,
+    "diagnostics": [],
+    "required_nodes": ["logical_or", "logical_and", "equality", "comparison", "bit_or", "bit_xor", "bit_and", "shift", "additive", "multiplicative", "unary", "postfix", "call_suffix", "field_suffix", "index_suffix", "try_suffix"],
+    "forbidden_nodes": ["error"],
+    "required_leaves": [],
+    "operators": [
+      { "name": "logical_or", "parent": "logical_or" },
+      { "name": "logical_and", "parent": "logical_and" },
+      { "name": "equal_equal", "parent": "equality" },
+      { "name": "bang_equal", "parent": "equality" },
+      { "name": "less", "parent": "comparison" },
+      { "name": "less_equal", "parent": "comparison" },
+      { "name": "greater", "parent": "comparison" },
+      { "name": "greater_equal", "parent": "comparison" },
+      { "name": "pipe", "parent": "bit_or" },
+      { "name": "caret", "parent": "bit_xor" },
+      { "name": "ampersand", "parent": "bit_and" },
+      { "name": "shift_left", "parent": "shift" },
+      { "name": "shift_right", "parent": "shift" },
+      { "name": "plus", "parent": "additive" },
+      { "name": "minus", "parent": "additive" },
+      { "name": "star", "parent": "multiplicative" },
+      { "name": "slash", "parent": "multiplicative" },
+      { "name": "percent", "parent": "multiplicative" },
+      { "name": "bang", "parent": "unary" },
+      { "name": "minus", "parent": "unary" },
+      { "name": "tilde", "parent": "unary" },
+      { "name": "kw_take", "parent": "unary" }
+    ]
+  }
+}

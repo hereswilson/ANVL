@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-004",
+  "base_revision": "11621d53a40902c9f1c77e6b8578b3e653727b30",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-008",
+      "SRC-011",
+      "PAR-001",
+      "PAR-002",
+      "PAR-003",
+      "PAR-004",
+      "PAR-005",
+      "FST-001",
+      "FST-003",
+      "FST-005",
+      "FST-006",
+      "AUTH-001",
+      "ENG-001",
+      "ENG-002",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "REPRO-001",
+      "AGENT-009",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/**",
+      "evidence/agent/M1A-004.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-004.json",
+      "tools/bindgen.ps1",
+      "tools/parser-conformance.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-File", "tools/parser-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:9e5cb00831de4001ee0170fa0ecc36eab7c611403ff51ea34e185f340328bb83"
+    },
+    {
+      "argv": ["pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:6e485d708262a0bc48acd237bc6eb00656c3a17aaaf5a3982db79947b9ed721f"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "pwsh", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:9ddd8bd66121fc744307cd9861d5413dfe87bebe86b2e249da83ab4f5831f2e8"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "parser"],
+      "exit_code": 101,
+      "output_hash": "sha256:0a746020c5255aaccb3d48fdc374f683877893e8b511194e62a560c33470b196",
+      "expected_failure": "The focused parser suite failed to compile because the required parser API did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "parser"],
+      "exit_code": 0,
+      "output_hash": "sha256:5132853fde1447a16be00e1251b142ca98db7f8396eb5a03a7961db1e8fdc7e1"
+    }
+  },
+  "results": {
+    "tests_passed": 32,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Incremental region reparsing remains deferred until baseline profiling demonstrates a need; immutable tree replacement remains available.",
+    "Recovery is deterministic panic-mode synchronization rather than a minimum-edit search, as required by Core-0.",
+    "Initial Windows x86-64 release baseline for seven runs of the 512-input malformed-source property workload: 261632 bytes parsed twice per corpus run, 62.756 ms median wall time, 3.98 MiB/s conservative end-to-end throughput, and 6103040 bytes maximum sampled working set (sha256:ddc37508c010b5f6e5d9152729ca7cd3e452afbb1a482bd45aece6cc3572b317). No prior parser baseline exists, so this is a reference rather than regression evidence."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

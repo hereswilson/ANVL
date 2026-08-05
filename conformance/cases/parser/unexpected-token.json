@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.unexpected-token",
+  "input_hex": "666e20662829207b202c2072657475726e20313b207d0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": true, "recovered": true, "build_accepted": false, "diagnostics": [{ "code": "P1102", "start": 9, "end": 10, "expected": null, "found": "comma" }], "required_nodes": ["function_decl", "error", "return_statement"], "forbidden_nodes": [], "required_leaves": [{ "kind": "skipped", "name": "comma", "text_hex": "2c", "count": 1 }], "operators": [] }
+}

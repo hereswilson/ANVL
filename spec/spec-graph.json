@@ -6,9 +6,9 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:5a38d307b82cd842bbdc0e0735f4e900b2984c32448a26b9cd6329e2ce46bfd2",
+    "source_rendering_hash": "sha256:b79b249a7baf6ee50f1c613b1772cb656bed8cb0780db5f3c5deaf23cb80c97b",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:f37cf2b03de32d4b5d837b0e3b87eafb2f81d457f0bea2a001beb3a2eb84d916"
+    "tool_hash": "sha256:16949fdf84a06f262691d3ec6f8136d75a9233f818258922a4e582dafa408bce"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -89,6 +89,11 @@
       "sha256": "sha256:dd8e11bf949473a6aad1a637d64c855d967dd29ff78c83c3f3e932ceae90986d"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0013-deterministic-recursive-descent-parser.md",
+      "sha256": "sha256:1fa153482e1834fac3dc0e3080f0a85d2c3b63a0658f814ca3e3982f7bc0ec3c"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:356d3862a6468d10a4bcb4369d87db69f80b1706d0e6079e9c0a6fced7cef6f7"
@@ -126,17 +131,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:c48a88254794281c80d24e8feca2fdc9c6c0f1fe01a5386dac5526f2e4a022f4"
+      "sha256": "sha256:41ad01cdba14eea3f410a3840ace8cee810c26acc68365714316e2dcf95d2330"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:8d2d5249a059f30280a219f7c6ca413bab766623bbaf53efbb98cd2bacc643fc"
+      "sha256": "sha256:15b4c0ee787709f39c6202be6aad52abb0816c7bcc583c30430cbf077ed4a1e4"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed"
+      "sha256": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb"
     },
     {
       "kind": "schema",
@@ -215,6 +220,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/parser-conformance-case.schema.json",
+      "sha256": "sha256:8676294171972a0a7fbefeeb5b1fd7d58bbb58c7aa4d5470a6a81c608ab624f9"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/patch-envelope.schema.json",
       "sha256": "sha256:8006b07a5336994da3f2c74742c6f0e739caddb9c1d923b284b00dc7eba6ddf6"
     },
@@ -279,10 +289,10 @@
       "sha256": "sha256:98aa997f9ed70bf5e2949fb6ac2a9fcc8c27111fe8aaa5083625aed5edc5cf63"
     }
   ],
-  "obligation_count": 269,
+  "obligation_count": 270,
   "release_date": "2026-07-27",
-  "rule_count": 269,
-  "rule_set_hash": "sha256:e170f2fcda22c0c7e24bac85114a4a33c2e767efb8184378572f7c713a7847ed",
+  "rule_count": 270,
+  "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -299,6 +309,7 @@
     "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
     "https://anvl.dev/schemas/anvl-package/0.4.1",
+    "https://anvl.dev/schemas/anvl-parser-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",

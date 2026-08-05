@@ -863,6 +863,47 @@ function Build-Bundle([string]$OutputRoot) {
             items = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "name", "start", "end", "normalized"); properties = [ordered]@{ kind = [ordered]@{ enum = @("token", "trivia") }; name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }; start = [ordered]@{ type = "integer"; minimum = 0 }; end = [ordered]@{ type = "integer"; minimum = 0 }; normalized = [ordered]@{ type = @("string", "null") } } } }
         } }
     })
+    $parserLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_source_bytes", "max_operations", "max_nodes", "max_depth", "max_tree_elements", "max_tree_depth"); properties = [ordered]@{
+        max_source_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+        max_operations = [ordered]@{ type = "integer"; minimum = 0 }
+        max_nodes = [ordered]@{ type = "integer"; minimum = 0 }
+        max_depth = [ordered]@{ type = "integer"; minimum = 0 }
+        max_tree_elements = [ordered]@{ type = "integer"; minimum = 0 }
+        max_tree_depth = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $parserDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "start", "end", "expected", "found"); properties = [ordered]@{
+        code = [ordered]@{ enum = @("P1101", "P1102", "P1103") }
+        start = [ordered]@{ type = "integer"; minimum = 0 }
+        end = [ordered]@{ type = "integer"; minimum = 0 }
+        expected = [ordered]@{ type = @("string", "null") }
+        found = [ordered]@{ type = @("string", "null") }
+    } }
+    $parserLeaf = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "name", "text_hex", "count"); properties = [ordered]@{
+        kind = [ordered]@{ enum = @("token", "trivia", "missing", "skipped") }
+        name = [ordered]@{ enum = @($tokenDefinitions.kind) + @($triviaDefinitions.kind) }
+        text_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        count = [ordered]@{ type = "integer"; minimum = 1 }
+    } }
+    $parserOperator = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "parent"); properties = [ordered]@{
+        name = [ordered]@{ enum = @("logical_or", "logical_and", "equal_equal", "bang_equal", "less", "less_equal", "greater", "greater_equal", "pipe", "caret", "ampersand", "shift_left", "shift_right", "plus", "minus", "star", "slash", "percent", "bang", "tilde", "kw_take") }
+        parent = [ordered]@{ enum = $syntaxKinds }
+    } }
+    $schemas["parser-conformance-case.schema.json"] = New-StrictSchema "anvl-parser-conformance-case" @("schema", "id", "input_hex", "limits", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-parser-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^parser\.[a-z0-9][a-z0-9._-]*$' }
+        input_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        limits = $parserLimits
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("complete", "recovered", "build_accepted", "diagnostics", "required_nodes", "forbidden_nodes", "required_leaves", "operators"); properties = [ordered]@{
+            complete = [ordered]@{ type = "boolean" }
+            recovered = [ordered]@{ type = "boolean" }
+            build_accepted = [ordered]@{ type = "boolean" }
+            diagnostics = [ordered]@{ type = "array"; items = $parserDiagnostic }
+            required_nodes = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @($syntaxKinds) + @("error") } }
+            forbidden_nodes = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @($syntaxKinds) + @("error") } }
+            required_leaves = [ordered]@{ type = "array"; uniqueItems = $true; items = $parserLeaf }
+            operators = [ordered]@{ type = "array"; items = $parserOperator }
+        } }
+    })
     $treePath = [ordered]@{ type = "string"; pattern = '^(?:[0-9]+(?:/[0-9]+)*)?$' }
     $treeNode = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "kind", "start", "end", "parent"); properties = [ordered]@{
         path = $treePath

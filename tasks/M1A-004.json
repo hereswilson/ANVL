@@ -1,0 +1,83 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-004",
+  "status": "complete",
+  "objective": "Implement the complete Core-0 EBNF as a dependency-free full-fidelity precedence parser with deterministic bounded recovery.",
+  "non_goals": [
+    "No formatter, incremental region reparse, typed AST, name resolution, type checking, or execution.",
+    "No generated parser runtime, global-minimum repair search, or new third-party dependency.",
+    "No recovery heuristic whose completed output depends on wall-clock timing.",
+    "No syntax beyond the frozen Core-0 EBNF and contextual nested-generic close clarification."
+  ],
+  "rules": [
+    "SRC-008",
+    "SRC-011",
+    "PAR-001",
+    "PAR-002",
+    "PAR-003",
+    "PAR-004",
+    "PAR-005",
+    "FST-001",
+    "FST-003",
+    "FST-005",
+    "FST-006",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "REPRO-001",
+    "AGENT-009",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1A-003",
+    "M1A-003R",
+    "PROCESS-002",
+    "PROCESS-003"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1A-004.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-004.json",
+    "tools/bindgen.ps1",
+    "tools/parser-conformance.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Decision 0013 compares primary-source precedents and closes deterministic-deadline and nested-generic lexical gaps without changing Core-0 source semantics.",
+    "Every normative EBNF production parses into the generated syntax-kind registry and preserves every accepted source byte.",
+    "Postfix, prefix, and binary tiers obey the frozen precedence and associativity contract; control heads disambiguate record initializers exactly as PAR-003 requires.",
+    "Valid, invalid, and incomplete programs produce navigable immutable trees; build acceptance rejects missing, skipped, error, incomplete-lexical, and typed-hole input.",
+    "Recovery uses documented grammar-specific synchronization, stable P1101/P1102 diagnostics, guaranteed progress, deterministic operation/node/depth budgets, and a P1103 source-preserving fallback.",
+    "Portable parser conformance covers grammar breadth, precedence, control-head braces, nested generic close, missing and unexpected tokens, build rejection, losslessness, determinism, and budget exhaustion.",
+    "Focused TDD, bounded generated malformed-input checks, strict formatting/linting, and the aggregate repository gate pass on Windows and WSL."
+  ],
+  "required_outputs": [
+    "crates/anvl-syntax/src/parser.rs",
+    "crates/anvl-syntax/tests/parser.rs",
+    "conformance/cases/parser/**",
+    "spec/decisions/0013-deterministic-recursive-descent-parser.md",
+    "tasks/M1A-004.json",
+    "evidence/agent/M1A-004.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Parser tree shape, precedence, recovery, diagnostics, losslessness, and budget behavior are observable and must be governed by failing focused checks before implementation."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.missing-token",
+  "input_hex": "666e20662829207b206c65742078203d20312072657475726e20783b207d0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": true, "recovered": true, "build_accepted": false, "diagnostics": [{ "code": "P1101", "start": 19, "end": 19, "expected": "semicolon", "found": "kw_return" }], "required_nodes": ["function_decl", "let_statement"], "forbidden_nodes": [], "required_leaves": [{ "kind": "missing", "name": "semicolon", "text_hex": "", "count": 1 }], "operators": [] }
+}

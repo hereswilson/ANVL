@@ -1,0 +1,209 @@
+use std::collections::HashSet;
+
+use anvl_spec::{SyntaxKind, TokenKind};
+use anvl_syntax::{
+    GreenElement, LeafKind, NodeKind, ParseLimits, SourceText, SyntaxNode, TreeLimits, lex, parse,
+};
+
+fn parse_text(text: &str) -> anvl_syntax::Parsed {
+    parse_with(
+        text,
+        ParseLimits::new(50_000, 10_000, 256, tree_limits(text)),
+    )
+}
+
+fn parse_with(text: &str, limits: ParseLimits) -> anvl_syntax::Parsed {
+    let source = SourceText::new(text.as_bytes());
+    let lexed = lex(&source, anvl_syntax::LexLimits::new(text.len())).unwrap();
+    parse(&source, &lexed, limits).unwrap()
+}
+
+fn tree_limits(text: &str) -> TreeLimits {
+    TreeLimits::new(text.len(), 50_000, 512)
+}
+
+fn node_kinds(root: &SyntaxNode) -> HashSet<SyntaxKind> {
+    let mut pending = vec![root.clone()];
+    let mut kinds = HashSet::new();
+    while let Some(node) = pending.pop() {
+        if let NodeKind::Syntax(kind) = node.kind() {
+            kinds.insert(kind);
+        }
+        pending.extend(node.children());
+    }
+    kinds
+}
+
+#[test]
+fn precedence_and_suffixes_use_the_normative_tiers() {
+    let text = "const x: i32 = a || b && c == d != e < f <= g > h >= i | j ^ k & l << m >> n + o - p * q / r % ! - ~ take s().field[0]?;";
+    let parsed = parse_text(text);
+    assert!(parsed.is_complete());
+    assert!(!parsed.recovered());
+    assert!(parsed.is_build_accepted());
+    assert_eq!(parsed.root().text(), text);
+
+    let expected = [
+        (TokenKind::LogicalOr, SyntaxKind::LogicalOr),
+        (TokenKind::LogicalAnd, SyntaxKind::LogicalAnd),
+        (TokenKind::EqualEqual, SyntaxKind::Equality),
+        (TokenKind::BangEqual, SyntaxKind::Equality),
+        (TokenKind::Less, SyntaxKind::Comparison),
+        (TokenKind::LessEqual, SyntaxKind::Comparison),
+        (TokenKind::Greater, SyntaxKind::Comparison),
+        (TokenKind::GreaterEqual, SyntaxKind::Comparison),
+        (TokenKind::Pipe, SyntaxKind::BitOr),
+        (TokenKind::Caret, SyntaxKind::BitXor),
+        (TokenKind::Ampersand, SyntaxKind::BitAnd),
+        (TokenKind::ShiftLeft, SyntaxKind::Shift),
+        (TokenKind::ShiftRight, SyntaxKind::Shift),
+        (TokenKind::Plus, SyntaxKind::Additive),
+        (TokenKind::Minus, SyntaxKind::Additive),
+        (TokenKind::Star, SyntaxKind::Multiplicative),
+        (TokenKind::Slash, SyntaxKind::Multiplicative),
+        (TokenKind::Percent, SyntaxKind::Multiplicative),
+        (TokenKind::Bang, SyntaxKind::Unary),
+        (TokenKind::Minus, SyntaxKind::Unary),
+        (TokenKind::Tilde, SyntaxKind::Unary),
+        (TokenKind::KwTake, SyntaxKind::Unary),
+    ];
+    let actual = parsed
+        .root()
+        .tokens()
+        .filter_map(|token| match token.leaf_kind() {
+            LeafKind::Token(kind) if expected.iter().any(|(candidate, _)| *candidate == kind) => {
+                let NodeKind::Syntax(parent) = token.parent().kind() else {
+                    panic!("operator token has non-grammar parent")
+                };
+                Some((kind, parent))
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn control_heads_and_nested_generics_follow_context() {
+    let heads =
+        parse_text("fn f() { if Thing { 1 }; while state { break; }; match value { _ => 0, }; }");
+    assert!(!node_kinds(&heads.root()).contains(&SyntaxKind::RecordInitializer));
+
+    let parenthesized = parse_text("fn f() { if (Thing { value: 1 }) { 2 }; }");
+    assert!(node_kinds(&parenthesized.root()).contains(&SyntaxKind::RecordInitializer));
+
+    let nested = parse_text("type X = Outer<Inner<i32>>;");
+    let greater = nested
+        .root()
+        .tokens()
+        .filter(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Greater))
+        .map(|token| token.text().to_owned())
+        .collect::<Vec<_>>();
+    assert_eq!(greater, [">", ">"]);
+    assert!(nested.is_build_accepted());
+}
+
+#[test]
+fn recovery_is_lossless_deterministic_and_build_rejected() {
+    let missing = parse_text("fn f() { let x = 1 return x; }");
+    assert_eq!(missing.root().text(), "fn f() { let x = 1 return x; }");
+    assert_eq!(missing.diagnostics()[0].code, "P1101");
+    assert_eq!(
+        missing.diagnostics()[0].expected,
+        Some(TokenKind::Semicolon)
+    );
+    assert!(missing.recovered());
+    assert!(!missing.is_build_accepted());
+    assert!(missing.root().tokens().any(|token| {
+        token.leaf_kind() == LeafKind::Missing(TokenKind::Semicolon) && token.text().is_empty()
+    }));
+
+    let unexpected = parse_text("fn f() { , return 1; }");
+    assert_eq!(unexpected.diagnostics()[0].code, "P1102");
+    assert!(unexpected.root().tokens().any(|token| {
+        token.leaf_kind() == LeafKind::Skipped(TokenKind::Comma) && token.text() == ","
+    }));
+
+    let again = parse_text("fn f() { , return 1; }");
+    assert_eq!(unexpected.diagnostics(), again.diagnostics());
+}
+
+#[test]
+fn budgets_fall_back_and_typed_holes_are_analysis_only() {
+    let text = "fn f() { return 1; }";
+    let limited = parse_with(text, ParseLimits::new(1, 2_000, 128, tree_limits(text)));
+    assert!(!limited.is_complete());
+    assert_eq!(limited.diagnostics()[0].code, "P1103");
+    assert_eq!(limited.root().text(), text);
+    assert!(node_kinds(&limited.root()).contains(&SyntaxKind::SourceFile));
+    assert!(
+        limited
+            .root()
+            .children()
+            .any(|node| node.kind() == NodeKind::Error)
+    );
+
+    for limits in [
+        ParseLimits::new(10_000, 1, 128, tree_limits(text)),
+        ParseLimits::new(10_000, 2_000, 1, tree_limits(text)),
+    ] {
+        let limited = parse_with(text, limits);
+        assert!(!limited.is_complete());
+        assert_eq!(limited.diagnostics()[0].code, "P1103");
+        assert_eq!(limited.root().text(), text);
+    }
+
+    let nested_if = format!(
+        "fn f() {{ let x = if a {{ 0 }} {} {{ 1 }}; }}",
+        "else if a { 0 } ".repeat(256)
+    );
+    let limited = parse_with(
+        &nested_if,
+        ParseLimits::new(100_000, 100_000, 16, tree_limits(&nested_if)),
+    );
+    assert!(!limited.is_complete());
+    assert_eq!(limited.diagnostics()[0].code, "P1103");
+    assert_eq!(limited.root().text(), nested_if);
+
+    let hole = parse_text("fn f() { ?name }");
+    assert!(hole.is_complete());
+    assert!(!hole.recovered());
+    assert!(!hole.is_build_accepted());
+    assert!(node_kinds(&hole.root()).contains(&SyntaxKind::TypedHole));
+}
+
+#[test]
+fn generated_inputs_always_progress_and_preserve_text() {
+    let alphabet = b"abc012_+-*/%<>=!?()[]{};,:. \n";
+    let mut state = 0x243f_6a88_85a3_08d3u64;
+    for length in 0..512 {
+        let mut bytes = Vec::with_capacity(length);
+        for _ in 0..length {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            bytes.push(alphabet[state as usize % alphabet.len()]);
+        }
+        let text = String::from_utf8(bytes).unwrap();
+        let first = parse_text(&text);
+        let second = parse_text(&text);
+        assert_eq!(first.root().text(), text);
+        assert_eq!(first.diagnostics(), second.diagnostics());
+    }
+}
+
+#[test]
+fn every_green_leaf_reconstructs_the_source() {
+    let parsed = parse_text("fn f(read x: i32) -> i32 { let y = [x, 1,]; y[0] }");
+    let mut text = String::new();
+    let mut stack = vec![GreenElement::Node(parsed.root().green())];
+    while let Some(element) = stack.pop() {
+        match element {
+            GreenElement::Node(node) => {
+                stack.extend(node.children().collect::<Vec<_>>().into_iter().rev())
+            }
+            GreenElement::Token(token) => text.push_str(token.text()),
+        }
+    }
+    assert_eq!(text, parsed.root().text());
+}

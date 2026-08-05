@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.control-head",
+  "input_hex": "666e20662829207b206966205468696e67207b2031207d3b207768696c65207374617465207b20627265616b3b207d3b206d617463682076616c7565207b205f203d3e20302c207d3b207d0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": true, "recovered": false, "build_accepted": true, "diagnostics": [], "required_nodes": ["if_expression", "while_expression", "match_expression", "block"], "forbidden_nodes": ["error", "record_initializer"], "required_leaves": [], "operators": [] }
+}

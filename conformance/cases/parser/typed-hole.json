@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.typed-hole",
+  "input_hex": "666e20662829207b203f6e616d65207d0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": true, "recovered": false, "build_accepted": false, "diagnostics": [], "required_nodes": ["typed_hole"], "forbidden_nodes": ["error"], "required_leaves": [], "operators": [] }
+}

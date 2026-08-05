@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.nested-generics",
+  "input_hex": "747970652058203d204f757465723c496e6e65723c6933323e3e3b0a",
+  "limits": { "max_source_bytes": 1024, "max_operations": 10000, "max_nodes": 2000, "max_depth": 128, "max_tree_elements": 10000, "max_tree_depth": 256 },
+  "expected": { "complete": true, "recovered": false, "build_accepted": true, "diagnostics": [], "required_nodes": ["type_alias", "type_arguments"], "forbidden_nodes": ["error"], "required_leaves": [{ "kind": "token", "name": "greater", "text_hex": "3e", "count": 2 }], "operators": [] }
+}

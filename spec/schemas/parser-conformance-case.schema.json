@@ -1,0 +1,555 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-parser-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "build_accepted": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "P1101",
+                  "P1102",
+                  "P1103"
+                ]
+              },
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "expected": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "found": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "start",
+              "end",
+              "expected",
+              "found"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "forbidden_nodes": {
+          "items": {
+            "enum": [
+              "access_mode",
+              "additive",
+              "argument",
+              "argument_list",
+              "array_expression",
+              "array_type",
+              "assignment_statement",
+              "bit_and",
+              "bit_or",
+              "bit_xor",
+              "block",
+              "break_statement",
+              "call_suffix",
+              "char_literal",
+              "comparison",
+              "const_decl",
+              "continue_statement",
+              "contract_clause",
+              "contract_expression",
+              "effect_clause",
+              "effect_name",
+              "enum_decl",
+              "equality",
+              "expression",
+              "expression_statement",
+              "field_decl",
+              "field_init",
+              "field_pattern",
+              "field_suffix",
+              "float_literal",
+              "function_decl",
+              "function_type",
+              "generic_params",
+              "identifier",
+              "if_expression",
+              "index_suffix",
+              "integer_literal",
+              "item",
+              "let_statement",
+              "literal",
+              "logical_and",
+              "logical_or",
+              "loop_expression",
+              "match_arm",
+              "match_expression",
+              "module_decl",
+              "multiplicative",
+              "parameter",
+              "parameter_list",
+              "parameter_type",
+              "parameter_type_list",
+              "path",
+              "path_primary",
+              "pattern",
+              "place",
+              "postfix",
+              "primary",
+              "primary_type",
+              "qualified_path",
+              "record_initializer",
+              "record_pattern",
+              "return_statement",
+              "shift",
+              "source_file",
+              "statement",
+              "struct_decl",
+              "text_literal",
+              "try_suffix",
+              "tuple_or_group",
+              "tuple_pattern",
+              "tuple_type",
+              "type",
+              "type_alias",
+              "type_arguments",
+              "type_list",
+              "typed_hole",
+              "unary",
+              "use_decl",
+              "use_item",
+              "var_statement",
+              "variant_decl",
+              "variant_pattern",
+              "while_expression",
+              "error"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "operators": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "enum": [
+                  "logical_or",
+                  "logical_and",
+                  "equal_equal",
+                  "bang_equal",
+                  "less",
+                  "less_equal",
+                  "greater",
+                  "greater_equal",
+                  "pipe",
+                  "caret",
+                  "ampersand",
+                  "shift_left",
+                  "shift_right",
+                  "plus",
+                  "minus",
+                  "star",
+                  "slash",
+                  "percent",
+                  "bang",
+                  "tilde",
+                  "kw_take"
+                ]
+              },
+              "parent": {
+                "enum": [
+                  "access_mode",
+                  "additive",
+                  "argument",
+                  "argument_list",
+                  "array_expression",
+                  "array_type",
+                  "assignment_statement",
+                  "bit_and",
+                  "bit_or",
+                  "bit_xor",
+                  "block",
+                  "break_statement",
+                  "call_suffix",
+                  "char_literal",
+                  "comparison",
+                  "const_decl",
+                  "continue_statement",
+                  "contract_clause",
+                  "contract_expression",
+                  "effect_clause",
+                  "effect_name",
+                  "enum_decl",
+                  "equality",
+                  "expression",
+                  "expression_statement",
+                  "field_decl",
+                  "field_init",
+                  "field_pattern",
+                  "field_suffix",
+                  "float_literal",
+                  "function_decl",
+                  "function_type",
+                  "generic_params",
+                  "identifier",
+                  "if_expression",
+                  "index_suffix",
+                  "integer_literal",
+                  "item",
+                  "let_statement",
+                  "literal",
+                  "logical_and",
+                  "logical_or",
+                  "loop_expression",
+                  "match_arm",
+                  "match_expression",
+                  "module_decl",
+                  "multiplicative",
+                  "parameter",
+                  "parameter_list",
+                  "parameter_type",
+                  "parameter_type_list",
+                  "path",
+                  "path_primary",
+                  "pattern",
+                  "place",
+                  "postfix",
+                  "primary",
+                  "primary_type",
+                  "qualified_path",
+                  "record_initializer",
+                  "record_pattern",
+                  "return_statement",
+                  "shift",
+                  "source_file",
+                  "statement",
+                  "struct_decl",
+                  "text_literal",
+                  "try_suffix",
+                  "tuple_or_group",
+                  "tuple_pattern",
+                  "tuple_type",
+                  "type",
+                  "type_alias",
+                  "type_arguments",
+                  "type_list",
+                  "typed_hole",
+                  "unary",
+                  "use_decl",
+                  "use_item",
+                  "var_statement",
+                  "variant_decl",
+                  "variant_pattern",
+                  "while_expression"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "parent"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "recovered": {
+          "type": "boolean"
+        },
+        "required_leaves": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "token",
+                  "trivia",
+                  "missing",
+                  "skipped"
+                ]
+              },
+              "name": {
+                "enum": [
+                  "identifier",
+                  "integer_literal",
+                  "float_literal",
+                  "character_literal",
+                  "text_literal",
+                  "kw_module",
+                  "kw_use",
+                  "kw_as",
+                  "kw_pub",
+                  "kw_struct",
+                  "kw_enum",
+                  "kw_type",
+                  "kw_const",
+                  "kw_fn",
+                  "kw_let",
+                  "kw_var",
+                  "kw_read",
+                  "kw_inout",
+                  "kw_take",
+                  "kw_if",
+                  "kw_else",
+                  "kw_match",
+                  "kw_loop",
+                  "kw_while",
+                  "kw_break",
+                  "kw_continue",
+                  "kw_return",
+                  "kw_requires",
+                  "kw_ensures",
+                  "kw_assert",
+                  "kw_panic",
+                  "kw_true",
+                  "kw_false",
+                  "underscore",
+                  "left_paren",
+                  "right_paren",
+                  "left_brace",
+                  "right_brace",
+                  "left_bracket",
+                  "right_bracket",
+                  "comma",
+                  "semicolon",
+                  "colon",
+                  "path_separator",
+                  "dot",
+                  "thin_arrow",
+                  "fat_arrow",
+                  "assign",
+                  "logical_or",
+                  "logical_and",
+                  "equal_equal",
+                  "bang_equal",
+                  "less",
+                  "less_equal",
+                  "greater",
+                  "greater_equal",
+                  "pipe",
+                  "caret",
+                  "ampersand",
+                  "shift_left",
+                  "shift_right",
+                  "plus",
+                  "minus",
+                  "star",
+                  "slash",
+                  "percent",
+                  "bang",
+                  "tilde",
+                  "question",
+                  "error",
+                  "eof",
+                  "horizontal_whitespace",
+                  "line_break",
+                  "line_comment",
+                  "block_comment",
+                  "documentation_line_comment",
+                  "documentation_block_comment"
+                ]
+              },
+              "text_hex": {
+                "pattern": "^(?:[0-9a-f]{2})*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "text_hex",
+              "count"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "required_nodes": {
+          "items": {
+            "enum": [
+              "access_mode",
+              "additive",
+              "argument",
+              "argument_list",
+              "array_expression",
+              "array_type",
+              "assignment_statement",
+              "bit_and",
+              "bit_or",
+              "bit_xor",
+              "block",
+              "break_statement",
+              "call_suffix",
+              "char_literal",
+              "comparison",
+              "const_decl",
+              "continue_statement",
+              "contract_clause",
+              "contract_expression",
+              "effect_clause",
+              "effect_name",
+              "enum_decl",
+              "equality",
+              "expression",
+              "expression_statement",
+              "field_decl",
+              "field_init",
+              "field_pattern",
+              "field_suffix",
+              "float_literal",
+              "function_decl",
+              "function_type",
+              "generic_params",
+              "identifier",
+              "if_expression",
+              "index_suffix",
+              "integer_literal",
+              "item",
+              "let_statement",
+              "literal",
+              "logical_and",
+              "logical_or",
+              "loop_expression",
+              "match_arm",
+              "match_expression",
+              "module_decl",
+              "multiplicative",
+              "parameter",
+              "parameter_list",
+              "parameter_type",
+              "parameter_type_list",
+              "path",
+              "path_primary",
+              "pattern",
+              "place",
+              "postfix",
+              "primary",
+              "primary_type",
+              "qualified_path",
+              "record_initializer",
+              "record_pattern",
+              "return_statement",
+              "shift",
+              "source_file",
+              "statement",
+              "struct_decl",
+              "text_literal",
+              "try_suffix",
+              "tuple_or_group",
+              "tuple_pattern",
+              "tuple_type",
+              "type",
+              "type_alias",
+              "type_arguments",
+              "type_list",
+              "typed_hole",
+              "unary",
+              "use_decl",
+              "use_item",
+              "var_statement",
+              "variant_decl",
+              "variant_pattern",
+              "while_expression",
+              "error"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "complete",
+        "recovered",
+        "build_accepted",
+        "diagnostics",
+        "required_nodes",
+        "forbidden_nodes",
+        "required_leaves",
+        "operators"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^parser\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "input_hex": {
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_operations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_source_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_tree_depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_tree_elements": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_source_bytes",
+        "max_operations",
+        "max_nodes",
+        "max_depth",
+        "max_tree_elements",
+        "max_tree_depth"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-parser-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "input_hex",
+    "limits",
+    "expected"
+  ],
+  "title": "anvl-parser-conformance-case",
+  "type": "object"
+}
