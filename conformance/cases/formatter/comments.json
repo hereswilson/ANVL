@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-formatter-conformance-case/0.4.1",
+  "id": "formatter.comments",
+  "input_hex": "2f2a686561640d0a6c696e652a2f636f6e737420783a6933323d313b2f2f7461696c0d0a666e206628297b6c65742f2a6d69642a2f783d313b7d",
+  "limits": { "max_operations": 100000, "max_output_bytes": 1048576 },
+  "expected": {
+    "outcome": "formatted",
+    "output_hex": "2f2a686561640a6c696e652a2f0a636f6e737420783a20693332203d20313b0a2f2f7461696c0a666e20662829207b0a202020206c65740a202020202f2a6d69642a2f0a2020202078203d20313b0a7d0a",
+    "idempotent": true,
+    "syntax_equivalent": true
+  }
+}

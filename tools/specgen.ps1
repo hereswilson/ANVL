@@ -132,7 +132,7 @@ function Get-RuleDomain([string]$Id) {
     $prefix = $Id.Split("-")[0]
     switch -Regex ($prefix) {
         '^(AUTH|HASH|SCHEMA|IMP|TST)$' { "authority"; break }
-        '^(SRC|LIT|PAR|FST)$' { "syntax"; break }
+        '^(SRC|LIT|PAR|FMT|FST)$' { "syntax"; break }
         '^(NAM|TYP|GEN|CST|OWN|ACC|LIFE|OP|MAT)$' { "static_semantics"; break }
         '^(EXP|ERR|EFF|CON|ALC|DYN|INT|FLT|TXT|ARR|PAN|PRE)$' { "dynamic_semantics"; break }
         '^(TSG|VIEW|SER|SSA)$' { "representation"; break }
@@ -902,6 +902,46 @@ function Build-Bundle([string]$OutputRoot) {
             forbidden_nodes = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @($syntaxKinds) + @("error") } }
             required_leaves = [ordered]@{ type = "array"; uniqueItems = $true; items = $parserLeaf }
             operators = [ordered]@{ type = "array"; items = $parserOperator }
+        } }
+    })
+    $formatterLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_operations", "max_output_bytes"); properties = [ordered]@{
+        max_operations = [ordered]@{ type = "integer"; minimum = 0 }
+        max_output_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $schemas["formatter-conformance-case.schema.json"] = New-StrictSchema "anvl-formatter-conformance-case" @("schema", "id", "input_hex", "limits", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-formatter-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^formatter\.[a-z0-9][a-z0-9._-]*$' }
+        input_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        limits = $formatterLimits
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "output_hex", "idempotent", "syntax_equivalent"); properties = [ordered]@{
+            outcome = [ordered]@{ enum = @("formatted", "syntax_rejected", "limit_exceeded") }
+            output_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }
+            idempotent = [ordered]@{ type = @("boolean", "null") }
+            syntax_equivalent = [ordered]@{ type = @("boolean", "null") }
+        } }
+    })
+    $incrementalEdit = [ordered]@{ type = "object"; additionalProperties = $false; required = @("start", "end", "replacement_hex"); properties = [ordered]@{
+        start = [ordered]@{ type = "integer"; minimum = 0 }
+        end = [ordered]@{ type = "integer"; minimum = 0 }
+        replacement_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+    } }
+    $nullableBoolean = [ordered]@{ type = @("boolean", "null") }
+    $nullableInteger = [ordered]@{ type = @("integer", "null"); minimum = 0 }
+    $schemas["incremental-conformance-case.schema.json"] = New-StrictSchema "anvl-incremental-conformance-case" @("schema", "id", "old_input_hex", "edit", "limits", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-incremental-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^incremental\.[a-z0-9][a-z0-9._-]*$' }
+        old_input_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        edit = $incrementalEdit
+        limits = $parserLimits
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "new_input_hex", "clean_equivalent", "complete", "recovered", "build_accepted", "min_reused_nodes", "min_reused_bytes"); properties = [ordered]@{
+            outcome = [ordered]@{ enum = @("reparsed", "old_source_rejected", "prior_incomplete", "prior_mismatch", "edit_out_of_bounds", "edit_not_scalar_boundary", "new_source_rejected", "lex_error", "parse_error") }
+            new_input_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }
+            clean_equivalent = $nullableBoolean
+            complete = $nullableBoolean
+            recovered = $nullableBoolean
+            build_accepted = $nullableBoolean
+            min_reused_nodes = $nullableInteger
+            min_reused_bytes = $nullableInteger
         } }
     })
     $treePath = [ordered]@{ type = "string"; pattern = '^(?:[0-9]+(?:/[0-9]+)*)?$' }

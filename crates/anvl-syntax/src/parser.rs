@@ -1,4 +1,4 @@
-use std::{error::Error, fmt};
+use std::{collections::HashMap, error::Error, fmt};
 
 use anvl_spec::{
     PARSER_EXPECTED_TOKEN_DIAGNOSTIC, PARSER_RESOURCE_LIMIT_DIAGNOSTIC,
@@ -6,8 +6,9 @@ use anvl_spec::{
 };
 
 use crate::{
-    ByteSpan, GreenElement, GreenNode, GreenToken, LeafKind, Lexed, LexicalItem, LexicalKind,
-    NormalizedValue, Severity, SourceText, SyntaxNode, TreeError, TreeLimits,
+    ByteSpan, GreenElement, GreenNode, GreenToken, LeafKind, LexLimits, Lexed, LexicalItem,
+    LexicalKind, NodeKind, NormalizedValue, Severity, SourceText, SyntaxNode, TreeError,
+    TreeLimits, lex,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -157,6 +158,291 @@ pub fn parse(
         }),
         Err(Stop::Tree(error)) => Err(ParseError::Tree(error)),
     }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TextEdit {
+    range: ByteSpan,
+    replacement: Box<[u8]>,
+}
+
+impl TextEdit {
+    pub fn new(range: ByteSpan, replacement: impl AsRef<[u8]>) -> Self {
+        Self {
+            range,
+            replacement: replacement.as_ref().to_vec().into_boxed_slice(),
+        }
+    }
+
+    pub const fn range(&self) -> ByteSpan {
+        self.range
+    }
+
+    pub fn replacement(&self) -> &[u8] {
+        &self.replacement
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReparseError {
+    OldSourceRejected,
+    PriorIncomplete,
+    PriorMismatch,
+    EditOutOfBounds,
+    EditNotScalarBoundary,
+    NewSourceRejected,
+    LexError,
+    ParseError,
+}
+
+impl ReparseError {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OldSourceRejected => "old_source_rejected",
+            Self::PriorIncomplete => "prior_incomplete",
+            Self::PriorMismatch => "prior_mismatch",
+            Self::EditOutOfBounds => "edit_out_of_bounds",
+            Self::EditNotScalarBoundary => "edit_not_scalar_boundary",
+            Self::NewSourceRejected => "new_source_rejected",
+            Self::LexError => "lex_error",
+            Self::ParseError => "parse_error",
+        }
+    }
+}
+
+impl fmt::Display for ReparseError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.as_str())
+    }
+}
+
+impl Error for ReparseError {}
+
+#[derive(Clone, Debug)]
+pub struct Reparsed {
+    source: SourceText,
+    parsed: Parsed,
+    reused_nodes: usize,
+    reused_bytes: usize,
+}
+
+impl Reparsed {
+    pub const fn source(&self) -> &SourceText {
+        &self.source
+    }
+
+    pub const fn parsed(&self) -> &Parsed {
+        &self.parsed
+    }
+
+    pub const fn reused_nodes(&self) -> usize {
+        self.reused_nodes
+    }
+
+    pub const fn reused_bytes(&self) -> usize {
+        self.reused_bytes
+    }
+}
+
+pub fn reparse(
+    old_source: &SourceText,
+    old_parsed: &Parsed,
+    edit: TextEdit,
+    lex_limits: LexLimits,
+    parse_limits: ParseLimits,
+) -> Result<Reparsed, ReparseError> {
+    let old_text = old_source
+        .text()
+        .filter(|_| old_source.is_accepted())
+        .ok_or(ReparseError::OldSourceRejected)?;
+    if !old_parsed.is_complete() {
+        return Err(ReparseError::PriorIncomplete);
+    }
+    if old_parsed.root().text().as_bytes() != old_source.bytes() {
+        return Err(ReparseError::PriorMismatch);
+    }
+
+    let range = edit.range();
+    if range.start > range.end || range.end > old_text.len() {
+        return Err(ReparseError::EditOutOfBounds);
+    }
+    if !old_text.is_char_boundary(range.start) || !old_text.is_char_boundary(range.end) {
+        return Err(ReparseError::EditNotScalarBoundary);
+    }
+
+    let capacity = old_text
+        .len()
+        .checked_sub(range.end - range.start)
+        .and_then(|length| length.checked_add(edit.replacement().len()))
+        .ok_or(ReparseError::NewSourceRejected)?;
+    let mut bytes = Vec::with_capacity(capacity);
+    bytes.extend_from_slice(&old_source.bytes()[..range.start]);
+    bytes.extend_from_slice(edit.replacement());
+    bytes.extend_from_slice(&old_source.bytes()[range.end..]);
+    let source = SourceText::new(bytes);
+    if !source.is_accepted() {
+        return Err(ReparseError::NewSourceRejected);
+    }
+
+    let lexed = lex(&source, lex_limits).map_err(|_| ReparseError::LexError)?;
+    let mut parsed = parse(&source, &lexed, parse_limits).map_err(|_| ReparseError::ParseError)?;
+    let old_root = old_parsed.root();
+    let mut old_nodes = HashMap::new();
+    collect_nodes(&old_root, &mut old_nodes);
+    let new_text = source.text().ok_or(ReparseError::NewSourceRejected)?;
+    let new_edit_end = range
+        .start
+        .checked_add(edit.replacement().len())
+        .ok_or(ReparseError::NewSourceRejected)?;
+    let (green, reuse) = graft_reusable(
+        parsed.green.clone(),
+        0,
+        old_text,
+        new_text,
+        range,
+        new_edit_end,
+        &old_nodes,
+        parse_limits.tree,
+    )?;
+    parsed.green = green;
+
+    Ok(Reparsed {
+        source,
+        parsed,
+        reused_nodes: reuse.nodes,
+        reused_bytes: reuse.bytes,
+    })
+}
+
+type NodeKey = (usize, usize, NodeKind);
+
+fn collect_nodes(node: &SyntaxNode, output: &mut HashMap<NodeKey, Vec<GreenNode>>) {
+    let range = node.text_range();
+    output
+        .entry((range.start, range.end, node.kind()))
+        .or_default()
+        .push(node.green());
+    for child in node.children() {
+        collect_nodes(&child, output);
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct ReuseCount {
+    nodes: usize,
+    bytes: usize,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn graft_reusable(
+    new: GreenNode,
+    new_start: usize,
+    old_text: &str,
+    new_text: &str,
+    old_edit: ByteSpan,
+    new_edit_end: usize,
+    old_nodes: &HashMap<NodeKey, Vec<GreenNode>>,
+    limits: TreeLimits,
+) -> Result<(GreenNode, ReuseCount), ReparseError> {
+    let new_end = new_start
+        .checked_add(new.text_len())
+        .ok_or(ReparseError::ParseError)?;
+    if let Some(old_range) = mapped_old_range(new_start, new_end, old_edit, new_edit_end)
+        && old_text.as_bytes().get(old_range.start..old_range.end)
+            == new_text.as_bytes().get(new_start..new_end)
+        && let Some(candidates) = old_nodes.get(&(old_range.start, old_range.end, new.kind()))
+        && let Some(candidate) = candidates
+            .iter()
+            .find(|candidate| structurally_equal(candidate, &new))
+    {
+        return Ok((
+            candidate.clone(),
+            ReuseCount {
+                nodes: 1,
+                bytes: new.text_len(),
+            },
+        ));
+    }
+
+    let mut cursor = new_start;
+    let mut changed = false;
+    let mut count = ReuseCount::default();
+    let mut children = Vec::with_capacity(new.child_count());
+    for child in new.children() {
+        let child_length = child.text_len();
+        match child {
+            GreenElement::Node(node) => {
+                let (replacement, child_count) = graft_reusable(
+                    node.clone(),
+                    cursor,
+                    old_text,
+                    new_text,
+                    old_edit,
+                    new_edit_end,
+                    old_nodes,
+                    limits,
+                )?;
+                changed |= !replacement.shares_with(&node);
+                count.nodes = count
+                    .nodes
+                    .checked_add(child_count.nodes)
+                    .ok_or(ReparseError::ParseError)?;
+                count.bytes = count
+                    .bytes
+                    .checked_add(child_count.bytes)
+                    .ok_or(ReparseError::ParseError)?;
+                children.push(replacement.into());
+            }
+            GreenElement::Token(token) => children.push(token.into()),
+        }
+        cursor = cursor
+            .checked_add(child_length)
+            .ok_or(ReparseError::ParseError)?;
+    }
+
+    if !changed {
+        return Ok((new, count));
+    }
+    let rebuilt =
+        GreenNode::new(new.kind(), children, limits).map_err(|_| ReparseError::ParseError)?;
+    Ok((rebuilt, count))
+}
+
+fn mapped_old_range(
+    new_start: usize,
+    new_end: usize,
+    old_edit: ByteSpan,
+    new_edit_end: usize,
+) -> Option<ByteSpan> {
+    if new_end <= old_edit.start {
+        return Some(ByteSpan {
+            start: new_start,
+            end: new_end,
+        });
+    }
+    if new_start >= new_edit_end {
+        let start = old_edit.end.checked_add(new_start - new_edit_end)?;
+        let end = start.checked_add(new_end - new_start)?;
+        return Some(ByteSpan { start, end });
+    }
+    None
+}
+
+fn structurally_equal(left: &GreenNode, right: &GreenNode) -> bool {
+    if left.kind() != right.kind() || left.child_count() != right.child_count() {
+        return false;
+    }
+    left.children()
+        .zip(right.children())
+        .all(|(left, right)| match (left, right) {
+            (GreenElement::Node(left), GreenElement::Node(right)) => {
+                structurally_equal(&left, &right)
+            }
+            (GreenElement::Token(left), GreenElement::Token(right)) => {
+                left.kind() == right.kind() && left.text() == right.text()
+            }
+            _ => false,
+        })
 }
 
 fn validate_lexical_input(text: &str, items: &[LexicalItem]) -> Result<(), ParseError> {

@@ -1,0 +1,163 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-incremental-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "edit": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "replacement_hex": {
+          "pattern": "^(?:[0-9a-f]{2})*$",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "replacement_hex"
+      ],
+      "type": "object"
+    },
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "build_accepted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "clean_equivalent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "complete": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "min_reused_bytes": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_reused_nodes": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "new_input_hex": {
+          "pattern": "^(?:[0-9a-f]{2})*$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "reparsed",
+            "old_source_rejected",
+            "prior_incomplete",
+            "prior_mismatch",
+            "edit_out_of_bounds",
+            "edit_not_scalar_boundary",
+            "new_source_rejected",
+            "lex_error",
+            "parse_error"
+          ]
+        },
+        "recovered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "new_input_hex",
+        "clean_equivalent",
+        "complete",
+        "recovered",
+        "build_accepted",
+        "min_reused_nodes",
+        "min_reused_bytes"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^incremental\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_operations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_source_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_tree_depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_tree_elements": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_source_bytes",
+        "max_operations",
+        "max_nodes",
+        "max_depth",
+        "max_tree_elements",
+        "max_tree_depth"
+      ],
+      "type": "object"
+    },
+    "old_input_hex": {
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-incremental-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "old_input_hex",
+    "edit",
+    "limits",
+    "expected"
+  ],
+  "title": "anvl-incremental-conformance-case",
+  "type": "object"
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-incremental-conformance-case/0.4.1",
+  "id": "incremental.replace",
+  "old_input_hex": "636f6e737420613a20693332203d20313b0a636f6e737420623a20693332203d20323b0a636f6e737420633a20693332203d20333b0a",
+  "edit": { "start": 33, "end": 34, "replacement_hex": "3230" },
+  "limits": { "max_source_bytes": 1048576, "max_operations": 100000, "max_nodes": 20000, "max_depth": 512, "max_tree_elements": 100000, "max_tree_depth": 1024 },
+  "expected": {
+    "outcome": "reparsed",
+    "new_input_hex": "636f6e737420613a20693332203d20313b0a636f6e737420623a20693332203d2032303b0a636f6e737420633a20693332203d20333b0a",
+    "clean_equivalent": true,
+    "complete": true,
+    "recovered": false,
+    "build_accepted": true,
+    "min_reused_nodes": 2,
+    "min_reused_bytes": 17
+  }
+}

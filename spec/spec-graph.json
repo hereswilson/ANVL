@@ -6,9 +6,9 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:b79b249a7baf6ee50f1c613b1772cb656bed8cb0780db5f3c5deaf23cb80c97b",
+    "source_rendering_hash": "sha256:9334c6b8c107c132f6b0e7931ab578d4e722644923f91ef78183e0e8e89ded5e",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:16949fdf84a06f262691d3ec6f8136d75a9233f818258922a4e582dafa408bce"
+    "tool_hash": "sha256:bfb4cd48a99cba1765e21c30e0f9f053d6aba010506e6105a2dc3061ed41092e"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -94,6 +94,11 @@
       "sha256": "sha256:1fa153482e1834fac3dc0e3080f0a85d2c3b63a0658f814ca3e3982f7bc0ec3c"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0014-canonical-formatting-and-reuse-aware-reparse.md",
+      "sha256": "sha256:43136a3c5adc780910834be66c6eb478f8deb977f0bbce04f190feaafa672c8c"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:356d3862a6468d10a4bcb4369d87db69f80b1706d0e6079e9c0a6fced7cef6f7"
@@ -131,17 +136,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:41ad01cdba14eea3f410a3840ace8cee810c26acc68365714316e2dcf95d2330"
+      "sha256": "sha256:502c659772b0357e83111044f5a36f78aeda398e940c72882c8ced719e2d6ec3"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:15b4c0ee787709f39c6202be6aad52abb0816c7bcc583c30430cbf077ed4a1e4"
+      "sha256": "sha256:7e28470c7c08db3060a48a1d9620a59e85836cec1b66f536521b2ad318410577"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb"
+      "sha256": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74"
     },
     {
       "kind": "schema",
@@ -187,6 +192,16 @@
       "kind": "schema",
       "path": "spec/schemas/experiment.schema.json",
       "sha256": "sha256:6701e557f3cb1553a3bc1314796a5600b403e97adc21fce10bf5e67b9bd1c7b6"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/formatter-conformance-case.schema.json",
+      "sha256": "sha256:ba0993ee64288b945eba399fa585a321b8fa71ca961b4105aeea6865d9b3f33f"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/incremental-conformance-case.schema.json",
+      "sha256": "sha256:72d77f44d9279a5ef7bd5cead0b9fff40e11151321eee09382b93b26d2459a96"
     },
     {
       "kind": "schema",
@@ -289,10 +304,10 @@
       "sha256": "sha256:98aa997f9ed70bf5e2949fb6ac2a9fcc8c27111fe8aaa5083625aed5edc5cf63"
     }
   ],
-  "obligation_count": 270,
+  "obligation_count": 277,
   "release_date": "2026-07-27",
-  "rule_count": 270,
-  "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
+  "rule_count": 277,
+  "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -304,6 +319,8 @@
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
     "https://anvl.dev/schemas/anvl-experiment/0.4.1",
+    "https://anvl.dev/schemas/anvl-formatter-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-incremental-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",

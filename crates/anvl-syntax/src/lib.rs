@@ -6,10 +6,12 @@ use anvl_spec::{
     SOURCE_BARE_CR_DIAGNOSTIC, SOURCE_BOM_DIAGNOSTIC, SOURCE_INVALID_SEQUENCE_DIAGNOSTIC,
 };
 
+mod formatter;
 mod lexer;
 mod parser;
 mod tree;
 
+pub use formatter::*;
 pub use lexer::*;
 pub use parser::*;
 pub use tree::*;

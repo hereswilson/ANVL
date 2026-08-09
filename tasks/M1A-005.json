@@ -1,0 +1,95 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1A-005",
+  "status": "complete",
+  "objective": "Complete the M1A syntax milestone with a dependency-free canonical formatter, syntax round-trip and idempotence properties, and reuse-aware single-edit incremental reparse equivalent to a clean parse.",
+  "non_goals": [
+    "No configurable style, width-driven wrapping, document algebra, or third-party formatter dependency before representative programs demonstrate a need.",
+    "No claim of semantic equivalence before typed semantic graphs and executable semantics exist.",
+    "No claim of sublinear edit latency or region-incremental lexing/parsing; Stage-0 clean-parses before exact subtree grafting.",
+    "No name resolution, type checking, execution, backend, or M1B behavior."
+  ],
+  "rules": [
+    "SRC-008",
+    "SRC-011",
+    "PAR-001",
+    "PAR-002",
+    "PAR-005",
+    "PAR-006",
+    "FMT-001",
+    "FMT-002",
+    "FMT-003",
+    "FMT-004",
+    "FMT-005",
+    "FMT-006",
+    "FST-001",
+    "FST-002",
+    "FST-004",
+    "FST-005",
+    "FST-006",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-005",
+    "REPRO-001",
+    "AGENT-009",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1A-004",
+    "PROCESS-002",
+    "PROCESS-003",
+    "PROCESS-004"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1A-005.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1A-005.json",
+    "tools/bindgen.ps1",
+    "tools/formatter-conformance.ps1",
+    "tools/incremental-conformance.ps1",
+    "tools/specgen.ps1",
+    "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "Decision 0014 records primary-source precedents, the exact canonical Core-0 layout, the strongest honest current equivalence oracle, and the measured promotion gate for region-incremental parsing.",
+    "All FMT rules and PAR-006 have generated syntax obligations claimed by portable conformance cases, leaving no uncovered or orphan authority.",
+    "Formatting accepts only complete build-accepted whole files, preserves nontrivia token spelling and comment content as specified, is byte-idempotent, and clean-parses to the same grammar-node and nontrivia-leaf structure.",
+    "Formatting implements one option-free four-space/LF/no-wrap layout and fails deterministically without partial output at declared operation or output-byte limits.",
+    "Single-edit reparse validates UTF-8 scalar boundaries, matches clean lex/parse status, diagnostics, text, and nontrivia structure, and observably reuses every maximal exact unchanged green subtree outside the edit.",
+    "Focused red-green tests cover layout, comments, token-boundary safety, rejection, limits, insertion/replacement/deletion, invalid edits, clean equivalence, and subtree reuse.",
+    "Portable conformance, deterministic property/adversarial checks, strict formatting/linting, aggregate repository gates, and Windows/WSL validation pass with recorded evidence and an honest performance baseline."
+  ],
+  "required_outputs": [
+    "crates/anvl-syntax/src/formatter.rs",
+    "crates/anvl-syntax/src/parser.rs",
+    "crates/anvl-syntax/tests/format_incremental.rs",
+    "conformance/cases/formatter/**",
+    "conformance/cases/incremental/**",
+    "spec/decisions/0014-canonical-formatting-and-reuse-aware-reparse.md",
+    "tasks/M1A-005.json",
+    "evidence/agent/M1A-005.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Canonical bytes, rejection and budget behavior, parse/format/parse structure, edit validation, clean-parse equivalence, and green-node identity reuse are observable and must be frozen by focused failing checks before implementation."
+  }
+}

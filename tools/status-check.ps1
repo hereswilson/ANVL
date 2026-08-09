@@ -20,16 +20,28 @@ foreach ($number in 1..$currentNumber) {
     if ($number -notin $milestones) { throw "Completed M1A milestones are not contiguous at $number." }
 }
 $current = "M1A-$($currentNumber.ToString('000'))"
-$next = "M1A-$(($currentNumber + 1).ToString('000'))"
+$next = if ($currentNumber -ge 5) { "M1B-001" } else { "M1A-$(($currentNumber + 1).ToString('000'))" }
 $claimCount = @($implementation.claims).Count
 $caseCount = @($index.cases).Count
+
+if ($currentNumber -ge 5) {
+    $obligationRegistry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/rule-obligations.json") | ConvertFrom-Json
+    $claimed = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($claim in $implementation.claims) { $null = $claimed.Add([string]$claim.obligation_id) }
+    $missingM1A = @($obligationRegistry.obligations |
+        Where-Object { $_.milestone -ceq "M1A" -and -not $claimed.Contains([string]$_.id) } |
+        ForEach-Object { $_.id })
+    if ($missingM1A.Count -ne 0) {
+        throw "M1A is marked complete with unclaimed obligations: $($missingM1A -join ', ')"
+    }
+}
 
 $expectedFragments = @(
     "| Specification graph | ``$graphHash`` |",
     "| Rule set | ``$($graph.rule_set_hash)`` |",
     "| Semantic configuration | ``$($graph.semantic_configuration_hash)`` |",
     "report records $($graph.rule_count)/$($graph.obligation_count) rules",
-    "$current currently claims $claimCount/$($graph.obligation_count)",
+    "Stage-0 currently claims $claimCount/$($graph.obligation_count)",
     "runners cover $caseCount",
     "next guide task is $next"
 )

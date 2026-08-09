@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-formatter-conformance-case/0.4.1",
+  "id": "formatter.empty",
+  "input_hex": "",
+  "limits": { "max_operations": 100, "max_output_bytes": 0 },
+  "expected": {
+    "outcome": "formatted",
+    "output_hex": "",
+    "idempotent": true,
+    "syntax_equivalent": true
+  }
+}

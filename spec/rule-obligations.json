@@ -778,6 +778,48 @@
       "rule_id": "FLT-002"
     },
     {
+      "expectation": "One versioned format. A formatter MUST implement the canonical Core-0 form above without style options, host-locale dependence, or platform-line-ending dependence. A formatting change is authority-visible and follows GOV-001 compatibility governance.",
+      "id": "OBL-FMT-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-001"
+    },
+    {
+      "expectation": "Accepted-input boundary. Whole-file formatting MUST accept only a complete build-accepted parse. It MUST return `syntax_rejected` without partial output for malformed, recovered, missing-token, or incomplete syntax.",
+      "id": "OBL-FMT-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-002"
+    },
+    {
+      "expectation": "Canonical layout. A successful formatter MUST implement every row of the canonical-form table, including boundary-safe token separation, exact final-newline behavior, four-space indentation, and the absence of width-driven wrapping.",
+      "id": "OBL-FMT-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-003"
+    },
+    {
+      "expectation": "Source-leaf preservation. Formatting MUST preserve the ordered nontrivia syntax-leaf kinds and exact token text. It MUST preserve comment order and text except for the declared logical-line-ending normalization. It MAY replace all other trivia.",
+      "id": "OBL-FMT-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-004"
+    },
+    {
+      "expectation": "Deterministic properties. Successful formatting MUST be byte-for-byte idempotent. Parsing formatted output under the same authority MUST be build accepted and MUST reproduce the original ordered grammar-node kinds and nontrivia leaf kinds/text. This is Stage-0 syntax equivalence; full semantic equivalence becomes additionally mandatory once typed semantic graphs and executable semantics exist.",
+      "id": "OBL-FMT-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-005"
+    },
+    {
+      "expectation": "Bounded failure. Formatting MUST charge declared deterministic operation and output-byte limits. Limit exhaustion returns `limit_exceeded` without partial output, and the same input, authority, and limits MUST select the same result.",
+      "id": "OBL-FMT-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-006"
+    },
+    {
       "expectation": "Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks.",
       "id": "OBL-FORMAL-001",
       "kind": "review",
@@ -1415,6 +1457,13 @@
       "rule_id": "PAR-005"
     },
     {
+      "expectation": "Reuse-aware incremental reparse. Given a complete prior lossless parse and one replacement edit whose endpoints are UTF-8 scalar boundaries, incremental reparse MUST produce the same new source, diagnostics, completeness, build acceptance, and non-trivia syntax structure as a clean parse under the same authority and deterministic limits. It MUST reuse every maximal prior green subtree wholly outside the edit that maps to an exact structurally equivalent kind-and-text match in the new tree, and MUST report non-overlapping reused-node and reused-byte counts. Stage-0 MAY clean-parse before grafting reusable subtrees and therefore makes no sublinear latency claim; region-incremental lexing or parsing requires representative editor-workload evidence.",
+      "id": "OBL-PAR-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-006"
+    },
+    {
       "expectation": "Preconditions. Every operation names document, base_version, target node_id, and expected content_hash. A mismatch rejects the patch without partial application.",
       "id": "OBL-PAT-001",
       "kind": "protocol",
@@ -1786,7 +1835,7 @@
       "rule_id": "TST-004"
     },
     {
-      "expectation": "Metamorphic properties. Required properties include formatter idempotence, parse-print-parse semantic equivalence, alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement.",
+      "expectation": "Metamorphic properties. Required staged properties include formatter idempotence and parse-print-parse syntax equivalence at M1A; typed semantic and execution equivalence join once their authoritative oracles exist. Later applicable properties include alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. A milestone MUST NOT claim an equivalence whose observations are not yet implemented.",
       "id": "OBL-TST-005",
       "kind": "schema",
       "milestone": "M0",

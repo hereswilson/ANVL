@@ -549,6 +549,31 @@ Appendix A and `grammar/core0.ebnf` are normative. The following table is the pr
 | PAR-003 | Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized. |
 | PAR-004 | Bounded deterministic recovery. Analysis recovery MUST use declared deterministic operation and node budgets, deterministic tie-breaking, guaranteed forward progress, grammar-specific synchronization, and a fallback error node. A caller MAY additionally impose a wall-clock deadline or cancellation, but that aborts the invocation without an authoritative recovered tree; elapsed time MUST NOT change a completed conformance result. Recovery MUST NOT claim globally minimum edit distance. When a deterministic budget limits recovery, the analysis result reports `complete: false` and emits P1103. |
 | PAR-005 | Nested generic close. Under maximal-munch lexing, while closing type arguments the parser MUST contextually decompose one `>>` lexical token into two ordered `>` syntax-token leaves with exact one-byte text. No other compound punctuation is contextually decomposed; whitespace is required where another compound spelling would otherwise be formed. |
+| PAR-006 | Reuse-aware incremental reparse. Given a complete prior lossless parse and one replacement edit whose endpoints are UTF-8 scalar boundaries, incremental reparse MUST produce the same new source, diagnostics, completeness, build acceptance, and non-trivia syntax structure as a clean parse under the same authority and deterministic limits. It MUST reuse every maximal prior green subtree wholly outside the edit that maps to an exact structurally equivalent kind-and-text match in the new tree, and MUST report non-overlapping reused-node and reused-byte counts. Stage-0 MAY clean-parse before grafting reusable subtrees and therefore makes no sublinear latency claim; region-incremental lexing or parsing requires representative editor-workload evidence. |
+
+### 4.1 Canonical formatting
+
+Core-0 has one versioned whole-file format and no style options. Formatting is a syntax-preserving normalization, not a source-to-source optimization. The initial format deliberately has no line-width wrapping: this keeps its output small, deterministic, reviewable, and independently implementable while real programs establish whether a document layout algebra is justified.
+
+| Element | Canonical Core-0 form |
+| --- | --- |
+| Input domain | A complete build-accepted whole-file parse. Invalid, recovered, missing-token, or deterministically incomplete input is rejected with `syntax_rejected` and no partial output. |
+| File and lines | Empty input stays empty. Nonempty output ends in exactly one LF. Generated line endings are LF. Indentation is four ASCII spaces per brace depth; generated indentation contains no tabs. Original whitespace and blank lines are not retained. |
+| Braces | Every `{ ... }` construct is multiline, including an empty construct. `{` ends its line, contents are indented one level, and `}` is aligned with its opener. |
+| Parentheses and brackets | `(...)` and `[...]` remain inline except where an existing comment is placed on its own line. No space follows an opening delimiter or precedes its closing delimiter. |
+| Separators | A comma is followed by a line break when its nearest open delimiter is `{`, otherwise by one space. A semicolon ends its line except inside `[...]`, where it is followed by one space. A colon has no preceding space and one following space. |
+| Operators and adjacency | Assignment, arrows, ordinary binary operators, and comparisons have one space on each side. Prefix and postfix operators touch their operand. Path `::`, field `.`, calls, indexing, propagation `?`, and type-argument delimiters touch their neighbors. Where juxtaposition could change maximal-munch tokenization, one space separates the syntax leaves. |
+| Comments | Comment leaves keep their source order and exact non-line-ending text. CR and CRLF inside comments normalize to LF. Every comment begins on its own line at the current indentation, and the next nontrivia leaf begins on a new canonical line. |
+| Width | There is no maximum line width, wrapping, or token-text reflow in Core-0. |
+
+| Rule | Requirement |
+| --- | --- |
+| FMT-001 | One versioned format. A formatter MUST implement the canonical Core-0 form above without style options, host-locale dependence, or platform-line-ending dependence. A formatting change is authority-visible and follows GOV-001 compatibility governance. |
+| FMT-002 | Accepted-input boundary. Whole-file formatting MUST accept only a complete build-accepted parse. It MUST return `syntax_rejected` without partial output for malformed, recovered, missing-token, or incomplete syntax. |
+| FMT-003 | Canonical layout. A successful formatter MUST implement every row of the canonical-form table, including boundary-safe token separation, exact final-newline behavior, four-space indentation, and the absence of width-driven wrapping. |
+| FMT-004 | Source-leaf preservation. Formatting MUST preserve the ordered nontrivia syntax-leaf kinds and exact token text. It MUST preserve comment order and text except for the declared logical-line-ending normalization. It MAY replace all other trivia. |
+| FMT-005 | Deterministic properties. Successful formatting MUST be byte-for-byte idempotent. Parsing formatted output under the same authority MUST be build accepted and MUST reproduce the original ordered grammar-node kinds and nontrivia leaf kinds/text. This is Stage-0 syntax equivalence; full semantic equivalence becomes additionally mandatory once typed semantic graphs and executable semantics exist. |
+| FMT-006 | Bounded failure. Formatting MUST charge declared deterministic operation and output-byte limits. Limit exhaustion returns `limit_exceeded` without partial output, and the same input, authority, and limits MUST select the same result. |
 
 ## 5. Modules, imports, and names
 
@@ -1326,7 +1351,7 @@ RECOMMENDED REPOSITORY
 | TST-002 | Negative programs are normative. Accepting a required-rejection program is non-conforming even if execution appears safe. Stable diagnostic code and primary cause are conformance data; exact English prose is not. |
 | TST-003 | Differential execution. Executable tests run through the primary source interpreter and Core SSA interpreter. The independent oracle and later backends join the comparison at their milestone gates. Results compare value/PanicInfo, host-effect trace, `inout` outputs, and explicit fallible-allocation responses. |
 | TST-004 | Fuzzing quality. Parser and semantic fuzzing must report grammar/rule coverage, feature combinations, ownership/access state transitions, diagnostic origins, unique internal paths, mutation score where practical, and minimized regressions. Raw case count alone is not an exit criterion. |
-| TST-005 | Metamorphic properties. Required properties include formatter idempotence, parse-print-parse semantic equivalence, alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. |
+| TST-005 | Metamorphic properties. Required staged properties include formatter idempotence and parse-print-parse syntax equivalence at M1A; typed semantic and execution equivalence join once their authoritative oracles exist. Later applicable properties include alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. A milestone MUST NOT claim an equivalence whose observations are not yet implemented. |
 | TST-006 | Feature-sensitive and semantic-path coverage. Test generation SHOULD target intended semantic rules and rare feature interactions, not merely syntactic variety. Coverage reports identify untested rule branches and optimizer/backend assumptions. [R101] [R102] |
 
 ### 19.1 Seed conformance matrix
@@ -1377,7 +1402,7 @@ The v0.3.1 kit expands the seed corpus for operator semantics, constants, patter
 | Milestone | Deliverables | Gate |
 | --- | --- | --- |
 | M0 - Spec harness | Specification graph, generated tables, rule/obligation registry, schemas, deterministic validator | Every normative asset and rendering hashes/reproduces; no orphan obligations |
-| M1A - Syntax | Lexer, full-fidelity parser, formatter, bounded recovery, source locations | Grammar/semantic coverage, round trips, idempotence, progress under adversarial input |
+| M1A - Syntax | Lexer, reuse-aware incremental full-fidelity parser, formatter, bounded recovery, source locations | Grammar/syntax coverage, clean/incremental and parse/format/parse equivalence, idempotence, reuse, deterministic limits, and progress under adversarial input |
 | M1B - Static core | Modules, types, operator matrix, constants, exhaustiveness, ownership/access, effects/contracts/resources | All positive/negative rule obligations and stable diagnostics |
 | M1C - Execution | TSG, primary interpreter, PanicInfo, ResourceAbort boundary, effect trace | Runtime conformance passes under declared resource assumptions |
 | M1D - Core SSA | Builder, verifier, SSA interpreter | Differential equality with primary interpreter |
@@ -2769,7 +2794,7 @@ W0 Specification harness and generated assets
 | Milestone | Deliverable | Exit gate |
 | --- | --- | --- |
 | M0 Spec authority | Graph, generators, schemas, rules, obligations, task/evidence formats | All assets validate, hash, and reproduce; no orphan rule/obligation |
-| M1A Syntax | Lexer, incremental lossless parser, formatter, bounded recovery | Grammar/semantic coverage, idempotence, progress, budget behavior |
+| M1A Syntax | Lexer, reuse-aware incremental lossless parser, formatter, bounded recovery | Grammar/syntax coverage, clean/incremental and parse/format/parse equivalence, idempotence, reuse, progress, and deterministic budget behavior |
 | M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | All rule obligations and stable diagnostics |
 | M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace | Runtime conformance under declared assumptions |
 | M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
@@ -2798,7 +2823,7 @@ W0 Specification harness and generated assets
 | M1A-002 | Implement lossless lexer with nested comments, literal normalization, and trivia. |
 | M1A-003 | Implement immutable full-fidelity green syntax nodes, navigable red wrappers, checked construction, session identity, and observable structural reuse. |
 | M1A-004 | Implement precedence parser and bounded deterministic recovery from EBNF. |
-| M1A-005 | Implement formatter and round-trip/idempotence properties. |
+| M1A-005 | Implement the canonical formatter, parse/format/parse and idempotence properties, and reuse-aware single-edit incremental reparse with clean-parse equivalence. |
 | M1B-001 | Implement module graph, explicit imports, visibility, and symbol IDs. |
 | M1B-002 | Implement type representations and bidirectional checking. |
 | M1B-003 | Implement operator registry and exact built-in typing. |

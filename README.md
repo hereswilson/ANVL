@@ -13,15 +13,16 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb` |
-| Rule set | `sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb` |
+| Specification graph | `sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15` |
+| Rule set | `sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 270/270 rules with registered,
+`spec/rule-coverage.json` report records 277/277 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; M1A-004 currently claims 26/270
-obligations through 28 executable source, lexer, tree, and parser cases.
+`conformance/implementations/stage0.json`; Stage-0 currently claims 33/277
+obligations through executable source, lexer, tree, parser, formatter, and
+incremental-reparse cases.
 
 ## Local foundation check
 
@@ -71,15 +72,17 @@ assumptions, and implementation overlap. This establishes M0-006 but does not
 claim Core-0 conformance: M1F still requires agreement with the future primary
 and SSA interpreters plus independent acceptance of the dossier.
 
-M1A-001 through M1A-004 are complete in `anvl-syntax`: raw-source validation and
+M1A-001 through M1A-005 are complete in `anvl-syntax`: raw-source validation and
 coordinates now feed a lossless Unicode 17 lexer with nested and documentation
 comments, normalized identifiers and literals, stable recovery diagnostics,
 and declared limits. A safe, immutable, full-fidelity green tree adds stable
 process-local allocation identity, parent/range/sibling navigation, and bounded
 path-copy replacement. The complete EBNF parser adds precedence tiers,
 contextual nested-generic close, control-head disambiguation, and deterministic
-bounded recovery. Source, lexer, tree, and parser conformance runners cover 28
-cases; the next guide task is M1A-005.
+bounded recovery. The canonical option-free formatter and reuse-aware
+single-edit reparse complete the M1A syntax milestone with focused, portable,
+and clean-parse-equivalence validation. The conformance runners cover 43 cases;
+the next guide task is M1B-001.
 
 ## Governance
 

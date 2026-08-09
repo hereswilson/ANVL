@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-incremental-conformance-case/0.4.1",
+  "id": "incremental.prior-incomplete",
+  "old_input_hex": "636f6e737420613a6933323d313b",
+  "edit": { "start": 0, "end": 0, "replacement_hex": "" },
+  "limits": { "max_source_bytes": 1048576, "max_operations": 0, "max_nodes": 0, "max_depth": 0, "max_tree_elements": 100000, "max_tree_depth": 1024 },
+  "expected": {
+    "outcome": "prior_incomplete",
+    "new_input_hex": null,
+    "clean_equivalent": null,
+    "complete": null,
+    "recovered": null,
+    "build_accepted": null,
+    "min_reused_nodes": null,
+    "min_reused_bytes": null
+  }
+}

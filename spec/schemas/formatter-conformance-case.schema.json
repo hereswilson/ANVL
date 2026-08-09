@@ -1,0 +1,83 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-formatter-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "idempotent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "formatted",
+            "syntax_rejected",
+            "limit_exceeded"
+          ]
+        },
+        "output_hex": {
+          "pattern": "^(?:[0-9a-f]{2})*$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "syntax_equivalent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "output_hex",
+        "idempotent",
+        "syntax_equivalent"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^formatter\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "input_hex": {
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_operations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_operations",
+        "max_output_bytes"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-formatter-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "input_hex",
+    "limits",
+    "expected"
+  ],
+  "title": "anvl-formatter-conformance-case",
+  "type": "object"
+}

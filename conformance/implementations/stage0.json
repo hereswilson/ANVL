@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb",
-    "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
+    "specification_graph_hash": "sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15",
+    "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "claims": [
@@ -114,7 +114,13 @@
     },
     {
       "obligation_id": "OBL-FST-004",
-      "case_ids": ["tree.reuse"]
+      "case_ids": [
+        "incremental.delete",
+        "incremental.insert",
+        "incremental.recovery",
+        "incremental.replace",
+        "tree.reuse"
+      ]
     },
     {
       "obligation_id": "OBL-FST-005",
@@ -127,6 +133,7 @@
     {
       "obligation_id": "OBL-PAR-001",
       "case_ids": [
+        "incremental.recovery",
         "parser.budget",
         "parser.control-head",
         "parser.grammar",
@@ -148,11 +155,62 @@
     },
     {
       "obligation_id": "OBL-PAR-004",
-      "case_ids": ["parser.budget", "parser.missing-token", "parser.unexpected-token"]
+      "case_ids": [
+        "incremental.recovery",
+        "parser.budget",
+        "parser.missing-token",
+        "parser.unexpected-token"
+      ]
     },
     {
       "obligation_id": "OBL-PAR-005",
-      "case_ids": ["parser.nested-generics"]
+      "case_ids": ["formatter.token-boundaries", "parser.nested-generics"]
+    },
+    {
+      "obligation_id": "OBL-PAR-006",
+      "case_ids": [
+        "incremental.delete",
+        "incremental.insert",
+        "incremental.invalid-boundary",
+        "incremental.invalid-replacement",
+        "incremental.prior-incomplete",
+        "incremental.recovery",
+        "incremental.replace"
+      ]
+    },
+    {
+      "obligation_id": "OBL-FMT-001",
+      "case_ids": ["formatter.comments", "formatter.empty", "formatter.layout"]
+    },
+    {
+      "obligation_id": "OBL-FMT-002",
+      "case_ids": ["formatter.recovered-rejected", "formatter.typed-hole-rejected"]
+    },
+    {
+      "obligation_id": "OBL-FMT-003",
+      "case_ids": [
+        "formatter.comments",
+        "formatter.empty",
+        "formatter.layout",
+        "formatter.token-boundaries"
+      ]
+    },
+    {
+      "obligation_id": "OBL-FMT-004",
+      "case_ids": ["formatter.comments", "formatter.token-boundaries"]
+    },
+    {
+      "obligation_id": "OBL-FMT-005",
+      "case_ids": [
+        "formatter.comments",
+        "formatter.empty",
+        "formatter.layout",
+        "formatter.token-boundaries"
+      ]
+    },
+    {
+      "obligation_id": "OBL-FMT-006",
+      "case_ids": ["formatter.operation-limit", "formatter.output-limit"]
     }
   ]
 }

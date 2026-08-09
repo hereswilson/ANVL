@@ -1,0 +1,127 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1A-005",
+  "base_revision": "8428f48eac03f017798431372b5a5220a96734b2",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail fallback plus ANVL guide v0.4"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-008",
+      "SRC-011",
+      "PAR-001",
+      "PAR-002",
+      "PAR-005",
+      "PAR-006",
+      "FMT-001",
+      "FMT-002",
+      "FMT-003",
+      "FMT-004",
+      "FMT-005",
+      "FMT-006",
+      "FST-001",
+      "FST-002",
+      "FST-004",
+      "FST-005",
+      "FST-006",
+      "AUTH-001",
+      "ENG-001",
+      "ENG-002",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "TST-005",
+      "REPRO-001",
+      "AGENT-009",
+      "CODE-002",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/**",
+      "evidence/agent/M1A-005.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1A-005.json",
+      "tools/bindgen.ps1",
+      "tools/formatter-conformance.ps1",
+      "tools/incremental-conformance.ps1",
+      "tools/specgen.ps1",
+      "tools/status-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/formatter-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:443bcc35e0f55445ae5189cbb6bbaa644e2328aaa7d978e50ee0cab58bdccd71"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/incremental-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:13be3ba06c07b5507d4303490521616da3fe587502b14d934e64e0e038745905"
+    },
+    {
+      "argv": ["cargo", "test", "--release", "-p", "anvl-syntax", "--test", "format_incremental", "measure_stage0_syntax_baseline", "--", "--ignored", "--nocapture"],
+      "exit_code": 0,
+      "output_hash": "sha256:dcd043a3a3d9ce91948bad9273f6d238756af6555aa19dce4335f2afc09a99e9"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:54160b9ea0e8ac35a9d55efc4a5b89bb4431133aae99637b3700a15dc22d3212"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "temporary SHA-256-verified PowerShell 7.6.4; pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:4e4124d80a567708887b7732d772e5070295645045857fb501673fee4e6738f6"
+    },
+    {
+      "argv": ["target/release/deps/format_incremental-89f7412deef88c1a.exe", "measure_stage0_syntax_baseline", "--ignored", "--nocapture", "sample Process.PeakWorkingSet64"],
+      "exit_code": 0,
+      "output_hash": "sha256:359aadb8d748ea36e0959eea8ab89968dc4147dc2d64ee61d8f6893c9dc8ab16"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "format_incremental"],
+      "exit_code": 101,
+      "output_hash": "sha256:d342c8eee65d0e5c9bafa3caee818faba9bb39221a59ec3ed7073bef4eedee58",
+      "expected_failure": "The focused suite failed to compile because the required formatter, formatting-limit, text-edit, and incremental-reparse APIs did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-syntax", "--test", "format_incremental"],
+      "exit_code": 0,
+      "output_hash": "sha256:452457e64f65b898767545e8cf270befa5f9ac0925def28d87535b240db39e90"
+    }
+  },
+  "results": {
+    "tests_passed": 11,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Stage-0 reparse performs a full clean lex/parse before grafting exact structurally equivalent green subtrees; it preserves downstream identity but makes no sublinear latency claim.",
+    "Initial Windows x86-64 release baseline on the 1293-byte complete-grammar fixture (nine 200-iteration samples): 0.345 ms clean-parse median, 0.198 ms format median, and 0.832 ms reuse-aware-reparse median; the edit reused 32 maximal subtrees spanning 1266 bytes (sha256:dcd043a3a3d9ce91948bad9273f6d238756af6555aa19dce4335f2afc09a99e9). This is a reference, not a regression threshold.",
+    "The same release benchmark process peaked at 5931008 bytes working set and 1982464 bytes paged memory on Windows (sha256:359aadb8d748ea36e0959eea8ab89968dc4147dc2d64ee61d8f6893c9dc8ab16). This whole-process sample includes the Rust test harness, runtime, parser, formatter, and reparse path; it is not an allocation-isolated subsystem claim.",
+    "Core-0 formatting intentionally has no width wrapping or style options; representative proof applications must justify any future document algebra or configuration surface.",
+    "Parse/format/parse currently proves grammar-node and nontrivia-leaf syntax equivalence; typed semantic and execution equivalence becomes mandatory after M1C supplies those oracles."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "owner-authorized"
+  }
+}

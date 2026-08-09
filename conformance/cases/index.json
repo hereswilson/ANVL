@@ -1,11 +1,86 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:51ea6c6c93c613f2ab5134c0a7a4b241459b174dc86b89d6ab755863b03be1bb",
-    "rule_set_hash": "sha256:4f23bcf8483b4ab46f036e7ad1dcf17305b77964d1c6148a850b0ae863c97afb",
+    "specification_graph_hash": "sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15",
+    "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "cases": [
+    {
+      "id": "formatter.comments",
+      "path": "conformance/cases/formatter/comments.json",
+      "rules": ["FMT-001", "FMT-003", "FMT-004", "FMT-005"]
+    },
+    {
+      "id": "formatter.empty",
+      "path": "conformance/cases/formatter/empty.json",
+      "rules": ["FMT-001", "FMT-003", "FMT-005"]
+    },
+    {
+      "id": "formatter.layout",
+      "path": "conformance/cases/formatter/layout.json",
+      "rules": ["FMT-001", "FMT-003", "FMT-005"]
+    },
+    {
+      "id": "formatter.operation-limit",
+      "path": "conformance/cases/formatter/operation-limit.json",
+      "rules": ["FMT-006"]
+    },
+    {
+      "id": "formatter.output-limit",
+      "path": "conformance/cases/formatter/output-limit.json",
+      "rules": ["FMT-006"]
+    },
+    {
+      "id": "formatter.recovered-rejected",
+      "path": "conformance/cases/formatter/recovered-rejected.json",
+      "rules": ["FMT-002"]
+    },
+    {
+      "id": "formatter.token-boundaries",
+      "path": "conformance/cases/formatter/token-boundaries.json",
+      "rules": ["FMT-003", "FMT-004", "FMT-005", "PAR-005"]
+    },
+    {
+      "id": "formatter.typed-hole-rejected",
+      "path": "conformance/cases/formatter/typed-hole-rejected.json",
+      "rules": ["FMT-002"]
+    },
+    {
+      "id": "incremental.delete",
+      "path": "conformance/cases/incremental/delete.json",
+      "rules": ["PAR-006", "FST-004"]
+    },
+    {
+      "id": "incremental.insert",
+      "path": "conformance/cases/incremental/insert.json",
+      "rules": ["PAR-006", "FST-004"]
+    },
+    {
+      "id": "incremental.invalid-boundary",
+      "path": "conformance/cases/incremental/invalid-boundary.json",
+      "rules": ["PAR-006"]
+    },
+    {
+      "id": "incremental.invalid-replacement",
+      "path": "conformance/cases/incremental/invalid-replacement.json",
+      "rules": ["PAR-006"]
+    },
+    {
+      "id": "incremental.prior-incomplete",
+      "path": "conformance/cases/incremental/prior-incomplete.json",
+      "rules": ["PAR-006"]
+    },
+    {
+      "id": "incremental.recovery",
+      "path": "conformance/cases/incremental/recovery.json",
+      "rules": ["PAR-001", "PAR-004", "PAR-006", "FST-004"]
+    },
+    {
+      "id": "incremental.replace",
+      "path": "conformance/cases/incremental/replace.json",
+      "rules": ["PAR-006", "FST-004"]
+    },
     {
       "id": "lexer.comments",
       "path": "conformance/cases/lexer/comments.json",
