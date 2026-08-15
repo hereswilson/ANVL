@@ -1,0 +1,362 @@
+{
+  "schema": "anvl-research-matrix/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "accessed_on": "2026-08-14",
+  "sources": [
+    {
+      "id": "R001",
+      "kind": "local_authority",
+      "title": "ANVL Decision 0018: bounded bidirectional Core-0 type frontier",
+      "url": "../../spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+      "pin": "worktree decision content hashed by the design ledger",
+      "findings": ["Canonical checked types are separate from inference, holes, error poison, interning, and caches.", "The synthesize/check boundary and call-local equality inference are the conservative M1B-002 control."],
+      "cautions": ["The decision is proposed and does not define a shared obligation or whole-program identity representation."],
+      "strata": ["compiler_semantic_and_interface_fingerprints", "resource_cost_failure_modes_and_human_agent_use"]
+    },
+    {
+      "id": "R002",
+      "kind": "local_authority",
+      "title": "ANVL Decision 0019: verified semantic transactions and early innovation gates",
+      "url": "../../spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+      "pin": "accepted 2026-08-10; worktree content hashed by the design ledger",
+      "findings": ["ANVL's common obligation fabric is a vocabulary and composition boundary, not one proof technique.", "Only deterministic validators may authorize atomic apply; optional agents remain outside the trusted kernel."],
+      "cautions": ["The accepted architecture deliberately defers exact obligation, identity, transaction, and protocol instance formats."],
+      "strata": ["heterogeneous_attestation_and_evidence", "resource_cost_failure_modes_and_human_agent_use"]
+    },
+    {
+      "id": "R003",
+      "kind": "paper",
+      "title": "Proof-Carrying Code with Untrusted Proof Rules",
+      "url": "https://people.eecs.berkeley.edu/~necula/ISSS02/",
+      "pin": "ISSS 2002 paper and project formalization",
+      "findings": ["An untrusted producer can carry machine-checkable evidence consumed by a smaller verifier.", "High-level proof rules need not all be hard-wired into the trusted base."],
+      "cautions": ["PCC addresses formal safety policies; it does not encode human approval, operational testing, rollback, or general lifecycle authority."],
+      "strata": ["proof_and_small_checker_boundaries", "heterogeneous_attestation_and_evidence"]
+    },
+    {
+      "id": "R004",
+      "kind": "official_documentation",
+      "title": "Lean 4 language reference: kernel, elaboration, and compilation",
+      "url": "https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/",
+      "pin": "Lean reference manual accessed 2026-08-14",
+      "findings": ["Lean separates rich elaboration and automation from a small kernel that checks proof terms.", "Interactive metadata can remain in side tables outside the trusted proof object."],
+      "cautions": ["A proof-kernel architecture does not imply that every ANVL evidence mode should be translated into Lean's type theory."],
+      "strata": ["proof_and_small_checker_boundaries", "resource_cost_failure_modes_and_human_agent_use"]
+    },
+    {
+      "id": "R005",
+      "kind": "official_documentation",
+      "title": "CompCert C: a trustworthy compiler",
+      "url": "https://compcert.org/man/manual001.html",
+      "pin": "CompCert 3.17 documentation, 2026-02-13 release family",
+      "findings": ["Compiler correctness can be decomposed into explicit pass-level semantic-preservation obligations.", "A verified compiler may fail closed when source checks or internal capacity limits fail."],
+      "cautions": ["Whole-compiler mechanized verification is costly and covers a narrower evidence class than ANVL's lifecycle fabric."],
+      "strata": ["proof_and_small_checker_boundaries", "resource_cost_failure_modes_and_human_agent_use"]
+    },
+    {
+      "id": "R006",
+      "kind": "paper",
+      "title": "Translation Validation: From SIGNAL to C",
+      "url": "https://weizmann.esploro.exlibrisgroup.com/esploro/outputs/journalArticle/Translation-validation-From-SIGNAL-to-C/993262325003596",
+      "pin": "original translation-validation publication record accessed 2026-08-14",
+      "findings": ["Validating each produced translation can replace a proof that the entire transformer is correct.", "Evidence modes can therefore differ by domain while feeding a common acceptance decision."],
+      "cautions": ["Translation validation depends on a sound relation and validator for the specific transformation; it is not universal evidence."],
+      "strata": ["proof_and_small_checker_boundaries", "heterogeneous_attestation_and_evidence"]
+    },
+    {
+      "id": "R007",
+      "kind": "official_standard",
+      "title": "in-toto Attestation Framework v1 Statement layer",
+      "url": "https://github.com/in-toto/attestation/blob/v1.2.0/spec/v1/statement.md",
+      "pin": "in-toto attestation v1.2.0 released 2026-03-18",
+      "findings": ["A statement binds a typed predicate to immutable subjects identified by digests.", "Predicate type is explicit and separated from the signed envelope."],
+      "cautions": ["The framework transports claims; each predicate and verifier still defines meaning and policy."],
+      "strata": ["heterogeneous_attestation_and_evidence", "supply_chain_provenance_and_replay"]
+    },
+    {
+      "id": "R008",
+      "kind": "official_standard",
+      "title": "in-toto specification",
+      "url": "https://github.com/in-toto/docs/blob/master/in-toto-spec.md",
+      "pin": "official specification repository accessed 2026-08-14",
+      "findings": ["Signed layouts identify intended steps, authorized functionaries, materials, products, and ordering.", "Link metadata creates a replayable evidence chain across a software supply chain."],
+      "cautions": ["File-oriented supply-chain steps do not by themselves model language typing, effects, compatibility, or human change approval."],
+      "strata": ["authorization_approval_and_delegation", "supply_chain_provenance_and_replay"]
+    },
+    {
+      "id": "R009",
+      "kind": "official_standard",
+      "title": "Dead Simple Signing Envelope protocol",
+      "url": "https://github.com/secure-systems-lab/dsse/blob/master/protocol.md",
+      "pin": "official DSSE protocol accessed 2026-08-14",
+      "findings": ["Signing both payload type and payload prevents cross-protocol confusion.", "The envelope separates authentication mechanics from the meaning of the typed payload."],
+      "cautions": ["A valid signature proves control of a key, not truth, authorization, freshness, or semantic correctness of the payload."],
+      "strata": ["heterogeneous_attestation_and_evidence", "supply_chain_provenance_and_replay"]
+    },
+    {
+      "id": "R010",
+      "kind": "official_standard",
+      "title": "SLSA Provenance v1.1",
+      "url": "https://slsa.dev/spec/v1.1/provenance",
+      "pin": "SLSA provenance v1.1 accessed 2026-08-14",
+      "findings": ["Build provenance distinguishes output subjects, build definition, run details, builder identity, and dependencies.", "Verifiers require provenance to be bound to the artifact and evaluated under policy."],
+      "cautions": ["SLSA provenance covers build origin and process, not complete program semantics or deployment authorization."],
+      "strata": ["supply_chain_provenance_and_replay", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R011",
+      "kind": "official_standard",
+      "title": "RFC 9334: Remote ATtestation procedureS Architecture",
+      "url": "https://www.rfc-editor.org/rfc/rfc9334.html",
+      "pin": "RFC 9334, January 2023",
+      "findings": ["Evidence, verifier appraisal, attestation results, and relying-party authorization are distinct roles and messages.", "Freshness, reference values, endorsements, and appraisal-policy version all affect whether evidence remains usable."],
+      "cautions": ["RATS is an architecture and vocabulary rather than a concrete ANVL data format or software-change policy."],
+      "strata": ["heterogeneous_attestation_and_evidence", "authorization_approval_and_delegation"]
+    },
+    {
+      "id": "R012",
+      "kind": "official_standard",
+      "title": "W3C Verifiable Credentials Data Model v2.0",
+      "url": "https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/",
+      "pin": "W3C Recommendation, 2025-05-15",
+      "findings": ["Claims, issuer, subject, validity, status, schema, evidence, securing mechanism, and verifier are separable concerns.", "Extensibility and graph composition require explicit trust and verification policy."],
+      "cautions": ["The generic credential graph creates privacy and correlation risks and does not select a proof or authorization policy."],
+      "strata": ["heterogeneous_attestation_and_evidence", "authorization_approval_and_delegation"]
+    },
+    {
+      "id": "R013",
+      "kind": "paper",
+      "title": "Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud",
+      "url": "https://research.google/pubs/macaroons-cookies-with-contextual-caveats-for-decentralized-authorization-in-the-cloud/",
+      "pin": "NDSS 2014 paper",
+      "findings": ["Authorization can be attenuated with contextual caveats and delegated without granting broader authority.", "Request context remains part of validation rather than an informal side condition."],
+      "cautions": ["Macaroons are bearer credentials; their construction does not validate code semantics, human identity, or evidence truth."],
+      "strata": ["authorization_approval_and_delegation", "resource_cost_failure_modes_and_human_agent_use"]
+    },
+    {
+      "id": "R014",
+      "kind": "official_standard",
+      "title": "The Update Framework Specification v1.0.28",
+      "url": "https://theupdateframework.github.io/specification/v1.0.28/",
+      "pin": "TUF specification v1.0.28",
+      "findings": ["Separated roles, threshold signatures, versions, expiration, and consistent snapshots resist rollback, freeze, mix-and-match, and key-compromise attacks.", "Fresh metadata and explicit trusted roots are necessary during replay."],
+      "cautions": ["TUF authenticates software-update metadata and targets; it does not decide semantic compatibility or source correctness."],
+      "strata": ["authorization_approval_and_delegation", "supply_chain_provenance_and_replay"]
+    },
+    {
+      "id": "R015",
+      "kind": "official_standard",
+      "title": "Open Container Initiative Content Descriptors",
+      "url": "https://specs.opencontainers.org/image-spec/descriptor/",
+      "pin": "OCI standards-track descriptor publication, November 2025",
+      "findings": ["A descriptor carries media type, algorithm-qualified digest, and byte size so untrusted content can be verified before use.", "OCI permits hash-algorithm variation while requiring SHA-256 verification support."],
+      "cautions": ["A content digest identifies bytes, not their correctness, provenance, authorization, compatibility, or lineage."],
+      "strata": ["supply_chain_provenance_and_replay", "content_addressing_and_hash_agility"]
+    },
+    {
+      "id": "R016",
+      "kind": "official_documentation",
+      "title": "Nix store derivations and deriving paths",
+      "url": "https://releases.nixos.org/nix/nix-2.29.3/manual/store/derivation/index.html",
+      "pin": "Nix 2.29.3 reference manual",
+      "findings": ["Canonical derivation encodings make build steps and transitive inputs explicit and addressable.", "Nix distinguishes how an output is derived from the output content that may only be known after realization."],
+      "cautions": ["Nix content-addressed derivations include experimental and self-reference complexities and do not establish semantic program identity."],
+      "strata": ["content_addressing_and_hash_agility", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R017",
+      "kind": "official_documentation",
+      "title": "Dhall semantic integrity and safety guarantees",
+      "url": "https://docs.dhall-lang.org/discussions/Safety-guarantees.html",
+      "pin": "official Dhall documentation accessed 2026-08-14",
+      "findings": ["Dhall hashes a canonical semantic normal form and transitive imports rather than source text.", "Meaning-preserving formatting and refactoring can retain a semantic integrity digest while dependency changes invalidate it."],
+      "cautions": ["Dhall's total, pure configuration language makes normalization and semantic hashing easier than a general-purpose effectful language."],
+      "strata": ["content_addressing_and_hash_agility", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R018",
+      "kind": "official_standard",
+      "title": "IPFS Content Identifier specification",
+      "url": "https://specs.ipfs.tech/cid/",
+      "pin": "maintained CID specification accessed 2026-08-14",
+      "findings": ["CIDv1 identifies its version, content codec, and multihash rather than publishing an untyped raw digest.", "Self-describing identity enables algorithm and representation evolution."],
+      "cautions": ["Different encodings or chunking strategies can produce different CIDs for equivalent high-level material; canonical semantics remain application-defined."],
+      "strata": ["content_addressing_and_hash_agility", "names_aliases_and_exact_definition_identity"]
+    },
+    {
+      "id": "R019",
+      "kind": "official_documentation",
+      "title": "Git internals: Git objects",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "pin": "official Pro Git documentation accessed 2026-08-14",
+      "findings": ["Git separates immutable content-addressed blobs, trees, and commits from mutable human-facing references.", "Commit parent links preserve history while identical object content can be reused."],
+      "cautions": ["Git hashes serialized repository objects, not language semantics, and refs do not prove compatibility or authorized succession."],
+      "strata": ["content_addressing_and_hash_agility", "names_aliases_and_exact_definition_identity", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R020",
+      "kind": "official_documentation",
+      "title": "Git hash function transition",
+      "url": "https://git-scm.com/docs/hash-function-transition/2.40.0.html",
+      "pin": "Git 2.40 transition design documentation",
+      "findings": ["Long-lived content-addressed systems need an explicit plan for hash-algorithm transition and dual identifiers.", "Object identity migration is a protocol and storage concern, not a transparent implementation swap."],
+      "cautions": ["Git's SHA-1 to SHA-256 transition constraints arise from its existing ecosystem and should not be copied as ANVL's exact scheme."],
+      "strata": ["content_addressing_and_hash_agility", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R021",
+      "kind": "official_documentation",
+      "title": "Unison: the content-addressed code model",
+      "url": "https://www.unison-lang.org/docs/the-big-idea/",
+      "pin": "official Unison documentation accessed 2026-08-14",
+      "findings": ["Unison hashes canonical definition trees and dependency hashes while storing names separately.", "Exact immutable definitions enable precise reuse, multiple versions, structured refactoring, and dependency tracking."],
+      "cautions": ["Unison's full codebase model does not supply ANVL's authorization, compatibility, or explicit lineage policy and need not be adopted wholesale."],
+      "strata": ["content_addressing_and_hash_agility", "names_aliases_and_exact_definition_identity", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R022",
+      "kind": "official_documentation",
+      "title": "Unison workflows for updating code and dependencies",
+      "url": "https://www.unison-lang.org/docs/usage-topics/workflow-how-tos/update-code/",
+      "pin": "official Unison documentation accessed 2026-08-14",
+      "findings": ["Updates create new definitions and guide dependent repairs on a temporary branch rather than mutating immutable identity.", "Failed upgrades can return to the previous branch while retaining explicit impact information."],
+      "cautions": ["Tool-guided propagation is not proof of behavioral compatibility or owner-authorized semantic succession."],
+      "strata": ["names_aliases_and_exact_definition_identity", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R023",
+      "kind": "first_party_design",
+      "title": "Rust compiler incremental compilation in detail",
+      "url": "https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html",
+      "pin": "rustc development guide accessed 2026-08-14",
+      "findings": ["rustc maps ephemeral IDs to stable forms before hashing and records query dependencies for red-green reuse.", "Fingerprints are deliberately private performance machinery with acknowledged collision and hashing cost."],
+      "cautions": ["DefPath-based stability is suitable for cache reconciliation but is not automatically a public semantic or evolution identity."],
+      "strata": ["compiler_semantic_and_interface_fingerprints", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R024",
+      "kind": "official_documentation",
+      "title": "GHC separate compilation and interface fingerprints",
+      "url": "https://ghc.gitlab.haskell.org/ghc/doc/users_guide/separate_compilation.html",
+      "pin": "GHC 9.15.20260306 user guide",
+      "findings": ["GHC fingerprints interfaces and individual declarations and records exactly which fingerprints a module used.", "Unchanged used interface facts can avoid recompiling dependents despite other implementation changes."],
+      "cautions": ["Recompilation fingerprints optimize a compiler decision and do not alone define exact source meaning, public lineage, or compatibility authority."],
+      "strata": ["compiler_semantic_and_interface_fingerprints", "incremental_invalidation_and_dependency_closure"]
+    },
+    {
+      "id": "R025",
+      "kind": "official_documentation",
+      "title": "Swift library evolution",
+      "url": "https://www.swift.org/blog/library-evolution/",
+      "pin": "Swift compiler-team design article, 2020-02-13",
+      "findings": ["Swift distinguishes ABI stability, module stability, and library evolution rather than collapsing compatibility into version or identity.", "Resilience is opt-in and changes performance and source constraints."],
+      "cautions": ["Swift's platform-specific ABI and resilience rules are not ANVL's semantic-compatibility relation."],
+      "strata": ["compiler_semantic_and_interface_fingerprints", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R026",
+      "kind": "official_standard",
+      "title": "Semantic Versioning 2.0.0",
+      "url": "https://semver.org/spec/v2.0.0.html",
+      "pin": "SemVer 2.0.0 specification",
+      "findings": ["Version increments communicate declared compatibility relative to a public API.", "The specification requires an explicitly declared public API before its compatibility convention is meaningful."],
+      "cautions": ["A version number is an owner assertion and ordering convention, not exact content identity or independently checked behavioral compatibility."],
+      "strata": ["names_aliases_and_exact_definition_identity", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R027",
+      "kind": "official_standard",
+      "title": "W3C PROV Data Model",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "pin": "W3C Recommendation, 2013-04-30",
+      "findings": ["PROV separates immutable entities, activities, agents, derivation, invalidation, and revision relations.", "A revision is an explicit subtype of derivation between distinct entities rather than identity equality."],
+      "cautions": ["PROV revision relations are descriptive provenance and do not by themselves prove semantic compatibility or authorization."],
+      "strata": ["names_aliases_and_exact_definition_identity", "evolution_lineage_migration_and_compatibility"]
+    },
+    {
+      "id": "R028",
+      "kind": "official_documentation",
+      "title": "Scala 3 capture checking",
+      "url": "https://docs.scala-lang.org/scala3/reference/experimental/capture-checking/index.html",
+      "pin": "experimental Scala 3 reference accessed 2026-08-14",
+      "findings": ["Capture checking demonstrates domain-specific obligations propagated through types and checked by a specialized validator.", "Capability facts may need structured explanations without becoming a universal proof calculus."],
+      "cautions": ["The feature is experimental and Scala-specific; it does not cover cross-lifecycle authority, supply chain, or deployment."],
+      "strata": ["heterogeneous_attestation_and_evidence", "compiler_semantic_and_interface_fingerprints"]
+    },
+    {
+      "id": "R029",
+      "kind": "official_documentation",
+      "title": "Hazel live functional programming with typed holes",
+      "url": "https://hazel.org/",
+      "pin": "official Hazel publication index accessed 2026-08-14",
+      "findings": ["Typed holes preserve meaningful incomplete semantic states and contextual obligations.", "Language-model integration can consume typed context while deterministic language rules remain authoritative."],
+      "cautions": ["Hazel's research environment does not establish ANVL build acceptance, capability safety, transaction formats, or agent productivity."],
+      "strata": ["resource_cost_failure_modes_and_human_agent_use", "compiler_semantic_and_interface_fingerprints"]
+    },
+    {
+      "id": "R030",
+      "kind": "official_standard",
+      "title": "OCI Distribution Specification: subject and referrers",
+      "url": "https://github.com/opencontainers/distribution-spec/blob/main/spec.md",
+      "pin": "official distribution-spec main document accessed 2026-08-14",
+      "findings": ["A manifest can identify an immutable subject digest and registries can enumerate multiple typed referrers without changing the subject.", "Associations such as attestations and signatures can be stored separately from the addressed artifact."],
+      "cautions": ["A referrer relationship is not a successor, compatibility, truth, or authorization judgment; concurrent registry behavior requires separate handling."],
+      "strata": ["supply_chain_provenance_and_replay", "evolution_lineage_migration_and_compatibility"]
+    }
+  ],
+  "coverage": [
+    {
+      "stratum": "proof_and_small_checker_boundaries",
+      "source_ids": ["R003", "R004", "R005", "R006"]
+    },
+    {
+      "stratum": "heterogeneous_attestation_and_evidence",
+      "source_ids": ["R002", "R003", "R006", "R007", "R009", "R011", "R012", "R028"]
+    },
+    {
+      "stratum": "authorization_approval_and_delegation",
+      "source_ids": ["R008", "R011", "R012", "R013", "R014"]
+    },
+    {
+      "stratum": "supply_chain_provenance_and_replay",
+      "source_ids": ["R007", "R008", "R009", "R010", "R014", "R015", "R030"]
+    },
+    {
+      "stratum": "content_addressing_and_hash_agility",
+      "source_ids": ["R015", "R016", "R017", "R018", "R019", "R020", "R021"]
+    },
+    {
+      "stratum": "compiler_semantic_and_interface_fingerprints",
+      "source_ids": ["R001", "R023", "R024", "R025", "R028", "R029"]
+    },
+    {
+      "stratum": "names_aliases_and_exact_definition_identity",
+      "source_ids": ["R018", "R019", "R021", "R022", "R026", "R027"]
+    },
+    {
+      "stratum": "evolution_lineage_migration_and_compatibility",
+      "source_ids": ["R019", "R020", "R022", "R025", "R026", "R027", "R030"]
+    },
+    {
+      "stratum": "incremental_invalidation_and_dependency_closure",
+      "source_ids": ["R010", "R016", "R017", "R021", "R023", "R024"]
+    },
+    {
+      "stratum": "resource_cost_failure_modes_and_human_agent_use",
+      "source_ids": ["R001", "R002", "R004", "R005", "R013", "R029"]
+    }
+  ],
+  "synthesis": {
+    "obligation_finding": "The evidence supports a layered design: domain-native validators remain authoritative and export typed, immutable, content-verified claim/evidence envelopes only at composition, replay, cache, or trust boundaries. A deterministic composer checks subject, policy, validator, authority, causality, completeness, rollback, and apply invariants but does not reinterpret domain soundness.",
+    "identity_finding": "Exact canonical semantic content, human names, compiler-private IDs and caches, public-interface fingerprints, compatibility judgments, and evolution lineage solve different problems. ANVL should keep them separate and connect changed exact content through immutable, explicitly authorized successor evidence; a name or version never creates semantic equality or compatibility by itself.",
+    "type_boundary": "Decision 0018's bounded bidirectional checker stays intact. It produces compact domain-native type results; an adapter may later export only canonical subject, obligation, validator, evidence, completeness, and explanation facts. Inference variables, solver state, caches, and process IDs remain private.",
+    "contrary_evidence_retained": "Feature-local records remain the smallest hot-path implementation and should remain available behind adapters. Universal proof kernels provide the strongest assurance for formalizable domains and should remain a discharge mode, not the transport for human approval or operational evidence. Logical names and semantic versions remain necessary discovery and communication tools. Pure content addressing is proven practical by Git, Nix, Dhall, OCI, and Unison, while production compilers show that private stable fingerprints are often cheaper than public content identity. The recommendation combines these mechanisms only where the frozen cross-domain and evolution cases require it.",
+    "not_established": [
+      "formal soundness of a future ANVL envelope schema or successor validator",
+      "optimized compiler, storage, network, or review cost",
+      "human or multi-agent usability and productivity",
+      "novelty priority or product-market fit",
+      "the exact canonical bytes, hash algorithm policy, signature scheme, compatibility relation, or public protocol payload"
+    ]
+  }
+}

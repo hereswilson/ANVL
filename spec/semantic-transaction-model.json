@@ -1,0 +1,87 @@
+{
+  "discharge_modes": [
+    "static_check",
+    "mechanized_proof",
+    "independent_semantics",
+    "translation_validation",
+    "conformance_test",
+    "checked_runtime_guard",
+    "human_approval"
+  ],
+  "frontier_ids": [
+    "F-M1B-OBLIGATION-FABRIC",
+    "F-M1B-MEMORY-ARCH",
+    "F-M1C-SEMANTIC-IDENTITY",
+    "F-M1E-INCOMPLETE-PROGRAMS",
+    "F-M1E-SEMANTIC-TRANSACTIONS",
+    "F-M1E-CAPABILITY-LINEAGE",
+    "F-MIG-FSG-ARCHITECTURE",
+    "F-MODE-PROFILE-RUNTIME",
+    "F-M1E-HUMAN-AGENT-USABILITY",
+    "F-ADOPT-EARLY-VERTICAL"
+  ],
+  "invariants": [
+    "ai_is_optional",
+    "proposer_cannot_self_authorize",
+    "unknown_authority_fields_fail_closed",
+    "validation_uses_complete_compiler_state",
+    "budget_limited_validation_cannot_apply",
+    "apply_is_atomic",
+    "unresolved_obligations_remain_explicit",
+    "evidence_is_replayable",
+    "capability_delta_is_transitive",
+    "rollback_is_declared_before_apply"
+  ],
+  "lifecycle_scopes": [
+    "source",
+    "dependencies",
+    "artifacts",
+    "infrastructure",
+    "authority",
+    "external_state"
+  ],
+  "obligation_domains": [
+    "type",
+    "effect",
+    "access",
+    "contract",
+    "resource",
+    "interface_evolution",
+    "unsafe_ffi",
+    "package_supply_chain",
+    "build",
+    "deployment",
+    "authority"
+  ],
+  "obligation_states": [
+    "open",
+    "discharged",
+    "guarded",
+    "deferred",
+    "rejected"
+  ],
+  "phases": [
+    "propose",
+    "validate",
+    "apply"
+  ],
+  "required_transaction_fields": [
+    "authority_preconditions",
+    "intent",
+    "proposer",
+    "change_payloads",
+    "declared_effects",
+    "requested_capabilities",
+    "affected_targets",
+    "impact",
+    "obligations",
+    "evidence",
+    "rollback",
+    "validation_result",
+    "approval"
+  ],
+  "schema": "anvl-semantic-transaction-model/0.4.1",
+  "status": "research_architecture_baseline",
+  "thesis": "Humans and optional agents propose capability-safe, evidence-carrying semantic transactions outside a small deterministic kernel; only the kernel validates obligations and authorizes atomic application.",
+  "trust_boundary": "deterministic_validator"
+}

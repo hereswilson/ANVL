@@ -1,19 +1,20 @@
 {
   "core_source_semantics": "0.3.1",
-  "diagnostic_count": 44,
+  "diagnostic_count": 51,
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:9334c6b8c107c132f6b0e7931ab578d4e722644923f91ef78183e0e8e89ded5e",
+    "source_rendering_hash": "sha256:32e0d82af6f4dd6497fd200300aaee08e25a9a1bd79b30f947b65564c6d75bbd",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:bfb4cd48a99cba1765e21c30e0f9f053d6aba010506e6105a2dc3061ed41092e"
+    "tool_hash": "sha256:9c4737445897295e4037671edb5ad5f55529faad8a09aae9cd97c9d7ab2c1c33"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
     "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
-    "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
+    "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
+    "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
     "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
   ],
   "migration": {
@@ -27,6 +28,11 @@
       "kind": "registry",
       "path": "spec/const-eval.json",
       "sha256": "sha256:859d2db1d0c703ebe4ae0753458ebbbec84bb62033421106b5ecd237b9369773"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/conversation-traceability.json",
+      "sha256": "sha256:b6d6d8171a70a1a393dd07bda61b438604874d0827c908fd4b43be7700487c77"
     },
     {
       "kind": "decision",
@@ -99,19 +105,49 @@
       "sha256": "sha256:43136a3c5adc780910834be66c6eb478f8deb977f0bbce04f190feaafa672c8c"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0015-hermetic-module-resolution.md",
+      "sha256": "sha256:1889912e82f1047df4b83cfebdf9da865b693a605bf5f4bfd3eb29ddf06218e7"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0016-layered-module-package-frontier.md",
+      "sha256": "sha256:1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0017-risk-tiered-design-review-triggers.md",
+      "sha256": "sha256:aa0891dc4eefdcb7d48487517fecda1577ec4a3aac12dbc8f609c41bc235018f"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+      "sha256": "sha256:b4dce5984a0b3bd6cb42ccece2d6756b57d4906e06191174cd8d5c7bcc07cc26"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+      "sha256": "sha256:e5f8f1ffc3ca1598dc2a00f3060261168c988dc26b11b94d96f4ef574dee1f73"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md",
+      "sha256": "sha256:4e14af002ed3bf6bc56dead074c73a1839ebd25c31332525765104e74d81abbd"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
-      "sha256": "sha256:356d3862a6468d10a4bcb4369d87db69f80b1706d0e6079e9c0a6fced7cef6f7"
+      "sha256": "sha256:e9e6956c7d84113c1956bc5504d67c33d7c4a4c99f7da511519e67f641552a9b"
     },
     {
       "kind": "grammar",
       "path": "spec/grammar/core0.ebnf",
-      "sha256": "sha256:867f76a3b296850f0a5ed06563effe0ded0768f9318816a244c1c88a79703b03"
+      "sha256": "sha256:25802b66a683e007a2fa040ea9ef49a2f135ee42a602c106286f576689a283f6"
     },
     {
       "kind": "registry",
       "path": "spec/lexical.json",
-      "sha256": "sha256:e1dace80ae5553f84016e76b531a0e7ca6ae1039a4d5c73f7f2a19d2d31f3880"
+      "sha256": "sha256:5ccb2a5a8f6615d06ed51e2304e96dac908bce9d1072e02fd68bda1434bf8d4d"
     },
     {
       "kind": "registry",
@@ -126,7 +162,7 @@
     {
       "kind": "registry",
       "path": "spec/protocol-methods.json",
-      "sha256": "sha256:ac481730d84c27706acfb6f4cddfdd0699375390cf31ca1f6b6bdc5598b5cbb1"
+      "sha256": "sha256:86436abffd756abb82bdb36bc11994b26c08feb4be23da6670d1721d5b396f25"
     },
     {
       "kind": "registry",
@@ -136,17 +172,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:502c659772b0357e83111044f5a36f78aeda398e940c72882c8ced719e2d6ec3"
+      "sha256": "sha256:d9196e371bcec0db12af73b1b8cd627ae26c60177da8b788a4fa59196ba6592b"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:7e28470c7c08db3060a48a1d9620a59e85836cec1b66f536521b2ad318410577"
+      "sha256": "sha256:bc56386eb87cb617cb16d9457d71b7a5fb7a7c3f032a6e89bf87aad8a9a93348"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74"
+      "sha256": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5"
     },
     {
       "kind": "schema",
@@ -172,6 +208,16 @@
       "kind": "schema",
       "path": "spec/schemas/conformance-implementation.schema.json",
       "sha256": "sha256:4a2f57796c7ec1c8cbe8ac2d17d3b1e263de47d6539b47557c461584fc38deab"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/conversation-traceability.schema.json",
+      "sha256": "sha256:4a6a354139489063e19322255a9787d5db37bf5a0bb85d24ba188f5927f3abe8"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/design-review-ledger.schema.json",
+      "sha256": "sha256:8f0a6a6ea2adef05e13c66b32d4288ed5f4c1c4ce86600718fd2a6d96555df47"
     },
     {
       "kind": "schema",
@@ -250,6 +296,16 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/protocol-methods.schema.json",
+      "sha256": "sha256:ef31b3d95d8d7850b0225061ddf01055d17f4cd94ff26f5acaad50e5cbe490e7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/resolver-conformance-case.schema.json",
+      "sha256": "sha256:fc195b4ffdc126ef51730604d9933168d589842f8999fc4df073811d2946aacb"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/rule-coverage.schema.json",
       "sha256": "sha256:e171d6970297429088bff98a8b76efae42e23ac91943ff53a0b3ad825f6e1d10"
     },
@@ -265,6 +321,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/semantic-transaction-model.schema.json",
+      "sha256": "sha256:9f541f54aa56b312fd90a4e7ec0ccc8fd6d8cb4b87b9d081c80d581da6bec374"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/slice-completeness.schema.json",
       "sha256": "sha256:34eb6e3c62b1767c7bc941456c9a27a5f2411ed927f11e633b2338d8e36fe6db"
     },
@@ -276,7 +337,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/spec-graph.schema.json",
-      "sha256": "sha256:eadea0dd31e922658e2cd464fac773fba341bfa9df98c71345d20f7be742a333"
+      "sha256": "sha256:0df7f0cce8d1e41107bb51ef42e2f4bbea9cdf5519f83a1f2d336f8f92702c91"
     },
     {
       "kind": "schema",
@@ -294,20 +355,40 @@
       "sha256": "sha256:2312af427f050e3b99963d5bec00381844146bd9e7e92c005e91113fa32f7802"
     },
     {
+      "kind": "schema",
+      "path": "spec/schemas/type-conformance-case.schema.json",
+      "sha256": "sha256:af199d45b9045daebce01671ca3208bfeaf2f362087e6b005c94dcf556483aaa"
+    },
+    {
       "kind": "registry",
       "path": "spec/semantic-config.json",
       "sha256": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
     },
     {
       "kind": "registry",
+      "path": "spec/semantic-transaction-model.json",
+      "sha256": "sha256:a361b70d138bdebe46e45308578148a0081963b82dfa22ae575baa5b6164ee7b"
+    },
+    {
+      "kind": "registry",
       "path": "spec/syntax-kinds.json",
       "sha256": "sha256:98aa997f9ed70bf5e2949fb6ac2a9fcc8c27111fe8aaa5083625aed5edc5cf63"
+    },
+    {
+      "kind": "data",
+      "path": "spec/unicode/confusables-17.0.0.txt",
+      "sha256": "sha256:091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a"
+    },
+    {
+      "kind": "data",
+      "path": "spec/unicode/DerivedCoreProperties-17.0.0.txt",
+      "sha256": "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
     }
   ],
-  "obligation_count": 277,
+  "obligation_count": 286,
   "release_date": "2026-07-27",
-  "rule_count": 277,
-  "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
+  "rule_count": 286,
+  "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -315,6 +396,8 @@
     "https://anvl.dev/schemas/anvl-command-result/0.4.1",
     "https://anvl.dev/schemas/anvl-conformance-case-index/0.4.1",
     "https://anvl.dev/schemas/anvl-conformance-implementation/0.4.1",
+    "https://anvl.dev/schemas/anvl-conversation-traceability/0.4.1",
+    "https://anvl.dev/schemas/anvl-design-review-ledger/0.4.1",
     "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
@@ -329,16 +412,20 @@
     "https://anvl.dev/schemas/anvl-parser-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-methods/0.4.1",
+    "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
     "https://anvl.dev/schemas/anvl-rules/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-transaction-model/0.4.1",
     "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
     "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
     "https://anvl.dev/schemas/anvl-target/0.4.1",
     "https://anvl.dev/schemas/anvl-task/0.4.1",
-    "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1"
+    "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-type-conformance-case/0.4.1"
   ],
   "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
   "specification_version": "0.4.1",

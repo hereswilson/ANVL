@@ -131,6 +131,21 @@
       "summary": "Explicit imports bind the same local name."
     },
     {
+      "category": "module_path_mismatch",
+      "code": "N2004",
+      "summary": "A source module declaration is invalid or does not equal its assigned module path."
+    },
+    {
+      "category": "inaccessible_name",
+      "code": "N2005",
+      "summary": "A referenced declaration is private to another module."
+    },
+    {
+      "category": "confusable_identifier",
+      "code": "N2006",
+      "summary": "Distinct normalized declaration names in one scope have the same pinned Unicode security skeleton."
+    },
+    {
       "category": "use_after_take",
       "code": "O4001",
       "summary": "Affine value is read after ownership transfer."
@@ -189,6 +204,26 @@
       "category": "implicit_numeric_conversion",
       "code": "T3003",
       "summary": "Operation would require a forbidden implicit conversion."
+    },
+    {
+      "category": "underconstrained_generic",
+      "code": "T3004",
+      "summary": "A declared generic parameter has no consistent argument or expected-result evidence."
+    },
+    {
+      "category": "recursive_inference",
+      "code": "T3005",
+      "summary": "A call-local inference variable would contain itself."
+    },
+    {
+      "category": "infinite_size_type",
+      "code": "T3006",
+      "summary": "Nominal storage recursion does not cross `Box<T>`."
+    },
+    {
+      "category": "type_resource_limit",
+      "code": "T3007",
+      "summary": "Type checking exhausted a declared deterministic resource limit and produced no accepted partial result."
     },
     {
       "category": "optional_value_requires_handling",

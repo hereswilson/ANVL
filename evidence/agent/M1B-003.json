@@ -1,0 +1,110 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-003",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first TDD, pre-registration, independent semantics, measured optimization, and satisfied M1B-003 design-frontier authority"
+  },
+  "inputs": {
+    "spec_rules": [
+      "OP-001", "OP-002", "OP-003", "OP-004", "TYP-002", "TYP-003", "TYP-006", "TYP-008", "TYP-009", "LIT-001", "LIT-002", "DIA-001", "DIA-002", "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014"
+    ],
+    "context_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**", "crates/anvl-spec/**", "crates/anvl-type/**", "evidence/agent/M1B-003.json", "experiments/design-coverage-001/**", "experiments/operator-typing-001/**", "scripts/check.ps1", "semantics/independent/**", "spec/**", "tasks/M1B-003.json", "tools/specgen.ps1", "tools/type-conformance.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:9cc467e360bf3c738050cee03d0f8fdad8512ddfa1a35cc4441c09dc49087df8"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type"],
+      "exit_code": 0,
+      "output_hash": "sha256:066b2837e693f390dbac9c86683ba68c19594a97ddfbc4e5cc9c29f2a81a1130"
+    },
+    {
+      "argv": ["cargo", "clippy", "-p", "anvl-type", "--all-targets", "--", "-D", "warnings"],
+      "exit_code": 0,
+      "output_hash": "sha256:9c880ab3ec708519f907ed82f0c24a1de8479adffda541dd69fefeadad61593d"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:dce6ecbb34d6b56d2e9d7b95e1b2ab037399e8dcacfb0206749dec062e6f7956"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/operator-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:925270450211f2415c4a2dfaff0bb0e385fa38c196b2ab76e21a10a959e13f73"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/operator-typing-001/measure.ps1", "-Samples", "51"],
+      "exit_code": 0,
+      "output_hash": "sha256:7592e41f84564487bb44c879bd6dbb5128e71cfcb77ccb2b31e2802f3e2e0699"
+    },
+    {
+      "argv": ["cargo", "tree", "--locked", "-p", "anvl-type", "--depth", "1", "--edges", "normal", "plus locked cargo-metadata license inventory"],
+      "exit_code": 0,
+      "output_hash": "sha256:c4712914eddcef88b53138cf448a433f773204ada23169ff38873ea85537a4ef"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:fa86829f03b7081c4ca40e7692dee0f3486019a96cef201e3c67c3ca83b25db8"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked offline metadata, fmt, workspace tests, and workspace clippy in isolated Linux target directory"],
+      "exit_code": 0,
+      "output_hash": "sha256:c22ac5320d57d5e07666e6747f48abbc8bb3757de2adce1543a28f833555527b"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "python3", "-", "run every type conformance fixture twice against the Linux inspector and compare exact JSON"],
+      "exit_code": 0,
+      "output_hash": "sha256:8dd12eb10f10c47e3922d93ac77138a197787450e3e3059c989b29406aaa1cd7"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked offline operator release measurement with /usr/bin/time"],
+      "exit_code": 0,
+      "output_hash": "sha256:5e3bd47c692ea0d69e94fc2ab4bef16ee47dee5941a6691a54f66afd1d19dc0f"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "operator_typing"],
+      "exit_code": 101,
+      "output_hash": "sha256:51f855453376ba69a4ffc2e0564a1d313083976c1d708b0ba11b6eb8c21233d3",
+      "expected_failure": "The frozen authority-derived suite failed solely because EqualityDefinition and TypeChecker::check_operator did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "operator_typing"],
+      "exit_code": 0,
+      "output_hash": "sha256:5118e5bb92b030a9aafb197e547d550f0a0f3a2b65c5556a5e91bcf7e788bda2"
+    }
+  },
+  "results": {
+    "tests_passed": 32,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1B-003 implements static Core-0 operator typing and metadata only; runtime evaluation, constant evaluation, user-defined operators, overload resolution, and implicit conversions remain outside its scope.",
+    "Source-level Box exclusion temporarily uses a documented prelude-name bridge until stable prelude symbol assets are governed.",
+    "Operator and nominal checked records are provisional compiler data, not a stable TSG, public interface, ABI, semantic-transaction, or protocol format.",
+    "Release timings and process-memory values are local observations; metadata bytes are an allocation-pressure proxy rather than allocator instrumentation.",
+    "Ubuntu lacks PowerShell, so the native locked/offline Rust gate and direct conformance harness complement the complete Windows aggregate while the independent PowerShell model runs on Windows."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

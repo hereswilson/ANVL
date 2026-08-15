@@ -1,0 +1,117 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-006",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL authority-first TDD, primary-source research, and experimental-evidence policy"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-005",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-010",
+      "AGENT-011",
+      "AGENT-012",
+      "AGENT-013",
+      "AGENT-014",
+      "EVAL-001",
+      "EVAL-002",
+      "EVAL-004",
+      "GOV-001",
+      "GOV-002",
+      "GOV-004",
+      "LAB-001",
+      "LAB-002",
+      "ROADMAP-001",
+      "REPRO-001",
+      "SUPPLY-001",
+      "SUPPLY-002",
+      "LEAN-004",
+      "CODE-002",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:420ce649f2a95bb06d182ba5b1f136ec4c994b9b333d4b26319ce40053aa434e"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs",
+      "evidence/agent/PROCESS-006.json",
+      "experiments/design-coverage-001/holdouts.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/manifest.json",
+      "experiments/design-coverage-001/results.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "spec/checksums.sha256",
+      "spec/decisions/0017-risk-tiered-design-review-triggers.md",
+      "spec/rule-coverage.json",
+      "spec/rule-obligations.json",
+      "spec/rules.json",
+      "spec/schemas/design-review-ledger.schema.json",
+      "spec/schemas/spec-graph.schema.json",
+      "spec/spec-graph.json",
+      "tasks/PROCESS-006.json",
+      "tools/schema-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:cdaf05fab5f52a4a92c013fde8019ba2d1e53d9684cef5b4724f46e8bf8fa185",
+      "expected_failure": "The completed checker rejected the intentionally incomplete ledger with: Missing design-review coverage for Decision 0016."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:1260b8739c9b7b76bcadb6ade1c422d281464ea8aaf18b896c2149b29cd033ef"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:1260b8739c9b7b76bcadb6ade1c422d281464ea8aaf18b896c2149b29cd033ef"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5da3ee26cf455d54fd71a95f35c9b474188f22cb85a59242b613c68a6b57a24e"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "SHA-256-verified temporary PowerShell 7.6.4; pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:92c48629bd76db21fdbb55747d07cfd2c3c5f6e67595b1a8cb509c3d64441f3e"
+    }
+  ],
+  "results": {
+    "tests_passed": 44,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "One agent performed the source classification and coverage scoring; visible frozen holdouts are not independent or secret evaluators.",
+    "The checker proves shape, identity, content hashes, source references, owner gates, and task-state timing; it cannot prove that research prose is intellectually complete.",
+    "No human usability study, multi-model benchmark, full alternative compiler, package-corpus solver benchmark, or registry attack exercise was performed by this process task.",
+    "Moving specifications and implementations must be rechecked when their recorded frontier activates.",
+    "The repository owner accepted Decision 0017 and Decision 0016's package-instance tuple correction; every later semantic, syntax, interface, solver, and ecosystem frontier retains its recorded separate owner gate."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

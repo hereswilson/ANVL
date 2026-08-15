@@ -1,0 +1,52 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "type-system-001",
+  "question": "Which deliberately bounded Core-0 typing strategy best preserves the authority acceptance boundary, predictable diagnostics, canonical public type identity, bounded resources, and useful agent context without importing unnecessary inference complexity?",
+  "baseline": "fully_syntax_directed",
+  "hard_constraints": [
+    "Conform to the frozen TYP-001 through TYP-005, GEN-001 through GEN-003, AGT-001, and relevant TSG rules without adding implicit conversions, general subtyping, local generalization, overloads, or higher-rank polymorphism.",
+    "Produce canonical checked types and public-interface fingerprints independent of source declaration order, input graph order, allocation identity, host process, or candidate-private state.",
+    "Reject ambiguous or recursive inference deterministically with a bounded operation and state budget rather than guessing, looping, or depending on hash iteration order.",
+    "Preserve expected and actual types, causal expression identity, typed-hole obligations, completeness, and stable diagnostic ordering as compact machine-readable records.",
+    "Keep public semantic type serialization separate from caches, substitutions, union-find nodes, inference variables, and other compiler-private structures.",
+    "Replay the experiment and its recorded results offline with PowerShell standard facilities and no package installation or production compiler dependency.",
+    "Require repository-owner promotion before any candidate changes authority or becomes the M1B-002 production design."
+  ],
+  "candidates": [
+    "fully_syntax_directed",
+    "bounded_bidirectional",
+    "local_constraint_unification"
+  ],
+  "common_subset": "One JSON abstract-expression and declaration corpus derived from the existing Core-0 type, generic, typed-hole, function-effect, recursive-storage, and public-boundary rules; all candidates receive identical environments, expected types, limits, and canonical type encoder.",
+  "metrics": [
+    "authority_outcome_agreement",
+    "holdout_pass_rate",
+    "required_annotation_count",
+    "unsolved_variable_count",
+    "primary_and_cascade_diagnostic_count",
+    "diagnostic_and_input_order_stability",
+    "canonical_type_byte_and_hash_stability",
+    "public_interface_fingerprint_stability",
+    "operation_count_and_budget_failure",
+    "maximum_live_inference_state",
+    "agent_context_record_bytes_and_completeness",
+    "candidate_model_lines_and_branch_count"
+  ],
+  "holdouts": "experiments/type-system-001/holdouts.json frozen before expanded research, model implementation, or scoring; visible and not independently sealed.",
+  "targets": [
+    "Core-0 type representations",
+    "expression synthesis and checking boundaries",
+    "bounded generic instantiation and inference",
+    "typed holes and structured diagnostics",
+    "public semantic type serialization and interface fingerprints",
+    "Windows and Linux deterministic replay"
+  ],
+  "models_or_agents": [
+    "three dependency-free abstract candidate models",
+    "deterministic repository checker",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Search original papers, standards, official language specifications, compiler design documentation, and first-party implementation notes across theory and production systems. Cover bidirectional, syntax-directed, local and global constraint inference, generics, coercions, typed holes, diagnostics, canonical types, interfaces, incremental identity, complexity, and type-constrained generation. Record both supporting and contrary evidence, exact applicability, version/date pins, and cautions; exclude popularity as fitness evidence and use secondary sources only to locate primary material.",
+  "selection": "Reject any candidate that fails a hard constraint or authority-derived holdout. Among survivors, prefer the smallest semantics and implementation boundary that preserves accepted programs, deterministic diagnostics, canonical public types, bounded resources, and complete agent context; speed, annotation count, or model size cannot compensate for a semantic, security, reproducibility, migration, or authority failure.",
+  "human_gate": "required"
+}

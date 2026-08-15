@@ -1,0 +1,184 @@
+{
+  "schema": "anvl-module-design-results/1",
+  "experiment_id": "module-system-001",
+  "status": "research_complete_owner_promotion_required",
+  "input_hashes": {
+    "manifest": "sha256:6771a74233c37c8c2cd43fe866e90f9ec9210d7d57caed4005c4ef97b81eecec",
+    "holdouts": "sha256:545e5ba5a14e8bd98ff9289a084b3bc944e2f0004ae1306f17b0205dc393352c"
+  },
+  "static_proxy": {
+    "method": "The source-proxy dossier tokenizer was applied mechanically to every source string. Counts are syntax proxies, not human or agent usability measurements.",
+    "output_hash": "sha256:ce57e19c8dd9981359337bbc7cb7737500ffeb436542dc4a4288328b0c0e6600",
+    "rows": [
+      {
+        "scenario": "collision_mixed",
+        "candidate": "core0_explicit_selected_symbol_imports",
+        "utf8_bytes": 339,
+        "tokens": 78,
+        "origin_visible_sites": 0,
+        "external_sites": 6
+      },
+      {
+        "scenario": "collision_mixed",
+        "candidate": "qualified_module_only",
+        "utf8_bytes": 309,
+        "tokens": 76,
+        "origin_visible_sites": 6,
+        "external_sites": 6
+      },
+      {
+        "scenario": "collision_mixed",
+        "candidate": "qualified_default_plus_explicit_selective",
+        "utf8_bytes": 336,
+        "tokens": 83,
+        "origin_visible_sites": 3,
+        "external_sites": 6
+      },
+      {
+        "scenario": "collision_mixed",
+        "candidate": "signature_centric_modules",
+        "utf8_bytes": 487,
+        "tokens": 113,
+        "origin_visible_sites": 6,
+        "external_sites": 6
+      },
+      {
+        "scenario": "collision_mixed",
+        "candidate": "open_or_glob_namespace_control",
+        "utf8_bytes": 235,
+        "tokens": 64,
+        "origin_visible_sites": 0,
+        "external_sites": 6
+      },
+      {
+        "scenario": "dense_type_graph",
+        "candidate": "core0_explicit_selected_symbol_imports",
+        "utf8_bytes": 286,
+        "tokens": 55,
+        "origin_visible_sites": 0,
+        "external_sites": 9
+      },
+      {
+        "scenario": "dense_type_graph",
+        "candidate": "qualified_module_only",
+        "utf8_bytes": 306,
+        "tokens": 63,
+        "origin_visible_sites": 9,
+        "external_sites": 9
+      },
+      {
+        "scenario": "dense_type_graph",
+        "candidate": "qualified_default_plus_explicit_selective",
+        "utf8_bytes": 286,
+        "tokens": 55,
+        "origin_visible_sites": 0,
+        "external_sites": 9
+      },
+      {
+        "scenario": "dense_type_graph",
+        "candidate": "signature_centric_modules",
+        "utf8_bytes": 431,
+        "tokens": 83,
+        "origin_visible_sites": 9,
+        "external_sites": 9
+      },
+      {
+        "scenario": "dense_type_graph",
+        "candidate": "open_or_glob_namespace_control",
+        "utf8_bytes": 244,
+        "tokens": 45,
+        "origin_visible_sites": 0,
+        "external_sites": 9
+      }
+    ]
+  },
+  "holdout_results": [
+    {
+      "scenario": "H1-export-growth-collision",
+      "core0_explicit_selected_symbol_imports": "pass",
+      "qualified_module_only": "pass",
+      "qualified_default_plus_explicit_selective": "pass",
+      "signature_centric_modules": "pass",
+      "open_or_glob_namespace_control": "reject_silent_rebinding_or_new_ambiguity"
+    },
+    {
+      "scenario": "H2-canonical-dependency-relocation",
+      "core0_explicit_selected_symbol_imports": "gap_no_package_alias_layer",
+      "qualified_module_only": "pass_with_local_alias_to_canonical_instance_mapping",
+      "qualified_default_plus_explicit_selective": "pass_with_local_alias_to_canonical_instance_mapping",
+      "signature_centric_modules": "pass_with_contract_and_instance_mapping",
+      "open_or_glob_namespace_control": "does_not_solve_package_identity"
+    },
+    {
+      "scenario": "H3-implementation-substitution",
+      "core0_explicit_selected_symbol_imports": "whole_consumer_recheck_only",
+      "qualified_module_only": "whole_consumer_recheck_only",
+      "qualified_default_plus_explicit_selective": "whole_consumer_recheck_only",
+      "signature_centric_modules": "pass_separately_checkable_contract",
+      "open_or_glob_namespace_control": "reject_unstable_surface"
+    },
+    {
+      "scenario": "H4-offline-hostile-registry",
+      "core0_explicit_selected_symbol_imports": "resolver_is_hermetic_but_package_layer_absent",
+      "qualified_module_only": "requires_shared_frozen_package_layer",
+      "qualified_default_plus_explicit_selective": "requires_shared_frozen_package_layer",
+      "signature_centric_modules": "requires_shared_frozen_package_layer",
+      "open_or_glob_namespace_control": "namespace_convenience_does_not_address_supply_chain"
+    }
+  ],
+  "pareto_frontier": [
+    {
+      "candidate": "core0_explicit_selected_symbol_imports",
+      "disposition": "retain",
+      "strength": "Already deterministic, collision-stable, concise for dense type use, and implemented.",
+      "limit": "External origin is not visible at use sites and package-instance addressing is not defined."
+    },
+    {
+      "candidate": "qualified_module_only",
+      "disposition": "retain_for_focused_experiment",
+      "strength": "Best use-site provenance and no imported item collisions.",
+      "limit": "Adds repeated qualification in dense type-oriented code."
+    },
+    {
+      "candidate": "qualified_default_plus_explicit_selective",
+      "disposition": "recommended_long_term_source_frontier",
+      "strength": "Lets ordinary calls remain provenance-rich while dense, intentional type imports stay concise.",
+      "limit": "Adds one syntax form and needs formatter/linter policy to avoid arbitrary style drift."
+    },
+    {
+      "candidate": "signature_centric_modules",
+      "disposition": "defer_but_preserve_design_space",
+      "strength": "Best separately checkable substitution and abstraction.",
+      "limit": "Largest source and implementation cost; no representative ANVL program yet justifies promotion."
+    }
+  ],
+  "rejected": [
+    {
+      "candidate": "open_or_glob_namespace_control",
+      "reason": "It fails collision stability and local provenance even though it has the smallest proxy source."
+    }
+  ],
+  "compatibility_findings": [
+    "M1B-001's pure bounded resolver, explicit named imports, private-by-default declarations, public re-exports, stable declaration IDs, one-source modules, and no wildcard imports remain sound.",
+    "A globally unique module_path is not a sufficient long-term cross-package key: independent package instances commonly contain the same local module paths, and TSG-005 already includes package_id.",
+    "The resolver graph should use the pair package_instance_id plus package-local module_path before cross-package resolution is frozen.",
+    "A source-local dependency alias must map to a canonical package instance without entering declaration identity.",
+    "The current opaque package_id must be defined as an exact immutable instance identity and kept separate from package lineage, version constraints, human name, and local alias.",
+    "Generated canonical public-interface artifacts should arrive with type representations; source-level signatures or functors remain experimental."
+  ],
+  "package_layer_recommendation": [
+    "Separate resolve and update, fetch, verify, build, and compiler-name-resolution phases.",
+    "Never solve, fetch, or mutate manifests and locks as an implicit consequence of check, test, build, or run in frozen mode.",
+    "Commit an exact content-addressed closure covering direct and transitive sources, repository snapshot and negative lookup facts, toolchain, target, configuration, build actions, capabilities, integrity, provenance, license, and advisory policy inputs.",
+    "Allow side-by-side package instances only through explicit aliases; dependencies cannot access undeclared transitive packages.",
+    "Record public dependency exposure from canonical interfaces instead of relying only on manually declared transitivity.",
+    "Treat build scripts and generators as sandboxed capability-bearing actions with declared inputs and outputs and no ambient network.",
+    "Version the solver policy and compare minimal-version and constraint-solving strategies on a real package corpus before M7 promotion."
+  ],
+  "limitations": [
+    "No human participant study, multi-model agent benchmark, package-corpus solver benchmark, or full alternative compiler was run.",
+    "Static byte and token counts measure only the frozen proxy sources and must not be generalized into usability claims.",
+    "Visible frozen holdouts prevent after-the-fact scenario selection but are not independent or secret.",
+    "No proposed syntax or package behavior is promoted by this result; repository-owner review and separate semantic TDD remain required."
+  ]
+}

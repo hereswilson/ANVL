@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-007",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL authority-first TDD, primary-source research, and competing-design experimentation"
+  },
+  "inputs": {
+    "spec_rules": ["TYP-001", "TYP-002", "TYP-003", "TYP-004", "TYP-005", "GEN-001", "GEN-002", "GEN-003", "AGT-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005", "AUTH-001", "ENG-001", "ENG-002", "IMP-001", "TST-001", "TST-002", "TST-004", "TST-005", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014", "LAB-001", "LAB-002", "EVAL-001", "EVAL-002", "EVAL-004", "CODE-002", "CODE-003"],
+    "context_hash": "sha256:d8668223fa9c284c94249ec9901cc7cd097020aeb88fb2a10d783d804b33a3db"
+  },
+  "changes": {
+    "files": ["README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**", "crates/anvl-spec/**", "evidence/agent/PROCESS-007.json", "experiments/design-coverage-001/**", "experiments/type-system-001/**", "scripts/check.ps1", "semantics/independent/fixtures/**", "spec/**", "tasks/PROCESS-007.json", "tools/schema-check.ps1", "tools/specgen.ps1"],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/type-system-001/check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:ece8f3409cb814567f8aafc9758b77cc5a322d20d73542e3a8154cce8139d54f",
+      "expected_failure": "The pre-registered checker failed because expanded primary-source research, the corpus, candidate models, and results did not yet exist."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/type-system-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:c7d2fdac228bf7a463bfdc7b38796add83c3baff2bc6665bf1502c532a2441b6"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/type-system-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:c7d2fdac228bf7a463bfdc7b38796add83c3baff2bc6665bf1502c532a2441b6"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5c266be2fd3058dd769892d060698016169d6627b6adfc2659200327d11f7ba3"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "experiments/type-system-001/.wsl-verify.sh"],
+      "exit_code": 0,
+      "output_hash": "sha256:ff097468522e7201cf9becbb8b4b104bceaea81e9df8dc10f33e29585838a5be"
+    }
+  ],
+  "results": {
+    "tests_passed": 60,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The 28-source matrix includes moving implementation documents and two recent 2026 preprints; their exact claims must be rechecked when production implementation or agent evaluation uses them.",
+    "One agent implemented all three dependency-free abstract models against visible holdouts. The experiment does not claim independent implementation, blind evaluation, human usability, or multi-model consensus.",
+    "Modeled operations, state categories, lines, branches, annotations, and context bytes compare this shared micro-model only; they do not predict optimized Rust time, peak memory, incremental performance, or delivered application efficiency.",
+    "The experiment reason strings prefixed probe: are deliberately non-normative. M1B-002 needs an owner-approved authority patch for underconstrained generics, recursive inference, recursive storage, and type-resource exhaustion diagnostics.",
+    "Agent-facing type research motivates bounded context but does not establish ANVL task gains. Representative multi-model repair, generation, context-size, privacy, and cost measurements remain later implementation gates.",
+    "The Ubuntu gate used temporary PowerShell 7.6.4 and Rust 1.96.0 archives. The PowerShell archive matched the release-page digest 4471b5a36bfe86ec7af8525d36bb1cacba0128e7aac22d05cc064bc00e604721; the Rust archive matched its official distribution checksum c295047583a56238ea06b43f849f4b877fa12bfd4c7103f8d9a74c94c9c4e108. Both temporary toolchains were removed after the run.",
+    "Decision 0018 is proposed and F-M1B-002-TYPES is owner_decision_required. No production type checker, public type API, diagnostic identity, interface format, or Core-0 semantic change was promoted."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "pending_owner_review"
+  }
+}

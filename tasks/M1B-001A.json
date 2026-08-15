@@ -1,0 +1,80 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1B-001A",
+  "status": "complete",
+  "objective": "Apply the approved package-instance and package-local module tuple correction to the M1B-001 resolver without prematurely adding package-alias syntax.",
+  "non_goals": [
+    "No source-local dependency alias syntax, manifest, package solver, registry, fetcher, or filesystem discovery.",
+    "No consumer alias in canonical module or symbol identity.",
+    "No change to accepted single-package resolution, visibility, re-export, or diagnostic behavior.",
+    "No silent selection among multiple external package instances with the same local module path."
+  ],
+  "rules": [
+    "NAM-006",
+    "NAM-007",
+    "TSG-005",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-005",
+    "REPRO-001",
+    "LEAN-004",
+    "AGENT-009",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1B-001",
+    "PROCESS-005",
+    "PROCESS-006"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/cases/index.json",
+    "conformance/cases/resolver/**",
+    "conformance/implementations/stage0.json",
+    "crates/anvl-resolve/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/M1B-001.json",
+    "evidence/agent/M1B-001A.json",
+    "experiments/design-coverage-001/**",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1B-001.json",
+    "tasks/M1B-001A.json",
+    "tools/specgen.ps1",
+    "tools/resolver-conformance.ps1",
+    "tools/schema-check.ps1",
+    "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "Resolver graph identity and exact module lookup use the pair of package instance ID and package-local module path.",
+    "Different package instances may contain the same local module path and retain distinct TSG-005 symbol identities; a repeated exact pair is rejected without partial output.",
+    "Imports select a same-package module first, preserving all single-package behavior even when another package has the same local path.",
+    "The current unambiguous cross-package import behavior remains a documented compatibility bridge until package aliases are implemented, while ambiguous external paths produce deterministic failure rather than silently binding an instance.",
+    "Focused red-green TDD and portable resolver conformance cover the tuple correction on Windows and Linux.",
+    "Decision and design-ledger authority record the approved correction without promoting future import syntax or package semantics."
+  ],
+  "required_outputs": [
+    "crates/anvl-resolve/src/lib.rs",
+    "crates/anvl-resolve/tests/resolution.rs",
+    "conformance/cases/resolver/package-instance-module-key.json",
+    "tasks/M1B-001A.json",
+    "evidence/agent/M1B-001A.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The public graph identity, duplicate validation, lookup API, and import target selection change observably; one focused test must fail before the minimal resolver repair."
+  },
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "denied"
+  }
+}

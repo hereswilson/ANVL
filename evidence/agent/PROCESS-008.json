@@ -1,0 +1,114 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-008",
+  "base_revision": "aba207f",
+  "result_revision": "worktree:PROCESS-008",
+  "agent": {
+    "system": "Codex",
+    "model": "GPT-5",
+    "policy": "repository authority, primary-source research, TDD, owner gates, and minimal course correction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AUTH-001",
+      "SCHEMA-001",
+      "PRO-001",
+      "PRO-002",
+      "PAT-001",
+      "PAT-002",
+      "PAT-003",
+      "AGENT-014",
+      "AGENT-LIFE-001",
+      "AGENT-LIFE-002",
+      "AGENT-LIFE-003",
+      "AGENT-LIFE-004",
+      "AGENT-LIFE-005",
+      "AGENT-LIFE-006",
+      "LAB-001",
+      "LAB-002",
+      "LAB-003",
+      "LAB-004",
+      "LAB-005",
+      "ENG-001",
+      "ENG-002",
+      "ENG-003",
+      "LEAN-004"
+    ],
+    "context_hash": "sha256:c3d9fa138b4fe950190ebce675305fd6c7d829a49b6b45f99e4e56ffac3e60be"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs",
+      "evidence/agent/PROCESS-008.json",
+      "experiments/design-coverage-001/ledger.json",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/checksums.sha256",
+      "spec/conversation-traceability.json",
+      "spec/protocol-methods.json",
+      "spec/rule-obligations.json",
+      "spec/rules.json",
+      "spec/spec-graph.json",
+      "spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+      "spec/schemas/conversation-traceability.schema.json",
+      "spec/schemas/design-review-ledger.schema.json",
+      "spec/schemas/protocol-methods.schema.json",
+      "spec/schemas/semantic-transaction-model.schema.json",
+      "spec/semantic-transaction-model.json",
+      "tasks/PROCESS-008.json",
+      "tools/schema-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a21ea6a577c4a556d85f139804bd89fbfdf5812241c5f1b6927847d27b75e474"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:54ab65b424ea4e6ba3070a77bc3865ffd9d4da6083841705b9e2b7886acdd5bf"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "env", "PATH=/home/wilson/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "<sha256-verified-portable-pwsh-7.6.3>", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3243845a2fd010ac4e046abc4a52e89eec5d4366f06a6735059b41280cde68f3"
+    }
+  ],
+  "results": {
+    "tests_passed": 55,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The semantic-transaction registry fixes architecture invariants and experiment timing, not final instance or JSON-RPC payload schemas.",
+    "No production type checker, TSG, interpreter, agent service, capability-lineage engine, FSG frontend, profile runtime, or proof application exists yet.",
+    "Primary-source breadth and one-agent synthesis do not establish novelty priority, formal soundness, human usability, multi-model consensus, or adoption.",
+    "The first vertical proof and every exact semantic/public interface remain separately experiment- and repository-owner-gated."
+  ],
+  "review": {
+    "reviewer": "Codex self-review; repository-owner authority retained for semantic promotions",
+    "status": "validated_course_correction"
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:4f5bcbd36e4d7b29541f98ac193535c5d367711cc66d9250a0a9aec4b21eb7ee",
+      "expected_failure": "The governing schema check failed because the guide-promised conversation-traceability schema and asset did not exist."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a21ea6a577c4a556d85f139804bd89fbfdf5812241c5f1b6927847d27b75e474"
+    }
+  }
+}

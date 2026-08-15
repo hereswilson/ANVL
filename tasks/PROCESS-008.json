@@ -1,0 +1,89 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-008",
+  "status": "complete",
+  "objective": "Complete the project-wide course correction by repairing authority claims, formalizing the verified-semantic-transaction and obligation boundary, moving innovation gates before dependent architecture freezes, and defining the first measurable adoption proof without rewriting sound foundations.",
+  "non_goals": [
+    "No production M1B type checker, ownership checker, typed semantic graph, interpreter, agent server, package manager, backend, or proof application.",
+    "No promotion of a final type, semantic-identity, memory, incomplete-program, transaction-payload, capability-lineage, FSG, profile/runtime, or adoption design through planning records alone.",
+    "No claim of novelty priority, formal soundness, human usability, multi-model consensus, product-market fit, or broad domain superiority.",
+    "No rewrite of the Rust bootstrap, authority generator, runner, syntax stack, resolver, accepted conformance evidence, or independent-semantics seed without concrete incompatible evidence.",
+    "No false claim that the bootstrap protocol registry provides exact request/result schemas or an implemented conforming server."
+  ],
+  "rules": [
+    "AUTH-001",
+    "SCHEMA-001",
+    "PRO-001",
+    "PRO-002",
+    "PAT-001",
+    "PAT-002",
+    "PAT-003",
+    "AGENT-014",
+    "AGENT-LIFE-001",
+    "AGENT-LIFE-002",
+    "AGENT-LIFE-003",
+    "AGENT-LIFE-004",
+    "AGENT-LIFE-005",
+    "AGENT-LIFE-006",
+    "LAB-001",
+    "LAB-002",
+    "LAB-003",
+    "LAB-004",
+    "LAB-005",
+    "ENG-001",
+    "ENG-002",
+    "ENG-003",
+    "LEAN-004"
+  ],
+  "depends_on": [
+    "PROCESS-007",
+    "M1B-001"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "crates/anvl-spec/src/generated.rs",
+    "evidence/agent/PROCESS-008.json",
+    "experiments/design-coverage-001/ledger.json",
+    "semantics/independent/fixtures/checked-i8-add.json",
+    "semantics/independent/fixtures/checked-i8-add.expected.json",
+    "spec/**",
+    "tasks/PROCESS-008.json",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Every guide claim about conversation traceability and the bootstrap agent protocol corresponds to a generated, fail-closed, graph-hashed asset, with exact runtime payloads honestly gated rather than invented.",
+    "A generated semantic-transaction model fixes the optional-agent trust boundary, propose/validate/apply phases, lifecycle scopes, obligation domains, discharge modes, states, required fields, invariants, and the frontiers that must settle exact representations.",
+    "Decision 0019 states the preservation boundary, alternatives, primary research and cautions, common obligation architecture, stopping rule, and consequences without promoting Core source semantics.",
+    "The design ledger machine-checks a baseline-plus-first-principles innovation policy for active difficult-to-reverse frontiers and names explicit owner-gated frontiers for identity/evolution, incomplete programs, capability lineage, FSG, ownership/memory, profile/runtime, human/agent usability, adoption, semantic transactions, and the obligation fabric.",
+    "M1B, M1C, and M1E sequencing places the new experiments before public type, ownership/access, TSG identity, or authority-bearing protocol interfaces freeze while retaining accepted work and M1B-002 as controls.",
+    "M1C-003 defines a bounded verified-change CLI with at least twelve frozen tasks and measurable correctness, rejection, determinism, authority, agent-independence, whole-system efficiency, review, and honest-comparison criteria.",
+    "Conversation trace references resolve to existing decisions and rules; protocol methods are unique with validate/apply roles; semantic-model frontier references resolve; decision hashes and owner gates are current.",
+    "Focused schema validation, byte-for-byte authority and binding regeneration, experiment checks, full Windows repository verification, and Linux/WSL verification reproduce."
+  ],
+  "required_outputs": [
+    "evidence/agent/PROCESS-008.json",
+    "spec/conversation-traceability.json",
+    "spec/protocol-methods.json",
+    "spec/semantic-transaction-model.json",
+    "spec/schemas/conversation-traceability.schema.json",
+    "spec/schemas/protocol-methods.schema.json",
+    "spec/schemas/semantic-transaction-model.schema.json",
+    "spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+    "experiments/design-coverage-001/ledger.json",
+    "tasks/PROCESS-008.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The authority checker gains observable fail-closed validation and cross-reference behavior; the focused command first failed on the missing promised schema and then passed after the generated assets and checks were implemented."
+  },
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  }
+}

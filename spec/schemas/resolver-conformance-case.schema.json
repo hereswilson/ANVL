@@ -1,0 +1,277 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "build_accepted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "N2001",
+                  "N2002",
+                  "N2003",
+                  "N2004",
+                  "N2005",
+                  "N2006"
+                ]
+              },
+              "end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "module_path": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "start": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "module_path",
+              "code",
+              "severity",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "modules": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bindings": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "normalized_name": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "target_id": {
+                      "pattern": "^s:sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "normalized_name",
+                    "target_id",
+                    "public"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "exports": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "normalized_name": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "target_id": {
+                      "pattern": "^s:sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "normalized_name",
+                    "target_id",
+                    "public"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "module_path": {
+                "type": "string"
+              },
+              "package_id": {
+                "type": "string"
+              },
+              "symbols": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "generic_arity": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "id": {
+                      "pattern": "^s:sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "struct",
+                        "enum",
+                        "type",
+                        "const",
+                        "fn"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "normalized_name": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "normalized_name",
+                    "kind",
+                    "generic_arity",
+                    "public",
+                    "id"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "package_id",
+              "module_path",
+              "symbols",
+              "bindings",
+              "exports"
+            ],
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "build_accepted",
+        "modules",
+        "diagnostics"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^resolver\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_declarations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_diagnostics": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_imports": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_modules": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_operations": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_modules",
+        "max_declarations",
+        "max_imports",
+        "max_operations",
+        "max_diagnostics",
+        "max_input_bytes"
+      ],
+      "type": "object"
+    },
+    "modules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "module_path": {
+            "type": "string"
+          },
+          "package_id_hex": {
+            "pattern": "^(?:[0-9a-f]{2})*$",
+            "type": "string"
+          },
+          "source_hex": {
+            "pattern": "^(?:[0-9a-f]{2})*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_id_hex",
+          "module_path",
+          "source_hex"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "anvl-resolver-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "modules",
+    "limits",
+    "expected"
+  ],
+  "title": "anvl-resolver-conformance-case",
+  "type": "object"
+}

@@ -183,6 +183,13 @@
       "rule_id": "AGENT-013"
     },
     {
+      "expectation": "Timed design coverage. Every numbered decision MUST have a machine-checked risk-proportionate review record, and every unresolved material frontier MUST name its evidence trigger, earliest review point, latest safe decision point, blocking effect, migration or rollback path, and repository-owner gate. Starting a recorded activation task with a stale deferred frontier MUST fail validation. Research or ledger state MUST NOT promote semantics by itself.",
+      "id": "OBL-AGENT-014",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-014"
+    },
+    {
       "expectation": "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
       "id": "OBL-AGENT-LIFE-001",
       "kind": "review",
@@ -1331,6 +1338,34 @@
       "rule_id": "NAM-005"
     },
     {
+      "expectation": "Explicit module graph. Core-0 resolution consumes a finite declared graph and MUST NOT discover modules from the filesystem, environment, network, or source order. Each graph entry has a nonempty package_id without U+0000, one package-local canonical module path, and exactly one build-accepted source file; the pair `(package_id, module_path)` MUST be unique. `package_id` denotes the exact immutable authorized package instance, separate from source-local aliases and package lineage. A canonical module path is one or more lowercase ASCII identifier segments separated by `::`; a present module declaration MUST match it. Invalid graph metadata or a deterministic graph limit fails resolution without a partial graph. Multiple-file module fragments require a future governed rule.",
+      "id": "OBL-NAM-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-006"
+    },
+    {
+      "expectation": "Deterministic import resolution. Declarations are collected before imports. Every use path is absolute in the declared graph: for an ungrouped use the final segment names the symbol and preceding segments name its package-local module path; a grouped use prefix names that path and each item names one symbol. The module path first selects the matching module in the importing package instance. Until the separately governed source-local dependency-alias layer replaces this compatibility bridge, absence of that local module selects a different package instance only when exactly one graph entry has the requested module path; zero or multiple external candidates are unresolved and MUST NOT bind by graph order. A one-segment ungrouped use has no module prefix and is unresolved. Public re-export chains resolve to a deterministic fixed point and retain the original declaration's symbol_id. Cycles without a reachable declaration are unresolved. Graph-entry order MUST NOT affect any output. On build-accepted graphs, semantic symbol IDs, bindings, and exports MUST be independent of declaration and import order; source spans remain tied to their actual text, and diagnostics are canonically sorted.",
+      "id": "OBL-NAM-007",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-007"
+    },
+    {
+      "expectation": "Import conflicts and access. A private declaration is accessible only from its defining module and MUST NOT be exposed by an import or public re-export from another module. Two imports that bind the same NFC-normalized local name emit N2003 even if they target the same declaration. A local declaration conflicting with an imported name, or two declarations with the same normalized name, emits N2002. Missing modules, symbols, and ungrounded re-export cycles emit N2001; a declared/assigned module mismatch emits N2004; private access emits N2005.",
+      "id": "OBL-NAM-008",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-008"
+    },
+    {
+      "expectation": "Scoped identifier security. NFC remains the only identifier-identity transformation. When distinct NFC-normalized declaration names in one module scope have the same Unicode 17.0.0 UTS #39 internal skeleton, resolution emits N2006 as a warning and does not alias or reject either name. The internal skeleton is NFD, removal of Default_Ignorable_Code_Point, the Unicode 17.0.0 `confusables.txt` MA mapping per scalar, then NFD. Script mixing alone does not warn. This Stage-0 same-scope check is intentionally not a claim of full bidi-skeleton or UTS #55 source-security conformance. The exact Unicode data files are normative hashed authority assets.",
+      "id": "OBL-NAM-009",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-009"
+    },
+    {
       "expectation": "Exact operator authority. Operand families, result types, evaluation order, short-circuiting, const eligibility, and failure behavior are defined only by `spec/operators.json` and the rules above.",
       "id": "OBL-OP-001",
       "kind": "acceptance_rejection",
@@ -1513,7 +1548,7 @@
       "rule_id": "PRE-001"
     },
     {
-      "expectation": "Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent.",
+      "expectation": "Protocol conformance. Before any Core-0 agent server is accepted, M1E-002 MUST publish exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`; the server MUST validate against them, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. The bootstrap method registry alone is not implementation-conformance evidence.",
       "id": "OBL-PRO-001",
       "kind": "protocol",
       "milestone": "M1E",
@@ -1653,7 +1688,7 @@
       "rule_id": "SRC-002"
     },
     {
-      "expectation": "Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. [R46] [R119] [R121]",
+      "expectation": "Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script security analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. Under the Stage-0 NAM-009 profile, script mixing warns only when distinct normalized names are confusable; script plurality alone does not warn. [R46] [R119] [R121]",
       "id": "OBL-SRC-003",
       "kind": "property",
       "milestone": "M1A",
@@ -1800,7 +1835,7 @@
       "rule_id": "TSG-004"
     },
     {
-      "expectation": "Symbol identifiers. symbol_id is s:sha256: followed by lowercase hexadecimal SHA-256 of UTF-8 fields package_id, module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity joined by a zero byte. A rename, move, kind change, package change, or arity change creates a new symbol_id.",
+      "expectation": "Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier.",
       "id": "OBL-TSG-005",
       "kind": "property",
       "milestone": "M1D",
@@ -1917,6 +1952,34 @@
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "TYP-005"
+    },
+    {
+      "expectation": "Checked-type separation. A build-eligible `CanonicalType` is immutable and complete and contains only primitive types, stable-symbol nominal types with invariant arguments, structural tuples, fixed arrays, structural functions, and declaration-ordinal type parameters. Invocation-local inference variables, typed-hole obligations, diagnostic-backed error poison, interners, caches, source aliases, and allocation identity are distinct categories and MUST NOT be representable as canonical checked types.",
+      "id": "OBL-TYP-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-006"
+    },
+    {
+      "expectation": "Canonical type identity. Version 1 canonical type bytes are UTF-8 JSON arrays with no insignificant whitespace: `[\"primitive\",name]`, `[\"nominal\",symbol_id,[arguments...]]`, `[\"tuple\",[elements...]]`, `[\"array\",element,length_decimal_string]`, `[\"function\",[[mode,type]...],result,[effects...]]`, and `[\"parameter\",declaration_ordinal_decimal_string]`. Array lengths and parameter ordinals use canonical unsigned decimal without leading zeroes except zero; effects are exact lowercase names, deduplicated, and sorted. The lowercase type identity is SHA-256 over `UTF8(\"anvl:type:1\") || 0x00 || canonical_bytes`. This is a checked-type identity, not a stable binary ABI or complete public-interface format.",
+      "id": "OBL-TYP-007",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-007"
+    },
+    {
+      "expectation": "Bounded checking. Every type operation receives positive caller-declared maxima for canonical type depth, checking operations, simultaneously live inference variables, gathered generic evidence, emitted diagnostics, explanation operations, and response bytes. Counters use checked arithmetic. Exhaustion emits T3007 and publishes no canonical module or partially build-accepted result; elapsed wall time and cancellation may abort but MUST NOT choose a semantic outcome. Default values are implementation measurements, not language semantics.",
+      "id": "OBL-TYP-008",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-008"
+    },
+    {
+      "expectation": "Causal type failures. A primary type diagnostic records a causal expression identity, stable code, canonical expected and actual types when known, relevant stable declaration or parameter identity, a bounded causal chain, and completeness. An `ErrorType` requires an unforgeable token returned by emitting that primary diagnostic. Dependent operations propagate the token and suppress diagnostics whose only cause is the poisoned value. Typed holes remain separate incomplete obligations and never become build types.",
+      "id": "OBL-TYP-009",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-009"
     },
     {
       "expectation": "Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations.",

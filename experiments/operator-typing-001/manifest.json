@@ -1,0 +1,47 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "operator-typing-001",
+  "question": "Does the generated finite operator registry produce complete, deterministic, resource-bounded Core-0 typing and rejection behavior over direct canonical types and real parsed source?",
+  "baseline": "M1B-002 checked expressions with operator syntax currently traversed but not typed",
+  "hard_constraints": [
+    "Generated OPERATORS and TYPE_FAMILIES are the only accepted-row authority; implementation code cannot add a row, family, conversion, result, failure, or evaluation mode.",
+    "Every accepted primitive symbol/type row and every bounded rejected pair is derived from the registry and replayed deterministically.",
+    "T3003 is used only when an otherwise-supported numeric relationship differs solely by forbidden implicit conversion; all other unsupported combinations use T3040.",
+    "Aggregate equality is recursive over stored fields, rejects function and Box values, and cannot use user dispatch or hidden allocation.",
+    "A primary operand diagnostic suppresses dependent operator cascades and limit exhaustion publishes no partially accepted graph.",
+    "A separate standard-library-only model agrees on the frozen subset.",
+    "Measurements cannot select a cache, index, or alternate dispatch representation without representative end-to-end benefit.",
+    "Windows and locked/offline Ubuntu/WSL replay the affected unit, conformance, independent-model, and repository gates."
+  ],
+  "candidates": [
+    "linear_generated_registry_dispatch"
+  ],
+  "common_subset": "All 21 symbol/arity bindings over Core-0 primitive types, recursive tuple/array/nominal equality shapes, parsed unary/binary expressions, and stable operator diagnostics.",
+  "metrics": [
+    "accepted_registry_row_coverage",
+    "generated_rejection_coverage",
+    "independent_model_agreement",
+    "diagnostic_precedence_and_permutation_stability",
+    "checking_operations",
+    "release_dispatch_time_distribution",
+    "process_peak_memory_or_allocation_proxy",
+    "agent_context_bytes_and_completeness"
+  ],
+  "holdouts": "experiments/operator-typing-001/holdouts.json frozen before production operator dispatch, source folding, independent-model, conformance, or measurement implementation.",
+  "targets": [
+    "registry-driven direct operator typing",
+    "contextual source operator typing",
+    "recursive structural equality eligibility",
+    "stable diagnostic and poison behavior",
+    "portable conformance and independent semantics"
+  ],
+  "models_or_agents": [
+    "Rust production type checker",
+    "independent PowerShell operator model",
+    "deterministic source conformance runner",
+    "single Codex implementation pass under the existing owner-approved authority"
+  ],
+  "search_method": "Use the completed F-M1B-003-OPERATORS audit and existing primary/local research. Perform new primary-source research only if implementation exposes a material choice not fixed by spec/operators.json or OP-001 through OP-004, and record that choice before implementation.",
+  "selection": "Select the linear generated-registry implementation only if it passes the full frozen, generated, independent, deterministic, resource, and platform corpus. Add indexing or specialization only after a representative measurement demonstrates need.",
+  "human_gate": "required"
+}

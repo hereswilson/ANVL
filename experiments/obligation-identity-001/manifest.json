@@ -1,0 +1,60 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "question": "Which obligation representation and semantic identity/evolution model can connect ANVL's heterogeneous validators and lifecycle evidence without enlarging the deterministic kernel, weakening fail-closed authority, or coupling public identity to compiler-private state?",
+  "baseline": "feature_local_records+logical_names",
+  "candidates": [
+    "feature_local_records",
+    "typed_evidence_graph",
+    "universal_proof_calculus",
+    "addressed_obligation_envelopes",
+    "logical_names",
+    "exact_content",
+    "private_ids_public_fingerprints",
+    "exact_content_with_lineage"
+  ],
+  "hard_constraints": [
+    "Unknown obligation domains, schema versions, evidence modes, hash algorithms, authority fields, and apply states fail closed.",
+    "Only deterministic domain validators discharge obligations; a proposer, agent, score, explanation, or common transport cannot authorize itself.",
+    "Type, effect, access, contract, resource, interface, unsafe/FFI, supply-chain, build, deployment, and authority domains retain distinct soundness rules and evidence modes.",
+    "Evidence is bound to exact subjects, validator/policy versions, authority bases, and complete results; stale, mismatched, partial, cyclic, or forged evidence cannot authorize apply.",
+    "Compiler-private allocation, inference, cache, session, and graph-order state never enters public semantic identity.",
+    "Exact semantic content identity is deterministic, canonical, domain separated, algorithm identified, dependency sensitive, and independent of names or equivalent serialization.",
+    "Human names, exact content, public interface compatibility, and intended evolution lineage remain distinguishable; successor claims require explicit independently checked evidence.",
+    "The representation can explain open and discharged obligations, compose cross-domain impact, and replay acceptance without the originating human, agent, model, or network service.",
+    "The compiler hot path may retain compact domain-native records; the shared representation cannot require one universal theorem prover or public graph for every local check.",
+    "No candidate changes Core-0 source semantics, production compiler APIs, protocol payloads, or authority without a separate repository-owner promotion."
+  ],
+  "metrics": [
+    "hard_scenario_pass_rate",
+    "adversarial_rejection_rate",
+    "cross_domain_composition_rate",
+    "explanation_completeness",
+    "identity_relation_accuracy",
+    "stale_and_forged_successor_rejection",
+    "canonical_replay_determinism",
+    "modeled_validation_operations",
+    "candidate_private_state_kinds",
+    "canonical_record_bytes",
+    "hot_path_shared_record_requirement",
+    "trusted_validator_classes"
+  ],
+  "common_subset": "The same frozen obligation, identity, and pair scenarios; identical capability vocabulary; deterministic cost proxy; and Decision 0018 bounded-bidirectional type result as a domain-native control input. No candidate may alter Core-0 typing or source semantics.",
+  "holdouts": "experiments/obligation-identity-001/holdouts.json frozen before candidate capability encoding, expanded research synthesis, evaluator implementation, or scoring; visible and not independently sealed.",
+  "targets": [
+    "shared obligation composition boundary",
+    "exact semantic content identity",
+    "logical naming and interface fingerprints",
+    "explicit successor lineage and compatibility evidence",
+    "Windows and Linux deterministic replay"
+  ],
+  "models_or_agents": [
+    "eight dependency-free architecture capability models",
+    "sixteen obligation/identity pair compositions",
+    "deterministic repository checker",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Follow experiments/obligation-identity-001/research-protocol.json: search original papers, official standards, language/compiler documentation, and first-party implementation designs across proof checking, heterogeneous attestations, authorization, provenance, content addressing, hash agility, semantic and interface fingerprints, names, evolution, compatibility, incrementality, and human/agent use. Record transferable findings and cautions; exclude popularity and secondary summaries as decision authority.",
+  "selection": "Reject any candidate or pair that fails a hard scenario. Among survivors, prefer the smallest layered boundary that preserves domain-local validation, independently verifiable exact evidence, explicit evolution authority, deterministic replay, complete explanations, and a compact compiler hot path. Modeled speed or byte size cannot compensate for a semantic, security, authority, supply-chain, migration, or reproducibility failure.",
+  "human_gate": "required"
+}

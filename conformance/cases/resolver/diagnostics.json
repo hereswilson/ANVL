@@ -1,0 +1,43 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.diagnostics",
+  "modules": [
+    { "package_id_hex": "6c69624031", "module_path": "lib", "source_hex": "6d6f64756c65206c69623b0a7374727563742048696464656e207b7d0a70756220737472756374205365656e207b7d0a" },
+    { "package_id_hex": "6170704031", "module_path": "app", "source_hex": "6d6f64756c652077726f6e673b0a757365206c69623a3a48696464656e3b0a757365206c69623a3a5365656e206173204c6f63616c3b0a757365206c69623a3a5365656e206173204c6f63616c3b0a737472756374204c6f63616c207b7d0a7374727563742073636f7065207b7d0a737472756374207363cebf7065207b7d0a" }
+  ],
+  "limits": { "max_modules": 32, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "resolved",
+    "build_accepted": false,
+    "modules": [
+      {
+        "package_id": "app@1",
+        "module_path": "app",
+        "symbols": [
+          { "name": "Local", "normalized_name": "Local", "kind": "struct", "generic_arity": 0, "public": false, "id": "s:sha256:aafdf8c57f40e23dffa41e29ef97a7ab2410e351dbeb96a94f2a5d21e2e42743" },
+          { "name": "scope", "normalized_name": "scope", "kind": "struct", "generic_arity": 0, "public": false, "id": "s:sha256:08e5a7690a8800222d35365975db0a6dcd2253355bbffaa00926c36b6055e7ff" },
+          { "name": "scοpe", "normalized_name": "scοpe", "kind": "struct", "generic_arity": 0, "public": false, "id": "s:sha256:cfdf419732f66c43de7fb2fe41c27ab51453392a0ebf990901b5d647fa00ba07" }
+        ],
+        "bindings": [],
+        "exports": []
+      },
+      {
+        "package_id": "lib@1",
+        "module_path": "lib",
+        "symbols": [
+          { "name": "Hidden", "normalized_name": "Hidden", "kind": "struct", "generic_arity": 0, "public": false, "id": "s:sha256:da1c71786e8518ad5222bb27f37cee616113905b6ed61a28f7b3dd31370a8e7b" },
+          { "name": "Seen", "normalized_name": "Seen", "kind": "struct", "generic_arity": 0, "public": true, "id": "s:sha256:c1df895f5cce27e814fcb49749dd98a79e7607575d1dc036c4ce33440149356e" }
+        ],
+        "bindings": [],
+        "exports": [{ "name": "Seen", "normalized_name": "Seen", "target_id": "s:sha256:c1df895f5cce27e814fcb49749dd98a79e7607575d1dc036c4ce33440149356e", "public": true }]
+      }
+    ],
+    "diagnostics": [
+      { "module_path": "app", "code": "N2004", "severity": "error", "start": 0, "end": 13 },
+      { "module_path": "app", "code": "N2005", "severity": "error", "start": 13, "end": 30 },
+      { "module_path": "app", "code": "N2003", "severity": "error", "start": 54, "end": 78 },
+      { "module_path": "app", "code": "N2002", "severity": "error", "start": 85, "end": 91 },
+      { "module_path": "app", "code": "N2006", "severity": "warning", "start": 117, "end": 124 }
+    ]
+  }
+}

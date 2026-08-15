@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.fixed-point",
+  "modules": [
+    { "package_id_hex": "706b674031", "module_path": "a", "source_hex": "6d6f64756c6520613b0a7075622075736520623a3a4261636b3b0a707562207374727563742053656564207b7d0a" },
+    { "package_id_hex": "706b674031", "module_path": "b", "source_hex": "6d6f64756c6520623b0a7075622075736520613a3a53656564206173204261636b3b0a" }
+  ],
+  "limits": { "max_modules": 32, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "resolved",
+    "build_accepted": true,
+    "modules": [
+      {
+        "package_id": "pkg@1",
+        "module_path": "a",
+        "symbols": [{ "name": "Seed", "normalized_name": "Seed", "kind": "struct", "generic_arity": 0, "public": true, "id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5" }],
+        "bindings": [{ "name": "Back", "normalized_name": "Back", "target_id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5", "public": true }],
+        "exports": [
+          { "name": "Back", "normalized_name": "Back", "target_id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5", "public": true },
+          { "name": "Seed", "normalized_name": "Seed", "target_id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5", "public": true }
+        ]
+      },
+      {
+        "package_id": "pkg@1",
+        "module_path": "b",
+        "symbols": [],
+        "bindings": [{ "name": "Back", "normalized_name": "Back", "target_id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5", "public": true }],
+        "exports": [{ "name": "Back", "normalized_name": "Back", "target_id": "s:sha256:6f898eb8f6b5784e6f6256416af014ed6f70e5c86aae02ac02c905d7a59c3dc5", "public": true }]
+      }
+    ],
+    "diagnostics": []
+  }
+}

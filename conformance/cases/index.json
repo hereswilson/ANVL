@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15",
-    "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
+    "specification_graph_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4",
+    "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "cases": [
@@ -170,6 +170,91 @@
       "id": "parser.unexpected-token",
       "path": "conformance/cases/parser/unexpected-token.json",
       "rules": ["PAR-001", "PAR-004", "FST-001", "FST-003"]
+    },
+    {
+      "id": "resolver.diagnostics",
+      "path": "conformance/cases/resolver/diagnostics.json",
+      "rules": ["SRC-003", "NAM-001", "NAM-003", "NAM-004", "NAM-008", "NAM-009"]
+    },
+    {
+      "id": "resolver.fixed-point",
+      "path": "conformance/cases/resolver/fixed-point.json",
+      "rules": ["NAM-003", "NAM-007", "TSG-005"]
+    },
+    {
+      "id": "resolver.imports",
+      "path": "conformance/cases/resolver/imports.json",
+      "rules": ["NAM-001", "NAM-002", "NAM-003", "NAM-007", "NAM-008", "TSG-005"]
+    },
+    {
+      "id": "resolver.invalid-metadata",
+      "path": "conformance/cases/resolver/invalid-metadata.json",
+      "rules": ["NAM-006"]
+    },
+    {
+      "id": "resolver.module-limit",
+      "path": "conformance/cases/resolver/module-limit.json",
+      "rules": ["NAM-006"]
+    },
+    {
+      "id": "resolver.package-instance-module-key",
+      "path": "conformance/cases/resolver/package-instance-module-key.json",
+      "rules": ["NAM-006", "NAM-007", "TSG-005"]
+    },
+    {
+      "id": "resolver.symbols",
+      "path": "conformance/cases/resolver/symbols.json",
+      "rules": ["NAM-001", "NAM-003", "NAM-004", "TSG-005"]
+    },
+    {
+      "id": "type.generic-context",
+      "path": "conformance/cases/type/generic-context.json",
+      "rules": ["TYP-002", "TYP-003", "TYP-006", "TYP-007"]
+    },
+    {
+      "id": "type.operator-cascade",
+      "path": "conformance/cases/type/operator-cascade.json",
+      "rules": ["OP-004", "TYP-009", "DIA-001"]
+    },
+    {
+      "id": "type.operator-conversion",
+      "path": "conformance/cases/type/operator-conversion.json",
+      "rules": ["OP-002", "OP-004", "TYP-002"]
+    },
+    {
+      "id": "type.operator-positive",
+      "path": "conformance/cases/type/operator-positive.json",
+      "rules": ["OP-001", "OP-002"]
+    },
+    {
+      "id": "type.operator-structural-equality",
+      "path": "conformance/cases/type/operator-structural-equality.json",
+      "rules": ["OP-001", "OP-003"]
+    },
+    {
+      "id": "type.operator-unsupported",
+      "path": "conformance/cases/type/operator-unsupported.json",
+      "rules": ["OP-004"]
+    },
+    {
+      "id": "type.mismatch-cascade",
+      "path": "conformance/cases/type/mismatch-cascade.json",
+      "rules": ["TYP-002", "TYP-009", "DIA-001"]
+    },
+    {
+      "id": "type.operation-limit",
+      "path": "conformance/cases/type/operation-limit.json",
+      "rules": ["TYP-008"]
+    },
+    {
+      "id": "type.typed-hole",
+      "path": "conformance/cases/type/typed-hole.json",
+      "rules": ["TYP-009", "AGT-001"]
+    },
+    {
+      "id": "type.underconstrained",
+      "path": "conformance/cases/type/underconstrained.json",
+      "rules": ["TYP-006", "TYP-008", "TYP-009"]
     },
     {
       "id": "source.bom",

@@ -1,0 +1,336 @@
+{
+  "schema": "anvl-experiment-result/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "input_hashes": {
+    "manifest": "sha256:ce5e7c5ffebf3579fee922856318755d0c68a3574f1286523281c8e022322043",
+    "research_protocol": "sha256:4dd3f069fcf676ced8e2c54c348100eaa26ad89072642320913886cbc679e1da",
+    "holdouts": "sha256:91f1218c39f08195677f2b438f4e105e4a009a4c9d46f6f0ecc023caf6fe2b4c",
+    "candidates": "sha256:fd254512e8c58bdfbcf7ff2278c3a6b4b5af9ed93926a0367418106dc923de6f",
+    "research": "sha256:e6627c079709949b619d29c8e4ffca3c813ce2c4ca9b013bb1b79c5c5589fdde",
+    "model": "sha256:e9e8f7a4ce98e61b10360019d900196378de1330844d588f0d2c42fbaead42cc"
+  },
+  "corpus": {
+    "obligation_scenarios": 18,
+    "identity_scenarios": 16,
+    "pair_scenarios": 8,
+    "research_sources": 30,
+    "research_strata": 10
+  },
+  "model": {
+    "row_counts": {
+      "obligation": 72,
+      "identity": 64,
+      "pair": 128
+    },
+    "row_hashes": {
+      "obligation": "sha256:2a8498ef5bb4572701e81cc500bddd2e02e1e630bde06388fffd3e74b40c0816",
+      "identity": "sha256:7e51356cecf38439111ff58ff1b467de25648c4485bb1d0f7d2c35d8349e3362",
+      "pair": "sha256:c9cb41c5f146faf717326df0e08a54d438df0c285f79bea0370e268c872acab5"
+    },
+    "obligation_summaries": [
+      {
+        "axis": "obligation",
+        "candidate": "feature_local_records",
+        "role": "conservative_control",
+        "hard_cases_passed": 7,
+        "hard_cases_total": 18,
+        "total_operations": 80.0,
+        "private_state_kinds": [
+          "feature_record",
+          "feature_registry",
+          "feature_explanation"
+        ],
+        "canonical_record_bytes": 304,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      },
+      {
+        "axis": "obligation",
+        "candidate": "typed_evidence_graph",
+        "role": "established_graph_alternative",
+        "hard_cases_passed": 15,
+        "hard_cases_total": 18,
+        "total_operations": 178.0,
+        "private_state_kinds": [
+          "domain_record",
+          "graph_node",
+          "graph_edge",
+          "registry_key",
+          "validation_result",
+          "explanation"
+        ],
+        "canonical_record_bytes": 736,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      },
+      {
+        "axis": "obligation",
+        "candidate": "universal_proof_calculus",
+        "role": "uniform_proof_alternative",
+        "hard_cases_passed": 10,
+        "hard_cases_total": 18,
+        "total_operations": 454.0,
+        "private_state_kinds": [
+          "proof_term",
+          "proof_context",
+          "kernel_state",
+          "domain_embedding",
+          "conversion_proof",
+          "normalization_state",
+          "registry",
+          "validation_result",
+          "explanation"
+        ],
+        "canonical_record_bytes": 1280,
+        "shared_record_required_on_hot_path": true,
+        "trusted_validator_classes": 1
+      },
+      {
+        "axis": "obligation",
+        "candidate": "addressed_obligation_envelopes",
+        "role": "first_principles_layered_candidate",
+        "hard_cases_passed": 18,
+        "hard_cases_total": 18,
+        "total_operations": 214.0,
+        "private_state_kinds": [
+          "domain_record",
+          "claim_envelope",
+          "evidence_descriptor",
+          "causal_edge",
+          "validation_result",
+          "authority_result",
+          "explanation"
+        ],
+        "canonical_record_bytes": 928,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      }
+    ],
+    "identity_summaries": [
+      {
+        "axis": "identity",
+        "candidate": "logical_names",
+        "role": "conservative_control",
+        "hard_cases_passed": 0,
+        "hard_cases_total": 16,
+        "total_operations": 45.0,
+        "private_state_kinds": [
+          "logical_name",
+          "version"
+        ],
+        "canonical_record_bytes": 112,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 0
+      },
+      {
+        "axis": "identity",
+        "candidate": "exact_content",
+        "role": "content_addressed_alternative",
+        "hard_cases_passed": 8,
+        "hard_cases_total": 16,
+        "total_operations": 122.0,
+        "private_state_kinds": [
+          "canonical_content",
+          "content_digest",
+          "name_mapping",
+          "dependency_digest"
+        ],
+        "canonical_record_bytes": 256,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 0
+      },
+      {
+        "axis": "identity",
+        "candidate": "private_ids_public_fingerprints",
+        "role": "production_compiler_alternative",
+        "hard_cases_passed": 8,
+        "hard_cases_total": 16,
+        "total_operations": 138.0,
+        "private_state_kinds": [
+          "session_id",
+          "stable_path",
+          "definition_fingerprint",
+          "interface_fingerprint",
+          "cache_key"
+        ],
+        "canonical_record_bytes": 288,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 0
+      },
+      {
+        "axis": "identity",
+        "candidate": "exact_content_with_lineage",
+        "role": "first_principles_dual_identity_candidate",
+        "hard_cases_passed": 16,
+        "hard_cases_total": 16,
+        "total_operations": 170.0,
+        "private_state_kinds": [
+          "canonical_content",
+          "content_digest",
+          "name_mapping",
+          "interface_fingerprint",
+          "lineage_id",
+          "successor_edge",
+          "compatibility_result"
+        ],
+        "canonical_record_bytes": 496,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 0
+      }
+    ],
+    "pair_summaries": [
+      {
+        "obligation_candidate": "feature_local_records",
+        "identity_candidate": "logical_names",
+        "hard_cases_passed": 0,
+        "hard_cases_total": 8,
+        "total_operations": 63.0,
+        "canonical_record_bytes": 416
+      },
+      {
+        "obligation_candidate": "feature_local_records",
+        "identity_candidate": "exact_content",
+        "hard_cases_passed": 1,
+        "hard_cases_total": 8,
+        "total_operations": 106.0,
+        "canonical_record_bytes": 560
+      },
+      {
+        "obligation_candidate": "feature_local_records",
+        "identity_candidate": "private_ids_public_fingerprints",
+        "hard_cases_passed": 1,
+        "hard_cases_total": 8,
+        "total_operations": 114.0,
+        "canonical_record_bytes": 592
+      },
+      {
+        "obligation_candidate": "feature_local_records",
+        "identity_candidate": "exact_content_with_lineage",
+        "hard_cases_passed": 1,
+        "hard_cases_total": 8,
+        "total_operations": 130.0,
+        "canonical_record_bytes": 800
+      },
+      {
+        "obligation_candidate": "typed_evidence_graph",
+        "identity_candidate": "logical_names",
+        "hard_cases_passed": 0,
+        "hard_cases_total": 8,
+        "total_operations": 107.0,
+        "canonical_record_bytes": 848
+      },
+      {
+        "obligation_candidate": "typed_evidence_graph",
+        "identity_candidate": "exact_content",
+        "hard_cases_passed": 2,
+        "hard_cases_total": 8,
+        "total_operations": 150.0,
+        "canonical_record_bytes": 992
+      },
+      {
+        "obligation_candidate": "typed_evidence_graph",
+        "identity_candidate": "private_ids_public_fingerprints",
+        "hard_cases_passed": 2,
+        "hard_cases_total": 8,
+        "total_operations": 158.0,
+        "canonical_record_bytes": 1024
+      },
+      {
+        "obligation_candidate": "typed_evidence_graph",
+        "identity_candidate": "exact_content_with_lineage",
+        "hard_cases_passed": 4,
+        "hard_cases_total": 8,
+        "total_operations": 174.0,
+        "canonical_record_bytes": 1232
+      },
+      {
+        "obligation_candidate": "universal_proof_calculus",
+        "identity_candidate": "logical_names",
+        "hard_cases_passed": 0,
+        "hard_cases_total": 8,
+        "total_operations": 231.0,
+        "canonical_record_bytes": 1392
+      },
+      {
+        "obligation_candidate": "universal_proof_calculus",
+        "identity_candidate": "exact_content",
+        "hard_cases_passed": 3,
+        "hard_cases_total": 8,
+        "total_operations": 274.0,
+        "canonical_record_bytes": 1536
+      },
+      {
+        "obligation_candidate": "universal_proof_calculus",
+        "identity_candidate": "private_ids_public_fingerprints",
+        "hard_cases_passed": 2,
+        "hard_cases_total": 8,
+        "total_operations": 282.0,
+        "canonical_record_bytes": 1568
+      },
+      {
+        "obligation_candidate": "universal_proof_calculus",
+        "identity_candidate": "exact_content_with_lineage",
+        "hard_cases_passed": 5,
+        "hard_cases_total": 8,
+        "total_operations": 298.0,
+        "canonical_record_bytes": 1776
+      },
+      {
+        "obligation_candidate": "addressed_obligation_envelopes",
+        "identity_candidate": "logical_names",
+        "hard_cases_passed": 0,
+        "hard_cases_total": 8,
+        "total_operations": 123.0,
+        "canonical_record_bytes": 1040
+      },
+      {
+        "obligation_candidate": "addressed_obligation_envelopes",
+        "identity_candidate": "exact_content",
+        "hard_cases_passed": 3,
+        "hard_cases_total": 8,
+        "total_operations": 166.0,
+        "canonical_record_bytes": 1184
+      },
+      {
+        "obligation_candidate": "addressed_obligation_envelopes",
+        "identity_candidate": "private_ids_public_fingerprints",
+        "hard_cases_passed": 2,
+        "hard_cases_total": 8,
+        "total_operations": 174.0,
+        "canonical_record_bytes": 1216
+      },
+      {
+        "obligation_candidate": "addressed_obligation_envelopes",
+        "identity_candidate": "exact_content_with_lineage",
+        "hard_cases_passed": 8,
+        "hard_cases_total": 8,
+        "total_operations": 190.0,
+        "canonical_record_bytes": 1424
+      }
+    ]
+  },
+  "interpretation": {
+    "obligation_survivors": [
+      "addressed_obligation_envelopes"
+    ],
+    "identity_survivors": [
+      "exact_content_with_lineage"
+    ],
+    "pair_survivors": [
+      "addressed_obligation_envelopes+exact_content_with_lineage"
+    ],
+    "proposed_obligation": "addressed_obligation_envelopes",
+    "proposed_identity": "exact_content_with_lineage",
+    "proposed_pair": "addressed_obligation_envelopes+exact_content_with_lineage",
+    "bounded_bidirectional_control_preserved": true,
+    "no_semantic_promotion": true,
+    "owner_decision_required": true
+  },
+  "validity": {
+    "kind": "transparent architecture capability and cost proxy",
+    "formal_soundness_claimed": false,
+    "production_performance_claimed": false,
+    "human_or_agent_usability_claimed": false,
+    "novelty_priority_claimed": false
+  }
+}

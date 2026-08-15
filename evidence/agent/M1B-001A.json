@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-001A",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL authority-first TDD and approved Decision 0016"
+  },
+  "inputs": {
+    "spec_rules": ["NAM-006", "NAM-007", "TSG-005", "AUTH-001", "ENG-001", "ENG-002", "IMP-001", "TST-001", "TST-002", "TST-004", "TST-005", "REPRO-001", "LEAN-004", "AGENT-009", "CODE-002", "CODE-003"],
+    "context_hash": "sha256:d8668223fa9c284c94249ec9901cc7cd097020aeb88fb2a10d783d804b33a3db"
+  },
+  "changes": {
+    "files": ["README.md", "anvl_unified_development_guide_v0_4.md", "conformance/cases/index.json", "conformance/cases/resolver/**", "conformance/implementations/stage0.json", "crates/anvl-resolve/**", "crates/anvl-spec/**", "evidence/agent/M1B-001.json", "evidence/agent/M1B-001A.json", "experiments/design-coverage-001/**", "semantics/independent/fixtures/**", "spec/**", "tasks/M1B-001.json", "tasks/M1B-001A.json", "tools/specgen.ps1", "tools/status-check.ps1"],
+    "semantic_change": true
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-resolve", "--test", "resolution", "package_instance_and_local_path_form_the_module_key", "--", "--exact"],
+      "exit_code": 101,
+      "output_hash": "sha256:69e9c31343a54037ef0ecc991c602ad28f944593d84e2090d312e2a23b726156",
+      "expected_failure": "The focused tuple test failed to compile because exact package-plus-path lookup and DuplicateModuleKey did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-resolve", "--test", "resolution", "package_instance_and_local_path_form_the_module_key", "--", "--exact"],
+      "exit_code": 0,
+      "output_hash": "sha256:8ee0f823f155bc319c0eaf52c8f781da440ac330209b849ea7571b16988aa3e5"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/resolver-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:d17fae7d55432650c6bf6ddd2dd8ad43d4920f787ca4aaa85dd249d28b064e4f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:dfef733f6000f40e4f836d5b041411a973e121a93ad7c4472cf8b7b49eef4b1d"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "/mnt/c/Users/Wilson/dev/repos/AILang/.anvl-wsl-verify.sh", "with SHA-256-verified temporary PowerShell 7.6.4"],
+      "exit_code": 0,
+      "output_hash": "sha256:e7883193d6aef18de4fd7ebfa2ce833bcdcce04fe17ad7b658cfd6fd2074aeeb"
+    }
+  ],
+  "results": {
+    "tests_passed": 18,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The resolver still has no source-local package-alias layer; a sole external module-path match is an explicit compatibility bridge until that separately governed orchestration work.",
+    "Ambiguous external module paths currently use existing N2001 unresolved-name behavior rather than a new diagnostic code; this avoids inventing unapproved diagnostics and binds no target.",
+    "Package IDs are supplied as already-authorized opaque exact instance identities; the resolver does not fetch, solve, or independently verify package content."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

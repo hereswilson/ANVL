@@ -1,0 +1,108 @@
+{
+  "schema": "anvl-type-checker-results/1",
+  "recorded_on": "2026-08-14",
+  "input_hashes": {
+    "manifest": "sha256:de005f6fda092eb904f8c11e32a78bf9b3db204e18e26cb9c43bd74bd477130e",
+    "holdouts": "sha256:6ae4196b05a6073870b931d7404672a6f15b5b981278e4aac22fbe327de32e31",
+    "decision_0018": "sha256:b4dce5984a0b3bd6cb42ccece2d6756b57d4906e06191174cd8d5c7bcc07cc26",
+    "production_checker": "sha256:9ac0f8d6dddb1fbdb6d9a8c9ceec0103d51680d72b89c31fde7f880dbacbb591",
+    "rust_cases": "sha256:cd0f4febbcf72c5a1f7212cfc72272f03a246352ea67c94935ac17ff221aea35",
+    "independent_model": "sha256:0db4d14a3170b276f4fe54af94bc410ecf7a082bb744fffc67684589e06b03cc",
+    "independent_fixtures": "sha256:eedbe67cbddfe7c976df178dd24d452e6cc76d0a864f89f01441ddf1c577bb00",
+    "independent_expected": "sha256:94a51a16a3b3a5621c78d2c21f2f3fee5bc51913f143b1e5b9b8bc3771ad74ad",
+    "measurement_binary": "sha256:35bd6124258ea2d20772a6bc0d82090cb765557032a30e3522050028f9e269cd"
+  },
+  "tdd": {
+    "strategy": "authority-derived fail-first tests before production implementation",
+    "clean_red_command": "cargo test -p anvl-type --test type_checking",
+    "clean_red_normalized_output": "sha256:eb72bf67087fbe191a234eea1352cc994cc5acec36e51678c0be484b300c96d7",
+    "red_reason": "The frozen test imported the intended type API and failed solely because that API did not exist.",
+    "green_rust_tests": 23,
+    "portable_source_cases": 5,
+    "independent_cases": 12,
+    "generated_rust_cases": 128,
+    "generated_independent_roundtrips": 128
+  },
+  "holdout_evaluation": {
+    "registered": 26,
+    "passed": 26,
+    "failed": 0,
+    "classes": {
+      "positive_and_analysis": "P01-P08 passed through direct and parsed-source Rust tests.",
+      "negative_and_adversarial": "N01-N08 passed, including individual failure of all seven deterministic budgets.",
+      "metamorphic_privacy_identity_security_agent": "D01-D06 passed through alpha-renaming, permutation, public projection, cross-module binding, poison-token, and bounded-context checks.",
+      "generated_and_mutated": "G01-G02 passed for 128 deterministic Rust values and 128 independent JSON round-trips.",
+      "independent": "I01 passed for 12 separately implemented PowerShell cases.",
+      "measurement": "M01 passed with the release corpus and limitations below."
+    }
+  },
+  "authority": {
+    "specification_graph_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4",
+    "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
+    "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
+    "added_rules": ["TYP-006", "TYP-007", "TYP-008", "TYP-009"],
+    "added_diagnostics": ["T3004", "T3005", "T3006", "T3007"]
+  },
+  "windows_release_measurement": {
+    "platform": "Win32NT",
+    "architecture": "X64",
+    "process_peak_working_set_bytes": 4845568,
+    "corpus": {"canonical_types": 512, "generic_calls": 256, "samples": 51},
+    "median_ns": 521600,
+    "allocation_proxy_canonical_bytes": 22757,
+    "operations": 1152,
+    "peak_live_inference_variables": 1,
+    "cache_probe": {"hash_recompute_median_ns": 143400, "hash_reuse_median_ns": 100, "retained_bytes": 36352},
+    "invalidation": {"private_changes": 0, "public_changes": 1},
+    "diagnostic_permutations": 128,
+    "distinct_diagnostic_signatures": 1,
+    "agent_context_bytes": 42,
+    "agent_context_complete": false,
+    "bounded_repair_tasks": 3,
+    "bounded_repair_successes": 3
+  },
+  "ubuntu_wsl_release_measurement": {
+    "platform": "Linux (Ubuntu under WSL2)",
+    "architecture": "X64",
+    "process_peak_resident_set_bytes": 2211840,
+    "corpus": {"canonical_types": 512, "generic_calls": 256, "samples": 51},
+    "median_ns": 270334,
+    "allocation_proxy_canonical_bytes": 22757,
+    "operations": 1152,
+    "peak_live_inference_variables": 1,
+    "cache_probe": {"hash_recompute_median_ns": 80495, "hash_reuse_median_ns": 142, "retained_bytes": 36352},
+    "invalidation": {"private_changes": 0, "public_changes": 1},
+    "diagnostic_permutations": 128,
+    "distinct_diagnostic_signatures": 1,
+    "agent_context_bytes": 42,
+    "agent_context_complete": false,
+    "bounded_repair_tasks": 3,
+    "bounded_repair_successes": 3
+  },
+  "platform_validation": {
+    "windows_aggregate_normalized_output": "sha256:473139340b3c53a576d81714cbbca330862a28acd657dc6b546c08cff5d1cd03",
+    "ubuntu_locked_offline_rust_gate_normalized_output": "sha256:e965f32fd3a6763640c8151e8276b2743c992d87a4e4b1fdae56d110d1f64423",
+    "ubuntu_type_conformance_normalized_output": "sha256:ece58a2c8f8ae893379497a56d486d5d0a4b264392717a34a62ddea111e9e154",
+    "ubuntu_measurement_normalized_output": "sha256:1b2f43f70bdfdfdd5e9056c4cf6283970c624acebfa52a30aa4d159501fca6ee",
+    "network_access": false
+  },
+  "implementation_selection": {
+    "selected": "rust_stage0_bounded_bidirectional",
+    "interning": "not selected",
+    "production_cache": "not selected",
+    "reason": "The representative end-to-end corpus is sub-millisecond at its median and the only cache probe is an intentionally reuse-heavy hash microbenchmark. Its 36,352 retained bytes and large microbenchmark speedup do not establish an end-to-end need, realistic hit rate, invalidation policy, or whole-system advantage. The canonical boundary remains the migration seam if later measurements justify either optimization."
+  },
+  "limitations": [
+    "Times and working-set observations are local measurements, not language guarantees or cross-product superiority claims.",
+    "allocation_proxy_canonical_bytes counts encoded canonical payload bytes; it is not allocator-call instrumentation.",
+    "The cache probe intentionally measures maximal hash reuse and must not be read as a realistic incremental-workload result.",
+    "The three bounded repair probes verify that the recorded semantic facts admit localized known repairs; they are not a statistically meaningful agent-productivity claim.",
+    "Operators, constant evaluation, pattern exhaustiveness, ownership, access overlap, and effect inference remain in M1B-003 through M1B-008."
+  ],
+  "research": {
+    "basis": "Decision 0018's 28-source primary/local research matrix and the accepted type-system-001 comparison governed every material implementation choice.",
+    "new_external_search": false,
+    "reason": "Implementation exposed no new material design choice outside the accepted authority; platform measurements and repository evidence were local."
+  },
+  "status": "selected_and_platform_reproduced"
+}

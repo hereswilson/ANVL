@@ -1,0 +1,97 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-006",
+  "status": "complete",
+  "objective": "Audit ANVL design-decision coverage, research material gaps, and establish a risk-tiered machine-checked trigger ledger before M1B-002.",
+  "non_goals": [
+    "No reopening of accepted low-risk implementation choices solely to manufacture a larger experiment.",
+    "No type-system, ownership, effect, interface, SSA, agent-protocol, build, bootstrap, package, or registry implementation.",
+    "No promotion of proposed syntax or semantics through research, popularity, or ledger status.",
+    "No claim that one research pass, visible holdouts, or static coverage scoring establishes human or multi-model consensus.",
+    "No requirement to complete future milestone research before its recorded trigger becomes active."
+  ],
+  "rules": [
+    "AGENT-001",
+    "AGENT-003",
+    "AGENT-004",
+    "AGENT-005",
+    "AGENT-006",
+    "AGENT-009",
+    "AGENT-010",
+    "AGENT-011",
+    "AGENT-012",
+    "AGENT-013",
+    "AGENT-014",
+    "EVAL-001",
+    "EVAL-002",
+    "EVAL-004",
+    "GOV-001",
+    "GOV-002",
+    "GOV-004",
+    "LAB-001",
+    "LAB-002",
+    "ROADMAP-001",
+    "REPRO-001",
+    "SUPPLY-001",
+    "SUPPLY-002",
+    "LEAN-004",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "PROCESS-002",
+    "PROCESS-003",
+    "PROCESS-004",
+    "PROCESS-005",
+    "M1B-001"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/PROCESS-006.json",
+    "experiments/design-coverage-001/**",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/PROCESS-006.json",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "The audit scores Decisions 0001 through 0016 against a frozen proportional-coverage rubric without treating link count as evidence quality.",
+    "Every numbered decision has exactly one machine-readable coverage record whose identity, status, risk, evidence, and revisit disposition are explicit.",
+    "Every material M1B through M7 frontier has an earliest review point, latest safe decision point, evidence trigger, required review depth, blocking effect, and owner gate.",
+    "Current primary sources support each material gap, with deeper competing-design research for imminent or difficult-to-reverse semantic and ecosystem frontiers.",
+    "The selected policy is compared against uniform-full-experiment and implementation-only controls and preserves their failures or excess cost.",
+    "A dependency-free repository check rejects missing, duplicate, stale, malformed, or owner-ungated high-risk records.",
+    "The check is recorded failing for the intended missing-coverage condition and passing after the ledger is completed.",
+    "The authority decision states which earlier work is sufficient, which requires a bounded repair, and which research remains deferred until its trigger.",
+    "No semantic proposal is promoted without a separate owner-approved task and executable semantic evidence.",
+    "Generated authority and aggregate Windows and Linux checks reproduce."
+  ],
+  "required_outputs": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "evidence/agent/PROCESS-006.json",
+    "experiments/design-coverage-001/holdouts.json",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/manifest.json",
+    "experiments/design-coverage-001/results.json",
+    "spec/decisions/0017-risk-tiered-design-review-triggers.md",
+    "spec/schemas/design-review-ledger.schema.json",
+    "tasks/PROCESS-006.json",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The repository will newly reject a missing, stale, duplicate, malformed, or improperly gated design-review record; the same focused checker must demonstrate the intended failure and passing repair."
+  },
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  }
+}

@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15",
-    "rule_set_hash": "sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74",
+    "specification_graph_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4",
+    "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
     "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
   },
   "claims": [
@@ -23,7 +23,7 @@
     },
     {
       "obligation_id": "OBL-SRC-003",
-      "case_ids": ["lexer.malformed", "lexer.unicode-identifiers"]
+      "case_ids": ["lexer.malformed", "lexer.unicode-identifiers", "resolver.diagnostics"]
     },
     {
       "obligation_id": "OBL-SRC-004",
@@ -211,6 +211,82 @@
     {
       "obligation_id": "OBL-FMT-006",
       "case_ids": ["formatter.operation-limit", "formatter.output-limit"]
+    },
+    {
+      "obligation_id": "OBL-NAM-001",
+      "case_ids": ["resolver.diagnostics", "resolver.imports", "resolver.symbols"]
+    },
+    {
+      "obligation_id": "OBL-NAM-002",
+      "case_ids": ["resolver.imports"]
+    },
+    {
+      "obligation_id": "OBL-NAM-003",
+      "case_ids": ["resolver.diagnostics", "resolver.fixed-point", "resolver.imports", "resolver.symbols"]
+    },
+    {
+      "obligation_id": "OBL-NAM-004",
+      "case_ids": ["resolver.diagnostics", "resolver.symbols"]
+    },
+    {
+      "obligation_id": "OBL-NAM-006",
+      "case_ids": ["resolver.invalid-metadata", "resolver.module-limit", "resolver.package-instance-module-key"]
+    },
+    {
+      "obligation_id": "OBL-NAM-007",
+      "case_ids": ["resolver.fixed-point", "resolver.imports", "resolver.package-instance-module-key"]
+    },
+    {
+      "obligation_id": "OBL-NAM-008",
+      "case_ids": ["resolver.diagnostics", "resolver.imports"]
+    },
+    {
+      "obligation_id": "OBL-NAM-009",
+      "case_ids": ["resolver.diagnostics"]
+    },
+    {
+      "obligation_id": "OBL-TSG-005",
+      "case_ids": ["resolver.fixed-point", "resolver.imports", "resolver.package-instance-module-key", "resolver.symbols"]
+    },
+    {
+      "obligation_id": "OBL-TYP-002",
+      "case_ids": ["type.generic-context", "type.mismatch-cascade"]
+    },
+    {
+      "obligation_id": "OBL-TYP-003",
+      "case_ids": ["type.generic-context"]
+    },
+    {
+      "obligation_id": "OBL-TYP-006",
+      "case_ids": ["type.generic-context", "type.underconstrained"]
+    },
+    {
+      "obligation_id": "OBL-TYP-007",
+      "case_ids": ["type.generic-context"]
+    },
+    {
+      "obligation_id": "OBL-TYP-008",
+      "case_ids": ["type.operation-limit", "type.underconstrained"]
+    },
+    {
+      "obligation_id": "OBL-TYP-009",
+      "case_ids": ["type.mismatch-cascade", "type.operator-cascade", "type.typed-hole", "type.underconstrained"]
+    },
+    {
+      "obligation_id": "OBL-OP-001",
+      "case_ids": ["type.operator-positive", "type.operator-structural-equality"]
+    },
+    {
+      "obligation_id": "OBL-OP-002",
+      "case_ids": ["type.operator-conversion", "type.operator-positive"]
+    },
+    {
+      "obligation_id": "OBL-OP-003",
+      "case_ids": ["type.operator-structural-equality"]
+    },
+    {
+      "obligation_id": "OBL-OP-004",
+      "case_ids": ["type.operator-cascade", "type.operator-conversion", "type.operator-unsupported"]
     }
   ]
 }

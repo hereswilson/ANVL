@@ -1,0 +1,14 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.module-limit",
+  "modules": [
+    { "package_id_hex": "706b674031", "module_path": "app", "source_hex": "70756220737472756374204974656d207b7d0a" }
+  ],
+  "limits": { "max_modules": 0, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "limit_exceeded:modules",
+    "build_accepted": null,
+    "modules": null,
+    "diagnostics": null
+  }
+}

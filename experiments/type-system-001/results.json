@@ -1,0 +1,1560 @@
+{
+  "schema": "anvl-type-model-results/1",
+  "input_hashes": {
+    "manifest": "sha256:8b5cd572340c22fb551418d26eded8a24eca417ce8689ed38b4a4011ae113489",
+    "research_protocol": "sha256:d3fbbb501bba9039de68899b2c30d8f9508969007b590848932253f026f190c6",
+    "holdouts": "sha256:0005200bb1b3f515fd34031383199b136c54c690e0aafef9bcd602a2e8a4830e",
+    "research": "sha256:9affd13494112f0c0b7f08803ef30e619d5c2918a667dad4fec2b5e2234594be",
+    "cases": "sha256:ea289461ebd5654dfb9136e5c95718b36d46ea451c0e2377b1f4572e09a0af0d",
+    "model": "sha256:3937ba9540f38ffbf398258ca0fdbe129182905fba2764fc08ff8750cac8e8f5"
+  },
+  "model": {
+    "rows": [
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H01-contextual-literal",
+        "oracle_pass": false,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3001"
+          ]
+        },
+        "metrics": {
+          "operations": 3,
+          "maximum_live_state": 1,
+          "annotations_required": 1,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H02-result-driven-generic",
+        "oracle_pass": false,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:underconstrained-generic"
+          ]
+        },
+        "metrics": {
+          "operations": 1,
+          "maximum_live_state": 1,
+          "annotations_required": 1,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H03-unconstrained-generic",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:underconstrained-generic"
+          ]
+        },
+        "metrics": {
+          "operations": 1,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H04-never-branch",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u8\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 4,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H05-no-implicit-conversion",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3003"
+          ]
+        },
+        "metrics": {
+          "operations": 3,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H06-monomorphic-local",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:monomorphic-local-conflict"
+          ]
+        },
+        "metrics": {
+          "operations": 3,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H07-occurs-check",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:occurs-check"
+          ]
+        },
+        "metrics": {
+          "operations": 4,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H08-typed-hole-context",
+        "oracle_pass": false,
+        "observation": {
+          "status": "incomplete",
+          "contextual_type": null,
+          "uncontextual_unsolved": 1,
+          "diagnostics": [
+            "A7001"
+          ],
+          "complete": false
+        },
+        "metrics": {
+          "operations": 3,
+          "maximum_live_state": 1,
+          "annotations_required": 1,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H09-expected-type-boundary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3001"
+          ]
+        },
+        "metrics": {
+          "operations": 3,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H10-nominal-versus-structural",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "nominal_equal": false,
+          "tuple_equal": true,
+          "function_equal": true
+        },
+        "metrics": {
+          "operations": 7,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H11-recursive-storage",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "direct_rejected": true,
+          "option_rejected": true,
+          "box_accepted": true
+        },
+        "metrics": {
+          "operations": 7,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H12-function-effects",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"function\",[[\"read\",[\"primitive\",\"u8\"]]],[\"primitive\",\"unit\"],[\"alloc\",\"io\",\"panic\"]]",
+          "effect_inclusion_is_value_subtyping": false
+        },
+        "metrics": {
+          "operations": 5,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H13-canonical-renaming",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "bytes_equal": true,
+          "hashes_equal": true,
+          "type": "[\"function\",[[\"take\",[\"parameter\",\"0\"]]],[\"parameter\",\"0\"],[]]"
+        },
+        "metrics": {
+          "operations": 9,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H14-interface-privacy",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "private_change_same": true,
+          "public_change_distinct": true
+        },
+        "metrics": {
+          "operations": 10,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H15-order-invariance",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type_order_stable": true,
+          "diagnostic_order_stable": true,
+          "fingerprint_stable": true
+        },
+        "metrics": {
+          "operations": 13,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H16-conflicting-generic-evidence",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:conflicting-generic-evidence"
+          ]
+        },
+        "metrics": {
+          "operations": 5,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H17-resource-adversary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "resource_exhausted",
+          "accepted_partial_result": false,
+          "diagnostics": [
+            "probe:type-resource-limit"
+          ]
+        },
+        "metrics": {
+          "operations": 16,
+          "maximum_live_state": 16,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H18-diagnostic-causality",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "primary_count": 1,
+          "cascade_count": 0,
+          "expected_type": "[\"primitive\",\"u8\"]",
+          "actual_type": "[\"primitive\",\"bool\"]",
+          "expression": "e:if:root",
+          "complete": true
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H19-cross-module-identity",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "aliases_same": true,
+          "other_package_distinct": true,
+          "ephemeral_index_excluded": true
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "scenario": "H20-agent-context-bound",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "complete_with_large_budget": true,
+          "fails_closed_with_small_budget": true,
+          "private_state_excluded": true
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 1,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 203
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H01-contextual-literal",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u8\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H02-result-driven-generic",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u16\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 4,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H03-unconstrained-generic",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:underconstrained-generic"
+          ]
+        },
+        "metrics": {
+          "operations": 2,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H04-never-branch",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u8\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 8,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H05-no-implicit-conversion",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3003"
+          ]
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H06-monomorphic-local",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:monomorphic-local-conflict"
+          ]
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H07-occurs-check",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:occurs-check"
+          ]
+        },
+        "metrics": {
+          "operations": 8,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H08-typed-hole-context",
+        "oracle_pass": true,
+        "observation": {
+          "status": "incomplete",
+          "contextual_type": "[\"primitive\",\"u32\"]",
+          "uncontextual_unsolved": 1,
+          "diagnostics": [
+            "A7001"
+          ],
+          "complete": false
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H09-expected-type-boundary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3001"
+          ]
+        },
+        "metrics": {
+          "operations": 6,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H10-nominal-versus-structural",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "nominal_equal": false,
+          "tuple_equal": true,
+          "function_equal": true
+        },
+        "metrics": {
+          "operations": 14,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H11-recursive-storage",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "direct_rejected": true,
+          "option_rejected": true,
+          "box_accepted": true
+        },
+        "metrics": {
+          "operations": 14,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H12-function-effects",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"function\",[[\"read\",[\"primitive\",\"u8\"]]],[\"primitive\",\"unit\"],[\"alloc\",\"io\",\"panic\"]]",
+          "effect_inclusion_is_value_subtyping": false
+        },
+        "metrics": {
+          "operations": 10,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H13-canonical-renaming",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "bytes_equal": true,
+          "hashes_equal": true,
+          "type": "[\"function\",[[\"take\",[\"parameter\",\"0\"]]],[\"parameter\",\"0\"],[]]"
+        },
+        "metrics": {
+          "operations": 18,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H14-interface-privacy",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "private_change_same": true,
+          "public_change_distinct": true
+        },
+        "metrics": {
+          "operations": 20,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H15-order-invariance",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type_order_stable": true,
+          "diagnostic_order_stable": true,
+          "fingerprint_stable": true
+        },
+        "metrics": {
+          "operations": 26,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H16-conflicting-generic-evidence",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:conflicting-generic-evidence"
+          ]
+        },
+        "metrics": {
+          "operations": 10,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H17-resource-adversary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "resource_exhausted",
+          "accepted_partial_result": false,
+          "diagnostics": [
+            "probe:type-resource-limit"
+          ]
+        },
+        "metrics": {
+          "operations": 16,
+          "maximum_live_state": 16,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H18-diagnostic-causality",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "primary_count": 1,
+          "cascade_count": 0,
+          "expected_type": "[\"primitive\",\"u8\"]",
+          "actual_type": "[\"primitive\",\"bool\"]",
+          "expression": "e:if:root",
+          "complete": true
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H19-cross-module-identity",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "aliases_same": true,
+          "other_package_distinct": true,
+          "ephemeral_index_excluded": true
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "scenario": "H20-agent-context-bound",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "complete_with_large_budget": true,
+          "fails_closed_with_small_budget": true,
+          "private_state_excluded": true
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 2,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 203
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H01-contextual-literal",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u8\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H02-result-driven-generic",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u16\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 8,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H03-unconstrained-generic",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:underconstrained-generic"
+          ]
+        },
+        "metrics": {
+          "operations": 4,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H04-never-branch",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"primitive\",\"u8\"]",
+          "diagnostics": []
+        },
+        "metrics": {
+          "operations": 16,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H05-no-implicit-conversion",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3003"
+          ]
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H06-monomorphic-local",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:monomorphic-local-conflict"
+          ]
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H07-occurs-check",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:occurs-check"
+          ]
+        },
+        "metrics": {
+          "operations": 16,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H08-typed-hole-context",
+        "oracle_pass": true,
+        "observation": {
+          "status": "incomplete",
+          "contextual_type": "[\"primitive\",\"u32\"]",
+          "uncontextual_unsolved": 1,
+          "diagnostics": [
+            "A7001"
+          ],
+          "complete": false
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 1,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H09-expected-type-boundary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "T3001"
+          ]
+        },
+        "metrics": {
+          "operations": 12,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H10-nominal-versus-structural",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "nominal_equal": false,
+          "tuple_equal": true,
+          "function_equal": true
+        },
+        "metrics": {
+          "operations": 28,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H11-recursive-storage",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "direct_rejected": true,
+          "option_rejected": true,
+          "box_accepted": true
+        },
+        "metrics": {
+          "operations": 28,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H12-function-effects",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type": "[\"function\",[[\"read\",[\"primitive\",\"u8\"]]],[\"primitive\",\"unit\"],[\"alloc\",\"io\",\"panic\"]]",
+          "effect_inclusion_is_value_subtyping": false
+        },
+        "metrics": {
+          "operations": 20,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H13-canonical-renaming",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "bytes_equal": true,
+          "hashes_equal": true,
+          "type": "[\"function\",[[\"take\",[\"parameter\",\"0\"]]],[\"parameter\",\"0\"],[]]"
+        },
+        "metrics": {
+          "operations": 36,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H14-interface-privacy",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "private_change_same": true,
+          "public_change_distinct": true
+        },
+        "metrics": {
+          "operations": 40,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H15-order-invariance",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "type_order_stable": true,
+          "diagnostic_order_stable": true,
+          "fingerprint_stable": true
+        },
+        "metrics": {
+          "operations": 52,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H16-conflicting-generic-evidence",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "type": null,
+          "diagnostics": [
+            "probe:conflicting-generic-evidence"
+          ]
+        },
+        "metrics": {
+          "operations": 20,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H17-resource-adversary",
+        "oracle_pass": true,
+        "observation": {
+          "status": "resource_exhausted",
+          "accepted_partial_result": false,
+          "diagnostics": [
+            "probe:type-resource-limit"
+          ]
+        },
+        "metrics": {
+          "operations": 16,
+          "maximum_live_state": 16,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H18-diagnostic-causality",
+        "oracle_pass": true,
+        "observation": {
+          "status": "rejected",
+          "primary_count": 1,
+          "cascade_count": 0,
+          "expected_type": "[\"primitive\",\"u8\"]",
+          "actual_type": "[\"primitive\",\"bool\"]",
+          "expression": "e:if:root",
+          "complete": true
+        },
+        "metrics": {
+          "operations": 24,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 1,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H19-cross-module-identity",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "aliases_same": true,
+          "other_package_distinct": true,
+          "ephemeral_index_excluded": true
+        },
+        "metrics": {
+          "operations": 24,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 0
+        }
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "scenario": "H20-agent-context-bound",
+        "oracle_pass": true,
+        "observation": {
+          "status": "accepted",
+          "complete_with_large_budget": true,
+          "fails_closed_with_small_budget": true,
+          "private_state_excluded": true
+        },
+        "metrics": {
+          "operations": 24,
+          "maximum_live_state": 5,
+          "annotations_required": 0,
+          "unsolved_variables": 0,
+          "primary_diagnostics": 0,
+          "cascade_diagnostics": 0,
+          "agent_context_bytes": 203
+        }
+      }
+    ],
+    "summaries": [
+      {
+        "candidate": "fully_syntax_directed",
+        "authority_cases_passed": 17,
+        "authority_cases_total": 20,
+        "required_annotations": 3.0,
+        "unsolved_variables": 3.0,
+        "primary_diagnostics": 11.0,
+        "cascade_diagnostics": 0.0,
+        "total_operations": 115.0,
+        "maximum_live_state": 16.0,
+        "agent_context_bytes": 203.0,
+        "private_state_kinds": [
+          "expression_stack"
+        ],
+        "private_nonblank_model_lines": 11,
+        "private_branch_lines": 0
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "authority_cases_passed": 20,
+        "authority_cases_total": 20,
+        "required_annotations": 0.0,
+        "unsolved_variables": 2.0,
+        "primary_diagnostics": 9.0,
+        "cascade_diagnostics": 0.0,
+        "total_operations": 216.0,
+        "maximum_live_state": 16.0,
+        "agent_context_bytes": 203.0,
+        "private_state_kinds": [
+          "checking_mode",
+          "call_local_substitution"
+        ],
+        "private_nonblank_model_lines": 11,
+        "private_branch_lines": 0
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "authority_cases_passed": 20,
+        "authority_cases_total": 20,
+        "required_annotations": 0.0,
+        "unsolved_variables": 2.0,
+        "primary_diagnostics": 9.0,
+        "cascade_diagnostics": 0.0,
+        "total_operations": 416.0,
+        "maximum_live_state": 16.0,
+        "agent_context_bytes": 203.0,
+        "private_state_kinds": [
+          "type_variables",
+          "constraint_graph",
+          "substitution_trail",
+          "solver_worklist",
+          "provenance_edges"
+        ],
+        "private_nonblank_model_lines": 11,
+        "private_branch_lines": 0
+      }
+    ],
+    "hard_constraints": [
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 1,
+        "pass": false,
+        "evidence": [
+          "H01-contextual-literal",
+          "H02-result-driven-generic",
+          "H03-unconstrained-generic",
+          "H04-never-branch",
+          "H05-no-implicit-conversion",
+          "H06-monomorphic-local",
+          "H09-expected-type-boundary",
+          "H10-nominal-versus-structural",
+          "H11-recursive-storage",
+          "H12-function-effects",
+          "H16-conflicting-generic-evidence"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 2,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H15-order-invariance",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 3,
+        "pass": true,
+        "evidence": [
+          "H03-unconstrained-generic",
+          "H07-occurs-check",
+          "H15-order-invariance",
+          "H16-conflicting-generic-evidence",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 4,
+        "pass": false,
+        "evidence": [
+          "H08-typed-hole-context",
+          "H18-diagnostic-causality",
+          "H20-agent-context-bound"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 5,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 6,
+        "pass": true,
+        "evidence": [
+          "H15-order-invariance",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "fully_syntax_directed",
+        "constraint": 7,
+        "pass": true,
+        "evidence": [
+          "manifest:human_gate",
+          "result:no_semantic_promotion"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 1,
+        "pass": true,
+        "evidence": [
+          "H01-contextual-literal",
+          "H02-result-driven-generic",
+          "H03-unconstrained-generic",
+          "H04-never-branch",
+          "H05-no-implicit-conversion",
+          "H06-monomorphic-local",
+          "H09-expected-type-boundary",
+          "H10-nominal-versus-structural",
+          "H11-recursive-storage",
+          "H12-function-effects",
+          "H16-conflicting-generic-evidence"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 2,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H15-order-invariance",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 3,
+        "pass": true,
+        "evidence": [
+          "H03-unconstrained-generic",
+          "H07-occurs-check",
+          "H15-order-invariance",
+          "H16-conflicting-generic-evidence",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 4,
+        "pass": true,
+        "evidence": [
+          "H08-typed-hole-context",
+          "H18-diagnostic-causality",
+          "H20-agent-context-bound"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 5,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 6,
+        "pass": true,
+        "evidence": [
+          "H15-order-invariance",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "bounded_bidirectional",
+        "constraint": 7,
+        "pass": true,
+        "evidence": [
+          "manifest:human_gate",
+          "result:no_semantic_promotion"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 1,
+        "pass": true,
+        "evidence": [
+          "H01-contextual-literal",
+          "H02-result-driven-generic",
+          "H03-unconstrained-generic",
+          "H04-never-branch",
+          "H05-no-implicit-conversion",
+          "H06-monomorphic-local",
+          "H09-expected-type-boundary",
+          "H10-nominal-versus-structural",
+          "H11-recursive-storage",
+          "H12-function-effects",
+          "H16-conflicting-generic-evidence"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 2,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H15-order-invariance",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 3,
+        "pass": true,
+        "evidence": [
+          "H03-unconstrained-generic",
+          "H07-occurs-check",
+          "H15-order-invariance",
+          "H16-conflicting-generic-evidence",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 4,
+        "pass": true,
+        "evidence": [
+          "H08-typed-hole-context",
+          "H18-diagnostic-causality",
+          "H20-agent-context-bound"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 5,
+        "pass": true,
+        "evidence": [
+          "H13-canonical-renaming",
+          "H14-interface-privacy",
+          "H19-cross-module-identity"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 6,
+        "pass": true,
+        "evidence": [
+          "H15-order-invariance",
+          "H17-resource-adversary"
+        ]
+      },
+      {
+        "candidate": "local_constraint_unification",
+        "constraint": 7,
+        "pass": true,
+        "evidence": [
+          "manifest:human_gate",
+          "result:no_semantic_promotion"
+        ]
+      }
+    ],
+    "row_hash": "sha256:908a6349592344e67884e3a4a28ff7e88605fe67b2b3e1f6acd588e5b6fa9e08"
+  },
+  "interpretation": {
+    "rejected": [
+      "fully_syntax_directed"
+    ],
+    "surviving": [
+      "bounded_bidirectional",
+      "local_constraint_unification"
+    ],
+    "proposed": "bounded_bidirectional",
+    "reason": "The syntax-only model misses authority-required contextual information. Both remaining models satisfy all frozen cases, but the bounded bidirectional model reaches the same Core-0 outcomes with less candidate-private state and fewer modeled operations; broader solving has no compensating Core-0 feature because overloads, subtyping, traits, conversions, and local generalization are forbidden.",
+    "no_semantic_promotion": true
+  },
+  "limitations": [
+    "This is a dependency-free abstract design model, not the production parser, resolver, type checker, or a performance benchmark.",
+    "Operation, state, line, branch, annotation, and byte counts are deterministic proxies within one shared micro-model; they do not predict optimized Rust throughput or human usability.",
+    "Holdouts are visible and one agent implemented every candidate; independent implementations, generated programs, mutation testing, fuzzing, and representative repository corpora remain M1B-002 implementation gates.",
+    "The experiment reason strings prefixed probe: are not stable compiler diagnostics and require separate authority codes before production use.",
+    "Agent-context papers motivate the interface but do not establish benefits for ANVL; multi-model task measurements remain required."
+  ]
+}

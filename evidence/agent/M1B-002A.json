@@ -1,0 +1,128 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-002A",
+  "base_revision": "aba207f",
+  "result_revision": "worktree:M1B-002A",
+  "agent": {
+    "system": "Codex",
+    "model": "GPT-5",
+    "policy": "repository authority, primary-source breadth/depth, frozen evaluation, TDD, deterministic replay, owner gates, and minimal production commitment"
+  },
+  "inputs": {
+    "spec_rules": [
+      "TYP-001",
+      "TYP-002",
+      "TYP-003",
+      "TYP-004",
+      "TYP-005",
+      "GEN-001",
+      "GEN-002",
+      "GEN-003",
+      "AGT-001",
+      "TSG-002",
+      "TSG-003",
+      "TSG-004",
+      "TSG-005",
+      "AUTH-001",
+      "ENG-001",
+      "ENG-002",
+      "ENG-003",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "TST-005",
+      "REPRO-001",
+      "SUPPLY-001",
+      "LEAN-004",
+      "AGENT-009",
+      "AGENT-014",
+      "AGENT-LIFE-001",
+      "AGENT-LIFE-002",
+      "AGENT-LIFE-003",
+      "AGENT-LIFE-004",
+      "AGENT-LIFE-005",
+      "AGENT-LIFE-006",
+      "LAB-001",
+      "LAB-002",
+      "LAB-003",
+      "LAB-004",
+      "LAB-005"
+    ],
+    "context_hash": "sha256:1f83af1a3104529636490d33d281e74a090a6f3b8d8b61f998589d23991e45cb"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs",
+      "evidence/agent/M1B-002A.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "experiments/obligation-identity-001/candidates.json",
+      "experiments/obligation-identity-001/check.ps1",
+      "experiments/obligation-identity-001/holdouts.json",
+      "experiments/obligation-identity-001/manifest.json",
+      "experiments/obligation-identity-001/model.ps1",
+      "experiments/obligation-identity-001/research-protocol.json",
+      "experiments/obligation-identity-001/research.json",
+      "experiments/obligation-identity-001/results.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "spec/checksums.sha256",
+      "spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md",
+      "spec/spec-graph.json",
+      "tasks/M1B-002A.json",
+      "tools/schema-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/obligation-identity-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8dc7f1f99b2f3e10ae4882d8a714231348d445afabbe1f7516104902ba4584d9"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:d7f15b8ca112baf844ffee4fdf913e05bb3e4dfd3c34a598412238f3323e9daa"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "env", "PATH=/home/wilson/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "<sha256-verified-portable-pwsh-7.6.3>", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a20376c91b2126e7b63952cca8e47e77eb0e5473a36d9d4f52cccc89fde80dc0"
+    }
+  ],
+  "results": {
+    "tests_passed": 264,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The executable comparison is a transparent capability and cost proxy with visible holdouts, not a production benchmark or formal proof.",
+    "One agent performed research, capability encoding, implementation, and review; independent implementations, generated/mutated adversaries, formal review, and representative corpora remain later gates.",
+    "Decision 0020 accepts an architecture boundary but deliberately does not fix canonical bytes, recursive identity, hash migration, signatures, compatibility policy, storage, transaction payloads, or protocol schemas.",
+    "Owner approval authorizes M1B-002 but implements no type checker, obligation composer, TSG, lineage validator, agent service, proof application, or stable public format by itself."
+  ],
+  "review": {
+    "reviewer": "Codex self-review; repository owner hereswilson approved Decisions 0018 and 0020 as proposed on 2026-08-14",
+    "status": "owner-accepted"
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/obligation-identity-001/check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:88c42f6ac3f13c61690e14bd98ae5bf56c31badbe27b28206cafa29d32eda341",
+      "expected_failure": "The frozen experiment check failed because candidates.json and all later model/result artifacts were absent."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/obligation-identity-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8dc7f1f99b2f3e10ae4882d8a714231348d445afabbe1f7516104902ba4584d9"
+    }
+  }
+}

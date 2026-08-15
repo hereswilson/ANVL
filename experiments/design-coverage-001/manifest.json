@@ -1,0 +1,48 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "design-coverage-001",
+  "question": "Which review policy keeps ANVL's accepted decisions and deferred design frontiers research-backed, proportionate to risk, and executable at the right milestone without reopening settled low-risk work or allowing high-risk choices to become accidental implementation facts?",
+  "baseline": "ad_hoc_decision_notes_and_task_acceptance",
+  "hard_constraints": [
+    "Every repository decision has exactly one machine-readable coverage record.",
+    "Every unresolved frontier has a named earliest review point, latest safe decision point, evidence trigger, owner gate, and blocking effect.",
+    "Semantic promotion remains impossible through the ledger or research prose alone.",
+    "High-risk and difficult-to-reverse choices require primary sources, serious alternatives, migration and rollback analysis, executable evidence, and human approval before implementation freezes them.",
+    "Low-risk implementation choices receive proportional review and are not forced through ceremonial full experiments.",
+    "A new decision or stale decision identity fails repository validation until its coverage record is updated.",
+    "The policy and its evidence replay without an AI model or network connection."
+  ],
+  "candidates": [
+    "uniform_full_experiment_for_every_decision",
+    "risk_tiered_machine_checked_trigger_ledger",
+    "implementation_tests_only"
+  ],
+  "common_subset": "Decisions 0001 through 0016 plus the declared M1B through M7 design frontiers, scored against one frozen coverage rubric and four frozen policy holdouts.",
+  "metrics": [
+    "decision_identity_coverage",
+    "primary_source_coverage",
+    "serious_alternative_coverage",
+    "executable_evidence_coverage",
+    "migration_and_rollback_coverage",
+    "revisit_trigger_coverage",
+    "deadline_and_owner_coverage",
+    "false_ceremony_cost",
+    "late_architecture_discovery_risk",
+    "machine_replayability"
+  ],
+  "holdouts": "experiments/design-coverage-001/holdouts.json frozen before decision scoring; visible and not independently sealed.",
+  "targets": [
+    "accepted and proposed decision dossiers",
+    "M1B through M1F implementation tasks",
+    "M2 through M7 roadmap promotion gates",
+    "Windows and Linux repository validation",
+    "human and agent task planning"
+  ],
+  "models_or_agents": [
+    "deterministic repository checker",
+    "single Codex primary-source research pass with repository-owner review; no consensus or usability claim"
+  ],
+  "search_method": "Audit every in-scope decision against the frozen rubric, research only material gaps from primary specifications and papers, compare the baseline and two policy extremes, preserve deficient records and deferred work, and select a Pareto frontier under the hard constraints rather than an opaque score.",
+  "selection": "Choose the least ceremonial policy that satisfies all hard constraints; record every unresolved frontier and require owner promotion for semantic decisions.",
+  "human_gate": "required"
+}

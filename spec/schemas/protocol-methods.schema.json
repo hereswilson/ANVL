@@ -1,0 +1,102 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-methods/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline": {
+      "const": "LSP 3.18 compatible transport style"
+    },
+    "methods": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_class": {
+            "enum": [
+              "read_only",
+              "session_write",
+              "workspace_write"
+            ]
+          },
+          "document_version": {
+            "enum": [
+              "not_applicable",
+              "required_base",
+              "returns_new",
+              "required_base_and_returns_new"
+            ]
+          },
+          "name": {
+            "pattern": "^anvl/[a-z]+(?:/[a-z]+)*$",
+            "type": "string"
+          },
+          "operation_class": {
+            "enum": [
+              "initialization",
+              "document",
+              "analysis",
+              "change_validation",
+              "change_application"
+            ]
+          },
+          "purpose": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_schema": {
+            "const": "deferred"
+          },
+          "result_schema": {
+            "const": "deferred"
+          },
+          "transaction_role": {
+            "enum": [
+              "none",
+              "propose",
+              "validate",
+              "apply"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "operation_class",
+          "document_version",
+          "authority_class",
+          "transaction_role",
+          "request_schema",
+          "result_schema"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "payload_schema_gate": {
+      "const": "M1E-002"
+    },
+    "protocol_version": {
+      "const": "0.3.1"
+    },
+    "schema": {
+      "const": "anvl-protocol-methods/0.4.1"
+    },
+    "status": {
+      "const": "bootstrap_method_registry"
+    },
+    "transport": {
+      "const": "JSON-RPC 2.0"
+    }
+  },
+  "required": [
+    "schema",
+    "protocol_version",
+    "transport",
+    "baseline",
+    "status",
+    "payload_schema_gate",
+    "methods"
+  ],
+  "title": "anvl-protocol-methods",
+  "type": "object"
+}

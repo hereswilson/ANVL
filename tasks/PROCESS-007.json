@@ -1,0 +1,103 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-007",
+  "status": "complete",
+  "objective": "Research and experimentally compare the M1B-002 type-representation and checking strategies deeply enough to make an owner-gated implementation decision.",
+  "non_goals": [
+    "No production M1B-002 type checker, public compiler API, or accepted semantic change.",
+    "No ownership, access, effect inference, constant evaluation, pattern usefulness, trait, overload, closure, or general subtyping implementation.",
+    "No importing higher-rank polymorphism, type classes, unrestricted let generalization, or another language's complete inference system into Core-0.",
+    "No claim that source counts, proxy metrics, one-agent analysis, or visible holdouts establish human or multi-model consensus.",
+    "No selection based on popularity, elegance, benchmark speed, or implementation convenience alone."
+  ],
+  "rules": [
+    "TYP-001",
+    "TYP-002",
+    "TYP-003",
+    "TYP-004",
+    "TYP-005",
+    "GEN-001",
+    "GEN-002",
+    "GEN-003",
+    "AGT-001",
+    "TSG-002",
+    "TSG-003",
+    "TSG-004",
+    "TSG-005",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-005",
+    "REPRO-001",
+    "SUPPLY-001",
+    "LEAN-004",
+    "AGENT-009",
+    "AGENT-014",
+    "LAB-001",
+    "LAB-002",
+    "EVAL-001",
+    "EVAL-002",
+    "EVAL-004",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1B-001",
+    "PROCESS-003",
+    "PROCESS-004",
+    "PROCESS-006"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "scripts/check.ps1",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "evidence/agent/PROCESS-007.json",
+    "experiments/design-coverage-001/**",
+    "experiments/type-system-001/**",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/PROCESS-007.json",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "The experiment is pre-registered before expanded research or candidate implementation, with hard constraints, three serious candidates, selection rules, and visible frozen adversarial holdouts.",
+    "A broad primary-source matrix covers type theory, local and global inference, production constraint solvers, coercion boundaries, typed holes and diagnostics, canonical representations, separate-compilation interfaces, incremental identity, performance, and AI-assisted generation.",
+    "Source records state exact support and cautions; language popularity and secondary summaries are not treated as architectural evidence.",
+    "Minimal executable models compare fully syntax-directed, bounded bidirectional, and broader unification-driven checking over one authority-derived Core-0 subset without becoming production compiler code.",
+    "The frozen corpus distinguishes contextual literals, expected-result generic inference, unconstrained generics, monomorphic locals, occurs checks, never, missing conversions, nominal/structural equality, recursive storage, effects in function types, typed holes, deterministic errors, and resource exhaustion.",
+    "Canonical type serialization, public-interface fingerprints, input-order invariance, diagnostic stability, operation counts, state size, context payload, and implementation-complexity proxies are measured with their limitations stated.",
+    "Every hard constraint and holdout is reported for every candidate; deficient candidates and inconvenient results remain recorded.",
+    "A proposed decision recommends an implementation boundary, representation, inference limits, diagnostics, budgets, migration/rollback path, and exact later promotion triggers without self-promoting semantics.",
+    "The design ledger, README, guide references, generated authority, task evidence, and Windows/Linux repository gates reproduce."
+  ],
+  "required_outputs": [
+    "evidence/agent/PROCESS-007.json",
+    "experiments/type-system-001/manifest.json",
+    "experiments/type-system-001/research-protocol.json",
+    "experiments/type-system-001/holdouts.json",
+    "experiments/type-system-001/research.json",
+    "experiments/type-system-001/cases.json",
+    "experiments/type-system-001/model.ps1",
+    "experiments/type-system-001/check.ps1",
+    "experiments/type-system-001/results.json",
+    "spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+    "tasks/PROCESS-007.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The dependency-free experiment checker and candidate models make observable classifications, diagnostics, canonical bytes, hashes, and resource measurements; the same focused command must fail before results exist and pass after they are produced."
+  },
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  }
+}

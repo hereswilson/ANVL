@@ -13,14 +13,14 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:133ec33165cea5900be4f9f84ea4ae6479396e609dc9b2adce06f1ed2d21ba15` |
-| Rule set | `sha256:def1871d3303fd6aaae8e487cf2c55fdd12252da09a9a0acd5bb5b11e3811d74` |
+| Specification graph | `sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4` |
+| Rule set | `sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 277/277 rules with registered,
+`spec/rule-coverage.json` report records 286/286 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 33/277
+`conformance/implementations/stage0.json`; Stage-0 currently claims 52/286
 obligations through executable source, lexer, tree, parser, formatter, and
 incremental-reparse cases.
 
@@ -81,8 +81,85 @@ path-copy replacement. The complete EBNF parser adds precedence tiers,
 contextual nested-generic close, control-head disambiguation, and deterministic
 bounded recovery. The canonical option-free formatter and reuse-aware
 single-edit reparse complete the M1A syntax milestone with focused, portable,
-and clean-parse-equivalence validation. The conformance runners cover 43 cases;
-the next guide task is M1B-001.
+and clean-parse-equivalence validation. M1B-001 now implements the explicit
+hermetic module graph, imports, visibility, re-exports, symbol IDs, and scoped
+Unicode-security diagnostics. Its approved package-instance correction now
+keys and looks up modules by `(package_instance_id,
+package_local_module_path)`, permits identical local paths in different
+instances, prefers same-package imports, and refuses ambiguous external
+selection. The conformance runners cover 60 cases. M1B-001 is complete.
+
+Accepted Decision 0016 broadens the long-term module/package evidence
+beyond Rust and Go. Its pre-registered comparison retains M1B-001's explicit
+hermetic resolver, rejects open/glob namespaces, recommends a future
+qualified-default plus explicit-selective source frontier, and supplied the
+approved tuple correction now implemented by M1B-001A. Existing unambiguous
+cross-package lookup remains only a compatibility bridge until a separately
+governed source-local package-alias layer. No new syntax, solver, registry, or
+package pipeline is accepted by that decision.
+
+Accepted Decision 0017 audits Decisions 0001 through 0016 and now records 31 timed
+M1B-through-M7 design frontiers in
+`experiments/design-coverage-001/ledger.json`. The dependency-free schema gate
+now rejects a missing or changed decision record, unknown research source,
+duplicate frontier, missing owner gate, an active difficult-to-reverse frontier
+without a first-principles candidate, or a deferred frontier whose activation
+task has started. Research and ledger state still cannot promote semantics by
+themselves.
+
+Accepted Decision 0018 completed the research gate for the M1B-002 type
+frontier. The pre-registered
+`type-system-001` experiment reviews 28 primary/local sources across ten
+strata, freezes 20 adversarial holdouts, and replays 60 candidate/case rows.
+Fully syntax-directed checking passes 17/20; bounded bidirectional and broader
+local constraint models both pass 20/20. Bounded bidirectional checking with
+call-local equality inference is recommended because it reaches the same
+Core-0 outcomes with less modeled work and private solver state. Canonical
+resolved types remain separate from inference, holes, error poison, interning,
+and caches; public type bytes use stable symbols and declaration-ordinal
+parameters. `F-M1B-002-TYPES` is satisfied, and M1B-002 now implements the
+owner-approved boundary in `anvl-type`. Twenty-three focused Rust tests, five
+portable source cases, twelve independent fixed cases, and 128 generated
+round-trips cover canonical identity, aliases, expected-type flow, generic
+calls, holes, poison suppression, recursion, privacy, and all seven declared
+budgets. Release measurements did not justify production interning or caching.
+Exact downstream interface and ABI commitments retain their later gates.
+
+Accepted Decision 0019 completes the project-wide course correction without
+rewriting the completed foundations. Generated conversation traceability now
+binds 18 project themes to rules and decisions. The structured bootstrap
+protocol registry records method identity, document/version behavior,
+authority class, and semantic-transaction role while honestly deferring exact
+request/result payloads to M1E-002. The generated semantic-transaction model
+unifies propose/validate/apply, lifecycle authority, impact, obligations,
+evidence, approval, and rollback around a deterministic validation kernel.
+
+Ten new design frontiers move obligation representation, ownership/memory,
+semantic identity, incomplete programs, transaction payloads, capability
+lineage, FSG architecture, profile/runtime composition, paired human/agent
+usability, and adoption evidence before their dependent interfaces freeze.
+M1C-003 is the first thin vertical proof: a twelve-task verified-change CLI
+corpus that must publish correctness, rejection, determinism, authority,
+efficiency, review, and failure evidence before the broader proof portfolio
+expands.
+
+M1B-002A now completes the obligation/identity comparison without promoting
+production semantics. Its 30-source research matrix, 42 frozen scenarios, and
+dependency-free replay cover 264 candidate/scenario rows. Content-addressed
+obligation envelopes with domain-specific validators are the only obligation
+candidate to pass 18/18; exact semantic content plus explicit successor lineage
+is the only identity candidate to pass 16/16; their pairing alone passes all
+eight composition cases. The recommendation keeps local compiler state and
+Decision 0018's bounded bidirectional checker private and compact while
+separating exact content, names, public interfaces, compatibility, and lineage.
+Decisions 0018 and 0020 are owner-approved, and their M1B-002 implementation is
+complete. M1B-003 now consumes the finite generated operator registry directly:
+all 229 accepted primitive rows and 5,657 rejected combinations are exercised,
+contextual literals and recursive structural equality are checked, and stable
+operator metadata and T3003/T3040 precedence are retained without adding
+overloads, implicit conversions, runtime evaluation, or a production cache.
+Five portable source cases and an independent model cover the same boundary.
+The next guide task is M1B-004: the governed Core-0 constant engine.
 
 ## Governance
 
@@ -91,5 +168,10 @@ the next guide task is M1B-001.
 - License: Apache-2.0.
 - Development: observable behavior uses recorded red-green TDD; authority and
   infrastructure use declared validation-first evidence.
+- Design timing: reversible local choices use tests and measurable revisit
+  triggers; difficult-to-reverse semantic, interface, backend, bootstrap, and
+  ecosystem choices require primary-source alternatives, a pre-registered
+  experiment or stronger evidence, migration and rollback, and owner approval
+  before their latest safe point.
 
 The provider-neutral entry point for future CI is `scripts/check.ps1`.

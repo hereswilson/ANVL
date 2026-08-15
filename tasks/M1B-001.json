@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1B-001",
+  "status": "complete",
+  "objective": "Implement a hermetic bounded module graph with deterministic explicit-import, visibility, re-export, symbol-ID, and scoped Unicode-security behavior.",
+  "non_goals": [
+    "No filesystem discovery, package solving, dependency authorization, registry, or network behavior in the resolver.",
+    "No multiple-file module fragments until representative programs justify and govern their import and visibility semantics.",
+    "No local lexical scopes or NAM-005 shadowing analysis before function-body semantic checking.",
+    "No type checking, constant evaluation, execution, incremental resolver cache, or full UTS #55 bidi-security claim."
+  ],
+  "rules": [
+    "SRC-003",
+    "NAM-001",
+    "NAM-002",
+    "NAM-003",
+    "NAM-004",
+    "NAM-006",
+    "NAM-007",
+    "NAM-008",
+    "NAM-009",
+    "TSG-005",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "IMP-001",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-005",
+    "TST-006",
+    "REPRO-001",
+    "SUPPLY-001",
+    "LEAN-004",
+    "AGENT-009",
+    "AGENT-SEC-003",
+    "CODE-002",
+    "CODE-003"
+  ],
+  "depends_on": [
+    "M1A-005",
+    "PROCESS-002",
+    "PROCESS-003",
+    "PROCESS-004"
+  ],
+  "allowed_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-resolve/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-syntax/**",
+    "evidence/agent/M1B-001.json",
+    "scripts/check.ps1",
+    "semantics/independent/fixtures/**",
+    "spec/**",
+    "tasks/M1B-001.json",
+    "tools/bindgen.ps1",
+    "tools/resolver-conformance.ps1",
+    "tools/specgen.ps1",
+    "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "Decision 0015 records primary-source precedents, explicit alternatives, the hermetic graph boundary, the smallest Core-0 module model, exact symbol-ID encoding, Unicode scope, and promotion triggers.",
+    "The generated authority owns exact Unicode 17 DerivedCoreProperties and confusables files by byte length and SHA-256 and exposes no silent host-data dependency.",
+    "Resolution consumes only a finite explicit graph, keys modules by exact package instance and package-local path, rejects invalid or duplicate exact graph metadata without partial output, and is invariant under graph-entry, declaration, and import permutation.",
+    "Declarations, explicit grouped and ungrouped imports, aliases, private access, public re-export chains and cycles, normalized conflicts, and all N2001 through N2006 outcomes follow NAM-001 through NAM-009.",
+    "All five declaration kinds and generic arities produce independently checked exact TSG-005 SHA-256 identifiers, while aliases and re-exports retain target identity.",
+    "Pinned Unicode 17 same-scope internal-skeleton checks warn without changing identity or build acceptance and document the deliberate bidi-security limitation.",
+    "Deterministic limits cover modules, declarations, imports, operations, diagnostics, and input metadata with stable failure and no partial graph.",
+    "Different package instances may contain identical local module paths; exact lookup, same-package import precedence, unambiguous compatibility lookup, and ambiguous external rejection are portable and deterministic.",
+    "Recorded red-green TDD, property and adversarial tests, portable conformance, strict format/lint, dependency review, aggregate repository checks, and Windows/WSL validation pass with machine-readable evidence."
+  ],
+  "required_outputs": [
+    "Cargo.lock",
+    "crates/anvl-resolve/src/lib.rs",
+    "crates/anvl-resolve/tests/resolution.rs",
+    "crates/anvl-syntax/src/parser.rs",
+    "conformance/cases/resolver/**",
+    "spec/decisions/0015-hermetic-module-resolution.md",
+    "spec/unicode/DerivedCoreProperties-17.0.0.txt",
+    "spec/unicode/confusables-17.0.0.txt",
+    "tasks/M1B-001.json",
+    "evidence/agent/M1B-001.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Resolution adds observable graph validation, bindings, diagnostics, identities, security warnings, and bounded failure; focused tests must freeze each contract and fail before implementation."
+  }
+}

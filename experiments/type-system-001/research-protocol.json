@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-type-research-protocol/1",
+  "frozen_on": "2026-08-10",
+  "scope": "M1B-002 only: checked type representation, local expression typing, bounded generic inference, diagnostics and holes, canonical serialization, and public-interface compatibility.",
+  "source_policy": {
+    "include": ["original peer-reviewed or archival papers", "formal specifications", "official language references", "first-party compiler architecture and implementation documentation"],
+    "exclude_as_authority": ["popularity surveys", "unsourced summaries", "tutorial preference", "microbenchmarks without semantic equivalence", "AI-generated claims without replayable evidence"],
+    "moving_facts": "Version-sensitive compiler and language documentation is pinned by version or access date and rechecked when M1B-002 implementation activates."
+  },
+  "coverage_strata": [
+    "bidirectional typing theory and annotation boundaries",
+    "Hindley-Milner, local inference, and constraint-solving alternatives",
+    "production compiler inference and coercion behavior",
+    "generic instantiation, ambiguity, occurs checks, and monomorphism",
+    "typed holes, error locality, recovery, and structured diagnostics",
+    "canonical type representation, interning, stable identity, and serialization",
+    "separate compilation, public interfaces, compatibility, and fingerprints",
+    "incremental invalidation and compiler-private cache separation",
+    "worst-case complexity, explicit budgets, determinism, and denial-of-service resistance",
+    "type-constrained generation and agent-facing semantic context"
+  ],
+  "comparison_questions": [
+    "Which expressions synthesize without context and which may consume an expected type?",
+    "Where may expected result types constrain generic arguments without becoming implicit conversion or action at a distance?",
+    "How are unsolved, cyclic, conflicting, defaulted, and rigid variables represented and diagnosed?",
+    "Which type facts are canonical public semantics and which are compiler-private inference state?",
+    "How are nominal identity, structural types, effects, arrays, never, generics, and recursive storage encoded canonically?",
+    "How do invalid programs avoid diagnostic cascades while retaining exact expected and actual types?",
+    "What explicit operation, depth, variable, and output limits make checking deterministic under hostile input?",
+    "Which context records materially help an agent repair a program without exposing unstable compiler internals?"
+  ]
+}

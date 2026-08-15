@@ -1,0 +1,324 @@
+{
+  "policy": "completeness_and_change_control_not_core_semantics",
+  "schema": "anvl-conversation-traceability/0.4.1",
+  "themes": [
+    {
+      "decision_ids": [
+        "0009",
+        "0019"
+      ],
+      "governing_result": "Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics.",
+      "id": "CT-001",
+      "primary_locations": [
+        "Parts 0, III, and X"
+      ],
+      "rule_ids": [
+        "AGENT-001",
+        "PRO-002",
+        "AGENT-LIFE-002"
+      ],
+      "theme": "AI-native and token-efficient programming"
+    },
+    {
+      "decision_ids": [
+        "0007",
+        "0008"
+      ],
+      "governing_result": "Core SSA and staged lowering bridge readable source to native and portable backends without hidden semantic changes.",
+      "id": "CT-002",
+      "primary_locations": [
+        "Parts III, VII, and IX"
+      ],
+      "rule_ids": [
+        "AGENT-007",
+        "TSG-001"
+      ],
+      "theme": "High-level and low-level unification"
+    },
+    {
+      "decision_ids": [
+        "0006"
+      ],
+      "governing_result": "Non-null values, Option and Result, explicit effects and contracts, and no safe undefined behavior.",
+      "id": "CT-003",
+      "primary_locations": [
+        "Parts I, II, and IV"
+      ],
+      "rule_ids": [
+        "TST-002",
+        "TST-004"
+      ],
+      "theme": "Hoare-aligned safety"
+    },
+    {
+      "decision_ids": [
+        "0017",
+        "0019"
+      ],
+      "governing_result": "Evidence-based selection under one constitution, with serious baselines and a first-principles candidate at irreversible frontiers rather than wholesale feature accumulation.",
+      "id": "CT-004",
+      "primary_locations": [
+        "Parts I, VI, X, and XII"
+      ],
+      "rule_ids": [
+        "LAB-001",
+        "LAB-002"
+      ],
+      "theme": "Best ideas from established languages"
+    },
+    {
+      "decision_ids": [
+        "0009",
+        "0019"
+      ],
+      "governing_result": "Causal structured diagnostics, bounded explanations, ranked repairs, semantic impact, and a versioned machine protocol.",
+      "id": "CT-005",
+      "primary_locations": [
+        "Part III"
+      ],
+      "rule_ids": [
+        "PRO-001",
+        "PRO-002"
+      ],
+      "theme": "Diagnostics and explanations for agents and humans"
+    },
+    {
+      "decision_ids": [
+        "0007",
+        "0008"
+      ],
+      "governing_result": "Target descriptors, support tiers, baselines, multiversioning, portable components, and native backends remain separable.",
+      "id": "CT-006",
+      "primary_locations": [
+        "Part VII"
+      ],
+      "rule_ids": [
+        "MODE-002",
+        "AGENT-007"
+      ],
+      "theme": "Cross-platform and processor support"
+    },
+    {
+      "decision_ids": [
+        "0006",
+        "0008"
+      ],
+      "governing_result": "Reproducible staged bootstrap, convergence, diverse double compilation, and explicit certificates reduce distinct trust risks.",
+      "id": "CT-007",
+      "primary_locations": [
+        "Part VIII"
+      ],
+      "rule_ids": [
+        "BOOT-001",
+        "BOOT-002",
+        "BOOT-003",
+        "BOOT-004",
+        "BOOT-005"
+      ],
+      "theme": "Bootstrap and self-hosting"
+    },
+    {
+      "decision_ids": [
+        "0006",
+        "0017",
+        "0019"
+      ],
+      "governing_result": "Validated candidates, explicit objectives, replayable tuning, obligation evidence, and a baseline fallback keep search outside the trusted kernel.",
+      "id": "CT-008",
+      "primary_locations": [
+        "Part IX"
+      ],
+      "rule_ids": [
+        "OPT-001",
+        "OPT-002",
+        "LAB-REVIEW-001"
+      ],
+      "theme": "Adaptive optimization"
+    },
+    {
+      "decision_ids": [
+        "0017",
+        "0019"
+      ],
+      "governing_result": "Frozen evaluators, competing prototypes, Pareto frontiers, adversarial review, a first-principles candidate, and human promotion govern design search.",
+      "id": "CT-009",
+      "primary_locations": [
+        "Parts 0 and X"
+      ],
+      "rule_ids": [
+        "LAB-001",
+        "LAB-002",
+        "LAB-003",
+        "LAB-004",
+        "LAB-005"
+      ],
+      "theme": "Agents designing the language"
+    },
+    {
+      "decision_ids": [
+        "0007",
+        "0019"
+      ],
+      "governing_result": "Script, Application, Systems, and Critical remain capability selections or monotonic restrictions over one semantic constitution.",
+      "id": "CT-010",
+      "primary_locations": [
+        "Part VI"
+      ],
+      "rule_ids": [
+        "MODE-001",
+        "MODE-002",
+        "MODE-003",
+        "MODE-004"
+      ],
+      "theme": "Multiple profiles"
+    },
+    {
+      "decision_ids": [
+        "0017"
+      ],
+      "governing_result": "Compiler, language, runtime, testing, construction, and security precedents are used within stated limits and do not substitute for ANVL evidence.",
+      "id": "CT-011",
+      "primary_locations": [
+        "Parts IX and XII"
+      ],
+      "rule_ids": [
+        "ENG-001",
+        "ENG-002",
+        "ENG-003"
+      ],
+      "theme": "Standing on the shoulders of giants"
+    },
+    {
+      "decision_ids": [
+        "0001",
+        "0003",
+        "0006"
+      ],
+      "governing_result": "One authority graph, bounded analyses, explicit resources, independent semantics, provenance gates, and fail-closed records prevent silent weakening.",
+      "id": "CT-012",
+      "primary_locations": [
+        "Parts 0, II, IV, V, and VII"
+      ],
+      "rule_ids": [
+        "AUTH-001",
+        "SCHEMA-001",
+        "PRO-002"
+      ],
+      "theme": "Fatal-error hardening"
+    },
+    {
+      "decision_ids": [
+        "0010",
+        "0019"
+      ],
+      "governing_result": "A versioned Foreign Semantic Graph retains source-specific meaning, fidelity status, provenance, and unresolved obligations through staged migration.",
+      "id": "CT-013",
+      "primary_locations": [
+        "Part XIII"
+      ],
+      "rule_ids": [
+        "MIG-001",
+        "MIG-002",
+        "MIG-003",
+        "MIG-008"
+      ],
+      "theme": "Semantic transliteration"
+    },
+    {
+      "decision_ids": [
+        "0010",
+        "0019"
+      ],
+      "governing_result": "Separate measured adoption contracts share one language, compatibility model, and evidence policy.",
+      "id": "CT-014",
+      "primary_locations": [
+        "Part XIII"
+      ],
+      "rule_ids": [
+        "MIG-009",
+        "MIG-010",
+        "MIG-011",
+        "MIG-012"
+      ],
+      "theme": "Enterprise and startup fit"
+    },
+    {
+      "decision_ids": [
+        "0010"
+      ],
+      "governing_result": "Embedded, OS, web, mobile, AI and ML, IoT, and other claims require evidence-qualified capability packs outside Core-0.",
+      "id": "CT-015",
+      "primary_locations": [
+        "Part XIII"
+      ],
+      "rule_ids": [
+        "DOMAIN-001",
+        "DOMAIN-002",
+        "DOMAIN-003",
+        "DOMAIN-004",
+        "DOMAIN-005",
+        "DOMAIN-006"
+      ],
+      "theme": "Broad application domains"
+    },
+    {
+      "decision_ids": [
+        "0006",
+        "0019"
+      ],
+      "governing_result": "A freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets constrain growth.",
+      "id": "CT-016",
+      "primary_locations": [
+        "Part XIII"
+      ],
+      "rule_ids": [
+        "LEAN-001",
+        "LEAN-004",
+        "LEAN-005",
+        "LEAN-006",
+        "LEAN-007",
+        "LEAN-008",
+        "LEAN-009",
+        "LEAN-010"
+      ],
+      "theme": "Small, fast, simple, and capable"
+    },
+    {
+      "decision_ids": [
+        "0010",
+        "0019"
+      ],
+      "governing_result": "First-party tooling, migration, early reference applications, onboarding, and measured pilots provide evidence before broad claims.",
+      "id": "CT-017",
+      "primary_locations": [
+        "Parts IX, XI, and XIII"
+      ],
+      "rule_ids": [
+        "MIG-009",
+        "DOMAIN-001"
+      ],
+      "theme": "Easy to build and adopt"
+    },
+    {
+      "decision_ids": [
+        "0009",
+        "0019"
+      ],
+      "governing_result": "Humans and optional agents propose changes outside a small deterministic kernel; authority, impact, obligations, evidence, approval, and rollback are checked before atomic application across the lifecycle.",
+      "id": "CT-018",
+      "primary_locations": [
+        "Parts 0, III, and X"
+      ],
+      "rule_ids": [
+        "AGENT-LIFE-001",
+        "AGENT-LIFE-002",
+        "AGENT-LIFE-003",
+        "AGENT-LIFE-004",
+        "PAT-001",
+        "PAT-002",
+        "PAT-003"
+      ],
+      "theme": "Verified semantic transactions and shared obligations"
+    }
+  ]
+}

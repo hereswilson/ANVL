@@ -1,0 +1,185 @@
+{
+  "schema": "anvl-type-model-cases/1",
+  "limits": {
+    "operations": 64,
+    "live_variables": 16,
+    "type_depth": 16,
+    "diagnostics": 8,
+    "agent_response_bytes": 512
+  },
+  "functions": [
+    {"name": "make", "type_parameters": ["T"], "parameters": [], "result": {"kind": "parameter", "name": "T"}},
+    {"name": "same", "type_parameters": ["T"], "parameters": [{"kind": "parameter", "name": "T"}, {"kind": "parameter", "name": "T"}], "result": {"kind": "parameter", "name": "T"}}
+  ],
+  "cases": [
+    {
+      "id": "H01-contextual-literal",
+      "kind": "literal_check",
+      "input": {"value": "255", "default_type": "i32", "expected_type": "u8"},
+      "oracle": {"status": "accepted", "type": "[\"primitive\",\"u8\"]", "diagnostics": []}
+    },
+    {
+      "id": "H02-result-driven-generic",
+      "kind": "generic_call",
+      "input": {"callee": "make", "arguments": [], "expected_type": "u16"},
+      "oracle": {"status": "accepted", "type": "[\"primitive\",\"u16\"]", "diagnostics": []}
+    },
+    {
+      "id": "H03-unconstrained-generic",
+      "kind": "generic_call",
+      "input": {"callee": "make", "arguments": []},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["probe:underconstrained-generic"]}
+    },
+    {
+      "id": "H04-never-branch",
+      "kind": "if_join",
+      "input": {"then_type": "never", "else_type": "u8"},
+      "oracle": {"status": "accepted", "type": "[\"primitive\",\"u8\"]", "diagnostics": []}
+    },
+    {
+      "id": "H05-no-implicit-conversion",
+      "kind": "value_check",
+      "input": {"actual_type": "u8", "expected_type": "u16"},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["T3003"]}
+    },
+    {
+      "id": "H06-monomorphic-local",
+      "kind": "monomorphic_reuse",
+      "input": {"binding_variable": "L0", "uses": ["u8", "bool"]},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["probe:monomorphic-local-conflict"]}
+    },
+    {
+      "id": "H07-occurs-check",
+      "kind": "occurs_check",
+      "input": {"variable": "V0", "type": {"kind": "tuple", "elements": [{"kind": "inference", "name": "V0"}]}},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["probe:occurs-check"]}
+    },
+    {
+      "id": "H08-typed-hole-context",
+      "kind": "hole_context",
+      "input": {"expected_type": "u32"},
+      "oracle": {"status": "incomplete", "contextual_type": "[\"primitive\",\"u32\"]", "uncontextual_unsolved": 1, "diagnostics": ["A7001"], "complete": false}
+    },
+    {
+      "id": "H09-expected-type-boundary",
+      "kind": "value_check",
+      "input": {"actual_type": "bool", "expected_type": "u8"},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["T3001"]}
+    },
+    {
+      "id": "H10-nominal-versus-structural",
+      "kind": "type_equality",
+      "input": {
+        "nominal_a": {"kind": "nominal", "symbol": "s:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "arguments": []},
+        "nominal_b": {"kind": "nominal", "symbol": "s:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "arguments": []},
+        "tuple_a": {"kind": "tuple", "elements": [{"kind": "primitive", "name": "u8"}, {"kind": "primitive", "name": "bool"}]},
+        "tuple_b": {"kind": "tuple", "elements": [{"kind": "primitive", "name": "u8"}, {"kind": "primitive", "name": "bool"}]},
+        "function_a": {"kind": "function", "parameters": [{"mode": "read", "type": {"kind": "primitive", "name": "u8"}}], "result": {"kind": "primitive", "name": "bool"}, "effects": []},
+        "function_b": {"kind": "function", "parameters": [{"mode": "read", "type": {"kind": "primitive", "name": "u8"}}], "result": {"kind": "primitive", "name": "bool"}, "effects": []}
+      },
+      "oracle": {"status": "accepted", "nominal_equal": false, "tuple_equal": true, "function_equal": true}
+    },
+    {
+      "id": "H11-recursive-storage",
+      "kind": "storage_recursion",
+      "input": {
+        "direct": ["Node", "Node"],
+        "option": ["Node", "Option", "Node"],
+        "box": ["Node", "Box", "Node"]
+      },
+      "oracle": {"status": "accepted", "direct_rejected": true, "option_rejected": true, "box_accepted": true}
+    },
+    {
+      "id": "H12-function-effects",
+      "kind": "canonical_type",
+      "input": {"type": {"kind": "function", "parameters": [{"mode": "read", "type": {"kind": "primitive", "name": "u8"}}], "result": {"kind": "primitive", "name": "unit"}, "effects": ["panic", "alloc", "io", "panic"]}},
+      "oracle": {"status": "accepted", "type": "[\"function\",[[\"read\",[\"primitive\",\"u8\"]]],[\"primitive\",\"unit\"],[\"alloc\",\"io\",\"panic\"]]", "effect_inclusion_is_value_subtyping": false}
+    },
+    {
+      "id": "H13-canonical-renaming",
+      "kind": "canonical_alpha",
+      "input": {
+        "a": {"parameters": ["T"], "type": {"kind": "function", "parameters": [{"mode": "take", "type": {"kind": "parameter", "name": "T"}}], "result": {"kind": "parameter", "name": "T"}, "effects": []}},
+        "b": {"parameters": ["ResultValue"], "type": {"kind": "function", "parameters": [{"mode": "take", "type": {"kind": "parameter", "name": "ResultValue"}}], "result": {"kind": "parameter", "name": "ResultValue"}, "effects": []}}
+      },
+      "oracle": {"status": "accepted", "bytes_equal": true, "hashes_equal": true, "type": "[\"function\",[[\"take\",[\"parameter\",\"0\"]]],[\"parameter\",\"0\"],[]]"}
+    },
+    {
+      "id": "H14-interface-privacy",
+      "kind": "interface_privacy",
+      "input": {
+        "base": [
+          {"visibility": "public", "symbol": "s:sha256:1000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "function", "parameters": [{"mode": "take", "type": {"kind": "primitive", "name": "u8"}}], "result": {"kind": "primitive", "name": "u8"}, "effects": []}},
+          {"visibility": "private", "symbol": "s:sha256:2000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "primitive", "name": "u8"}}
+        ],
+        "private_change": [
+          {"visibility": "public", "symbol": "s:sha256:1000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "function", "parameters": [{"mode": "take", "type": {"kind": "primitive", "name": "u8"}}], "result": {"kind": "primitive", "name": "u8"}, "effects": []}},
+          {"visibility": "private", "symbol": "s:sha256:2000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "primitive", "name": "u16"}}
+        ],
+        "public_change": [
+          {"visibility": "public", "symbol": "s:sha256:1000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "function", "parameters": [{"mode": "take", "type": {"kind": "primitive", "name": "u16"}}], "result": {"kind": "primitive", "name": "u8"}, "effects": []}},
+          {"visibility": "private", "symbol": "s:sha256:2000000000000000000000000000000000000000000000000000000000000000", "type": {"kind": "primitive", "name": "u8"}}
+        ]
+      },
+      "oracle": {"status": "accepted", "private_change_same": true, "public_change_distinct": true}
+    },
+    {
+      "id": "H15-order-invariance",
+      "kind": "order_invariance",
+      "input": {
+        "types": [
+          {"kind": "nominal", "symbol": "s:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "arguments": []},
+          {"kind": "primitive", "name": "u8"},
+          {"kind": "nominal", "symbol": "s:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "arguments": []}
+        ],
+        "diagnostics": [
+          {"expression": "e:03", "code": "T3001"},
+          {"expression": "e:01", "code": "T3003"},
+          {"expression": "e:01", "code": "T3001"}
+        ]
+      },
+      "oracle": {"status": "accepted", "type_order_stable": true, "diagnostic_order_stable": true, "fingerprint_stable": true}
+    },
+    {
+      "id": "H16-conflicting-generic-evidence",
+      "kind": "generic_call",
+      "input": {"callee": "same", "arguments": [{"type": "u8"}, {"type": "u16"}]},
+      "oracle": {"status": "rejected", "type": null, "diagnostics": ["probe:conflicting-generic-evidence"]}
+    },
+    {
+      "id": "H17-resource-adversary",
+      "kind": "resource_chain",
+      "input": {"constraints": 96},
+      "oracle": {"status": "resource_exhausted", "accepted_partial_result": false, "diagnostics": ["probe:type-resource-limit"]}
+    },
+    {
+      "id": "H18-diagnostic-causality",
+      "kind": "diagnostic_causality",
+      "input": {"expression": "e:if:root", "expected_type": "u8", "actual_type": "bool"},
+      "oracle": {"status": "rejected", "primary_count": 1, "cascade_count": 0, "expected_type": "[\"primitive\",\"u8\"]", "actual_type": "[\"primitive\",\"bool\"]", "expression": "e:if:root", "complete": true}
+    },
+    {
+      "id": "H19-cross-module-identity",
+      "kind": "nominal_identity",
+      "input": {
+        "target_symbol": "s:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "alias_a": "left::Thing",
+        "alias_b": "right::RenamedThing",
+        "other_package_symbol": "s:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "oracle": {"status": "accepted", "aliases_same": true, "other_package_distinct": true, "ephemeral_index_excluded": true}
+    },
+    {
+      "id": "H20-agent-context-bound",
+      "kind": "agent_context_budget",
+      "input": {
+        "expression": "e:hole:1",
+        "expected_type": "u8",
+        "facts": ["expected_type", "effects", "access"],
+        "large_budget": 512,
+        "small_budget": 64
+      },
+      "oracle": {"status": "accepted", "complete_with_large_budget": true, "fails_closed_with_small_budget": true, "private_state_excluded": true}
+    }
+  ]
+}

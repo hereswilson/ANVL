@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-module-design-source-proxies/1",
+  "tokenizer": "ASCII identifiers, ::, ->, and each remaining non-whitespace punctuation character count as one token; comments are absent.",
+  "scenarios": [
+    "collision_mixed: a consumer uses HTTP values and two providers that both export decode.",
+    "dense_type_graph: a data model repeatedly names several types from one provider."
+  ],
+  "cases": [
+    {
+      "scenario": "collision_mixed",
+      "candidate": "core0_explicit_selected_symbol_imports",
+      "source": "use acme::http::{Client, Request, Response, send as send_http};\nuse acme::json::decode as decode_json;\nuse contoso::json::decode as decode_config;\n\nfn send(client Client, request Request) -> Response {\n    let body = decode_json(request.body);\n    let config = decode_config(request.config);\n    send_http(client, request, body, config)\n}\n",
+      "external_reference_sites": 6,
+      "origin_visible_at_use_site": 0,
+      "unqualified_external_bindings": 6,
+      "expected_status": "valid"
+    },
+    {
+      "scenario": "collision_mixed",
+      "candidate": "qualified_module_only",
+      "source": "import acme::http as http;\nimport acme::json as json;\nimport contoso::json as config_json;\n\nfn send(client http::Client, request http::Request) -> http::Response {\n    let body = json::decode(request.body);\n    let config = config_json::decode(request.config);\n    http::send(client, request, body, config)\n}\n",
+      "external_reference_sites": 6,
+      "origin_visible_at_use_site": 6,
+      "unqualified_external_bindings": 0,
+      "expected_status": "valid_proposal"
+    },
+    {
+      "scenario": "collision_mixed",
+      "candidate": "qualified_default_plus_explicit_selective",
+      "source": "use acme::http::{Client, Request, Response};\nimport acme::http as http;\nimport acme::json as json;\nimport contoso::json as config_json;\n\nfn send(client Client, request Request) -> Response {\n    let body = json::decode(request.body);\n    let config = config_json::decode(request.config);\n    http::send(client, request, body, config)\n}\n",
+      "external_reference_sites": 6,
+      "origin_visible_at_use_site": 3,
+      "unqualified_external_bindings": 3,
+      "expected_status": "valid_proposal"
+    },
+    {
+      "scenario": "collision_mixed",
+      "candidate": "signature_centric_modules",
+      "source": "signature Http { type Client; type Request; type Response; fn send(client Client, request Request, body Value, config Value) -> Response; }\nsignature Json { fn decode(text Text) -> Value; }\nmodule Checkout(http Http, json Json, config_json Json) {\n    fn send(client http::Client, request http::Request) -> http::Response {\n        let body = json::decode(request.body);\n        let config = config_json::decode(request.config);\n        http::send(client, request, body, config)\n    }\n}\n",
+      "external_reference_sites": 6,
+      "origin_visible_at_use_site": 6,
+      "unqualified_external_bindings": 0,
+      "expected_status": "valid_experimental_proposal"
+    },
+    {
+      "scenario": "collision_mixed",
+      "candidate": "open_or_glob_namespace_control",
+      "source": "use acme::http::*;\nuse acme::json::*;\nuse contoso::json::*;\n\nfn send(client Client, request Request) -> Response {\n    let body = decode(request.body);\n    let config = decode(request.config);\n    send(client, request, body, config)\n}\n",
+      "external_reference_sites": 6,
+      "origin_visible_at_use_site": 0,
+      "unqualified_external_bindings": 6,
+      "expected_status": "rejected_ambiguous"
+    },
+    {
+      "scenario": "dense_type_graph",
+      "candidate": "core0_explicit_selected_symbol_imports",
+      "source": "use acme::http::{Client, Request, Response, Header, Method};\n\nstruct Exchange {\n    client Client;\n    request Request;\n    response Response;\n    retry Request;\n    fallback Response;\n    headers [Header];\n    method Method;\n}\n\nfn clone_request(request Request) -> Request { request }\n",
+      "external_reference_sites": 9,
+      "origin_visible_at_use_site": 0,
+      "unqualified_external_bindings": 5,
+      "expected_status": "valid"
+    },
+    {
+      "scenario": "dense_type_graph",
+      "candidate": "qualified_module_only",
+      "source": "import acme::http as http;\n\nstruct Exchange {\n    client http::Client;\n    request http::Request;\n    response http::Response;\n    retry http::Request;\n    fallback http::Response;\n    headers [http::Header];\n    method http::Method;\n}\n\nfn clone_request(request http::Request) -> http::Request { request }\n",
+      "external_reference_sites": 9,
+      "origin_visible_at_use_site": 9,
+      "unqualified_external_bindings": 0,
+      "expected_status": "valid_proposal"
+    },
+    {
+      "scenario": "dense_type_graph",
+      "candidate": "qualified_default_plus_explicit_selective",
+      "source": "use acme::http::{Client, Request, Response, Header, Method};\n\nstruct Exchange {\n    client Client;\n    request Request;\n    response Response;\n    retry Request;\n    fallback Response;\n    headers [Header];\n    method Method;\n}\n\nfn clone_request(request Request) -> Request { request }\n",
+      "external_reference_sites": 9,
+      "origin_visible_at_use_site": 0,
+      "unqualified_external_bindings": 5,
+      "expected_status": "valid_proposal"
+    },
+    {
+      "scenario": "dense_type_graph",
+      "candidate": "signature_centric_modules",
+      "source": "signature Http { type Client; type Request; type Response; type Header; type Method; }\nmodule Data(http Http) {\n    struct Exchange {\n        client http::Client;\n        request http::Request;\n        response http::Response;\n        retry http::Request;\n        fallback http::Response;\n        headers [http::Header];\n        method http::Method;\n    }\n    fn clone_request(request http::Request) -> http::Request { request }\n}\n",
+      "external_reference_sites": 9,
+      "origin_visible_at_use_site": 9,
+      "unqualified_external_bindings": 0,
+      "expected_status": "valid_experimental_proposal"
+    },
+    {
+      "scenario": "dense_type_graph",
+      "candidate": "open_or_glob_namespace_control",
+      "source": "use acme::http::*;\n\nstruct Exchange {\n    client Client;\n    request Request;\n    response Response;\n    retry Request;\n    fallback Response;\n    headers [Header];\n    method Method;\n}\n\nfn clone_request(request Request) -> Request { request }\n",
+      "external_reference_sites": 9,
+      "origin_visible_at_use_site": 0,
+      "unqualified_external_bindings": 5,
+      "expected_status": "valid_until_provider_export_growth"
+    }
+  ]
+}

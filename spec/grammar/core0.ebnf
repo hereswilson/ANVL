@@ -1,7 +1,7 @@
 (* ANVL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
-use-decl         = ["pub"], "use", path, ["::", "{", use-item, {",", use-item}, [","], "}"], ";" ;
+use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
 use-item         = identifier, ["as", identifier] ;
 path             = identifier, {"::", identifier} ;
 qualified-path   = identifier, "::", identifier, {"::", identifier} ;

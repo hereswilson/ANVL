@@ -1,0 +1,95 @@
+{
+  "schema": "anvl-independent-type-fixtures/0.4.1",
+  "cases": [
+    {
+      "id": "canonical.function",
+      "operation": "canonical",
+      "type": ["function", [["take", ["primitive", "u8"]]], ["parameter", "0"], ["panic", "alloc", "io", "panic"]],
+      "max_depth": 64
+    },
+    {
+      "id": "canonical.tuple-array",
+      "operation": "canonical",
+      "type": ["tuple", [["array", ["primitive", "char"], "12"], ["primitive", "bool"]]],
+      "max_depth": 64
+    },
+    {
+      "id": "generic.arguments",
+      "operation": "generic",
+      "arity": 1,
+      "parameters": [["parameter", "0"], ["parameter", "0"]],
+      "arguments": [["primitive", "u8"], ["primitive", "u8"]],
+      "result": ["parameter", "0"],
+      "expected_result": null,
+      "max_evidence": 8
+    },
+    {
+      "id": "generic.expected-result",
+      "operation": "generic",
+      "arity": 1,
+      "parameters": [],
+      "arguments": [],
+      "result": ["parameter", "0"],
+      "expected_result": ["primitive", "u16"],
+      "max_evidence": 8
+    },
+    {
+      "id": "generic.conflict",
+      "operation": "generic",
+      "arity": 1,
+      "parameters": [["parameter", "0"], ["parameter", "0"]],
+      "arguments": [["primitive", "u16"], ["primitive", "u8"]],
+      "result": ["parameter", "0"],
+      "expected_result": null,
+      "max_evidence": 8
+    },
+    {
+      "id": "generic.underconstrained",
+      "operation": "generic",
+      "arity": 1,
+      "parameters": [],
+      "arguments": [],
+      "result": ["parameter", "0"],
+      "expected_result": null,
+      "max_evidence": 8
+    },
+    {
+      "id": "generic.evidence-limit",
+      "operation": "generic",
+      "arity": 1,
+      "parameters": [["parameter", "0"], ["parameter", "0"]],
+      "arguments": [["primitive", "u8"], ["primitive", "u8"]],
+      "result": ["parameter", "0"],
+      "expected_result": null,
+      "max_evidence": 1
+    },
+    {
+      "id": "join.never",
+      "operation": "join",
+      "left": ["primitive", "never"],
+      "right": ["primitive", "u32"]
+    },
+    {
+      "id": "storage.direct-cycle",
+      "operation": "storage",
+      "definitions": [{"name": "Node", "fields": [{"target": "Node", "boxed": false}]}]
+    },
+    {
+      "id": "storage.boxed-cycle",
+      "operation": "storage",
+      "definitions": [{"name": "Node", "fields": [{"target": "Node", "boxed": true}]}]
+    },
+    {
+      "id": "diagnostic.numeric-conversion",
+      "operation": "diagnostic",
+      "expected": ["primitive", "u16"],
+      "actual": ["primitive", "u8"]
+    },
+    {
+      "id": "limit.depth",
+      "operation": "depth-limit",
+      "type": ["tuple", [["tuple", [["primitive", "u8"]]]]],
+      "max_depth": 2
+    }
+  ]
+}

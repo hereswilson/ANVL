@@ -12,6 +12,18 @@ $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
 $coreVersion = "0.3.1"
 $edition = "core0-2026"
+$externalAssets = @(
+    [ordered]@{
+        relative_path = "unicode/DerivedCoreProperties-17.0.0.txt"
+        bytes = 1134783
+        sha256 = "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
+    },
+    [ordered]@{
+        relative_path = "unicode/confusables-17.0.0.txt"
+        bytes = 745683
+        sha256 = "sha256:091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a"
+    }
+)
 
 function Write-Utf8([string]$Path, [string]$Content) {
     $directory = Split-Path -Parent $Path
@@ -198,6 +210,26 @@ function Build-Bundle([string]$OutputRoot) {
     function Add-Text([string]$RelativePath, [string]$Value) {
         Write-Utf8 (Join-Path $OutputRoot $RelativePath) $Value
         $written.Add($RelativePath.Replace("\", "/"))
+    }
+
+    function Add-ExternalAsset([object]$Asset) {
+        $source = Join-Path (Join-Path $repoRoot "spec") $Asset.relative_path
+        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+            throw "Missing external authority asset: spec/$($Asset.relative_path)"
+        }
+        if ((Get-Item -LiteralPath $source).Length -ne $Asset.bytes -or (Get-Sha256 $source) -ne $Asset.sha256) {
+            throw "External authority asset has unexpected bytes: spec/$($Asset.relative_path)"
+        }
+        $destination = Join-Path $OutputRoot $Asset.relative_path
+        if ([IO.Path]::GetFullPath($source) -ne [IO.Path]::GetFullPath($destination)) {
+            $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination)
+            [IO.File]::Copy($source, $destination, $true)
+        }
+        $written.Add($Asset.relative_path)
+    }
+
+    foreach ($asset in $externalAssets) {
+        Add-ExternalAsset $asset
     }
 
     $grammarMatch = [regex]::Match(
@@ -430,6 +462,19 @@ function Build-Bundle([string]$OutputRoot) {
                 url = "https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt"
                 bytes = 2827429
                 sha256 = "sha256:5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db"
+            }
+            confusables_source = [ordered]@{
+                url = "https://www.unicode.org/Public/17.0.0/security/confusables.txt"
+                bytes = 745683
+                sha256 = "sha256:091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a"
+            }
+            identifier_security = [ordered]@{
+                comparison_scope = "module_declarations"
+                skeleton = "uts39_internal_skeleton"
+                default_ignorable_source = "xid_source"
+                semantic_effect = "warning_only"
+                diagnostic = "N2006"
+                bidi_skeleton = "not_implemented"
             }
             implementation = [ordered]@{
                 xid_crate = "unicode-ident=1.0.24"
@@ -704,11 +749,66 @@ function Build-Bundle([string]$OutputRoot) {
         unsafe = "absent"
     })
 
+    Add-Json "conversation-traceability.json" ([ordered]@{
+        schema = "anvl-conversation-traceability/$releaseVersion"
+        policy = "completeness_and_change_control_not_core_semantics"
+        themes = @(
+            [ordered]@{ id = "CT-001"; theme = "AI-native and token-efficient programming"; governing_result = "Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-001", "PRO-002", "AGENT-LIFE-002"); decision_ids = @("0009", "0019") },
+            [ordered]@{ id = "CT-002"; theme = "High-level and low-level unification"; governing_result = "Core SSA and staged lowering bridge readable source to native and portable backends without hidden semantic changes."; primary_locations = @("Parts III, VII, and IX"); rule_ids = @("AGENT-007", "TSG-001"); decision_ids = @("0007", "0008") },
+            [ordered]@{ id = "CT-003"; theme = "Hoare-aligned safety"; governing_result = "Non-null values, Option and Result, explicit effects and contracts, and no safe undefined behavior."; primary_locations = @("Parts I, II, and IV"); rule_ids = @("TST-002", "TST-004"); decision_ids = @("0006") },
+            [ordered]@{ id = "CT-004"; theme = "Best ideas from established languages"; governing_result = "Evidence-based selection under one constitution, with serious baselines and a first-principles candidate at irreversible frontiers rather than wholesale feature accumulation."; primary_locations = @("Parts I, VI, X, and XII"); rule_ids = @("LAB-001", "LAB-002"); decision_ids = @("0017", "0019") },
+            [ordered]@{ id = "CT-005"; theme = "Diagnostics and explanations for agents and humans"; governing_result = "Causal structured diagnostics, bounded explanations, ranked repairs, semantic impact, and a versioned machine protocol."; primary_locations = @("Part III"); rule_ids = @("PRO-001", "PRO-002"); decision_ids = @("0009", "0019") },
+            [ordered]@{ id = "CT-006"; theme = "Cross-platform and processor support"; governing_result = "Target descriptors, support tiers, baselines, multiversioning, portable components, and native backends remain separable."; primary_locations = @("Part VII"); rule_ids = @("MODE-002", "AGENT-007"); decision_ids = @("0007", "0008") },
+            [ordered]@{ id = "CT-007"; theme = "Bootstrap and self-hosting"; governing_result = "Reproducible staged bootstrap, convergence, diverse double compilation, and explicit certificates reduce distinct trust risks."; primary_locations = @("Part VIII"); rule_ids = @("BOOT-001", "BOOT-002", "BOOT-003", "BOOT-004", "BOOT-005"); decision_ids = @("0006", "0008") },
+            [ordered]@{ id = "CT-008"; theme = "Adaptive optimization"; governing_result = "Validated candidates, explicit objectives, replayable tuning, obligation evidence, and a baseline fallback keep search outside the trusted kernel."; primary_locations = @("Part IX"); rule_ids = @("OPT-001", "OPT-002", "LAB-REVIEW-001"); decision_ids = @("0006", "0017", "0019") },
+            [ordered]@{ id = "CT-009"; theme = "Agents designing the language"; governing_result = "Frozen evaluators, competing prototypes, Pareto frontiers, adversarial review, a first-principles candidate, and human promotion govern design search."; primary_locations = @("Parts 0 and X"); rule_ids = @("LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005"); decision_ids = @("0017", "0019") },
+            [ordered]@{ id = "CT-010"; theme = "Multiple profiles"; governing_result = "Script, Application, Systems, and Critical remain capability selections or monotonic restrictions over one semantic constitution."; primary_locations = @("Part VI"); rule_ids = @("MODE-001", "MODE-002", "MODE-003", "MODE-004"); decision_ids = @("0007", "0019") },
+            [ordered]@{ id = "CT-011"; theme = "Standing on the shoulders of giants"; governing_result = "Compiler, language, runtime, testing, construction, and security precedents are used within stated limits and do not substitute for ANVL evidence."; primary_locations = @("Parts IX and XII"); rule_ids = @("ENG-001", "ENG-002", "ENG-003"); decision_ids = @("0017") },
+            [ordered]@{ id = "CT-012"; theme = "Fatal-error hardening"; governing_result = "One authority graph, bounded analyses, explicit resources, independent semantics, provenance gates, and fail-closed records prevent silent weakening."; primary_locations = @("Parts 0, II, IV, V, and VII"); rule_ids = @("AUTH-001", "SCHEMA-001", "PRO-002"); decision_ids = @("0001", "0003", "0006") },
+            [ordered]@{ id = "CT-013"; theme = "Semantic transliteration"; governing_result = "A versioned Foreign Semantic Graph retains source-specific meaning, fidelity status, provenance, and unresolved obligations through staged migration."; primary_locations = @("Part XIII"); rule_ids = @("MIG-001", "MIG-002", "MIG-003", "MIG-008"); decision_ids = @("0010", "0019") },
+            [ordered]@{ id = "CT-014"; theme = "Enterprise and startup fit"; governing_result = "Separate measured adoption contracts share one language, compatibility model, and evidence policy."; primary_locations = @("Part XIII"); rule_ids = @("MIG-009", "MIG-010", "MIG-011", "MIG-012"); decision_ids = @("0010", "0019") },
+            [ordered]@{ id = "CT-015"; theme = "Broad application domains"; governing_result = "Embedded, OS, web, mobile, AI and ML, IoT, and other claims require evidence-qualified capability packs outside Core-0."; primary_locations = @("Part XIII"); rule_ids = @("DOMAIN-001", "DOMAIN-002", "DOMAIN-003", "DOMAIN-004", "DOMAIN-005", "DOMAIN-006"); decision_ids = @("0010") },
+            [ordered]@{ id = "CT-016"; theme = "Small, fast, simple, and capable"; governing_result = "A freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets constrain growth."; primary_locations = @("Part XIII"); rule_ids = @("LEAN-001", "LEAN-004", "LEAN-005", "LEAN-006", "LEAN-007", "LEAN-008", "LEAN-009", "LEAN-010"); decision_ids = @("0006", "0019") },
+            [ordered]@{ id = "CT-017"; theme = "Easy to build and adopt"; governing_result = "First-party tooling, migration, early reference applications, onboarding, and measured pilots provide evidence before broad claims."; primary_locations = @("Parts IX, XI, and XIII"); rule_ids = @("MIG-009", "DOMAIN-001"); decision_ids = @("0010", "0019") },
+            [ordered]@{ id = "CT-018"; theme = "Verified semantic transactions and shared obligations"; governing_result = "Humans and optional agents propose changes outside a small deterministic kernel; authority, impact, obligations, evidence, approval, and rollback are checked before atomic application across the lifecycle."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-004", "PAT-001", "PAT-002", "PAT-003"); decision_ids = @("0009", "0019") }
+        )
+    })
+
     Add-Json "protocol-methods.json" ([ordered]@{
         schema = "anvl-protocol-methods/$releaseVersion"
+        protocol_version = $coreVersion
         transport = "JSON-RPC 2.0"
         baseline = "LSP 3.18 compatible transport style"
-        methods = @("anvl/initialize", "anvl/document/open", "anvl/document/change", "anvl/parse", "anvl/analyze", "anvl/slice", "anvl/explain", "anvl/hole/complete", "anvl/patch/validate", "anvl/patch/apply", "anvl/cost")
+        status = "bootstrap_method_registry"
+        payload_schema_gate = "M1E-002"
+        methods = @(
+            [ordered]@{ name = "anvl/initialize"; purpose = "Negotiate schema versions, authority hashes, supported views, limits, and security policy."; operation_class = "initialization"; document_version = "not_applicable"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/document/open"; purpose = "Open source text as a versioned in-memory document."; operation_class = "document"; document_version = "returns_new"; authority_class = "session_write"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/document/change"; purpose = "Apply versioned text edits to an in-memory document and return syntax reuse information."; operation_class = "document"; document_version = "required_base_and_returns_new"; authority_class = "session_write"; transaction_role = "propose"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/parse"; purpose = "Return full-fidelity syntax or a requested subtree, including recovery nodes."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/analyze"; purpose = "Return diagnostics and typed semantic nodes for a document or scope."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/slice"; purpose = "Return a deterministic sufficient semantic slice under declared limits."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/explain"; purpose = "Explain a diagnostic, rule, lowering decision, type, effect, access, obligation, or ownership transition."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/hole/complete"; purpose = "Return typed-hole obligations and candidate in-scope constructions under declared limits."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "propose"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/patch/validate"; purpose = "Validate a semantic transaction against an isolated complete compiler state and report impact and obligations."; operation_class = "change_validation"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "validate"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/patch/apply"; purpose = "Atomically apply a previously validated transaction when authority, version, hash, capability, evidence, and approval preconditions still hold."; operation_class = "change_application"; document_version = "required_base_and_returns_new"; authority_class = "workspace_write"; transaction_role = "apply"; request_schema = "deferred"; result_schema = "deferred" },
+            [ordered]@{ name = "anvl/cost"; purpose = "Report source and semantic size, changed-node count, compile work, resource obligations, and selected runtime cost explanations."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" }
+        )
+    })
+
+    Add-Json "semantic-transaction-model.json" ([ordered]@{
+        schema = "anvl-semantic-transaction-model/$releaseVersion"
+        status = "research_architecture_baseline"
+        thesis = "Humans and optional agents propose capability-safe, evidence-carrying semantic transactions outside a small deterministic kernel; only the kernel validates obligations and authorizes atomic application."
+        trust_boundary = "deterministic_validator"
+        phases = @("propose", "validate", "apply")
+        lifecycle_scopes = @("source", "dependencies", "artifacts", "infrastructure", "authority", "external_state")
+        obligation_domains = @("type", "effect", "access", "contract", "resource", "interface_evolution", "unsafe_ffi", "package_supply_chain", "build", "deployment", "authority")
+        discharge_modes = @("static_check", "mechanized_proof", "independent_semantics", "translation_validation", "conformance_test", "checked_runtime_guard", "human_approval")
+        obligation_states = @("open", "discharged", "guarded", "deferred", "rejected")
+        required_transaction_fields = @("authority_preconditions", "intent", "proposer", "change_payloads", "declared_effects", "requested_capabilities", "affected_targets", "impact", "obligations", "evidence", "rollback", "validation_result", "approval")
+        invariants = @("ai_is_optional", "proposer_cannot_self_authorize", "unknown_authority_fields_fail_closed", "validation_uses_complete_compiler_state", "budget_limited_validation_cannot_apply", "apply_is_atomic", "unresolved_obligations_remain_explicit", "evidence_is_replayable", "capability_delta_is_transitive", "rollback_is_declared_before_apply")
+        frontier_ids = @("F-M1B-OBLIGATION-FABRIC", "F-M1B-MEMORY-ARCH", "F-M1C-SEMANTIC-IDENTITY", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-CAPABILITY-LINEAGE", "F-MIG-FSG-ARCHITECTURE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL")
     })
 
     $string = [ordered]@{ type = "string" }
@@ -716,12 +816,69 @@ function Build-Bundle([string]$OutputRoot) {
     $stringArray = [ordered]@{ type = "array"; items = [ordered]@{ type = "string" } }
     $schemas = [ordered]@{}
 
+    $traceTheme = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("id", "theme", "governing_result", "primary_locations", "rule_ids", "decision_ids")
+        properties = [ordered]@{
+            id = [ordered]@{ type = "string"; pattern = '^CT-[0-9]{3}$' }
+            theme = [ordered]@{ type = "string"; minLength = 1 }
+            governing_result = [ordered]@{ type = "string"; minLength = 1 }
+            primary_locations = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            rule_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' } }
+            decision_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^[0-9]{4}$' } }
+        }
+    }
+    $schemas["conversation-traceability.schema.json"] = New-StrictSchema "anvl-conversation-traceability" @("schema", "policy", "themes") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-conversation-traceability/$releaseVersion" }
+        policy = [ordered]@{ const = "completeness_and_change_control_not_core_semantics" }
+        themes = [ordered]@{ type = "array"; minItems = 1; items = $traceTheme }
+    })
+    $protocolMethod = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("name", "purpose", "operation_class", "document_version", "authority_class", "transaction_role", "request_schema", "result_schema")
+        properties = [ordered]@{
+            name = [ordered]@{ type = "string"; pattern = '^anvl/[a-z]+(?:/[a-z]+)*$' }
+            purpose = [ordered]@{ type = "string"; minLength = 1 }
+            operation_class = [ordered]@{ enum = @("initialization", "document", "analysis", "change_validation", "change_application") }
+            document_version = [ordered]@{ enum = @("not_applicable", "required_base", "returns_new", "required_base_and_returns_new") }
+            authority_class = [ordered]@{ enum = @("read_only", "session_write", "workspace_write") }
+            transaction_role = [ordered]@{ enum = @("none", "propose", "validate", "apply") }
+            request_schema = [ordered]@{ const = "deferred" }
+            result_schema = [ordered]@{ const = "deferred" }
+        }
+    }
+    $schemas["protocol-methods.schema.json"] = New-StrictSchema "anvl-protocol-methods" @("schema", "protocol_version", "transport", "baseline", "status", "payload_schema_gate", "methods") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-methods/$releaseVersion" }
+        protocol_version = [ordered]@{ const = $coreVersion }
+        transport = [ordered]@{ const = "JSON-RPC 2.0" }
+        baseline = [ordered]@{ const = "LSP 3.18 compatible transport style" }
+        status = [ordered]@{ const = "bootstrap_method_registry" }
+        payload_schema_gate = [ordered]@{ const = "M1E-002" }
+        methods = [ordered]@{ type = "array"; minItems = 1; items = $protocolMethod }
+    })
+    $schemas["semantic-transaction-model.schema.json"] = New-StrictSchema "anvl-semantic-transaction-model" @("schema", "status", "thesis", "trust_boundary", "phases", "lifecycle_scopes", "obligation_domains", "discharge_modes", "obligation_states", "required_transaction_fields", "invariants", "frontier_ids") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-transaction-model/$releaseVersion" }
+        status = [ordered]@{ const = "research_architecture_baseline" }
+        thesis = [ordered]@{ type = "string"; minLength = 1 }
+        trust_boundary = [ordered]@{ const = "deterministic_validator" }
+        phases = [ordered]@{ type = "array"; minItems = 3; uniqueItems = $true; items = [ordered]@{ enum = @("propose", "validate", "apply") } }
+        lifecycle_scopes = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("source", "dependencies", "artifacts", "infrastructure", "authority", "external_state") } }
+        obligation_domains = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("type", "effect", "access", "contract", "resource", "interface_evolution", "unsafe_ffi", "package_supply_chain", "build", "deployment", "authority") } }
+        discharge_modes = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("static_check", "mechanized_proof", "independent_semantics", "translation_validation", "conformance_test", "checked_runtime_guard", "human_approval") } }
+        obligation_states = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("open", "discharged", "guarded", "deferred", "rejected") } }
+        required_transaction_fields = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("authority_preconditions", "intent", "proposer", "change_payloads", "declared_effects", "requested_capabilities", "affected_targets", "impact", "obligations", "evidence", "rollback", "validation_result", "approval") } }
+        invariants = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("ai_is_optional", "proposer_cannot_self_authorize", "unknown_authority_fields_fail_closed", "validation_uses_complete_compiler_state", "budget_limited_validation_cannot_apply", "apply_is_atomic", "unresolved_obligations_remain_explicit", "evidence_is_replayable", "capability_delta_is_transitive", "rollback_is_declared_before_apply") } }
+        frontier_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^F-[A-Z0-9-]+$' } }
+    })
+
     $schemas["spec-graph.schema.json"] = New-StrictSchema "anvl-spec-graph" @("schema", "specification_version", "core_source_semantics", "edition", "release_date", "status", "migration", "generation", "rule_set_hash", "semantic_configuration_hash", "rule_count", "obligation_count", "diagnostic_count", "schema_ids", "normative_assets", "known_limits") ([ordered]@{
         schema = [ordered]@{ const = "anvl-spec-graph/$releaseVersion" }; specification_version = [ordered]@{ const = $releaseVersion }; core_source_semantics = [ordered]@{ const = $coreVersion }; edition = [ordered]@{ const = $edition }; release_date = [ordered]@{ type = "string"; format = "date" }; status = $string
         migration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("source_guide_version", "unavailable_declared_graph_hash", "decision", "semantics_changed"); properties = [ordered]@{ source_guide_version = $string; unavailable_declared_graph_hash = $hashString; decision = $string; semantics_changed = [ordered]@{ type = "boolean" } } }
         generation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tool", "tool_hash", "serializer", "source_rendering", "source_rendering_hash", "decision_hash"); properties = [ordered]@{ tool = $string; tool_hash = $hashString; serializer = [ordered]@{ const = "anvl-canonical-json/1" }; source_rendering = $string; source_rendering_hash = $hashString; decision_hash = $hashString } }
         rule_set_hash = $hashString; semantic_configuration_hash = $hashString; rule_count = [ordered]@{ type = "integer"; minimum = 1 }; obligation_count = [ordered]@{ type = "integer"; minimum = 1 }; diagnostic_count = [ordered]@{ type = "integer"; minimum = 1 }; schema_ids = $stringArray
-        normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("decision", "grammar", "registry", "schema") } } } }
+        normative_assets = [ordered]@{ type = "array"; minItems = 1; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("path", "sha256", "kind"); properties = [ordered]@{ path = $string; sha256 = $hashString; kind = [ordered]@{ enum = @("data", "decision", "grammar", "registry", "schema") } } } }
         known_limits = $stringArray
     })
     $schemas["rule-registry.schema.json"] = New-StrictSchema "anvl-rules" @("schema", "core_source_semantics", "source_rendering", "rules") ([ordered]@{
@@ -904,6 +1061,85 @@ function Build-Bundle([string]$OutputRoot) {
             operators = [ordered]@{ type = "array"; items = $parserOperator }
         } }
     })
+    $resolverLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_modules", "max_declarations", "max_imports", "max_operations", "max_diagnostics", "max_input_bytes"); properties = [ordered]@{
+        max_modules = [ordered]@{ type = "integer"; minimum = 0 }
+        max_declarations = [ordered]@{ type = "integer"; minimum = 0 }
+        max_imports = [ordered]@{ type = "integer"; minimum = 0 }
+        max_operations = [ordered]@{ type = "integer"; minimum = 0 }
+        max_diagnostics = [ordered]@{ type = "integer"; minimum = 0 }
+        max_input_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $resolverInput = [ordered]@{ type = "object"; additionalProperties = $false; required = @("package_id_hex", "module_path", "source_hex"); properties = [ordered]@{
+        package_id_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        module_path = [ordered]@{ type = "string" }
+        source_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+    } }
+    $resolverBinding = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "normalized_name", "target_id", "public"); properties = [ordered]@{
+        name = $string; normalized_name = $string; target_id = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }; public = [ordered]@{ type = "boolean" }
+    } }
+    $resolverSymbol = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "normalized_name", "kind", "generic_arity", "public", "id"); properties = [ordered]@{
+        name = $string; normalized_name = $string; kind = [ordered]@{ enum = @("struct", "enum", "type", "const", "fn") }; generic_arity = [ordered]@{ type = "integer"; minimum = 0 }; public = [ordered]@{ type = "boolean" }; id = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+    } }
+    $resolverModule = [ordered]@{ type = "object"; additionalProperties = $false; required = @("package_id", "module_path", "symbols", "bindings", "exports"); properties = [ordered]@{
+        package_id = $string; module_path = $string
+        symbols = [ordered]@{ type = "array"; items = $resolverSymbol }
+        bindings = [ordered]@{ type = "array"; items = $resolverBinding }
+        exports = [ordered]@{ type = "array"; items = $resolverBinding }
+    } }
+    $resolverDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("module_path", "code", "severity", "start", "end"); properties = [ordered]@{
+        module_path = $string; code = [ordered]@{ enum = @("N2001", "N2002", "N2003", "N2004", "N2005", "N2006") }; severity = [ordered]@{ enum = @("error", "warning") }; start = [ordered]@{ type = "integer"; minimum = 0 }; end = [ordered]@{ type = "integer"; minimum = 0 }
+    } }
+    $schemas["resolver-conformance-case.schema.json"] = New-StrictSchema "anvl-resolver-conformance-case" @("schema", "id", "modules", "limits", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-resolver-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^resolver\.[a-z0-9][a-z0-9._-]*$' }
+        modules = [ordered]@{ type = "array"; items = $resolverInput }
+        limits = $resolverLimits
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "build_accepted", "modules", "diagnostics"); properties = [ordered]@{
+            outcome = [ordered]@{ type = "string" }
+            build_accepted = [ordered]@{ type = @("boolean", "null") }
+            modules = [ordered]@{ type = @("array", "null"); items = $resolverModule }
+            diagnostics = [ordered]@{ type = @("array", "null"); items = $resolverDiagnostic }
+        } }
+    })
+    $typeLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_type_depth", "max_operations", "max_inference_variables", "max_evidence", "max_diagnostics", "max_explanation_operations", "max_response_bytes"); properties = [ordered]@{
+        max_type_depth = [ordered]@{ type = "integer"; minimum = 1 }
+        max_operations = [ordered]@{ type = "integer"; minimum = 1 }
+        max_inference_variables = [ordered]@{ type = "integer"; minimum = 1 }
+        max_evidence = [ordered]@{ type = "integer"; minimum = 1 }
+        max_diagnostics = [ordered]@{ type = "integer"; minimum = 1 }
+        max_explanation_operations = [ordered]@{ type = "integer"; minimum = 1 }
+        max_response_bytes = [ordered]@{ type = "integer"; minimum = 1 }
+    } }
+    $typeDeclaration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("symbol", "type"); properties = [ordered]@{
+        symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+        type = [ordered]@{ type = @("array", "null") }
+    } }
+    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|T)' } | ForEach-Object { $_.code })
+    $typeDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "complete", "expression"); properties = [ordered]@{
+        code = [ordered]@{ enum = $typeDiagnosticCodes }
+        complete = [ordered]@{ type = "boolean" }
+        expression = $string
+    } }
+    $typeHole = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "expected"); properties = [ordered]@{
+        name = $string
+        expected = [ordered]@{ type = @("array", "null") }
+    } }
+    $schemas["type-conformance-case.schema.json"] = New-StrictSchema "anvl-type-conformance-case" @("schema", "id", "package_id_hex", "module_path", "source_hex", "mode", "limits", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-type-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^type\.[a-z0-9][a-z0-9._-]*$' }
+        package_id_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})+$' }
+        module_path = [ordered]@{ type = "string"; minLength = 1 }
+        source_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})+$' }
+        mode = [ordered]@{ enum = @("build", "analysis") }
+        limits = $typeLimits
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "build_accepted", "declarations", "diagnostics", "holes"); properties = [ordered]@{
+            outcome = [ordered]@{ const = "ok" }
+            build_accepted = [ordered]@{ type = "boolean" }
+            declarations = [ordered]@{ type = "array"; items = $typeDeclaration }
+            diagnostics = [ordered]@{ type = "array"; items = $typeDiagnostic }
+            holes = [ordered]@{ type = "array"; items = $typeHole }
+        } }
+    })
     $formatterLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_operations", "max_output_bytes"); properties = [ordered]@{
         max_operations = [ordered]@{ type = "integer"; minimum = 0 }
         max_output_bytes = [ordered]@{ type = "integer"; minimum = 0 }
@@ -1067,6 +1303,86 @@ function Build-Bundle([string]$OutputRoot) {
     $schemas["experiment.schema.json"] = New-StrictSchema "anvl-experiment" @("schema", "experiment_id", "question", "baseline", "hard_constraints", "candidates", "common_subset", "metrics", "holdouts", "targets", "models_or_agents", "search_method", "selection", "human_gate") ([ordered]@{
         schema = [ordered]@{ const = "anvl-experiment/$releaseVersion" }; experiment_id = $string; question = $string; baseline = $string; hard_constraints = $stringArray; candidates = $stringArray; common_subset = $string; metrics = $stringArray; holdouts = $string; targets = $stringArray; models_or_agents = $stringArray; search_method = $string; selection = $string; human_gate = [ordered]@{ const = "required" }
     })
+    $designSource = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("id", "kind", "title", "url", "pin", "accessed_on", "supports", "caution")
+        properties = [ordered]@{
+            id = [ordered]@{ type = "string"; pattern = '^S[0-9]{3}$' }
+            kind = [ordered]@{ enum = @("specification", "paper", "official_documentation", "local_evidence") }
+            title = [ordered]@{ type = "string"; minLength = 1 }
+            url = [ordered]@{ type = "string"; minLength = 1 }
+            pin = [ordered]@{ type = "string"; minLength = 1 }
+            accessed_on = [ordered]@{ type = "string"; format = "date" }
+            supports = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            caution = [ordered]@{ type = "string"; minLength = 1 }
+        }
+    }
+    $designDecision = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("id", "path", "content_hash", "status", "risk", "coverage_level", "source_ids", "alternatives_reviewed", "executable_evidence", "migration_and_rollback", "revisit_triggers", "owner_gate", "disposition", "notes")
+        properties = [ordered]@{
+            id = [ordered]@{ type = "string"; pattern = '^[0-9]{4}$' }
+            path = [ordered]@{ type = "string"; pattern = '^spec/decisions/[0-9]{4}-[a-z0-9-]+\.md$' }
+            content_hash = $hashString
+            status = [ordered]@{ enum = @("accepted", "proposed") }
+            risk = [ordered]@{ enum = @("low", "medium", "high", "critical") }
+            coverage_level = [ordered]@{ enum = @("local_evidence", "bounded_primary_research", "competing_design_experiment") }
+            source_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^S[0-9]{3}$' } }
+            alternatives_reviewed = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            executable_evidence = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            migration_and_rollback = [ordered]@{ type = "string"; minLength = 1 }
+            revisit_triggers = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            owner_gate = [ordered]@{ const = "repository_owner" }
+            disposition = [ordered]@{ enum = @("sufficient", "sufficient_with_trigger", "bounded_repair_required", "owner_review_required") }
+            notes = [ordered]@{ type = "string"; minLength = 1 }
+        }
+    }
+    $designFrontier = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("id", "scope", "risk", "review_state", "earliest_review_point", "latest_safe_point", "activation_tasks", "evidence_trigger", "review_depth", "blocking_effect", "owner_gate", "source_ids", "alternatives_to_compare", "experiment_required", "migration_and_rollback", "notes")
+        properties = [ordered]@{
+            id = [ordered]@{ type = "string"; pattern = '^F-[A-Z0-9-]+$' }
+            scope = [ordered]@{ type = "string"; minLength = 1 }
+            risk = [ordered]@{ enum = @("medium", "high", "critical") }
+            review_state = [ordered]@{ enum = @("active", "researched_deferred", "owner_decision_required", "satisfied", "blocked") }
+            earliest_review_point = [ordered]@{ type = "string"; minLength = 1 }
+            latest_safe_point = [ordered]@{ type = "string"; minLength = 1 }
+            activation_tasks = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^[A-Z0-9]+(?:-[A-Z0-9]+)*$' } }
+            evidence_trigger = [ordered]@{ type = "string"; minLength = 1 }
+            review_depth = [ordered]@{ enum = @("bounded_primary_research", "competing_design_experiment", "formal_or_independent_evidence") }
+            blocking_effect = [ordered]@{ type = "string"; minLength = 1 }
+            owner_gate = [ordered]@{ const = "repository_owner" }
+            source_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^S[0-9]{3}$' } }
+            alternatives_to_compare = [ordered]@{ type = "array"; minItems = 2; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+            experiment_required = [ordered]@{ type = "boolean" }
+            migration_and_rollback = [ordered]@{ type = "string"; minLength = 1 }
+            notes = [ordered]@{ type = "string"; minLength = 1 }
+        }
+    }
+    $innovationPolicy = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("accepted_baselines_are_controls", "difficult_to_reverse_frontiers_require_first_principles_candidate", "search_stays_outside_trusted_kernel", "activation_rule")
+        properties = [ordered]@{
+            accepted_baselines_are_controls = [ordered]@{ const = $true }
+            difficult_to_reverse_frontiers_require_first_principles_candidate = [ordered]@{ const = $true }
+            search_stays_outside_trusted_kernel = [ordered]@{ const = $true }
+            activation_rule = [ordered]@{ type = "string"; minLength = 1 }
+        }
+    }
+    $schemas["design-review-ledger.schema.json"] = New-StrictSchema "anvl-design-review-ledger" @("schema", "policy", "innovation_policy", "reviewed_on", "decision_root", "sources", "decisions", "frontiers") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-design-review-ledger/$releaseVersion" }
+        policy = [ordered]@{ const = "risk_tiered_machine_checked_triggers" }
+        innovation_policy = $innovationPolicy
+        reviewed_on = [ordered]@{ type = "string"; format = "date" }
+        decision_root = [ordered]@{ const = "spec/decisions" }
+        sources = [ordered]@{ type = "array"; minItems = 1; items = $designSource }
+        decisions = [ordered]@{ type = "array"; minItems = 1; items = $designDecision }
+        frontiers = [ordered]@{ type = "array"; minItems = 1; items = $designFrontier }
+    })
     $schemas["capability.schema.json"] = New-StrictSchema "anvl-capability" @("schema", "name", "version", "effects", "authority") ([ordered]@{
         schema = [ordered]@{ const = "anvl-capability/$releaseVersion" }; name = $string; version = $string; effects = $stringArray; authority = $stringArray
     })
@@ -1100,7 +1416,7 @@ function Build-Bundle([string]$OutputRoot) {
         [pscustomobject][ordered]@{
             path = "spec/$($_)"
             sha256 = Get-Sha256 $physicalPath
-            kind = if ($_ -like "schemas/*") { "schema" } elseif ($_ -like "grammar/*") { "grammar" } else { "registry" }
+            kind = if ($_ -like "unicode/*") { "data" } elseif ($_ -like "schemas/*") { "schema" } elseif ($_ -like "grammar/*") { "grammar" } else { "registry" }
         }
     })
     $assetEntries += @($decisionFiles | ForEach-Object {
@@ -1143,7 +1459,8 @@ function Build-Bundle([string]$OutputRoot) {
         known_limits = @(
             "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
             "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
-            "Semantic-node and patch schemas validate their envelopes; kind-specific payload schemas are deferred to M1C and M1E.",
+            "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
+            "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
             "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
         )
     }
@@ -1202,7 +1519,10 @@ if ($Verify) {
             @("spec-graph.json", "schemas/spec-graph.schema.json"),
             @("rules.json", "schemas/rule-registry.schema.json"),
             @("rule-obligations.json", "schemas/obligation-registry.schema.json"),
-            @("rule-coverage.json", "schemas/rule-coverage.schema.json")
+            @("rule-coverage.json", "schemas/rule-coverage.schema.json"),
+            @("conversation-traceability.json", "schemas/conversation-traceability.schema.json"),
+            @("protocol-methods.json", "schemas/protocol-methods.schema.json"),
+            @("semantic-transaction-model.json", "schemas/semantic-transaction-model.schema.json")
         )
         foreach ($check in $schemaChecks) {
             if (-not (Test-Json -LiteralPath (Join-Path $actualSpec $check[0]) -SchemaFile (Join-Path $actualSpec $check[1]))) {

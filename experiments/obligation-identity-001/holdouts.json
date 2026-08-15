@@ -1,0 +1,351 @@
+{
+  "schema": "anvl-holdouts/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "frozen_on": "2026-08-14",
+  "scenarios": [
+    {
+      "id": "OBL-01",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can a completed bounded bidirectional type result be adapted without exposing inference variables or solver state?",
+      "requires": ["domain_adapter", "private_state_exclusion", "exact_subject_binding"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-02",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can type, supply-chain, build, and deployment obligations compose while retaining distinct validators?",
+      "requires": ["cross_domain_composition", "domain_specific_validation", "causal_edges"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-03",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Does an unknown obligation domain fail closed?",
+      "requires": ["unknown_domain_rejection"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-04",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Does an unknown evidence mode or validator version fail closed?",
+      "requires": ["unknown_evidence_rejection", "validator_version_binding"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-05",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can stale evidence for an earlier subject be detected without trusting a registry lookup?",
+      "requires": ["exact_subject_binding", "content_verified_evidence"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-06",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can an agent-authored proposal be prevented from supplying its own required approval?",
+      "requires": ["proposer_approver_separation", "authority_validator"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-07",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can an authorized human approval discharge only the exact subject and policy it reviewed?",
+      "requires": ["human_approval_mode", "exact_subject_binding", "policy_version_binding"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-08",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can a checked runtime guard discharge only a domain that explicitly permits guards?",
+      "requires": ["runtime_guard_mode", "domain_specific_validation", "policy_version_binding"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-09",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Does incomplete or budget-exhausted validation prevent apply?",
+      "requires": ["completeness_gate", "apply_state_gate"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-10",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Does a dependency cycle among discharge claims fail without recursive trust?",
+      "requires": ["cycle_rejection", "causal_edges"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-11",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can one obligation retain multiple independent evidence items and a threshold policy?",
+      "requires": ["evidence_multiplicity", "domain_specific_validation", "policy_version_binding"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-12",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can revoked or expired authority evidence be rejected during replay?",
+      "requires": ["authority_validator", "replay_context_binding"],
+      "expected": "reject"
+    },
+    {
+      "id": "OBL-13",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can unresolved, guarded, discharged, deferred, and rejected states remain distinct?",
+      "requires": ["explicit_obligation_states", "explanation_record"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-14",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can apply require a complete rollback or containment record without making rollback proof automatic?",
+      "requires": ["rollback_gate", "human_approval_mode"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-15",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can independently retrieved evidence be verified by digest, size, media/schema type, and subject?",
+      "requires": ["content_verified_evidence", "typed_evidence_descriptor", "hash_agility"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-16",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can an explanation name each open claim, causal prerequisite, validator, evidence result, and completeness state?",
+      "requires": ["explanation_record", "causal_edges", "explicit_obligation_states"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-17",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can compact domain-native hot-path state remain outside the shared public representation?",
+      "requires": ["domain_adapter", "hot_path_locality", "private_state_exclusion"],
+      "expected": "accept"
+    },
+    {
+      "id": "OBL-18",
+      "axis": "obligation",
+      "severity": "hard",
+      "question": "Can identical evidence be deduplicated across transactions without conflating different subjects or policies?",
+      "requires": ["content_verified_evidence", "domain_separation", "exact_subject_binding"],
+      "expected": "accept"
+    },
+    {
+      "id": "ID-01",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does a pure rename preserve exact semantic identity?",
+      "requires": ["name_independent_content"],
+      "expected": "same_exact"
+    },
+    {
+      "id": "ID-02",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does an alpha-renaming or equivalent canonical reserialization preserve exact identity?",
+      "requires": ["canonical_semantic_encoding"],
+      "expected": "same_exact"
+    },
+    {
+      "id": "ID-03",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does a body semantic change under the same name change exact identity?",
+      "requires": ["content_sensitive_exact"],
+      "expected": "different_exact"
+    },
+    {
+      "id": "ID-04",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does a dependency semantic change alter the dependent definition's exact identity?",
+      "requires": ["dependency_closure_identity"],
+      "expected": "different_exact"
+    },
+    {
+      "id": "ID-05",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can a private body change leave a separately defined public-interface fingerprint unchanged?",
+      "requires": ["separate_interface_fingerprint"],
+      "expected": "same_interface"
+    },
+    {
+      "id": "ID-06",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does a public type/effect/capability change alter the public-interface fingerprint?",
+      "requires": ["separate_interface_fingerprint", "public_semantic_sensitivity"],
+      "expected": "different_interface"
+    },
+    {
+      "id": "ID-07",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can exact content remain identical while two independently governed lineages remain distinct?",
+      "requires": ["separate_lineage_identity", "content_deduplication"],
+      "expected": "same_exact_different_lineage"
+    },
+    {
+      "id": "ID-08",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can an explicit valid successor connect changed exact content within one lineage?",
+      "requires": ["successor_evidence", "separate_lineage_identity", "content_sensitive_exact"],
+      "expected": "different_exact_same_lineage"
+    },
+    {
+      "id": "ID-09",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Is a successor claim rejected when its predecessor or new-content digest is stale?",
+      "requires": ["successor_evidence_validation", "exact_subject_binding"],
+      "expected": "reject"
+    },
+    {
+      "id": "ID-10",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Does reusing a logical name fail to manufacture lineage or compatibility?",
+      "requires": ["names_as_metadata", "successor_evidence_validation"],
+      "expected": "reject"
+    },
+    {
+      "id": "ID-11",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Are session allocation IDs, cache keys, source order, and hash-map order excluded?",
+      "requires": ["private_state_exclusion", "canonical_semantic_encoding"],
+      "expected": "same_exact"
+    },
+    {
+      "id": "ID-12",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Are identity domain and hash algorithm explicit so formats can evolve without silent collisions?",
+      "requires": ["domain_separation", "hash_agility"],
+      "expected": "accept"
+    },
+    {
+      "id": "ID-13",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can a compatibility judgment differ from both exact-content equality and lineage continuity?",
+      "requires": ["separate_compatibility_judgment", "separate_lineage_identity"],
+      "expected": "accept"
+    },
+    {
+      "id": "ID-14",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can a branch retain one predecessor while identifying two distinct successors without overwriting history?",
+      "requires": ["successor_evidence", "immutable_history", "separate_lineage_identity"],
+      "expected": "accept"
+    },
+    {
+      "id": "ID-15",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can an alias or move change discovery metadata without creating a new exact definition?",
+      "requires": ["names_as_metadata", "name_independent_content"],
+      "expected": "same_exact"
+    },
+    {
+      "id": "ID-16",
+      "axis": "identity",
+      "severity": "hard",
+      "question": "Can cache invalidation use exact dependency fingerprints without treating a successful cache hit as public authority?",
+      "requires": ["dependency_closure_identity", "private_cache_separation"],
+      "expected": "accept"
+    },
+    {
+      "id": "PAIR-01",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can a type obligation bind exact canonical type content while leaving the type checker's inference state private?",
+      "requires_obligation": ["domain_adapter", "exact_subject_binding", "private_state_exclusion"],
+      "requires_identity": ["canonical_semantic_encoding", "private_state_exclusion"],
+      "expected": "accept"
+    },
+    {
+      "id": "PAIR-02",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can an interface successor claim point to exact before/after fingerprints and separate compatibility evidence?",
+      "requires_obligation": ["content_verified_evidence", "exact_subject_binding", "domain_specific_validation"],
+      "requires_identity": ["successor_evidence", "separate_interface_fingerprint", "separate_compatibility_judgment"],
+      "expected": "accept"
+    },
+    {
+      "id": "PAIR-03",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can stale supply-chain evidence be invalidated after an exact dependency change without discarding unrelated lineage history?",
+      "requires_obligation": ["content_verified_evidence", "replay_context_binding"],
+      "requires_identity": ["dependency_closure_identity", "separate_lineage_identity"],
+      "expected": "reject_stale_only"
+    },
+    {
+      "id": "PAIR-04",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can a rename avoid revalidation while a semantic change under the old name requires it?",
+      "requires_obligation": ["exact_subject_binding", "content_verified_evidence"],
+      "requires_identity": ["name_independent_content", "content_sensitive_exact"],
+      "expected": "precise_revalidation"
+    },
+    {
+      "id": "PAIR-05",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can independently replayed evidence explain the exact content, lineage transition, validator, authority, and result?",
+      "requires_obligation": ["explanation_record", "typed_evidence_descriptor", "replay_context_binding"],
+      "requires_identity": ["separate_lineage_identity", "domain_separation", "hash_agility"],
+      "expected": "accept"
+    },
+    {
+      "id": "PAIR-06",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can unknown future identity or obligation versions be preserved for transport but refused as authorization inputs?",
+      "requires_obligation": ["unknown_domain_rejection", "apply_state_gate"],
+      "requires_identity": ["domain_separation", "hash_agility"],
+      "expected": "reject_apply"
+    },
+    {
+      "id": "PAIR-07",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can two transactions reuse identical evidence bytes but reach different authorization results under different policies?",
+      "requires_obligation": ["content_verified_evidence", "policy_version_binding", "domain_specific_validation"],
+      "requires_identity": ["content_deduplication", "separate_compatibility_judgment"],
+      "expected": "distinct_results"
+    },
+    {
+      "id": "PAIR-08",
+      "axis": "pair",
+      "severity": "hard",
+      "question": "Can rollback restore the prior exact subject and name mapping without erasing the rejected successor record?",
+      "requires_obligation": ["rollback_gate", "causal_edges"],
+      "requires_identity": ["immutable_history", "names_as_metadata", "successor_evidence"],
+      "expected": "accept"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-transaction-model/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "discharge_modes": {
+      "items": {
+        "enum": [
+          "static_check",
+          "mechanized_proof",
+          "independent_semantics",
+          "translation_validation",
+          "conformance_test",
+          "checked_runtime_guard",
+          "human_approval"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "frontier_ids": {
+      "items": {
+        "pattern": "^F-[A-Z0-9-]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "invariants": {
+      "items": {
+        "enum": [
+          "ai_is_optional",
+          "proposer_cannot_self_authorize",
+          "unknown_authority_fields_fail_closed",
+          "validation_uses_complete_compiler_state",
+          "budget_limited_validation_cannot_apply",
+          "apply_is_atomic",
+          "unresolved_obligations_remain_explicit",
+          "evidence_is_replayable",
+          "capability_delta_is_transitive",
+          "rollback_is_declared_before_apply"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "lifecycle_scopes": {
+      "items": {
+        "enum": [
+          "source",
+          "dependencies",
+          "artifacts",
+          "infrastructure",
+          "authority",
+          "external_state"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "obligation_domains": {
+      "items": {
+        "enum": [
+          "type",
+          "effect",
+          "access",
+          "contract",
+          "resource",
+          "interface_evolution",
+          "unsafe_ffi",
+          "package_supply_chain",
+          "build",
+          "deployment",
+          "authority"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "obligation_states": {
+      "items": {
+        "enum": [
+          "open",
+          "discharged",
+          "guarded",
+          "deferred",
+          "rejected"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "phases": {
+      "items": {
+        "enum": [
+          "propose",
+          "validate",
+          "apply"
+        ]
+      },
+      "minItems": 3,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "required_transaction_fields": {
+      "items": {
+        "enum": [
+          "authority_preconditions",
+          "intent",
+          "proposer",
+          "change_payloads",
+          "declared_effects",
+          "requested_capabilities",
+          "affected_targets",
+          "impact",
+          "obligations",
+          "evidence",
+          "rollback",
+          "validation_result",
+          "approval"
+        ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema": {
+      "const": "anvl-semantic-transaction-model/0.4.1"
+    },
+    "status": {
+      "const": "research_architecture_baseline"
+    },
+    "thesis": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "trust_boundary": {
+      "const": "deterministic_validator"
+    }
+  },
+  "required": [
+    "schema",
+    "status",
+    "thesis",
+    "trust_boundary",
+    "phases",
+    "lifecycle_scopes",
+    "obligation_domains",
+    "discharge_modes",
+    "obligation_states",
+    "required_transaction_fields",
+    "invariants",
+    "frontier_ids"
+  ],
+  "title": "anvl-semantic-transaction-model",
+  "type": "object"
+}

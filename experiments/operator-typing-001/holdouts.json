@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-operator-typing-holdouts/1",
+  "frozen_on": "2026-08-15",
+  "frozen_before": "production operator dispatch, source folding, operator conformance cases, independent model, and measurement implementation",
+  "cases": [
+    {"id":"P01-generated-authority","class":"positive","expectation":"All 21 symbol/arity bindings and their operands, result, evaluation, failures, and const eligibility are consumed from generated authority without semantic duplication."},
+    {"id":"P02-primitive-matrix","class":"positive","expectation":"Every registry-approved primitive symbol/type combination returns its exact result and metadata."},
+    {"id":"P03-contextual-literals","class":"positive","expectation":"Expected operator results and exact operand constraints contextually type unsuffixed literals; explicit integer and float suffixes remain authoritative."},
+    {"id":"P04-left-associative-chains","class":"positive","expectation":"Flattened binary syntax folds left in parser precedence order and reports the type of the complete expression."},
+    {"id":"P05-structural-equality","class":"positive","expectation":"Nested tuples, arrays, structs, enums, Option, and Result are equality-comparable exactly when all stored components are."},
+    {"id":"P06-shifts","class":"positive","expectation":"Every integer left operand combines only with an exact usize right operand and retains the left result type plus InvalidShift metadata."},
+    {"id":"P07-short-circuit","class":"positive","expectation":"Logical operators return bool and retain left-to-right-short-circuit evaluation metadata while still statically checking both operands."},
+    {"id":"P08-runtime-metadata","class":"positive","expectation":"Checked arithmetic, division, remainder, shift, and signed negation expose only the failure identifiers fixed by the selected registry row."},
+    {"id":"N01-unknown-symbol-or-arity","class":"negative","expectation":"Unknown symbols and wrong arities are rejected deterministically with T3040."},
+    {"id":"N02-unsupported-family","class":"negative","expectation":"Every primitive combination outside an operator family is rejected with T3040."},
+    {"id":"N03-forbidden-numeric-conversion","class":"negative","expectation":"Different already-typed numeric operands on an otherwise valid relationship produce one T3003 and no guessed common type."},
+    {"id":"N04-non-numeric-mismatch","class":"negative","expectation":"Different comparable non-numeric operand types produce T3040 rather than a conversion diagnostic."},
+    {"id":"N05-noncomparable-aggregate","class":"negative","expectation":"Any nested function or Box component makes the enclosing equality operation unavailable with T3040."},
+    {"id":"N06-literal-range-and-suffix","class":"negative","expectation":"Out-of-range contextual or suffixed literals retain T3002 and do not cause a dependent operator diagnostic."},
+    {"id":"N07-poison-cascade","class":"negative","expectation":"A primary operand failure produces no additional operator diagnostic whose only cause is that operand."},
+    {"id":"N08-resource-limit","class":"adversarial","expectation":"Deep aggregate equality and long operator chains exhaust declared type limits with T3007 and no accepted partial graph."},
+    {"id":"D01-row-permutation","class":"metamorphic","expectation":"Registry-row and generated-case permutation preserve selected metadata and sorted diagnostics."},
+    {"id":"D02-expression-parentheses","class":"metamorphic","expectation":"Parenthesization that preserves the parse tree preserves operator typing and diagnostics."},
+    {"id":"D03-single-mutation","class":"mutation","expectation":"Mutating symbol, arity, operand type, aggregate component, or literal suffix either selects the exact new row or produces the specified diagnostic."},
+    {"id":"D04-agent-context","class":"agent","expectation":"Bounded operator failure context exposes symbol, arity, exact operand types, selected authority facts, and completeness without runtime or solver state."},
+    {"id":"I01-independent-model","class":"independent","expectation":"A separately written PowerShell model agrees on the full primitive matrix, aggregate equality, diagnostic precedence, and registry metadata."},
+    {"id":"M01-representative-measurement","class":"measurement","expectation":"A published release corpus records linear dispatch/checking time, memory or allocation proxy, diagnostic stability, and context bytes without adding an index absent measured need."}
+  ]
+}

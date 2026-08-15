@@ -592,6 +592,19 @@
     }
   ],
   "unicode": {
+    "confusables_source": {
+      "bytes": 745683,
+      "sha256": "sha256:091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a",
+      "url": "https://www.unicode.org/Public/17.0.0/security/confusables.txt"
+    },
+    "identifier_security": {
+      "bidi_skeleton": "not_implemented",
+      "comparison_scope": "module_declarations",
+      "default_ignorable_source": "xid_source",
+      "diagnostic": "N2006",
+      "semantic_effect": "warning_only",
+      "skeleton": "uts39_internal_skeleton"
+    },
     "implementation": {
       "nfc_crate": "unicode-normalization=0.1.25",
       "required_reported_version": "17.0.0",

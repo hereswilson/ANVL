@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-type-system-holdouts/1",
+  "frozen_on": "2026-08-10",
+  "method": "Frozen before expanded research, candidate implementation, or scoring. Holdouts are visible for repository audit and are not claimed as secret, independent, human-usability, or model-performance evaluation.",
+  "scenarios": [
+    { "id": "H01-contextual-literal", "required_result": "A representable unsuffixed integer checks as u8 under an explicit expected u8 without being classified as an implicit conversion." },
+    { "id": "H02-result-driven-generic", "required_result": "A generic result with no argument evidence may use an explicit expected result type to infer its declared invariant type parameter." },
+    { "id": "H03-unconstrained-generic", "required_result": "The same generic result without argument evidence or expected type fails deterministically as underconstrained rather than defaulting or leaking a private variable." },
+    { "id": "H04-never-branch", "required_result": "A never branch is accepted beside a value branch, and the expression has the value branch type." },
+    { "id": "H05-no-implicit-conversion", "required_result": "An existing u8 value does not check as u16 merely because u16 is expected." },
+    { "id": "H06-monomorphic-local", "required_result": "One unannotated local binding cannot be implicitly generalized and reused at incompatible instantiations." },
+    { "id": "H07-occurs-check", "required_result": "A constraint equating a variable with a type containing itself fails finitely with a causal diagnostic." },
+    { "id": "H08-typed-hole-context", "required_result": "A hole with an expected type records that canonical type and completeness=false; a hole without context records one bounded unsolved obligation and A7001." },
+    { "id": "H09-expected-type-boundary", "required_result": "Expected type propagation cannot coerce or rewrite a fully synthesized incompatible child." },
+    { "id": "H10-nominal-versus-structural", "required_result": "Nominal declarations remain distinct by symbol identity while equal tuples and function types compare structurally." },
+    { "id": "H11-recursive-storage", "required_result": "Direct or Option-mediated nominal storage recursion is rejected while recursion crossing Box is representable." },
+    { "id": "H12-function-effects", "required_result": "Canonical function types sort and deduplicate closed effects; effect inclusion is not treated as general value subtyping." },
+    { "id": "H13-canonical-renaming", "required_result": "Canonical public type bytes and hashes are invariant under inference-variable allocation and alpha-renaming." },
+    { "id": "H14-interface-privacy", "required_result": "Private implementation-type changes do not change a public-interface fingerprint, while a public parameter or result change does." },
+    { "id": "H15-order-invariance", "required_result": "Declaration, record-field, and input-case permutations do not change canonical types, fingerprints, or sorted diagnostics." },
+    { "id": "H16-conflicting-generic-evidence", "required_result": "Conflicting invariant evidence for one generic parameter is rejected without choosing by argument order." },
+    { "id": "H17-resource-adversary", "required_result": "Deep or repeatedly constrained input reaches an explicit operation or state limit with no partial accepted result." },
+    { "id": "H18-diagnostic-causality", "required_result": "One root type conflict produces one primary causal record with expected, actual, expression identity, and completeness rather than an order-dependent cascade." },
+    { "id": "H19-cross-module-identity", "required_result": "Canonical nominal types use stable declaration symbols, not source aliases, module traversal order, or compiler-local indices." },
+    { "id": "H20-agent-context-bound", "required_result": "The repair record is complete for its declared query, contains only stable semantic facts, and fails closed when its output budget is too small." }
+  ]
+}

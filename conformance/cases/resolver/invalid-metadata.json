@@ -1,0 +1,14 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.invalid-metadata",
+  "modules": [
+    { "package_id_hex": "706b674031", "module_path": "Bad::path", "source_hex": "70756220737472756374204974656d207b7d0a" }
+  ],
+  "limits": { "max_modules": 32, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "invalid_module_path",
+    "build_accepted": null,
+    "modules": null,
+    "diagnostics": null
+  }
+}

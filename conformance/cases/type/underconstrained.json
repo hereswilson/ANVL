@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.underconstrained",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206d616b653c543e2829202d3e205420217b7d207b206c6f6f70207b7d207d20666e206261642829202d3e20756e697420217b7d207b206c65742076616c7565203d206d616b6528293b202829207d",
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:0d004f179510646492a4dd97ae60ba4a763b462e9dee13e63631ecd68b8923d6", "type": ["function", [], ["parameter", "0"], []] },
+      { "symbol": "s:sha256:f4998bac14848dbf612743e80bc843af8a1c76a65d1cdd2f6c671872da56aaa6", "type": ["function", [], ["primitive", "unit"], []] }
+    ],
+    "diagnostics": [{ "code": "T3004", "complete": true, "expression": "test:00000000000000000081:00000000000000000088" }],
+    "holes": []
+  }
+}

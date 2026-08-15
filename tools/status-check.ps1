@@ -20,7 +20,27 @@ foreach ($number in 1..$currentNumber) {
     if ($number -notin $milestones) { throw "Completed M1A milestones are not contiguous at $number." }
 }
 $current = "M1A-$($currentNumber.ToString('000'))"
-$next = if ($currentNumber -ge 5) { "M1B-001" } else { "M1A-$(($currentNumber + 1).ToString('000'))" }
+$reportedCurrent = $current
+$next = "M1A-$(($currentNumber + 1).ToString('000'))"
+if ($currentNumber -ge 5) {
+    $m1bMilestones = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "tasks") -Filter "M1B-*.json" |
+        ForEach-Object {
+            $task = Get-Content -Raw -LiteralPath $_.FullName | ConvertFrom-Json
+            if ($task.id -match '^M1B-([0-9]{3})$' -and $task.status -ceq "complete") {
+                [int]$Matches[1]
+            }
+        } | Sort-Object -Unique)
+    if ($m1bMilestones.Count -eq 0) {
+        $next = "M1B-001"
+    }
+    else {
+        foreach ($number in 1..$m1bMilestones[-1]) {
+            if ($number -notin $m1bMilestones) { throw "Completed M1B milestones are not contiguous at $number." }
+        }
+        $reportedCurrent = "M1B-$($m1bMilestones[-1].ToString('000'))"
+        $next = "M1B-$(($m1bMilestones[-1] + 1).ToString('000'))"
+    }
+}
 $claimCount = @($implementation.claims).Count
 $caseCount = @($index.cases).Count
 
@@ -54,4 +74,4 @@ if ($claimCount -gt 0 -and @($graph.known_limits | Where-Object { $_ -match 'cla
     throw "Specification graph contains stale Stage-0 claim status."
 }
 
-Write-Host "Repository status verified: $current complete, $claimCount/$($graph.obligation_count) claims, $caseCount cases, next $next."
+Write-Host "Repository status verified: $reportedCurrent complete, $claimCount/$($graph.obligation_count) claims, $caseCount cases, next $next."

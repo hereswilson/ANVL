@@ -1,0 +1,52 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "type-checker-001",
+  "question": "Does the owner-approved bounded bidirectional design remain correct, deterministic, compact, independently reproducible, and resource-bounded when implemented over real ANVL syntax and resolver symbols?",
+  "baseline": "type-system-001/bounded_bidirectional",
+  "hard_constraints": [
+    "Every frozen authority outcome and diagnostic identity is reproduced without adding implicit conversion, general subtyping, local generalization, overloads, traits, or global solving.",
+    "Only complete canonical types cross the build boundary; inference variables, holes, errors, allocation order, caches, and private declarations cannot enter canonical bytes or public-projection fingerprints.",
+    "All counters use checked arithmetic and exhaustion publishes no partially accepted graph.",
+    "Diagnostics are causal, deterministic, bounded, complete-marked, and cascade-suppressed through diagnostic-backed poison.",
+    "Exact output is invariant under input permutation and generic alpha-renaming.",
+    "An independent standard-library-only model agrees on the frozen semantic subset.",
+    "Release measurements publish their corpus and limitations and do not justify interning or caching without a demonstrated benefit.",
+    "Windows and Ubuntu/WSL replay the same authority, unit, conformance, independent-model, and experiment gates."
+  ],
+  "candidates": [
+    "rust_stage0_bounded_bidirectional"
+  ],
+  "common_subset": "Real parsed Core-0 declarations and expressions over stable resolver symbols, plus direct canonical-type adversaries for private-state and recursive-inference boundaries that source syntax cannot construct.",
+  "metrics": [
+    "frozen_case_pass_rate",
+    "generated_and_mutated_case_pass_rate",
+    "independent_model_agreement",
+    "canonical_byte_and_hash_stability",
+    "diagnostic_order_and_cascade_stability",
+    "checking_operations_and_peak_live_inference_variables",
+    "release_wall_time_distribution",
+    "process_peak_memory",
+    "canonical_allocation_proxy",
+    "public_projection_invalidation_count",
+    "agent_context_bytes_and_completeness",
+    "bounded_repair_task_success"
+  ],
+  "holdouts": "experiments/type-checker-001/holdouts.json frozen before the production crate or authority patch; visible, adversarial, and supplemented by generated and mutated cases.",
+  "targets": [
+    "canonical checked-type algebra and hash",
+    "bounded bidirectional expression checking",
+    "call-local generic equality inference",
+    "typed holes and causal diagnostics",
+    "recursive-storage and resource rejection",
+    "portable source conformance and independent semantics"
+  ],
+  "models_or_agents": [
+    "Rust production checker",
+    "independent PowerShell semantic model",
+    "deterministic source conformance runner",
+    "single Codex implementation pass under repository-owner-approved Decisions 0018 and 0020"
+  ],
+  "search_method": "Reuse the 28-source type-system-001 primary/local research matrix and accepted Decision 0018. Perform new primary-source research only if implementation exposes a material choice not governed by that authority, and record the choice before implementation.",
+  "selection": "Accept the production implementation only if every hard constraint, frozen case, independent check, deterministic replay, and platform gate passes. Measurements choose only local implementation defaults and cannot weaken semantics or claim production superiority.",
+  "human_gate": "required"
+}

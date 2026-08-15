@@ -1,0 +1,129 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-001",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL guide v0.4 authority-first TDD and experimentation"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SRC-003",
+      "NAM-001",
+      "NAM-002",
+      "NAM-003",
+      "NAM-004",
+      "NAM-006",
+      "NAM-007",
+      "NAM-008",
+      "NAM-009",
+      "TSG-005",
+      "AUTH-001",
+      "ENG-001",
+      "ENG-002",
+      "IMP-001",
+      "TST-001",
+      "TST-002",
+      "TST-004",
+      "TST-005",
+      "TST-006",
+      "REPRO-001",
+      "SUPPLY-001",
+      "LEAN-004",
+      "AGENT-009",
+      "AGENT-SEC-003",
+      "CODE-002",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:99a5433bda7b200a4becd13783e1e8e9e210f1679e1280146784da2b5e341577"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-resolve/**",
+      "crates/anvl-spec/**",
+      "crates/anvl-syntax/src/parser.rs",
+      "evidence/agent/M1B-001.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/M1B-001.json",
+      "tools/bindgen.ps1",
+      "tools/resolver-conformance.ps1",
+      "tools/specgen.ps1",
+      "tools/status-check.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/resolver-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:033c1709fbcf3e82862fc49a436fa6aa8ec1a5cb05e1b6674d73110b059ef153"
+    },
+    {
+      "argv": ["cargo", "tree", "--locked", "-p", "anvl-resolve", "--edges", "normal", "plus locked license inventory"],
+      "exit_code": 0,
+      "output_hash": "sha256:b085f2febe31ccd3e3a58da7b28a4f150246d3c61696bd2f5de6ad96edf5114f"
+    },
+    {
+      "argv": ["cargo", "test", "--release", "-p", "anvl-resolve", "--test", "resolution", "measure_stage0_resolver_baseline", "--", "--ignored", "--nocapture"],
+      "exit_code": 0,
+      "output_hash": "sha256:889b950d74156a2543d6621eb88ba3734b3dd4a93deb3aaa3ba13379790e5f6b"
+    },
+    {
+      "argv": ["target/release/deps/resolution-387dc4a0228da0e7.exe", "measure_stage0_resolver_baseline", "--ignored", "--nocapture", "sample process memory"],
+      "exit_code": 0,
+      "output_hash": "sha256:e315d1b44573ad315f411efcb279d376ab448b51600307c35358a86efbccf00b"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3b3f0580e4f97b89267bc6af16e225affaa631701b58c4ece345a0ea7ea5c828"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "SHA-256-verified temporary PowerShell 7.6.4; pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:907bf89dc0ce449ce78bba53ea4b8660d59beb4a6823dcd5d5c68d1b407b9c6d"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-resolve", "--test", "resolution"],
+      "exit_code": 101,
+      "output_hash": "sha256:0b940b74ca644319696e6e709a712cbd710e4727afce07666bf39dc45cf814f9",
+      "expected_failure": "The focused suite failed to compile because the module input, resolver limits/errors, graph, symbol, binding, diagnostic, and resolution APIs did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-resolve", "--test", "resolution"],
+      "exit_code": 0,
+      "output_hash": "sha256:23eb278d15524ac4fd8610158a0380dc25fe6f049cb9cb1fcd4ccbeade2bea2b"
+    }
+  },
+  "results": {
+    "tests_passed": 18,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Core-0 intentionally permits exactly one build-accepted source per logical module; explicit module fragments remain governed future work after proof applications establish their import and visibility requirements.",
+    "The resolver consumes an already-authorized explicit graph and performs no filesystem discovery, dependency solving, registry access, or network access; package orchestration and source-local dependency aliases are later milestones.",
+    "Graph identity and exact lookup use the approved `(package_instance_id, package_local_module_path)` tuple. A sole external path match remains a compatibility bridge; multiple external matches bind nothing and emit N2001 until governed package aliases replace that bridge.",
+    "Stage-0 identifier security compares declaration names in one module with the pinned Unicode 17 UTS #39 internal skeleton and warns only; it does not yet implement the newer bidi skeleton or claim full UTS #55 source-security conformance.",
+    "Resolution is deterministic and worklist-based but has no incremental cross-edit cache; representative multi-module editor workloads must justify that complexity.",
+    "Windows x86-64 release experiment on 128 modules and 127 re-exports (51 resolver-only samples after parsing) measured 0.660 ms favorable-order and 0.713 ms adverse-order medians after the worklist change; these are reference observations, not regression thresholds (sha256:889b950d74156a2543d6621eb88ba3734b3dd4a93deb3aaa3ba13379790e5f6b).",
+    "The same two-order release test process sampled an 8,814,592-byte peak working set and 2,342,912-byte peak paged-memory size on Windows; this includes the Rust harness, both 128-module parsed corpora, runtime, embedded Unicode authority text, and resolver, so it is not an allocation-isolated subsystem claim (sha256:e315d1b44573ad315f411efcb279d376ab448b51600307c35358a86efbccf00b).",
+    "A temporary cargo-audit 0.22.2 run loaded 1,198 current RustSec advisories and found no vulnerability in the 17-package workspace lockfile; the executable was removed after the audit."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

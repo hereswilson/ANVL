@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.operator-positive",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206164642829202d3e20753820217b7d207b2031202b2032207d20666e2073686966742874616b652076616c75653a2069313629202d3e2069313620217b7d207b2076616c7565203c3c2031207d",
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": true,
+    "declarations": [
+      { "symbol": "s:sha256:9c8bfa832484585bd9548f87faaaa3d69a580d458dcbc7d32c6cf2c6ecdf38c7", "type": ["function", [], ["primitive", "u8"], []] },
+      { "symbol": "s:sha256:cad5dba727f4ae886a8a9c5ab97d2986d0503d6bfefcbdafb01706b021b441f9", "type": ["function", [["take", ["primitive", "i16"]]], ["primitive", "i16"], []] }
+    ],
+    "diagnostics": [],
+    "holes": []
+  }
+}

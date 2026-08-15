@@ -1,0 +1,107 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-005",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail full plus ANVL guide v0.4 authority-first TDD and experimental-evidence policy"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001",
+      "AGENT-003",
+      "AGENT-004",
+      "AGENT-005",
+      "AGENT-006",
+      "AGENT-009",
+      "AGENT-010",
+      "AGENT-011",
+      "AGENT-012",
+      "AGENT-013",
+      "EVAL-001",
+      "EVAL-002",
+      "EVAL-004",
+      "GOV-001",
+      "GOV-002",
+      "GOV-004",
+      "LAB-001",
+      "LAB-002",
+      "REPRO-001",
+      "SUPPLY-001",
+      "SUPPLY-002",
+      "NAM-006",
+      "NAM-007",
+      "TSG-005",
+      "ENG-001",
+      "LEAN-004",
+      "CODE-002",
+      "CODE-003"
+    ],
+    "context_hash": "sha256:6a4c0d0bc76edcbf2dc9299809ebb1a420f015df548867ae5a65566a70ceeecf"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "anvl_unified_development_guide_v0_4.md",
+      "conformance/**",
+      "crates/anvl-spec/**",
+      "evidence/agent/PROCESS-005.json",
+      "experiments/module-system-001/**",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/**",
+      "spec/**",
+      "tasks/PROCESS-005.json",
+      "tools/schema-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:6514a61638fe92e923d4f31242b7649f5fcf0c237c37c28de7f0237312b14e9a",
+      "expected_failure": "The first aggregate experiment manifest was rejected because the required human_gate field was absent."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:6340d2247ada5d6e8d533821077169445e8bdfaf960af515cbece1afab7358eb"
+    }
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/module-system-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f51f41efbba9c3202b39c85f1c66a14cfd01974c1e4fd6f2b05f65ce1e52b1f2"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:15c36906e2c9322ebce647660dcc6e9d51eb35be14393cc886e148ef42ae3b9a"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "SHA-256-verified temporary PowerShell 7.6.4; pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:4b255ba80946d9afbf1c0245e0ead3b304a151b2a198119c3d90b09e38b8af9c"
+    }
+  ],
+  "results": {
+    "tests_passed": 45,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The source proxies measure bytes, lexical tokens, and statically visible origin qualifiers; they do not establish human preference, agent success, comprehension, maintenance cost, or production performance.",
+    "Visible frozen holdouts prevent post-result editing but were not independently sealed; stronger blind trials are required before a usability claim.",
+    "The package-instance and package-local module tuple is approved for focused implementation; qualified imports, generated public-interface artifacts, dependency solving, and the package pipeline remain later experiments.",
+    "Current ecosystem popularity is treated only as an adoption signal and cannot establish architectural fitness for ANVL.",
+    "The owner approved correction of M1B-001's global module-path identity assumption before that API is frozen; implementation and portable conformance remain tracked separately."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

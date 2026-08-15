@@ -23,6 +23,31 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/module-system-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/type-system-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/obligation-identity-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "semantics/independent/type-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "semantics/independent/operator-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -69,6 +94,16 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/incremental-conformance.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/resolver-conformance.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/type-conformance.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

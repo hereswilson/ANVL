@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-operator-typing-results/1",
+  "recorded_on": "2026-08-15",
+  "input_hashes": {
+    "manifest": "sha256:c9374d7227a2073d3345e661d1af82892a7ae9f71b86645205f2e0db5aa87325",
+    "holdouts": "sha256:6c8c9ca19deb8cbe64b808d17ca464143e536ce1ee402eb902346d6d5f2da36a",
+    "operator_registry": "sha256:d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca",
+    "generated_bindings": "sha256:d34d2fe6da8d44b8d507fb4c12f3f24ad9b02ce09102d6982cdee17f5f1c8db3",
+    "production_checker": "sha256:f752cd41ac053c16d949f94597dc007151580428cc8fd2cf2c01df74fe3b47fa",
+    "rust_cases": "sha256:486cf81d5cca689342f8dcd45c48ec15b03a7c7f7282d59f6d47b26b165be0c7",
+    "independent_model": "sha256:67e0d004e7f363e9c5004ad1fb32e13a42b2cf09d6c8370dcdc05dff29cdea24",
+    "independent_fixtures": "sha256:2cb4598d668408440b6763ce456e0cf46f5b8675529bc2589e8dbd84f90d866b",
+    "independent_expected": "sha256:c5e2f55f21dbe6d8fb72d319d57a8d59032024cef49d0862b30eb42952c43501",
+    "measurement_binary": "sha256:5f43a5c7e2ba40e76be588e22413b7f097d1d41726b855907ce7f482254e0679",
+    "measurement_harness": "sha256:3901a6a8e479444d2a81df11c69c72af3403996b0fff626f9580ac93adb9027f"
+  },
+  "tdd": {
+    "strategy": "authority-derived fail-first tests before production implementation",
+    "clean_red_command": "cargo test -p anvl-type --test operator_typing",
+    "clean_red_normalized_output": "sha256:51f855453376ba69a4ffc2e0564a1d313083976c1d708b0ba11b6eb8c21233d3",
+    "red_reason": "The frozen suite failed solely because EqualityDefinition and TypeChecker::check_operator did not exist.",
+    "green_rust_tests": 9,
+    "portable_source_cases_added": 5,
+    "portable_type_cases_total": 10,
+    "independent_fixed_cases": 10
+  },
+  "holdout_evaluation": {
+    "registered": 22,
+    "passed": 22,
+    "failed": 0,
+    "coverage": {
+      "accepted_primitive_rows": 229,
+      "rejected_primitive_combinations": 5657,
+      "total_primitive_combinations": 5886,
+      "diagnostic_permutations": 128,
+      "distinct_diagnostic_signatures": 1
+    }
+  },
+  "authority": {
+    "specification_graph_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4",
+    "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
+    "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
+    "operator_registry_rows": 11,
+    "symbol_arity_bindings": 21
+  },
+  "windows_release_measurement": {
+    "platform": "Win32NT",
+    "architecture": "X64",
+    "process_peak_working_set_bytes": 4997120,
+    "samples": 51,
+    "median_ns": 163000,
+    "operations": 455,
+    "metadata_allocation_proxy_bytes": 10804,
+    "diagnostic_permutations": 128,
+    "distinct_diagnostic_signatures": 1,
+    "agent_context_bytes": 25,
+    "agent_context_complete": true
+  },
+  "ubuntu_wsl_release_measurement": {
+    "platform": "Linux (Ubuntu under WSL2)",
+    "architecture": "X64",
+    "process_peak_resident_set_bytes": 2392064,
+    "samples": 51,
+    "median_ns": 91659,
+    "operations": 455,
+    "metadata_allocation_proxy_bytes": 10804,
+    "diagnostic_permutations": 128,
+    "distinct_diagnostic_signatures": 1,
+    "agent_context_bytes": 25,
+    "agent_context_complete": true
+  },
+  "platform_validation": {
+    "windows_aggregate_normalized_output": "sha256:fa86829f03b7081c4ca40e7692dee0f3486019a96cef201e3c67c3ca83b25db8",
+    "windows_measurement_normalized_output": "sha256:7592e41f84564487bb44c879bd6dbb5128e71cfcb77ccb2b31e2802f3e2e0699",
+    "ubuntu_locked_offline_rust_gate_normalized_output": "sha256:c22ac5320d57d5e07666e6747f48abbc8bb3757de2adce1543a28f833555527b",
+    "ubuntu_type_conformance_normalized_output": "sha256:8dd12eb10f10c47e3922d93ac77138a197787450e3e3059c989b29406aaa1cd7",
+    "ubuntu_measurement_normalized_output": "sha256:5e3bd47c692ea0d69e94fc2ab4bef16ee47dee5941a6691a54f66afd1d19dc0f",
+    "network_access": false
+  },
+  "implementation_selection": {
+    "selected": "generated_linear_operator_dispatch",
+    "index": "not selected",
+    "cache": "not selected",
+    "new_dependency": "not selected",
+    "reason": "The generated registry has only 11 rows and 21 symbol/arity bindings, and the representative full-row release corpus is sub-millisecond at its median on both measured platforms. No measured need justifies duplicate tables, an index, or retained cache state."
+  },
+  "limitations": [
+    "Times and process-memory observations are local measurements, not language guarantees or cross-product superiority claims.",
+    "metadata_allocation_proxy_bytes counts encoded retained metadata pressure; it is not allocator-call instrumentation.",
+    "The independent primitive count is derived mathematically from the frozen registry while the Rust suite enumerates the actual implementation boundary.",
+    "Source-level Box exclusion temporarily uses a documented prelude-name bridge until stable prelude symbol assets are governed.",
+    "Runtime evaluation, constant evaluation, user-defined operators, overload resolution, and implicit conversions remain outside M1B-003."
+  ],
+  "research": {
+    "basis": "The generated operator registry, accepted Decisions 0018 and 0020, and the satisfied F-M1B-003-OPERATORS design frontier fixed every material implementation choice.",
+    "new_external_search": false,
+    "reason": "The implementation audit exposed no undecided semantic choice; additional web research would not outrank or change the existing normative authority."
+  },
+  "status": "selected_and_platform_reproduced"
+}

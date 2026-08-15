@@ -1,0 +1,51 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "module-system-001",
+  "question": "Which layered module and package architecture gives ANVL the best evidence-backed Pareto frontier for deterministic builds, human and agent comprehension, modular abstraction, implementation cost, and supply-chain safety without invalidating M1B-001?",
+  "baseline": "core0_explicit_selected_symbol_imports",
+  "hard_constraints": [
+    "Resolution is deterministic, bounded, and independent of source or graph enumeration order.",
+    "The compiler consumes an explicit authorized graph and performs no ambient filesystem, environment, registry, or network discovery.",
+    "Canonical package, module, and declaration identity does not depend on a consumer alias.",
+    "Adding an unrelated provider export cannot silently rebind an existing reference.",
+    "Private declarations and unauthorized dependencies cannot cross their declared boundaries.",
+    "Exact offline dependency closure, provenance, integrity, and policy inputs can be audited mechanically.",
+    "The design has an additive or mechanically migratable path from M1B-001.",
+    "All source conveniences lower to one explicit machine-readable graph with no agent-only semantics."
+  ],
+  "candidates": [
+    "qualified_module_only",
+    "qualified_default_plus_explicit_selective",
+    "signature_centric_modules",
+    "open_or_glob_namespace_control"
+  ],
+  "common_subset": "Eight frozen scenarios cover ordinary calls, dense type use, provider collisions, facade re-exports, implementation substitution, cyclic type dependencies, side-by-side incompatible package versions, and offline hostile-registry builds.",
+  "metrics": [
+    "hard_constraint_pass_or_reject",
+    "use_site_origin_visibility",
+    "unqualified_external_bindings",
+    "lexical_tokens_and_characters",
+    "edit_count_for_dependency_relocation",
+    "collision_stability_under_export_growth",
+    "independent_interface_checkability",
+    "incremental_invalidation_surface",
+    "resolver_and_package_tool_complexity",
+    "machine_readable_context_needed_for_agent_reconstruction",
+    "migration_cost_from_M1B_001"
+  ],
+  "holdouts": "experiments/module-system-001/holdouts.json frozen before scoring; its SHA-256 is recorded in the dossier and evidence; visible, not independently sealed.",
+  "targets": [
+    "Core-0 source namespace",
+    "future package orchestrator",
+    "public interface artifact",
+    "Windows and Linux offline builds",
+    "human review and agent semantic-slice workflows"
+  ],
+  "models_or_agents": [
+    "deterministic static proxy measurements",
+    "single Codex research pass with owner review; no multi-model or human usability claim"
+  ],
+  "search_method": "Pre-registered bounded comparison of the baseline and four candidates against primary specifications, frozen scenarios, hard constraints, static source proxies, architectural state counts, and migration analysis; no opaque aggregate score.",
+  "selection": "Retain every non-dominated candidate on a named Pareto frontier; recommendation remains pending repository-owner promotion.",
+  "human_gate": "required"
+}

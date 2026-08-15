@@ -1,0 +1,339 @@
+{
+  "schema": "anvl-type-research/1",
+  "accessed_on": "2026-08-10",
+  "method": "Primary-source comparison under the frozen research protocol. Findings are recorded as scoped evidence, not votes; contrary evidence and applicability limits are retained.",
+  "sources": [
+    {
+      "id": "T001",
+      "kind": "local_authority",
+      "title": "ANVL v0.4.1 type, generic, TSG, diagnostic, and agent rules",
+      "url": "anvl_unified_development_guide_v0_4.md",
+      "pin": "repository authority rendered into spec/spec-graph.json",
+      "strata": ["authority", "canonical_types", "diagnostics", "agent_context"],
+      "findings": [
+        "Core-0 normatively uses synthesize and check judgments, contextual literal typing, and expected-result generic inference.",
+        "Core-0 forbids implicit conversion, general subtyping, local generalization, traits, and overloads, sharply reducing the required solver domain.",
+        "Checked semantic facts must be canonical and error-tolerant analysis facts must not enter build artifacts."
+      ],
+      "cautions": ["Local authority defines ANVL's present contract but cannot establish that the contract is superior to external alternatives."]
+    },
+    {
+      "id": "T002",
+      "kind": "paper",
+      "title": "Bidirectional Typing",
+      "url": "https://doi.org/10.1145/3450952",
+      "pin": "ACM Computing Surveys 54(5), 2021",
+      "strata": ["bidirectional_typing", "annotation_boundaries", "diagnostics"],
+      "findings": [
+        "Separating checking from synthesis supports predictable local information flow while avoiding both full annotation and unrestricted inference.",
+        "Checking rules can improve error locality because an expected type is available at the construct that consumes it."
+      ],
+      "cautions": ["The survey covers systems much richer than Core-0 and does not select an implementation architecture or resource budget for ANVL."]
+    },
+    {
+      "id": "T003",
+      "kind": "paper",
+      "title": "Complete and Easy Bidirectional Typechecking for Higher-Rank Polymorphism",
+      "url": "https://doi.org/10.1145/2544174.2500582",
+      "pin": "ICFP 2013",
+      "strata": ["bidirectional_typing", "generic_inference"],
+      "findings": ["Proof-theoretic bidirectional rules can be sound, complete for their declared system, and algorithmically ordered."],
+      "cautions": ["Higher-rank polymorphism and ordered existential contexts exceed Core-0; ANVL must not inherit that machinery without a later proposal."]
+    },
+    {
+      "id": "T004",
+      "kind": "paper",
+      "title": "Principal Type-Schemes for Functional Programs",
+      "url": "https://doi.org/10.1145/582153.582176",
+      "pin": "POPL 1982",
+      "strata": ["hindley_milner", "generic_inference", "principal_types"],
+      "findings": ["Algorithm W computes principal type schemes for the paper's applicative ML system."],
+      "cautions": ["The result depends on Hindley-Milner let polymorphism and a much smaller language; GEN-002 deliberately rejects local generalization."]
+    },
+    {
+      "id": "T005",
+      "kind": "paper",
+      "title": "Local Type Inference",
+      "url": "https://doi.org/10.1145/345099.345100",
+      "pin": "ACM TOPLAS 22(1), 2000",
+      "strata": ["local_inference", "bidirectional_typing", "annotation_boundaries"],
+      "findings": ["Useful inference can be deliberately local, combining adjacent argument information and expected types instead of reconstructing a whole program."],
+      "cautions": ["The paper's bounded quantification and subtyping are outside Core-0; only the locality principle transfers."]
+    },
+    {
+      "id": "T006",
+      "kind": "paper",
+      "title": "OutsideIn(X): Modular Type Inference with Local Assumptions",
+      "url": "https://www.microsoft.com/en-us/research/?p=162562",
+      "pin": "Journal of Functional Programming 21, 2011",
+      "strata": ["constraint_solving", "local_generalization", "principal_types", "production_compilers"],
+      "findings": [
+        "Local assumptions can destroy principal types and make local let generalization difficult to specify and implement.",
+        "The authors argue for abandoning local let generalization and accept only programs for which their solver establishes principal types."
+      ],
+      "cautions": ["GADTs, type classes, type families, implication constraints, and the parameterized solver domain are intentionally absent from Core-0."]
+    },
+    {
+      "id": "T007",
+      "kind": "paper",
+      "title": "Deciding ML Typability is Complete for Deterministic Exponential Time",
+      "url": "https://doi.org/10.1145/96709.96748",
+      "pin": "POPL 1990",
+      "strata": ["complexity", "resource_limits", "hindley_milner"],
+      "findings": ["Unrestricted ML typability has deterministic exponential-time worst-case complexity despite common expectations of uniformly cheap inference."],
+      "cautions": ["The lower bound exploits ML polymorphism and does not imply that ANVL's deliberately smaller local equality problem is exponential."]
+    },
+    {
+      "id": "T008",
+      "kind": "paper_and_artifact",
+      "title": "Hazelnut: A Bidirectionally Typed Structure Editor Calculus",
+      "url": "https://www.cs.cmu.edu/~comar/hazelnut-popl17/",
+      "pin": "POPL 2017, DOI 10.1145/3009837.3009900, mechanized artifact",
+      "strata": ["typed_holes", "bidirectional_typing", "incomplete_programs"],
+      "findings": ["A bidirectionally typed calculus can give statically meaningful incomplete terms and defer inconsistent subterms inside holes."],
+      "cautions": ["Hazelnut is a structure-editor calculus rather than a text compiler and does not measure ANVL agent workflows."]
+    },
+    {
+      "id": "T009",
+      "kind": "paper_and_artifact",
+      "title": "Total Type Error Localization and Recovery with Holes",
+      "url": "https://hazel.org/papers/marking-popl24.pdf",
+      "pin": "POPL 2024, artifact DOI 10.5281/zenodo.10129703",
+      "strata": ["typed_holes", "diagnostics", "error_recovery", "constraint_solving"],
+      "findings": [
+        "Bidirectional typing makes local error-localization choices predictable.",
+        "Broader constraint solving can be layered over a bidirectional core for hole filling, with traced provenance for inconsistent constraints."
+      ],
+      "cautions": ["The marked lambda calculus uses gradual and hole semantics that ANVL build mode must reject; total editor-state meaning is not the same as build acceptance."]
+    },
+    {
+      "id": "T010",
+      "kind": "official_documentation",
+      "title": "GHC 9.14.1 User's Guide: Typed Holes",
+      "url": "https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/typed_holes.html",
+      "pin": "GHC 9.14.1 accessed 2026-08-10",
+      "strata": ["typed_holes", "diagnostics", "agent_context", "resource_limits"],
+      "findings": [
+        "Typed-hole diagnostics expose the expected type, relevant bindings, constraints, provenance, and possible fits.",
+        "GHC bounds displayed hole fits and documents that more precise pairwise subsumption sorting is substantially slower."
+      ],
+      "cautions": ["Haskell type classes, higher-rank types, and GHC's suggestion search are broader than ANVL Core-0; fit ranking is not an authority rule."]
+    },
+    {
+      "id": "T011",
+      "kind": "official_documentation",
+      "title": "GHC 9.14.1 User's Guide: Let-generalisation and MonoLocalBinds",
+      "url": "https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/let_generalisation.html",
+      "pin": "GHC 9.14.1 accessed 2026-08-10",
+      "strata": ["local_generalization", "production_compilers", "migration"],
+      "findings": ["GHC uses a conservative local-generalization policy when advanced local assumptions are present because unrestricted inference becomes less predictable."],
+      "cautions": ["GHC still has top-level polymorphism, partial signatures, constraints, and language extensions that Core-0 does not."]
+    },
+    {
+      "id": "T012",
+      "kind": "official_implementation_documentation",
+      "title": "Rust Compiler Development Guide: Type Inference",
+      "url": "https://rustc-dev-guide.rust-lang.org/type-inference.html",
+      "pin": "current guide accessed 2026-08-10",
+      "strata": ["production_compilers", "constraint_solving", "diagnostics", "compiler_private_state"],
+      "findings": ["rustc carries causal context into equality operations and uses inference-context snapshots for atomic probing and backtracking."],
+      "cautions": ["Rust inference also handles regions, subtyping, higher-ranked types, coercions, and trait obligations; its rollback machinery is evidence of complexity, not a Core-0 requirement."]
+    },
+    {
+      "id": "T013",
+      "kind": "official_implementation_documentation",
+      "title": "Rust Compiler Development Guide: Representing Types",
+      "url": "https://rustc-dev-guide.rust-lang.org/ty.html",
+      "pin": "current guide accessed 2026-08-10",
+      "strata": ["canonical_types", "interning", "diagnostics", "compiler_private_state"],
+      "findings": [
+        "rustc separates source-shaped HIR types from complete semantic types and interns semantic types for cheap internal reuse.",
+        "Representation equality is not always semantic equality while inference or normalization remains active.",
+        "The error type is gated by proof that a diagnostic was emitted so cascade suppression cannot accidentally permit a build."
+      ],
+      "cautions": ["Interning addresses process-local performance; pointer identity and inference variables are unsuitable as public canonical identity."]
+    },
+    {
+      "id": "T014",
+      "kind": "specification",
+      "title": "Rust Reference: Type Coercions",
+      "url": "https://doc.rust-lang.org/reference/type-coercions.html",
+      "pin": "current stable reference accessed 2026-08-10",
+      "strata": ["coercions", "expected_types", "production_languages"],
+      "findings": ["Rust enumerates specific coercion sites and propagating contexts rather than allowing arbitrary context-driven conversion."],
+      "cautions": ["ANVL TYP-002 rejects Rust's coercion lattice; the transferable lesson is to make every contextual mechanism explicit and bounded."]
+    },
+    {
+      "id": "T015",
+      "kind": "official_implementation_documentation",
+      "title": "Swift Compiler: Type Checker Design and Implementation",
+      "url": "https://github.com/swiftlang/swift/blob/main/docs/TypeChecker.md",
+      "pin": "swiftlang/swift main accessed 2026-08-10; moving implementation document",
+      "strata": ["production_compilers", "bidirectional_typing", "constraint_solving", "complexity", "diagnostics"],
+      "findings": [
+        "Swift uses bidirectional information flow implemented with expression-local constraint generation, solving, and solution application.",
+        "Swift deliberately limits inference to one expression or statement for performance and diagnostics.",
+        "Its solution space is exponential in the worst case, especially with overload resolution, and requires graph partitioning and arena-managed state."
+      ],
+      "cautions": ["Swift's subtyping, conversions, protocols, operators, and overload disjunctions create most of the solver surface that ANVL explicitly omits."]
+    },
+    {
+      "id": "T016",
+      "kind": "specification",
+      "title": "Kotlin Language Specification: Type Inference",
+      "url": "https://kotlinlang.org/spec/type-inference.html",
+      "pin": "specification 1.9-rfc+0.1 accessed 2026-08-10",
+      "strata": ["production_languages", "local_inference", "expected_types", "constraint_solving"],
+      "findings": [
+        "Kotlin specifies local, bidirectional inference and permits expected result types to constrain generic results.",
+        "Its constraint systems may have multiple sound solutions and must eliminate free variables or fail."
+      ],
+      "cautions": ["Kotlin subtyping, overloads, smart casts, lambdas, and builder inference are outside Core-0 and should not be copied."]
+    },
+    {
+      "id": "T017",
+      "kind": "specification",
+      "title": "Kotlin Language Specification: Overload Resolution",
+      "url": "https://kotlinlang.org/spec/overload-resolution.html",
+      "pin": "specification 1.9-rfc+0.1 accessed 2026-08-10",
+      "strata": ["production_languages", "overloads", "constraint_solving", "termination"],
+      "findings": ["Kotlin explicitly limits the interdependence of type inference and overload resolution to avoid circular or oscillating behavior."],
+      "cautions": ["ANVL has no overloads in Core-0; this is contrary evidence against adding speculative solver machinery now."]
+    },
+    {
+      "id": "T018",
+      "kind": "official_documentation",
+      "title": "Scala 3 Migration Guide: Type Inference",
+      "url": "https://docs.scala-lang.org/scala3/guides/migration/incompat-type-inference.html",
+      "pin": "Scala 3 documentation accessed 2026-08-10",
+      "strata": ["production_languages", "migration", "public_interfaces", "annotation_boundaries"],
+      "findings": ["Changing an inference algorithm can change or reject source accepted by an earlier compiler; Scala recommends explicit public result types to prevent compiler-version-dependent APIs."],
+      "cautions": ["Scala's language and migration surface are much richer than Core-0; this supports boundary explicitness, not its particular inferred types."]
+    },
+    {
+      "id": "T019",
+      "kind": "specification",
+      "title": "C# Language Specification: Method Type Inference",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1263-type-inference",
+      "pin": "current ECMA-aligned specification page accessed 2026-08-10",
+      "strata": ["production_languages", "generic_inference", "determinism", "annotation_boundaries"],
+      "findings": ["C# specifies generic method inference as ordered phases that gather bounds, fix variables, repeat only defined dependencies, and fail when variables remain unfixed."],
+      "cautions": ["Variance, conversions, overload resolution, delegates, and nominal inheritance make the C# bounds domain broader than invariant Core-0 equality."]
+    },
+    {
+      "id": "T020",
+      "kind": "official_documentation",
+      "title": "OCaml 5.3 Manual: Polymorphism and Its Limitations",
+      "url": "https://ocaml.org/manual/5.3/ocaml-5.3-refman.pdf",
+      "pin": "OCaml 5.3, January 2025",
+      "strata": ["production_languages", "local_generalization", "soundness", "annotation_boundaries"],
+      "findings": ["OCaml's value restriction demonstrates that generalizing locals in the presence of effects or mutable state requires non-obvious restrictions and may conservatively produce weak types."],
+      "cautions": ["ANVL avoids this entire class in Core-0 by making local bindings monomorphic rather than adopting OCaml's relaxed value restriction."]
+    },
+    {
+      "id": "T021",
+      "kind": "official_documentation",
+      "title": "GHC User's Guide: Separate Compilation and Interface Fingerprints",
+      "url": "https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html",
+      "pin": "GHC 9.14.1 accessed 2026-08-10",
+      "strata": ["separate_compilation", "public_interfaces", "fingerprints", "incremental_compilation"],
+      "findings": ["GHC persists checked interfaces and fingerprints whole interfaces and declarations so unchanged dependencies can avoid recompilation."],
+      "cautions": ["GHC interfaces contain Haskell-specific compiler facts and use an implementation format; ANVL needs a smaller versioned public/private boundary."]
+    },
+    {
+      "id": "T022",
+      "kind": "official_implementation_documentation",
+      "title": "Rust Compiler Development Guide: Incremental Compilation in Detail",
+      "url": "https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html",
+      "pin": "current guide accessed 2026-08-10",
+      "strata": ["incremental_compilation", "stable_identity", "hashing", "compiler_private_state"],
+      "findings": ["Cross-session hashes must replace ephemeral compiler identifiers with stable equivalents, at measurable hashing and mapping cost."],
+      "cautions": ["rustc's query hashes are cache validity tools, not a portable public type or interface wire format."]
+    },
+    {
+      "id": "T023",
+      "kind": "official_documentation",
+      "title": "Swift.org: Library Evolution",
+      "url": "https://www.swift.org/blog/library-evolution/",
+      "pin": "official article accessed 2026-08-10",
+      "strata": ["public_interfaces", "compatibility", "migration", "separate_compilation"],
+      "findings": ["A compiler must distinguish public API and ABI-relevant information from private implementation details if independently distributed clients are to remain stable."],
+      "cautions": ["ANVL has not promised a stable ABI; the relevant lesson is interface privacy and versioning, not Swift's resilience format."]
+    },
+    {
+      "id": "T024",
+      "kind": "paper_and_artifact",
+      "title": "Type-Constrained Code Generation with Language Models",
+      "url": "https://doi.org/10.1145/3729274",
+      "pin": "PLDI 2025, evaluated reusable artifact",
+      "strata": ["agent_context", "type_constrained_generation", "typed_holes", "evaluation"],
+      "findings": ["Type-aware prefix constraints reduced compilation errors by more than half and improved functional correctness in the paper's evaluated synthesis, translation, and repair settings."],
+      "cautions": ["The evaluation covers a simply typed calculus and TypeScript tasks, not ANVL; constrained decoding does not replace post-generation checking, tests, or authority review."]
+    },
+    {
+      "id": "T025",
+      "kind": "preprint_and_mechanization",
+      "title": "Generative Compilation: On-the-Fly Compiler Feedback as AI Generates Code",
+      "url": "https://arxiv.org/abs/2607.13921",
+      "pin": "arXiv preprint submitted 2026-07-15, accessed 2026-08-10",
+      "strata": ["agent_context", "partial_programs", "diagnostics", "evaluation"],
+      "findings": ["The preprint's sealing transformation and partial Rust checker support early compiler feedback for black-box as well as open-weight generation and report fewer cascades in its corpus."],
+      "cautions": ["This is a recent non-peer-reviewed preprint; its Rust results are provisional and cannot establish ANVL product effects."]
+    },
+    {
+      "id": "T026",
+      "kind": "paper",
+      "title": "Statically Contextualizing Large Language Models with Typed Holes",
+      "url": "https://doi.org/10.1145/3689728",
+      "pin": "OOPSLA 2024",
+      "strata": ["agent_context", "typed_holes", "evaluation"],
+      "findings": ["Typed-hole context can supply binding and type information to language models in a structured program context."],
+      "cautions": ["The evaluated environment and models do not prove that more context is always better; ANVL must measure completeness, payload size, and task success separately."]
+    },
+    {
+      "id": "T027",
+      "kind": "preprint",
+      "title": "Bidirectional Type Slicing",
+      "url": "https://arxiv.org/abs/2607.12197",
+      "pin": "arXiv preprint submitted July 2026, accessed 2026-08-10",
+      "strata": ["agent_context", "diagnostics", "semantic_slices", "typed_holes"],
+      "findings": ["A type query can be paired with a program slice sufficient to reproduce the selected type fact, including for incomplete or marked erroneous programs in the proposed calculus."],
+      "cautions": ["This is a very recent preprint over a core calculus; use it as a research direction for bounded explanations, not as established production evidence."]
+    },
+    {
+      "id": "T028",
+      "kind": "paper",
+      "title": "Privacy-Respecting Type Error Telemetry at Scale",
+      "url": "https://doi.org/10.22152/programming-journal.org/2024/8/12",
+      "pin": "The Art, Science, and Engineering of Programming 8(3), 2024",
+      "strata": ["resource_limits", "diagnostics", "privacy", "production_compilers", "evaluation"],
+      "findings": [
+        "Luau exposes a CodeTooComplex outcome when internal type-analysis limits are reached instead of allowing pathological checking to continue indefinitely.",
+        "Useful aggregate type-error telemetry can omit source code, source locations, and message text, demonstrating a privacy-minimizing measurement boundary."
+      ],
+      "cautions": ["Aggregate Luau telemetry does not choose ANVL limits or prove individual diagnostic quality; any ANVL telemetry would require a separate opt-in privacy and governance decision."]
+    }
+  ],
+  "coverage": [
+    {"stratum": "bidirectional typing theory and annotation boundaries", "source_ids": ["T002", "T003", "T005", "T008"]},
+    {"stratum": "Hindley-Milner, local inference, and constraint-solving alternatives", "source_ids": ["T004", "T005", "T006", "T007"]},
+    {"stratum": "production compiler inference and coercion behavior", "source_ids": ["T012", "T014", "T015", "T016", "T017", "T018", "T019", "T020"]},
+    {"stratum": "generic instantiation, ambiguity, occurs checks, and monomorphism", "source_ids": ["T004", "T006", "T011", "T016", "T019", "T020"]},
+    {"stratum": "typed holes, error locality, recovery, and structured diagnostics", "source_ids": ["T002", "T008", "T009", "T010", "T013"]},
+    {"stratum": "canonical type representation, interning, stable identity, and serialization", "source_ids": ["T001", "T013", "T022"]},
+    {"stratum": "separate compilation, public interfaces, compatibility, and fingerprints", "source_ids": ["T018", "T021", "T023"]},
+    {"stratum": "incremental invalidation and compiler-private cache separation", "source_ids": ["T013", "T021", "T022"]},
+    {"stratum": "worst-case complexity, explicit budgets, determinism, and denial-of-service resistance", "source_ids": ["T007", "T010", "T015", "T017", "T019", "T028"]},
+    {"stratum": "type-constrained generation and agent-facing semantic context", "source_ids": ["T008", "T010", "T024", "T025", "T026", "T027"]}
+  ],
+  "synthesis": {
+    "strongest_supported_boundary": "Use syntax-directed bidirectional checking as the normative architecture, with equality-only inference variables scoped to one generic call or one explicitly declared local construct. Do not build a global or overload-capable constraint solver for Core-0.",
+    "representation_boundary": "Keep canonical resolved semantic types separate from inference variables, error/hole records, substitutions, interning handles, caches, and source-shaped syntax types. Interning may be added privately after profiling but cannot define public identity.",
+    "public_boundary": "Encode public types from stable symbol identities and declaration-ordinal generic parameters; sort public declarations and closed effects; exclude private facts and ephemeral IDs before hashing.",
+    "diagnostic_boundary": "Carry causal expression identity, expected and actual canonical types, and a diagnostic-issued token for poison propagation. Emit one root mismatch before suppressing dependent cascades.",
+    "resource_boundary": "Apply explicit depth, operation, live-variable, constraint, diagnostic, and response-byte limits. Exhaustion fails closed and cannot return a partially accepted build result.",
+    "agent_boundary": "Expose bounded, versioned hole and error records derived from the same checker. Completeness and truncation are semantic fields; compiler-private union-find, cache, pointer, and search state are excluded.",
+    "contrary_evidence_retained": "Hindley-Milner demonstrates the power of principal inference, while Swift, Rust, Kotlin, C#, GHC, and OCaml demonstrate practical broader solvers. Their benefits do not overcome Core-0's explicit prohibition of local generalization, overloads, conversions, traits, and general subtyping, or the extra complexity and migration surface those systems document.",
+    "confidence": "high for the Core-0 boundary; medium for exact resource defaults and agent payload effectiveness, which require production-corpus and multi-agent measurements during and after M1B-002"
+  }
+}

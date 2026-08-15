@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-research-protocol/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "frozen_on": "2026-08-14",
+  "scope": "M1B-002A only: shared obligation transport/composition, exact semantic content identity, logical naming, interface fingerprints, explicit successor lineage, and their boundary with the bounded bidirectional type-checking control.",
+  "questions": [
+    "Can heterogeneous static checks, proofs, tests, runtime guards, attestations, and human approvals share one verifiable envelope without sharing one proof calculus?",
+    "What minimum subject, policy, validator, evidence, authority, completeness, and causal fields are required for fail-closed composition and replay?",
+    "Which identity layers correctly distinguish exact content, human naming, compatibility, cache keys, and intended evolution?",
+    "Can explicit successor evidence preserve useful evolution continuity without allowing names or agents to manufacture semantic equivalence?",
+    "What remains compiler-private so the shared model does not burden the type-checking hot path or freeze implementation details?"
+  ],
+  "coverage_strata": [
+    "proof_and_small_checker_boundaries",
+    "heterogeneous_attestation_and_evidence",
+    "authorization_approval_and_delegation",
+    "supply_chain_provenance_and_replay",
+    "content_addressing_and_hash_agility",
+    "compiler_semantic_and_interface_fingerprints",
+    "names_aliases_and_exact_definition_identity",
+    "evolution_lineage_migration_and_compatibility",
+    "incremental_invalidation_and_dependency_closure",
+    "resource_cost_failure_modes_and_human_agent_use"
+  ],
+  "source_policy": {
+    "minimum_sources": 28,
+    "minimum_sources_per_stratum": 3,
+    "allowed": [
+      "peer-reviewed or original research paper",
+      "official standard or specification",
+      "official language or compiler documentation",
+      "first-party implementation design documentation",
+      "local ANVL authority and executable evidence"
+    ],
+    "excluded_as_decision_authority": [
+      "popularity rankings",
+      "unsourced tutorials",
+      "vendor marketing claims",
+      "secondary summaries when a primary source is available",
+      "agent preference or fluency"
+    ],
+    "moving_facts": "Version-sensitive standards and implementation documentation are pinned by version, commit, publication date, or access date and must be rechecked when public M1C or M1E formats activate."
+  },
+  "method": [
+    "Freeze candidates, hard constraints, scenarios, metrics, and selection order before capability encoding or scoring.",
+    "Search primary sources broadly across programming languages, proof systems, authorization, content-addressed storage, compiler incrementality, supply-chain attestations, and evolution systems.",
+    "For each source record transferable findings, non-transferable cautions, and covered strata; retain serious contrary evidence.",
+    "Encode every candidate as an explicit, reviewable capability/cost model and run every relevant frozen scenario through the same deterministic evaluator.",
+    "Replay twice, hash every input, reject stale results, and validate on supported Windows and Linux hosts.",
+    "Publish a recommendation, limitations, rollback seam, reopen triggers, and an owner decision gate without promoting production semantics."
+  ],
+  "validity_limits": [
+    "The executable evaluator is a transparent architecture model, not a production compiler benchmark or formal soundness proof.",
+    "Visible holdouts and one-agent implementation can overfit; future independent implementations, generated adversaries, representative corpora, mutation testing, and human/agent trials remain required.",
+    "Modeled operations and bytes compare boundary shape only; they do not predict optimized Rust runtime, memory, network, storage, or organizational review cost.",
+    "A source demonstrating one mechanism does not establish ANVL's combined architecture or novelty."
+  ]
+}

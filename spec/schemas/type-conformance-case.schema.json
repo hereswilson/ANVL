@@ -1,0 +1,191 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-type-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "build_accepted": {
+          "type": "boolean"
+        },
+        "declarations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "symbol": {
+                "pattern": "^s:sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "symbol",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "diagnostics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "A7001",
+                  "A7002",
+                  "A7003",
+                  "T3001",
+                  "T3002",
+                  "T3003",
+                  "T3004",
+                  "T3005",
+                  "T3006",
+                  "T3007",
+                  "T3010",
+                  "T3011",
+                  "T3020",
+                  "T3021",
+                  "T3030",
+                  "T3040"
+                ]
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "expression": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "complete",
+              "expression"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "holes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "expected": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "expected"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "outcome": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "outcome",
+        "build_accepted",
+        "declarations",
+        "diagnostics",
+        "holes"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^type\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_diagnostics": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_evidence": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_explanation_operations": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_inference_variables": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_operations": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_response_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_type_depth": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_type_depth",
+        "max_operations",
+        "max_inference_variables",
+        "max_evidence",
+        "max_diagnostics",
+        "max_explanation_operations",
+        "max_response_bytes"
+      ],
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "build",
+        "analysis"
+      ]
+    },
+    "module_path": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "package_id_hex": {
+      "pattern": "^(?:[0-9a-f]{2})+$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-type-conformance-case/0.4.1"
+    },
+    "source_hex": {
+      "pattern": "^(?:[0-9a-f]{2})+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "package_id_hex",
+    "module_path",
+    "source_hex",
+    "mode",
+    "limits",
+    "expected"
+  ],
+  "title": "anvl-type-conformance-case",
+  "type": "object"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-type-checker-holdouts/1",
+  "frozen_on": "2026-08-14",
+  "frozen_before": "authority patch, production crate, conformance runner, independent model, and measurement implementation",
+  "cases": [
+    {"id":"P01-canonical-families","class":"positive","expectation":"Every approved primitive, nominal, tuple, array, function, and declaration-ordinal parameter form has exact canonical bytes and a domain-separated hash."},
+    {"id":"P02-contextual-integer","class":"positive","expectation":"A representable unsuffixed integer checks directly against its expected integer type."},
+    {"id":"P03-default-literals","class":"positive","expectation":"Uncontextual integer and float literals synthesize i32 and f64; bool, char, text, and unit synthesize their exact primitive types."},
+    {"id":"P04-if-never","class":"positive","expectation":"A never branch and a value branch join to the value type; expected types flow to both branches."},
+    {"id":"P05-generic-arguments","class":"positive","expectation":"Invariant call-local generic parameters are inferred from arguments without escaping the call."},
+    {"id":"P06-generic-result","class":"positive","expectation":"An expected result may solve a generic parameter when argument evidence is absent."},
+    {"id":"P07-monomorphic-local","class":"positive","expectation":"An unannotated local receives one complete synthesized type and is reused only at that type."},
+    {"id":"P08-contextual-hole","class":"analysis","expectation":"A contextual hole records the exact expected canonical type, A7001, and complete=false without becoming a build type."},
+    {"id":"N01-type-mismatch","class":"negative","expectation":"A fully typed incompatible child produces one T3001 with exact expected/actual types and no dependent cascade."},
+    {"id":"N02-numeric-conversion","class":"negative","expectation":"An existing numeric value never widens or narrows implicitly and produces T3003 when numeric types differ."},
+    {"id":"N03-literal-range","class":"negative","expectation":"An out-of-range contextual numeric literal produces T3002."},
+    {"id":"N04-underconstrained","class":"negative","expectation":"An unsolved declared generic produces the stable underconstrained diagnostic and no canonical result."},
+    {"id":"N05-conflicting-evidence","class":"negative","expectation":"Conflicting generic evidence produces one origin-first mismatch independent of argument order."},
+    {"id":"N06-occurs-check","class":"negative","expectation":"Equating a call-local inference variable with a type containing itself produces the stable recursive-inference diagnostic."},
+    {"id":"N07-recursive-storage","class":"negative","expectation":"Direct, tuple, array, Option, and Result storage cycles are rejected; Box breaks the cycle."},
+    {"id":"N08-resource-limit","class":"adversarial","expectation":"Each declared depth, operation, inference, evidence, diagnostic, explanation, and output limit fails deterministically with no partial accepted graph."},
+    {"id":"D01-alpha-renaming","class":"metamorphic","expectation":"Generic parameter spelling and inference allocation order do not change canonical bytes or hashes."},
+    {"id":"D02-permutation","class":"metamorphic","expectation":"Graph, declaration, diagnostic-input, and independent-case permutations preserve canonical output and sorted diagnostics."},
+    {"id":"D03-privacy","class":"privacy","expectation":"Private declaration changes do not alter the provisional public projection; public type changes do."},
+    {"id":"D04-cross-module-nominal","class":"identity","expectation":"Aliases and imports retain the resolver target symbol while distinct package symbols remain distinct."},
+    {"id":"D05-poison-token","class":"security","expectation":"An error type can be created only from an emitted diagnostic token and suppresses dependent cascades."},
+    {"id":"D06-agent-context","class":"agent","expectation":"Bounded hole/error context exposes stable semantic facts only and fails closed rather than truncating a supposedly complete record."},
+    {"id":"G01-generated","class":"generated","expectation":"Deterministically generated bounded canonical types round-trip and hash identically."},
+    {"id":"G02-mutated","class":"mutation","expectation":"Single mutations of type, symbol, mode, effect, array length, generic evidence, and limits are either detected or produce the precisely changed canonical identity."},
+    {"id":"I01-independent-model","class":"independent","expectation":"A separately written PowerShell model agrees on canonical encodings, joins, generic substitutions, storage cycles, diagnostics, and exhaustion."},
+    {"id":"M01-representative-measurement","class":"measurement","expectation":"A published release corpus records time, process memory, allocation proxy, invalidation, diagnostics, context bytes, and repair outcomes without selecting interning absent measured need."}
+  ]
+}

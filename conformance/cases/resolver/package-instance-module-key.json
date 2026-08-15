@@ -1,0 +1,46 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.package-instance-module-key",
+  "modules": [
+    { "package_id_hex": "6c6566744031", "module_path": "shared", "source_hex": "6d6f64756c65207368617265643b0a70756220737472756374204974656d207b7d0a" },
+    { "package_id_hex": "72696768744031", "module_path": "shared", "source_hex": "6d6f64756c65207368617265643b0a70756220737472756374204974656d207b7d0a" },
+    { "package_id_hex": "6c6566744031", "module_path": "app", "source_hex": "6d6f64756c65206170703b0a757365207368617265643a3a4974656d3b0a" },
+    { "package_id_hex": "636f6e73756d65724031", "module_path": "app", "source_hex": "6d6f64756c65206170703b0a757365207368617265643a3a4974656d3b0a" }
+  ],
+  "limits": { "max_modules": 32, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "resolved",
+    "build_accepted": false,
+    "modules": [
+      {
+        "package_id": "consumer@1",
+        "module_path": "app",
+        "symbols": [],
+        "bindings": [],
+        "exports": []
+      },
+      {
+        "package_id": "left@1",
+        "module_path": "app",
+        "symbols": [],
+        "bindings": [{ "name": "Item", "normalized_name": "Item", "target_id": "s:sha256:1d401bd42c4c18f23e6b924e2bbc33c2288ed9467713182659920fd80442ee38", "public": false }],
+        "exports": []
+      },
+      {
+        "package_id": "left@1",
+        "module_path": "shared",
+        "symbols": [{ "name": "Item", "normalized_name": "Item", "kind": "struct", "generic_arity": 0, "public": true, "id": "s:sha256:1d401bd42c4c18f23e6b924e2bbc33c2288ed9467713182659920fd80442ee38" }],
+        "bindings": [],
+        "exports": [{ "name": "Item", "normalized_name": "Item", "target_id": "s:sha256:1d401bd42c4c18f23e6b924e2bbc33c2288ed9467713182659920fd80442ee38", "public": true }]
+      },
+      {
+        "package_id": "right@1",
+        "module_path": "shared",
+        "symbols": [{ "name": "Item", "normalized_name": "Item", "kind": "struct", "generic_arity": 0, "public": true, "id": "s:sha256:86f0f65c1a6e39bd145eafba96c1c3ac9eedbc68dce15fe8fdc856f6a829c482" }],
+        "bindings": [],
+        "exports": [{ "name": "Item", "normalized_name": "Item", "target_id": "s:sha256:86f0f65c1a6e39bd145eafba96c1c3ac9eedbc68dce15fe8fdc856f6a829c482", "public": true }]
+      }
+    ],
+    "diagnostics": [{ "module_path": "app", "code": "N2001", "severity": "error", "start": 11, "end": 29 }]
+  }
+}

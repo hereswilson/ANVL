@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.symbols",
+  "modules": [
+    {
+      "package_id_hex": "706b674031",
+      "module_path": "app::model",
+      "source_hex": "6d6f64756c65206170703a3a6d6f64656c3b0a7075622073747275637420557365723c543e207b7d0a70756220656e756d205374617465207b7d0a7075622074797065204e616d65203d20746578743b0a70756220636f6e7374204c494d49543a20753332203d20313b0a70756220666e206c6f61643c542c20453e2829202d3e20626f6f6c207b2074727565207d0a"
+    }
+  ],
+  "limits": {
+    "max_modules": 32,
+    "max_declarations": 256,
+    "max_imports": 256,
+    "max_operations": 100000,
+    "max_diagnostics": 256,
+    "max_input_bytes": 65536
+  },
+  "expected": {
+    "outcome": "resolved",
+    "build_accepted": true,
+    "modules": [
+      {
+        "package_id": "pkg@1",
+        "module_path": "app::model",
+        "symbols": [
+          { "name": "LIMIT", "normalized_name": "LIMIT", "kind": "const", "generic_arity": 0, "public": true, "id": "s:sha256:b335856033c3c01f2b693d4d70b5822c81fb87d78b87ac53facef2e0ca727470" },
+          { "name": "Name", "normalized_name": "Name", "kind": "type", "generic_arity": 0, "public": true, "id": "s:sha256:bf9cad71566b670e9b631d57c643e30dd864e33c5fa156b30540775a25bb223d" },
+          { "name": "State", "normalized_name": "State", "kind": "enum", "generic_arity": 0, "public": true, "id": "s:sha256:cfdbe255ad83d39a6755286272dd23a779ee0c9db5226030e905dcdaf8f81c7a" },
+          { "name": "User", "normalized_name": "User", "kind": "struct", "generic_arity": 1, "public": true, "id": "s:sha256:dc7412dcce7565ce29d8ceff8861773e07685b5a710d8ee668ddd590e1afcbd6" },
+          { "name": "load", "normalized_name": "load", "kind": "fn", "generic_arity": 2, "public": true, "id": "s:sha256:be88d1c065d2dbfc58384585a96e301455c4c8e0656d72c2b2e2733063da061a" }
+        ],
+        "bindings": [],
+        "exports": [
+          { "name": "LIMIT", "normalized_name": "LIMIT", "target_id": "s:sha256:b335856033c3c01f2b693d4d70b5822c81fb87d78b87ac53facef2e0ca727470", "public": true },
+          { "name": "Name", "normalized_name": "Name", "target_id": "s:sha256:bf9cad71566b670e9b631d57c643e30dd864e33c5fa156b30540775a25bb223d", "public": true },
+          { "name": "State", "normalized_name": "State", "target_id": "s:sha256:cfdbe255ad83d39a6755286272dd23a779ee0c9db5226030e905dcdaf8f81c7a", "public": true },
+          { "name": "User", "normalized_name": "User", "target_id": "s:sha256:dc7412dcce7565ce29d8ceff8861773e07685b5a710d8ee668ddd590e1afcbd6", "public": true },
+          { "name": "load", "normalized_name": "load", "target_id": "s:sha256:be88d1c065d2dbfc58384585a96e301455c4c8e0656d72c2b2e2733063da061a", "public": true }
+        ]
+      }
+    ],
+    "diagnostics": []
+  }
+}

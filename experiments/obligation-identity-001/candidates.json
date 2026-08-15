@@ -1,0 +1,250 @@
+{
+  "schema": "anvl-candidate-model/0.4.1",
+  "experiment_id": "obligation-identity-001",
+  "obligation_candidates": [
+    {
+      "id": "feature_local_records",
+      "role": "conservative_control",
+      "summary": "Each compiler or lifecycle feature owns its record, subject key, evidence references, validation, and explanation with no common composition layer.",
+      "capabilities": [
+        "unknown_domain_rejection",
+        "unknown_evidence_rejection",
+        "validator_version_binding",
+        "exact_subject_binding",
+        "proposer_approver_separation",
+        "authority_validator",
+        "human_approval_mode",
+        "runtime_guard_mode",
+        "policy_version_binding",
+        "completeness_gate",
+        "apply_state_gate",
+        "replay_context_binding",
+        "explicit_obligation_states",
+        "rollback_gate",
+        "hot_path_locality",
+        "private_state_exclusion"
+      ],
+      "cost": {
+        "base_operations": 2,
+        "per_requirement_operations": 1,
+        "private_state_kinds": ["feature_record", "feature_registry", "feature_explanation"],
+        "canonical_record_bytes": 304,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      }
+    },
+    {
+      "id": "typed_evidence_graph",
+      "role": "established_graph_alternative",
+      "summary": "A versioned typed graph composes domain claims and registry-keyed evidence while retaining domain validators, but evidence identity depends on the registry rather than its bytes.",
+      "capabilities": [
+        "domain_adapter",
+        "private_state_exclusion",
+        "exact_subject_binding",
+        "cross_domain_composition",
+        "domain_specific_validation",
+        "causal_edges",
+        "unknown_domain_rejection",
+        "unknown_evidence_rejection",
+        "validator_version_binding",
+        "proposer_approver_separation",
+        "authority_validator",
+        "human_approval_mode",
+        "policy_version_binding",
+        "runtime_guard_mode",
+        "completeness_gate",
+        "apply_state_gate",
+        "cycle_rejection",
+        "evidence_multiplicity",
+        "replay_context_binding",
+        "explicit_obligation_states",
+        "explanation_record",
+        "rollback_gate",
+        "typed_evidence_descriptor",
+        "hot_path_locality",
+        "domain_separation"
+      ],
+      "cost": {
+        "base_operations": 5,
+        "per_requirement_operations": 2,
+        "private_state_kinds": ["domain_record", "graph_node", "graph_edge", "registry_key", "validation_result", "explanation"],
+        "canonical_record_bytes": 736,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      }
+    },
+    {
+      "id": "universal_proof_calculus",
+      "role": "uniform_proof_alternative",
+      "summary": "Every discharge is encoded into one common proof calculus checked by one kernel, including domains whose evidence is operational or human rather than mathematical.",
+      "capabilities": [
+        "domain_adapter",
+        "private_state_exclusion",
+        "exact_subject_binding",
+        "cross_domain_composition",
+        "causal_edges",
+        "unknown_domain_rejection",
+        "unknown_evidence_rejection",
+        "validator_version_binding",
+        "content_verified_evidence",
+        "policy_version_binding",
+        "completeness_gate",
+        "apply_state_gate",
+        "cycle_rejection",
+        "evidence_multiplicity",
+        "replay_context_binding",
+        "explicit_obligation_states",
+        "explanation_record",
+        "typed_evidence_descriptor",
+        "hash_agility",
+        "domain_separation"
+      ],
+      "cost": {
+        "base_operations": 13,
+        "per_requirement_operations": 5,
+        "private_state_kinds": ["proof_term", "proof_context", "kernel_state", "domain_embedding", "conversion_proof", "normalization_state", "registry", "validation_result", "explanation"],
+        "canonical_record_bytes": 1280,
+        "shared_record_required_on_hot_path": true,
+        "trusted_validator_classes": 1
+      }
+    },
+    {
+      "id": "addressed_obligation_envelopes",
+      "role": "first_principles_layered_candidate",
+      "summary": "Domain-native validators export immutable typed claim and evidence envelopes addressed by canonical content; a deterministic composer checks causal, policy, authority, and apply invariants without re-proving domain semantics.",
+      "capabilities": [
+        "domain_adapter",
+        "private_state_exclusion",
+        "exact_subject_binding",
+        "cross_domain_composition",
+        "domain_specific_validation",
+        "causal_edges",
+        "unknown_domain_rejection",
+        "unknown_evidence_rejection",
+        "validator_version_binding",
+        "content_verified_evidence",
+        "proposer_approver_separation",
+        "authority_validator",
+        "human_approval_mode",
+        "policy_version_binding",
+        "runtime_guard_mode",
+        "completeness_gate",
+        "apply_state_gate",
+        "cycle_rejection",
+        "evidence_multiplicity",
+        "replay_context_binding",
+        "explicit_obligation_states",
+        "explanation_record",
+        "rollback_gate",
+        "typed_evidence_descriptor",
+        "hash_agility",
+        "hot_path_locality",
+        "domain_separation"
+      ],
+      "cost": {
+        "base_operations": 7,
+        "per_requirement_operations": 2,
+        "private_state_kinds": ["domain_record", "claim_envelope", "evidence_descriptor", "causal_edge", "validation_result", "authority_result", "explanation"],
+        "canonical_record_bytes": 928,
+        "shared_record_required_on_hot_path": false,
+        "trusted_validator_classes": 11
+      }
+    }
+  ],
+  "identity_candidates": [
+    {
+      "id": "logical_names",
+      "role": "conservative_control",
+      "summary": "Package, module, path, and declaration names are the durable identity; versions and compatibility policy describe changes under those names.",
+      "capabilities": [
+        "private_state_exclusion",
+        "private_cache_separation"
+      ],
+      "cost": {
+        "base_operations": 1,
+        "per_requirement_operations": 1,
+        "private_state_kinds": ["logical_name", "version"],
+        "canonical_record_bytes": 112
+      }
+    },
+    {
+      "id": "exact_content",
+      "role": "content_addressed_alternative",
+      "summary": "Canonical semantic definitions and dependency closures are content-addressed; names are metadata, but exact identity alone has no separately governed compatibility or successor lineage.",
+      "capabilities": [
+        "name_independent_content",
+        "canonical_semantic_encoding",
+        "content_sensitive_exact",
+        "dependency_closure_identity",
+        "content_deduplication",
+        "exact_subject_binding",
+        "names_as_metadata",
+        "private_state_exclusion",
+        "domain_separation",
+        "hash_agility",
+        "immutable_history",
+        "private_cache_separation"
+      ],
+      "cost": {
+        "base_operations": 4,
+        "per_requirement_operations": 2,
+        "private_state_kinds": ["canonical_content", "content_digest", "name_mapping", "dependency_digest"],
+        "canonical_record_bytes": 256
+      }
+    },
+    {
+      "id": "private_ids_public_fingerprints",
+      "role": "production_compiler_alternative",
+      "summary": "Compiler-session IDs remain private while stable definition-path and public-interface fingerprints support incremental reuse; evolution remains outside the identity model.",
+      "capabilities": [
+        "canonical_semantic_encoding",
+        "content_sensitive_exact",
+        "dependency_closure_identity",
+        "separate_interface_fingerprint",
+        "public_semantic_sensitivity",
+        "exact_subject_binding",
+        "private_state_exclusion",
+        "domain_separation",
+        "hash_agility",
+        "private_cache_separation"
+      ],
+      "cost": {
+        "base_operations": 5,
+        "per_requirement_operations": 2,
+        "private_state_kinds": ["session_id", "stable_path", "definition_fingerprint", "interface_fingerprint", "cache_key"],
+        "canonical_record_bytes": 288
+      }
+    },
+    {
+      "id": "exact_content_with_lineage",
+      "role": "first_principles_dual_identity_candidate",
+      "summary": "Exact canonical content, logical names, public-interface projections, compatibility judgments, and immutable successor evidence are separate identities connected by checked relations.",
+      "capabilities": [
+        "name_independent_content",
+        "canonical_semantic_encoding",
+        "content_sensitive_exact",
+        "dependency_closure_identity",
+        "separate_interface_fingerprint",
+        "public_semantic_sensitivity",
+        "separate_lineage_identity",
+        "content_deduplication",
+        "successor_evidence",
+        "successor_evidence_validation",
+        "exact_subject_binding",
+        "names_as_metadata",
+        "private_state_exclusion",
+        "domain_separation",
+        "hash_agility",
+        "separate_compatibility_judgment",
+        "immutable_history",
+        "private_cache_separation"
+      ],
+      "cost": {
+        "base_operations": 7,
+        "per_requirement_operations": 2,
+        "private_state_kinds": ["canonical_content", "content_digest", "name_mapping", "interface_fingerprint", "lineage_id", "successor_edge", "compatibility_result"],
+        "canonical_record_bytes": 496
+      }
+    }
+  ]
+}

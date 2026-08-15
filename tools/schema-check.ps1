@@ -89,6 +89,87 @@ $cases = [ordered]@{
         invalid_property = "human_gate"
         invalid_value = "optional"
     }
+    "design-review-ledger" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-design-review-ledger/0.4.1"
+            policy = "risk_tiered_machine_checked_triggers"
+            innovation_policy = [ordered]@{
+                accepted_baselines_are_controls = $true
+                difficult_to_reverse_frontiers_require_first_principles_candidate = $true
+                search_stays_outside_trusted_kernel = $true
+                activation_rule = "Compare a baseline, serious alternatives, and a first-principles candidate before a difficult-to-reverse frontier freezes architecture."
+            }
+            reviewed_on = "2026-08-09"
+            decision_root = "spec/decisions"
+            sources = @([ordered]@{
+                id = "S001"; kind = "local_evidence"; title = "Test evidence"; url = "evidence/test.json"; pin = "sha256:$('0' * 64)"; accessed_on = "2026-08-09"; supports = @("0001", "F-M1B-TEST"); caution = "Synthetic schema-check fixture only."
+            })
+            decisions = @([ordered]@{
+                id = "0001"; path = "spec/decisions/0001-test.md"; content_hash = $hash; status = "accepted"; risk = "low"; coverage_level = "local_evidence"; source_ids = @("S001"); alternatives_reviewed = @("leave implicit"); executable_evidence = @("tools/schema-check.ps1"); migration_and_rollback = "Regenerate or revert the test fixture."; revisit_triggers = @("The schema changes."); owner_gate = "repository_owner"; disposition = "sufficient"; notes = "Synthetic schema-check fixture only."
+            })
+            frontiers = @([ordered]@{
+                id = "F-M1B-TEST"; scope = "Test frontier"; risk = "high"; review_state = "active"; earliest_review_point = "Before test implementation"; latest_safe_point = "Before M1B-TEST acceptance"; activation_tasks = @("M1B-TEST"); evidence_trigger = "The test task begins."; review_depth = "competing_design_experiment"; blocking_effect = "M1B-TEST cannot be accepted."; owner_gate = "repository_owner"; source_ids = @("S001"); alternatives_to_compare = @("candidate-a", "candidate-b"); experiment_required = $true; migration_and_rollback = "Keep the current fixture until promotion."; notes = "Synthetic schema-check fixture only."
+            })
+        }
+        invalid_property = "policy"
+        invalid_value = "ad-hoc"
+    }
+    "conversation-traceability" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-conversation-traceability/0.4.1"
+            policy = "completeness_and_change_control_not_core_semantics"
+            themes = @([ordered]@{
+                id = "CT-001"
+                theme = "Authority test"
+                governing_result = "The test theme remains traceable."
+                primary_locations = @("Part 0")
+                rule_ids = @("AUTH-001")
+                decision_ids = @("0001")
+            })
+        }
+        invalid_property = "policy"
+        invalid_value = "semantic_authority"
+    }
+    "protocol-methods" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-protocol-methods/0.4.1"
+            protocol_version = "0.3.1"
+            transport = "JSON-RPC 2.0"
+            baseline = "LSP 3.18 compatible transport style"
+            status = "bootstrap_method_registry"
+            payload_schema_gate = "M1E-002"
+            methods = @([ordered]@{
+                name = "anvl/initialize"
+                purpose = "Negotiate authority and protocol versions."
+                operation_class = "initialization"
+                document_version = "not_applicable"
+                authority_class = "read_only"
+                transaction_role = "none"
+                request_schema = "deferred"
+                result_schema = "deferred"
+            })
+        }
+        invalid_property = "status"
+        invalid_value = "implemented_protocol"
+    }
+    "semantic-transaction-model" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-semantic-transaction-model/0.4.1"
+            status = "research_architecture_baseline"
+            thesis = "Creative proposal outside a deterministic validation kernel."
+            trust_boundary = "deterministic_validator"
+            phases = @("propose", "validate", "apply")
+            lifecycle_scopes = @("source")
+            obligation_domains = @("type")
+            discharge_modes = @("static_check")
+            obligation_states = @("open", "discharged")
+            required_transaction_fields = @("authority_preconditions", "intent")
+            invariants = @("proposer_cannot_self_authorize")
+            frontier_ids = @("F-M1B-002-TYPES")
+        }
+        invalid_property = "trust_boundary"
+        invalid_value = "agent_judgment"
+    }
     "authority-context" = [ordered]@{
         value = [ordered]@{
             schema = "anvl-authority-context/0.4.1"
@@ -180,4 +261,173 @@ foreach ($name in $cases.Keys) {
     $checks++
 }
 
-Write-Host "Authority schemas verified: $($cases.Count) schemas, $checks checks."
+$authorityRegistries = @(
+    @("conversation-traceability.json", "conversation-traceability.schema.json"),
+    @("protocol-methods.json", "protocol-methods.schema.json"),
+    @("semantic-transaction-model.json", "semantic-transaction-model.schema.json")
+)
+foreach ($registryCheck in $authorityRegistries) {
+    $registryPath = Join-Path $repoRoot "spec/$($registryCheck[0])"
+    $registrySchema = Join-Path $repoRoot "spec/schemas/$($registryCheck[1])"
+    if (-not (Test-Json -LiteralPath $registryPath -SchemaFile $registrySchema)) {
+        throw "Invalid authority registry: $registryPath"
+    }
+}
+
+$ruleRegistry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/rules.json") | ConvertFrom-Json
+$ruleIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($rule in $ruleRegistry.rules) { $null = $ruleIds.Add([string]$rule.id) }
+$traceability = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/conversation-traceability.json") | ConvertFrom-Json
+$traceIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($theme in $traceability.themes) {
+    if (-not $traceIds.Add([string]$theme.id)) { throw "Duplicate conversation trace identity: $($theme.id)" }
+    foreach ($ruleId in $theme.rule_ids) {
+        if (-not $ruleIds.Contains([string]$ruleId)) { throw "Conversation trace $($theme.id) references unknown rule $ruleId." }
+    }
+}
+
+$protocol = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/protocol-methods.json") | ConvertFrom-Json
+$methodNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($method in $protocol.methods) {
+    if (-not $methodNames.Add([string]$method.name)) { throw "Duplicate protocol method identity: $($method.name)" }
+}
+$validateMethod = @($protocol.methods | Where-Object name -ceq "anvl/patch/validate")
+$applyMethod = @($protocol.methods | Where-Object name -ceq "anvl/patch/apply")
+if ($validateMethod.Count -ne 1 -or $validateMethod[0].transaction_role -cne "validate" -or
+    $applyMethod.Count -ne 1 -or $applyMethod[0].transaction_role -cne "apply" -or $applyMethod[0].authority_class -cne "workspace_write") {
+    throw "Protocol transaction roles or apply authority are incomplete."
+}
+
+$transactionModel = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/semantic-transaction-model.json") | ConvertFrom-Json
+
+$experimentSchema = Join-Path $repoRoot "spec/schemas/experiment.schema.json"
+$experimentIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($manifest in Get-ChildItem -File -Recurse -LiteralPath (Join-Path $repoRoot "experiments") -Filter "manifest.json") {
+    if (-not (Test-Json -LiteralPath $manifest.FullName -SchemaFile $experimentSchema)) {
+        throw "Invalid experiment manifest: $($manifest.FullName)"
+    }
+    $experiment = Get-Content -Raw -LiteralPath $manifest.FullName | ConvertFrom-Json
+    if ($manifest.Directory.Name -cne $experiment.experiment_id -or -not $experimentIds.Add([string]$experiment.experiment_id)) {
+        throw "Invalid or duplicate experiment identity: $($manifest.FullName)"
+    }
+}
+
+$ledgerPath = Join-Path $repoRoot "experiments/design-coverage-001/ledger.json"
+$ledgerSchema = Join-Path $repoRoot "spec/schemas/design-review-ledger.schema.json"
+if (-not (Test-Json -LiteralPath $ledgerPath -SchemaFile $ledgerSchema)) {
+    throw "Invalid design-review trigger ledger: $ledgerPath"
+}
+$ledger = Get-Content -Raw -LiteralPath $ledgerPath | ConvertFrom-Json
+$sourceIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($source in $ledger.sources) {
+    if (-not $sourceIds.Add([string]$source.id)) {
+        throw "Duplicate design-review source identity: $($source.id)"
+    }
+}
+
+$decisionRecords = @{}
+foreach ($decision in $ledger.decisions) {
+    if ($decisionRecords.ContainsKey([string]$decision.id)) {
+        throw "Duplicate design-review decision identity: $($decision.id)"
+    }
+    $decisionRecords[[string]$decision.id] = $decision
+    foreach ($sourceId in $decision.source_ids) {
+        if (-not $sourceIds.Contains([string]$sourceId)) {
+            throw "Decision $($decision.id) references unknown source $sourceId."
+        }
+    }
+}
+
+$decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/decisions") -Filter "*.md" | Sort-Object Name)
+foreach ($decisionFile in $decisionFiles) {
+    if ($decisionFile.Name -notmatch '^([0-9]{4})-[a-z0-9-]+\.md$') {
+        throw "Invalid decision filename: $($decisionFile.Name)"
+    }
+    $decisionId = $Matches[1]
+    if (-not $decisionRecords.ContainsKey($decisionId)) {
+        throw "Missing design-review coverage for Decision $decisionId."
+    }
+    $record = $decisionRecords[$decisionId]
+    $relativePath = "spec/decisions/$($decisionFile.Name)"
+    if ($record.path -cne $relativePath) {
+        throw "Stale decision path for Decision ${decisionId}: $($record.path)"
+    }
+    $actualHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $decisionFile.FullName).Hash.ToLowerInvariant())"
+    if ($record.content_hash -cne $actualHash) {
+        throw "Stale decision content hash for Decision $decisionId."
+    }
+}
+if ($decisionRecords.Count -ne $decisionFiles.Count) {
+    throw "Design-review ledger contains a decision record without a matching decision file."
+}
+foreach ($theme in $traceability.themes) {
+    foreach ($decisionId in $theme.decision_ids) {
+        if (-not $decisionRecords.ContainsKey([string]$decisionId)) { throw "Conversation trace $($theme.id) references unknown Decision $decisionId." }
+    }
+}
+
+$frontierIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($frontier in $ledger.frontiers) {
+    if (-not $frontierIds.Add([string]$frontier.id)) {
+        throw "Duplicate design-review frontier identity: $($frontier.id)"
+    }
+    foreach ($sourceId in $frontier.source_ids) {
+        if (-not $sourceIds.Contains([string]$sourceId)) {
+            throw "Frontier $($frontier.id) references unknown source $sourceId."
+        }
+    }
+    if ($frontier.risk -in @("high", "critical") -and $frontier.owner_gate -cne "repository_owner") {
+        throw "High-risk frontier $($frontier.id) is missing its repository-owner gate."
+    }
+    if ($frontier.review_state -in @("active", "owner_decision_required") -and
+        $frontier.risk -in @("high", "critical") -and
+        -not @($frontier.alternatives_to_compare | Where-Object { $_ -clike "first-principles:*" })) {
+        throw "Active difficult-to-reverse frontier $($frontier.id) lacks a first-principles candidate."
+    }
+    foreach ($taskId in $frontier.activation_tasks) {
+        $taskPath = Join-Path $repoRoot "tasks/$taskId.json"
+        if (Test-Path -LiteralPath $taskPath -PathType Leaf) {
+            $task = Get-Content -Raw -LiteralPath $taskPath | ConvertFrom-Json
+            if ($frontier.review_state -eq "researched_deferred" -and $task.status -in @("in_progress", "pending_owner_review", "complete")) {
+                throw "Stale deferred frontier $($frontier.id): activation task $taskId is $($task.status)."
+            }
+        }
+    }
+}
+foreach ($frontierId in $transactionModel.frontier_ids) {
+    if (-not $frontierIds.Contains([string]$frontierId)) { throw "Semantic-transaction model references unknown frontier $frontierId." }
+}
+
+$designResultsPath = Join-Path $repoRoot "experiments/design-coverage-001/results.json"
+$designResults = Get-Content -Raw -LiteralPath $designResultsPath | ConvertFrom-Json
+$ledgerHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $ledgerPath).Hash.ToLowerInvariant())"
+if ($designResults.input_hashes.ledger -cne $ledgerHash) {
+    throw "The design-coverage result has a stale ledger hash."
+}
+if ([int]$designResults.decision_audit.count -ne $ledger.decisions.Count -or
+    [int]$designResults.frontier_audit.count -ne $ledger.frontiers.Count) {
+    throw "The design-coverage result has stale decision or frontier counts."
+}
+$decisionRows = @($designResults.decision_audit.rows)
+if ($decisionRows.Count -ne $ledger.decisions.Count -or
+    (Compare-Object @($ledger.decisions.id) @($decisionRows.id)).Count -ne 0) {
+    throw "The design-coverage result does not report every decision."
+}
+foreach ($decision in $ledger.decisions) {
+    $row = @($decisionRows | Where-Object id -CEQ $decision.id)
+    if ($row.Count -ne 1 -or $row[0].risk -cne $decision.risk -or $row[0].disposition -cne $decision.disposition) {
+        throw "The design-coverage result is stale for Decision $($decision.id)."
+    }
+}
+$expectedOwner = @($ledger.frontiers | Where-Object review_state -CEQ "owner_decision_required" | ForEach-Object id)
+$expectedSatisfied = @($ledger.frontiers | Where-Object review_state -CEQ "satisfied" | ForEach-Object id)
+$expectedActive = @($ledger.frontiers | Where-Object review_state -CEQ "active" | ForEach-Object id)
+$expectedDeferred = @($ledger.frontiers | Where-Object review_state -CEQ "researched_deferred" | ForEach-Object id)
+if ((Compare-Object $expectedOwner @($designResults.frontier_audit.owner_decision_required)).Count -ne 0 -or
+    (Compare-Object $expectedSatisfied @($designResults.frontier_audit.satisfied)).Count -ne 0 -or
+    (Compare-Object $expectedActive @($designResults.frontier_audit.active_now)).Count -ne 0 -or
+    (Compare-Object $expectedDeferred @($designResults.frontier_audit.researched_and_deferred_to_recorded_trigger)).Count -ne 0) {
+    throw "The design-coverage result has stale frontier-state membership."
+}
+
+Write-Host "Authority schemas verified: $($cases.Count) schemas, $checks checks, $($authorityRegistries.Count) cross-checked registries, $($experimentIds.Count) experiment manifests, $($decisionRecords.Count) decision reviews, $($frontierIds.Count) frontier triggers."

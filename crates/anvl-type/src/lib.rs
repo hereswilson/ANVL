@@ -1,0 +1,3465 @@
+#![forbid(unsafe_code)]
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::{error::Error, fmt};
+
+use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule};
+use anvl_spec::{
+    EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint, OperatorBinding,
+    ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
+};
+use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
+use sha2::{Digest, Sha256};
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PrimitiveType {
+    Unit,
+    Bool,
+    I8,
+    I16,
+    I32,
+    I64,
+    I128,
+    U8,
+    U16,
+    U32,
+    U64,
+    U128,
+    Usize,
+    F32,
+    F64,
+    Char,
+    Text,
+    Never,
+}
+
+impl PrimitiveType {
+    pub fn parse(name: &str) -> Option<Self> {
+        Some(match name {
+            "unit" => Self::Unit,
+            "bool" => Self::Bool,
+            "i8" => Self::I8,
+            "i16" => Self::I16,
+            "i32" => Self::I32,
+            "i64" => Self::I64,
+            "i128" => Self::I128,
+            "u8" => Self::U8,
+            "u16" => Self::U16,
+            "u32" => Self::U32,
+            "u64" => Self::U64,
+            "u128" => Self::U128,
+            "usize" => Self::Usize,
+            "f32" => Self::F32,
+            "f64" => Self::F64,
+            "char" => Self::Char,
+            "text" => Self::Text,
+            "never" => Self::Never,
+            _ => return None,
+        })
+    }
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Unit => "unit",
+            Self::Bool => "bool",
+            Self::I8 => "i8",
+            Self::I16 => "i16",
+            Self::I32 => "i32",
+            Self::I64 => "i64",
+            Self::I128 => "i128",
+            Self::U8 => "u8",
+            Self::U16 => "u16",
+            Self::U32 => "u32",
+            Self::U64 => "u64",
+            Self::U128 => "u128",
+            Self::Usize => "usize",
+            Self::F32 => "f32",
+            Self::F64 => "f64",
+            Self::Char => "char",
+            Self::Text => "text",
+            Self::Never => "never",
+        }
+    }
+
+    fn is_numeric(self) -> bool {
+        matches!(
+            self,
+            Self::I8
+                | Self::I16
+                | Self::I32
+                | Self::I64
+                | Self::I128
+                | Self::U8
+                | Self::U16
+                | Self::U32
+                | Self::U64
+                | Self::U128
+                | Self::Usize
+                | Self::F32
+                | Self::F64
+        )
+    }
+
+    fn accepts_decimal_integer(self, value: u128) -> bool {
+        match self {
+            Self::U8 => value <= u8::MAX.into(),
+            Self::U16 => value <= u16::MAX.into(),
+            Self::U32 => value <= u32::MAX.into(),
+            Self::U64 => value <= u64::MAX.into(),
+            Self::U128 | Self::Usize => true,
+            Self::I8 => value <= i8::MAX as u128,
+            Self::I16 => value <= i16::MAX as u128,
+            Self::I32 => value <= i32::MAX as u128,
+            Self::I64 => value <= i64::MAX as u128,
+            Self::I128 => value <= i128::MAX as u128,
+            Self::F32 => exactly_representable_binary_integer(value, 24),
+            Self::F64 => exactly_representable_binary_integer(value, 53),
+            _ => false,
+        }
+    }
+}
+
+fn exactly_representable_binary_integer(value: u128, precision: u32) -> bool {
+    if value == 0 {
+        return true;
+    }
+    let significant_bits = u128::BITS - value.leading_zeros();
+    significant_bits <= precision || value.trailing_zeros() >= significant_bits - precision
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum ParameterMode {
+    Read,
+    Write,
+    Take,
+}
+
+impl ParameterMode {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::Write => "write",
+            Self::Take => "take",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum Effect {
+    Alloc,
+    Io,
+    Panic,
+}
+
+impl Effect {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Alloc => "alloc",
+            Self::Io => "io",
+            Self::Panic => "panic",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub struct FunctionParameter {
+    pub mode: ParameterMode,
+    pub ty: CanonicalType,
+}
+
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub enum CanonicalType {
+    Primitive(PrimitiveType),
+    Nominal {
+        symbol: Box<str>,
+        arguments: Box<[CanonicalType]>,
+    },
+    Tuple(Box<[CanonicalType]>),
+    Array {
+        element: Box<CanonicalType>,
+        length: u64,
+    },
+    Function {
+        parameters: Box<[FunctionParameter]>,
+        result: Box<CanonicalType>,
+        effects: Box<[Effect]>,
+    },
+    Parameter {
+        ordinal: u32,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TypeLimit {
+    TypeDepth,
+    Operations,
+    InferenceVariables,
+    Evidence,
+    Diagnostics,
+    ExplanationOperations,
+    ResponseBytes,
+}
+
+impl TypeLimit {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::TypeDepth => "type_depth",
+            Self::Operations => "operations",
+            Self::InferenceVariables => "inference_variables",
+            Self::Evidence => "evidence",
+            Self::Diagnostics => "diagnostics",
+            Self::ExplanationOperations => "explanation_operations",
+            Self::ResponseBytes => "response_bytes",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TypeError {
+    InvalidLimits,
+    InvalidGeneric,
+    InvalidCanonicalType,
+    LimitExceeded(TypeLimit),
+    RejectedInput,
+}
+
+impl fmt::Display for TypeError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LimitExceeded(limit) => write!(formatter, "limit_exceeded:{}", limit.as_str()),
+            Self::InvalidLimits => formatter.write_str("invalid_limits"),
+            Self::InvalidGeneric => formatter.write_str("invalid_generic"),
+            Self::InvalidCanonicalType => formatter.write_str("invalid_canonical_type"),
+            Self::RejectedInput => formatter.write_str("rejected_input"),
+        }
+    }
+}
+
+impl Error for TypeError {}
+
+impl CanonicalType {
+    pub fn canonical_bytes(&self, max_depth: usize) -> Result<Vec<u8>, TypeError> {
+        if max_depth == 0 {
+            return Err(TypeError::LimitExceeded(TypeLimit::TypeDepth));
+        }
+        let mut output = String::new();
+        self.write_canonical(&mut output, 1, max_depth)?;
+        Ok(output.into_bytes())
+    }
+
+    pub fn type_hash(&self, max_depth: usize) -> Result<String, TypeError> {
+        let bytes = self.canonical_bytes(max_depth)?;
+        let mut digest = Sha256::new();
+        digest.update(b"anvl:type:1");
+        digest.update([0]);
+        digest.update(bytes);
+        Ok(sha256_text(digest.finalize().as_ref()))
+    }
+
+    fn write_canonical(
+        &self,
+        output: &mut String,
+        depth: usize,
+        max_depth: usize,
+    ) -> Result<(), TypeError> {
+        if depth > max_depth {
+            return Err(TypeError::LimitExceeded(TypeLimit::TypeDepth));
+        }
+        match self {
+            Self::Primitive(primitive) => {
+                output.push_str("[\"primitive\",\"");
+                output.push_str(primitive.as_str());
+                output.push_str("\"]");
+            }
+            Self::Nominal { symbol, arguments } => {
+                if !valid_symbol(symbol) {
+                    return Err(TypeError::InvalidCanonicalType);
+                }
+                output.push_str("[\"nominal\",");
+                write_json_string(output, symbol);
+                output.push_str(",[");
+                write_types(arguments, output, depth + 1, max_depth)?;
+                output.push_str("]]");
+            }
+            Self::Tuple(elements) => {
+                output.push_str("[\"tuple\",[");
+                write_types(elements, output, depth + 1, max_depth)?;
+                output.push_str("]]");
+            }
+            Self::Array { element, length } => {
+                output.push_str("[\"array\",");
+                element.write_canonical(output, depth + 1, max_depth)?;
+                output.push_str(",\"");
+                output.push_str(&length.to_string());
+                output.push_str("\"]");
+            }
+            Self::Function {
+                parameters,
+                result,
+                effects,
+            } => {
+                output.push_str("[\"function\",[");
+                for (index, parameter) in parameters.iter().enumerate() {
+                    if index != 0 {
+                        output.push(',');
+                    }
+                    output.push_str("[\"");
+                    output.push_str(parameter.mode.as_str());
+                    output.push_str("\",");
+                    parameter.ty.write_canonical(output, depth + 1, max_depth)?;
+                    output.push(']');
+                }
+                output.push_str("],");
+                result.write_canonical(output, depth + 1, max_depth)?;
+                output.push_str(",[");
+                let normalized = effects.iter().copied().collect::<BTreeSet<_>>();
+                for (index, effect) in normalized.into_iter().enumerate() {
+                    if index != 0 {
+                        output.push(',');
+                    }
+                    output.push('"');
+                    output.push_str(effect.as_str());
+                    output.push('"');
+                }
+                output.push_str("]]");
+            }
+            Self::Parameter { ordinal } => {
+                output.push_str("[\"parameter\",\"");
+                output.push_str(&ordinal.to_string());
+                output.push_str("\"]");
+            }
+        }
+        Ok(())
+    }
+}
+
+fn valid_symbol(symbol: &str) -> bool {
+    symbol.starts_with("s:sha256:") && symbol.len() > "s:sha256:".len()
+}
+
+fn write_types(
+    types: &[CanonicalType],
+    output: &mut String,
+    depth: usize,
+    max_depth: usize,
+) -> Result<(), TypeError> {
+    for (index, ty) in types.iter().enumerate() {
+        if index != 0 {
+            output.push(',');
+        }
+        ty.write_canonical(output, depth, max_depth)?;
+    }
+    Ok(())
+}
+
+fn write_json_string(output: &mut String, value: &str) {
+    output.push('"');
+    for character in value.chars() {
+        match character {
+            '"' => output.push_str("\\\""),
+            '\\' => output.push_str("\\\\"),
+            '\u{08}' => output.push_str("\\b"),
+            '\u{0c}' => output.push_str("\\f"),
+            '\n' => output.push_str("\\n"),
+            '\r' => output.push_str("\\r"),
+            '\t' => output.push_str("\\t"),
+            character if character <= '\u{1f}' => {
+                output.push_str(&format!("\\u{:04x}", character as u32));
+            }
+            character => output.push(character),
+        }
+    }
+    output.push('"');
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TypeLimits {
+    max_type_depth: usize,
+    max_operations: usize,
+    max_inference_variables: usize,
+    max_evidence: usize,
+    max_diagnostics: usize,
+    max_explanation_operations: usize,
+    max_response_bytes: usize,
+}
+
+impl TypeLimits {
+    pub fn new(
+        max_type_depth: usize,
+        max_operations: usize,
+        max_inference_variables: usize,
+        max_evidence: usize,
+        max_diagnostics: usize,
+        max_explanation_operations: usize,
+        max_response_bytes: usize,
+    ) -> Result<Self, TypeError> {
+        if [
+            max_type_depth,
+            max_operations,
+            max_inference_variables,
+            max_evidence,
+            max_diagnostics,
+            max_explanation_operations,
+            max_response_bytes,
+        ]
+        .contains(&0)
+        {
+            return Err(TypeError::InvalidLimits);
+        }
+        Ok(Self {
+            max_type_depth,
+            max_operations,
+            max_inference_variables,
+            max_evidence,
+            max_diagnostics,
+            max_explanation_operations,
+            max_response_bytes,
+        })
+    }
+
+    pub const fn max_type_depth(self) -> usize {
+        self.max_type_depth
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckMode {
+    Build,
+    Analysis,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct DiagnosticToken(u64);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ErrorType(DiagnosticToken);
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TypeDiagnostic {
+    code: &'static str,
+    expression: Box<str>,
+    expected: Option<CanonicalType>,
+    actual: Option<CanonicalType>,
+    complete: bool,
+    declaration: Option<Box<str>>,
+    parameter_ordinal: Option<u32>,
+    causes: Box<[ErrorType]>,
+    poison: Option<ErrorType>,
+}
+
+impl TypeDiagnostic {
+    pub const fn code(&self) -> &'static str {
+        self.code
+    }
+
+    pub fn expression(&self) -> &str {
+        &self.expression
+    }
+
+    pub const fn expected(&self) -> Option<&CanonicalType> {
+        self.expected.as_ref()
+    }
+
+    pub const fn actual(&self) -> Option<&CanonicalType> {
+        self.actual.as_ref()
+    }
+
+    pub const fn complete(&self) -> bool {
+        self.complete
+    }
+
+    pub fn declaration(&self) -> Option<&str> {
+        self.declaration.as_deref()
+    }
+
+    pub const fn parameter_ordinal(&self) -> Option<u32> {
+        self.parameter_ordinal
+    }
+
+    pub const fn cause_count(&self) -> usize {
+        self.causes.len()
+    }
+
+    pub const fn poison(&self) -> Option<ErrorType> {
+        self.poison
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct HoleObligation {
+    name: Box<str>,
+    expression: Box<str>,
+    expected: Option<CanonicalType>,
+}
+
+impl HoleObligation {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn expression(&self) -> &str {
+        &self.expression
+    }
+
+    pub const fn expected(&self) -> Option<&CanonicalType> {
+        self.expected.as_ref()
+    }
+
+    pub const fn complete(&self) -> bool {
+        false
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct TypeMetrics {
+    pub operations: usize,
+    pub inference_variables: usize,
+    pub evidence: usize,
+    pub diagnostics: usize,
+    pub explanation_operations: usize,
+    pub response_bytes: usize,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TypeTemplate {
+    Canonical(CanonicalType),
+    Parameter(u32),
+    Nominal {
+        symbol: Box<str>,
+        arguments: Box<[TypeTemplate]>,
+    },
+    Tuple(Box<[TypeTemplate]>),
+    Array {
+        element: Box<TypeTemplate>,
+        length: u64,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EqualityDefinition {
+    symbol: Box<str>,
+    generic_arity: usize,
+    fields: Box<[TypeTemplate]>,
+    excluded: bool,
+}
+
+impl EqualityDefinition {
+    pub fn structural<I>(
+        symbol: impl Into<Box<str>>,
+        generic_arity: usize,
+        fields: I,
+    ) -> Result<Self, TypeError>
+    where
+        I: IntoIterator<Item = TypeTemplate>,
+    {
+        let symbol = symbol.into();
+        let fields = fields.into_iter().collect::<Box<[_]>>();
+        if !valid_symbol(&symbol) || fields.iter().any(|field| !field.valid_for(generic_arity)) {
+            return Err(TypeError::InvalidCanonicalType);
+        }
+        Ok(Self {
+            symbol,
+            generic_arity,
+            fields,
+            excluded: false,
+        })
+    }
+
+    pub fn excluded(symbol: impl Into<Box<str>>) -> Self {
+        Self {
+            symbol: symbol.into(),
+            generic_arity: 0,
+            fields: Box::new([]),
+            excluded: true,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TypedOperator {
+    expression: Box<str>,
+    symbol: Box<str>,
+    arity: usize,
+    result: CanonicalType,
+    evaluation: EvaluationMode,
+    failures: Box<[FailureMode]>,
+    const_eligible: bool,
+}
+
+impl TypedOperator {
+    pub fn expression(&self) -> &str {
+        &self.expression
+    }
+
+    pub fn symbol(&self) -> &str {
+        &self.symbol
+    }
+
+    pub const fn arity(&self) -> usize {
+        self.arity
+    }
+
+    pub const fn result(&self) -> &CanonicalType {
+        &self.result
+    }
+
+    pub const fn evaluation(&self) -> EvaluationMode {
+        self.evaluation
+    }
+
+    pub fn failures(&self) -> &[FailureMode] {
+        &self.failures
+    }
+
+    pub const fn const_eligible(&self) -> bool {
+        self.const_eligible
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GenericFunction {
+    symbol: Box<str>,
+    generic_names: Box<[Box<str>]>,
+    parameters: Box<[TypeTemplate]>,
+    parameter_modes: Box<[ParameterMode]>,
+    result: TypeTemplate,
+    effects: Box<[Effect]>,
+}
+
+impl GenericFunction {
+    pub fn new<N, NI, PI, EI>(
+        symbol: impl Into<Box<str>>,
+        generic_names: NI,
+        parameters: PI,
+        result: TypeTemplate,
+        effects: EI,
+    ) -> Result<Self, TypeError>
+    where
+        N: Into<Box<str>>,
+        NI: IntoIterator<Item = N>,
+        PI: IntoIterator<Item = TypeTemplate>,
+        EI: IntoIterator<Item = Effect>,
+    {
+        let symbol = symbol.into();
+        let generic_names = generic_names
+            .into_iter()
+            .map(Into::into)
+            .collect::<Box<[_]>>();
+        let parameters = parameters.into_iter().collect::<Box<[_]>>();
+        let effects = effects.into_iter().collect::<Box<[_]>>();
+        if !symbol.starts_with("s:sha256:")
+            || generic_names.iter().any(|name| name.is_empty())
+            || generic_names.iter().collect::<BTreeSet<_>>().len() != generic_names.len()
+            || parameters
+                .iter()
+                .any(|template| !template.valid_for(generic_names.len()))
+            || !result.valid_for(generic_names.len())
+        {
+            return Err(TypeError::InvalidGeneric);
+        }
+        Ok(Self {
+            symbol,
+            generic_names,
+            parameter_modes: vec![ParameterMode::Take; parameters.len()].into_boxed_slice(),
+            parameters,
+            result,
+            effects,
+        })
+    }
+
+    pub fn canonical_type(&self) -> Result<CanonicalType, TypeError> {
+        let parameters = self
+            .parameters
+            .iter()
+            .zip(&self.parameter_modes)
+            .map(|(template, mode)| {
+                Ok(FunctionParameter {
+                    mode: *mode,
+                    ty: template.canonical_parameterized()?,
+                })
+            })
+            .collect::<Result<Box<[_]>, TypeError>>()?;
+        Ok(CanonicalType::Function {
+            parameters,
+            result: Box::new(self.result.canonical_parameterized()?),
+            effects: self.effects.clone(),
+        })
+    }
+
+    pub fn symbol(&self) -> &str {
+        &self.symbol
+    }
+
+    fn with_parameter_modes(mut self, modes: Box<[ParameterMode]>) -> Result<Self, TypeError> {
+        if modes.len() != self.parameters.len() {
+            return Err(TypeError::InvalidGeneric);
+        }
+        self.parameter_modes = modes;
+        Ok(self)
+    }
+}
+
+impl TypeTemplate {
+    fn valid_for(&self, arity: usize) -> bool {
+        match self {
+            Self::Canonical(_) => true,
+            Self::Parameter(ordinal) => (*ordinal as usize) < arity,
+            Self::Nominal { arguments, .. } | Self::Tuple(arguments) => {
+                arguments.iter().all(|argument| argument.valid_for(arity))
+            }
+            Self::Array { element, .. } => element.valid_for(arity),
+        }
+    }
+
+    fn canonical_parameterized(&self) -> Result<CanonicalType, TypeError> {
+        Ok(match self {
+            Self::Canonical(ty) => ty.clone(),
+            Self::Parameter(ordinal) => CanonicalType::Parameter { ordinal: *ordinal },
+            Self::Nominal { symbol, arguments } => CanonicalType::Nominal {
+                symbol: symbol.clone(),
+                arguments: arguments
+                    .iter()
+                    .map(Self::canonical_parameterized)
+                    .collect::<Result<Box<[_]>, _>>()?,
+            },
+            Self::Tuple(elements) => CanonicalType::Tuple(
+                elements
+                    .iter()
+                    .map(Self::canonical_parameterized)
+                    .collect::<Result<Box<[_]>, _>>()?,
+            ),
+            Self::Array { element, length } => CanonicalType::Array {
+                element: Box::new(element.canonical_parameterized()?),
+                length: *length,
+            },
+        })
+    }
+
+    fn instantiate(&self, substitutions: &[Option<CanonicalType>]) -> Option<CanonicalType> {
+        Some(match self {
+            Self::Canonical(ty) => ty.clone(),
+            Self::Parameter(ordinal) => substitutions.get(*ordinal as usize)?.clone()?,
+            Self::Nominal { symbol, arguments } => CanonicalType::Nominal {
+                symbol: symbol.clone(),
+                arguments: arguments
+                    .iter()
+                    .map(|argument| argument.instantiate(substitutions))
+                    .collect::<Option<Box<[_]>>>()?,
+            },
+            Self::Tuple(elements) => CanonicalType::Tuple(
+                elements
+                    .iter()
+                    .map(|element| element.instantiate(substitutions))
+                    .collect::<Option<Box<[_]>>>()?,
+            ),
+            Self::Array { element, length } => CanonicalType::Array {
+                element: Box::new(element.instantiate(substitutions)?),
+                length: *length,
+            },
+        })
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CallArgument {
+    expression: Box<str>,
+    ty: CanonicalType,
+}
+
+impl CallArgument {
+    pub fn typed(expression: impl Into<Box<str>>, ty: CanonicalType) -> Self {
+        Self {
+            expression: expression.into(),
+            ty,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct TypeChecker {
+    limits: TypeLimits,
+    mode: CheckMode,
+    metrics: TypeMetrics,
+    diagnostics: Vec<TypeDiagnostic>,
+    holes: Vec<HoleObligation>,
+    accepted_types: Vec<CanonicalType>,
+    operators: Vec<TypedOperator>,
+    exhausted: bool,
+    next_diagnostic_token: u64,
+    current_declaration: Option<Box<str>>,
+    current_parameter: Option<u32>,
+    live_inference_variables: usize,
+}
+
+impl TypeChecker {
+    pub fn new(limits: TypeLimits, mode: CheckMode) -> Result<Self, TypeError> {
+        Ok(Self {
+            limits,
+            mode,
+            metrics: TypeMetrics::default(),
+            diagnostics: Vec::new(),
+            holes: Vec::new(),
+            accepted_types: Vec::new(),
+            operators: Vec::new(),
+            exhausted: false,
+            next_diagnostic_token: 1,
+            current_declaration: None,
+            current_parameter: None,
+            live_inference_variables: 0,
+        })
+    }
+
+    pub fn diagnostics(&self) -> &[TypeDiagnostic] {
+        &self.diagnostics
+    }
+
+    pub fn diagnostic_codes(&self) -> Vec<&'static str> {
+        self.diagnostics.iter().map(TypeDiagnostic::code).collect()
+    }
+
+    pub fn holes(&self) -> &[HoleObligation] {
+        &self.holes
+    }
+
+    pub fn accepted_types(&self) -> &[CanonicalType] {
+        &self.accepted_types
+    }
+
+    pub fn operators(&self) -> &[TypedOperator] {
+        &self.operators
+    }
+
+    pub const fn metrics(&self) -> TypeMetrics {
+        self.metrics
+    }
+
+    pub fn is_build_accepted(&self) -> bool {
+        self.mode == CheckMode::Build
+            && !self.exhausted
+            && self.diagnostics.is_empty()
+            && self.holes.is_empty()
+    }
+
+    pub fn check_value(
+        &mut self,
+        actual: &CanonicalType,
+        expected: &CanonicalType,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.charge_operations(1)
+            || !self.validate_depth(actual)
+            || !self.validate_depth(expected)
+        {
+            return None;
+        }
+        if actual == expected || actual == &CanonicalType::Primitive(PrimitiveType::Never) {
+            return self.accept(expected.clone());
+        }
+        let numeric = matches!(actual, CanonicalType::Primitive(value) if value.is_numeric())
+            && matches!(expected, CanonicalType::Primitive(value) if value.is_numeric());
+        self.emit(
+            if numeric { "T3003" } else { "T3001" },
+            expression,
+            Some(expected.clone()),
+            Some(actual.clone()),
+            true,
+        );
+        None
+    }
+
+    pub fn check_integer_literal(
+        &mut self,
+        literal: &str,
+        expected: Option<&CanonicalType>,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.charge_operations(1) {
+            return None;
+        }
+        let explicit = integer_suffix_type(literal).map(CanonicalType::Primitive);
+        let actual = explicit.clone().unwrap_or_else(|| {
+            expected
+                .cloned()
+                .unwrap_or(CanonicalType::Primitive(PrimitiveType::I32))
+        });
+        if !self.validate_depth(&actual) {
+            return None;
+        }
+        let value = parse_integer(literal);
+        let in_range = match (&actual, value) {
+            (CanonicalType::Primitive(primitive), Some(value)) => {
+                primitive.accepts_decimal_integer(value)
+            }
+            _ => false,
+        };
+        if !in_range {
+            self.emit("T3002", expression, Some(actual), None, true);
+            return None;
+        }
+        if explicit.is_some()
+            && let Some(expected) = expected
+        {
+            return self.check_value(&actual, expected, expression);
+        }
+        self.accept(actual)
+    }
+
+    pub fn check_float_literal(
+        &mut self,
+        literal: &str,
+        expected: Option<&CanonicalType>,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.charge_operations(1) {
+            return None;
+        }
+        let explicit = float_suffix_type(literal).map(CanonicalType::Primitive);
+        let contextual = expected.filter(|expected| {
+            matches!(
+                expected,
+                CanonicalType::Primitive(PrimitiveType::F32 | PrimitiveType::F64)
+            )
+        });
+        let actual = explicit.clone().unwrap_or_else(|| {
+            contextual
+                .cloned()
+                .unwrap_or(CanonicalType::Primitive(PrimitiveType::F64))
+        });
+        if !self.validate_depth(&actual) {
+            return None;
+        }
+        if (explicit.is_some() || contextual.is_none())
+            && let Some(expected) = expected
+        {
+            return self.check_value(&actual, expected, expression);
+        }
+        self.accept(actual)
+    }
+
+    pub fn check_operator(
+        &mut self,
+        symbol: &str,
+        operands: &[CanonicalType],
+        definitions: &[EqualityDefinition],
+        expression: &str,
+    ) -> Option<TypedOperator> {
+        if !self.charge_operations(1)
+            || operands.iter().any(|operand| !self.validate_depth(operand))
+        {
+            return None;
+        }
+        let Some(binding) = operator_binding(symbol, operands.len()) else {
+            self.emit("T3040", expression, None, operands.first().cloned(), true);
+            return None;
+        };
+        if let Some((code, expected, actual)) =
+            self.operator_mismatch(binding, operands, definitions)
+        {
+            if !self.exhausted {
+                self.emit(code, expression, expected, actual, true);
+            }
+            return None;
+        }
+        let result = match binding.result {
+            ResultConstraint::Exact(name) => CanonicalType::Primitive(PrimitiveType::parse(name)?),
+            ResultConstraint::SameTypeAs(index) => operands.get(index as usize)?.clone(),
+        };
+        let result = self.accept(result)?;
+        let typed = TypedOperator {
+            expression: expression.into(),
+            symbol: symbol.into(),
+            arity: operands.len(),
+            result,
+            evaluation: binding.evaluation,
+            failures: applicable_failures(binding, operands),
+            const_eligible: binding.const_eligible,
+        };
+        self.operators.push(typed.clone());
+        Some(typed)
+    }
+
+    fn operator_mismatch(
+        &mut self,
+        binding: &OperatorBinding,
+        operands: &[CanonicalType],
+        definitions: &[EqualityDefinition],
+    ) -> Option<(&'static str, Option<CanonicalType>, Option<CanonicalType>)> {
+        let mut mismatch = None;
+        let mut conversion_only = true;
+        for (index, constraint) in binding.operands.iter().enumerate() {
+            let actual = &operands[index];
+            let matches = match constraint {
+                OperandConstraint::Exact(name) => {
+                    actual == &CanonicalType::Primitive(PrimitiveType::parse(name)?)
+                }
+                OperandConstraint::Family(family) => {
+                    self.type_in_family(actual, *family, definitions, &mut BTreeSet::new(), 1)
+                }
+                OperandConstraint::SameTypeAs(other) => actual == &operands[*other as usize],
+            };
+            if self.exhausted {
+                return Some(("T3007", None, None));
+            }
+            if matches {
+                continue;
+            }
+            let (expected, numeric_conversion) = match constraint {
+                OperandConstraint::Exact(name) => {
+                    let expected = CanonicalType::Primitive(PrimitiveType::parse(name)?);
+                    let conversion = is_numeric_type(actual) && is_numeric_type(&expected);
+                    (Some(expected), conversion)
+                }
+                OperandConstraint::Family(_) => (None, false),
+                OperandConstraint::SameTypeAs(other) => {
+                    let expected = operands[*other as usize].clone();
+                    let conversion = is_numeric_type(actual)
+                        && is_numeric_type(&expected)
+                        && constraint_accepts_primitive(&binding.operands[*other as usize], actual);
+                    (Some(expected), conversion)
+                }
+            };
+            mismatch.get_or_insert_with(|| (expected, Some(actual.clone())));
+            conversion_only &= numeric_conversion;
+        }
+        mismatch.map(|(expected, actual)| {
+            (
+                if conversion_only { "T3003" } else { "T3040" },
+                expected,
+                actual,
+            )
+        })
+    }
+
+    fn type_in_family(
+        &mut self,
+        ty: &CanonicalType,
+        family: TypeFamily,
+        definitions: &[EqualityDefinition],
+        visiting: &mut BTreeSet<Vec<u8>>,
+        depth: usize,
+    ) -> bool {
+        if depth > self.limits.max_type_depth {
+            self.exhaust(TypeLimit::TypeDepth);
+            return false;
+        }
+        if !self.charge_operations(1) {
+            return false;
+        }
+        if let CanonicalType::Primitive(primitive) = ty {
+            return primitive_in_family(*primitive, family);
+        }
+        if family != TypeFamily::EqualityComparable {
+            return false;
+        }
+        let Some(binding) = TYPE_FAMILIES
+            .iter()
+            .find(|binding| binding.family == family)
+        else {
+            return false;
+        };
+        match ty {
+            CanonicalType::Tuple(elements) => binding.derived.is_some_and(|derived| {
+                derived.constructors.contains(&"tuple")
+                    && elements.iter().all(|element| {
+                        self.type_in_family(
+                            element,
+                            derived.required_family,
+                            definitions,
+                            visiting,
+                            depth + 1,
+                        )
+                    })
+            }),
+            CanonicalType::Array { element, .. } => binding.derived.is_some_and(|derived| {
+                derived.constructors.contains(&"array")
+                    && self.type_in_family(
+                        element,
+                        derived.required_family,
+                        definitions,
+                        visiting,
+                        depth + 1,
+                    )
+            }),
+            CanonicalType::Nominal { symbol, arguments } => {
+                let Some(definition) = definitions
+                    .iter()
+                    .find(|definition| definition.symbol == *symbol)
+                else {
+                    return false;
+                };
+                if definition.excluded || definition.generic_arity != arguments.len() {
+                    return false;
+                }
+                let key = ty
+                    .canonical_bytes(self.limits.max_type_depth)
+                    .unwrap_or_default();
+                if !visiting.insert(key.clone()) {
+                    return false;
+                }
+                let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+                let comparable = definition.fields.iter().all(|field| {
+                    field.instantiate(&substitutions).is_some_and(|field| {
+                        self.type_in_family(
+                            &field,
+                            TypeFamily::EqualityComparable,
+                            definitions,
+                            visiting,
+                            depth + 1,
+                        )
+                    })
+                });
+                visiting.remove(&key);
+                comparable
+            }
+            CanonicalType::Function { .. } | CanonicalType::Parameter { .. } => false,
+            CanonicalType::Primitive(_) => unreachable!(),
+        }
+    }
+
+    pub fn join(
+        &mut self,
+        left: &CanonicalType,
+        right: &CanonicalType,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.charge_operations(1) || !self.validate_depth(left) || !self.validate_depth(right) {
+            return None;
+        }
+        let never = CanonicalType::Primitive(PrimitiveType::Never);
+        let result = if left == &never {
+            Some(right.clone())
+        } else if right == &never || left == right {
+            Some(left.clone())
+        } else {
+            None
+        };
+        if let Some(result) = result {
+            self.accept(result)
+        } else {
+            let (expected, actual) = stable_pair(left, right, self.limits.max_type_depth);
+            self.emit("T3001", expression, Some(expected), Some(actual), true);
+            None
+        }
+    }
+
+    pub fn check_hole(
+        &mut self,
+        name: &str,
+        expected: Option<&CanonicalType>,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.charge_operations(1) {
+            return None;
+        }
+        if expected.is_some_and(|ty| !self.validate_depth(ty)) {
+            return None;
+        }
+        self.holes.push(HoleObligation {
+            name: name.into(),
+            expression: expression.into(),
+            expected: expected.cloned(),
+        });
+        self.emit_hole(expression, expected.cloned());
+        None
+    }
+
+    pub fn check_call(
+        &mut self,
+        function: &GenericFunction,
+        arguments: &[CallArgument],
+        expected_result: Option<&CanonicalType>,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if !self.begin_inference(function.generic_names.len()) {
+            return None;
+        }
+        let result = self.check_call_inner(function, arguments, expected_result, expression);
+        self.end_inference(function.generic_names.len());
+        result
+    }
+
+    fn check_call_inner(
+        &mut self,
+        function: &GenericFunction,
+        arguments: &[CallArgument],
+        expected_result: Option<&CanonicalType>,
+        expression: &str,
+    ) -> Option<CanonicalType> {
+        if self.exhausted || !self.charge_operations(1) {
+            return None;
+        }
+        if arguments.len() != function.parameters.len() {
+            self.emit("T3001", expression, None, None, true);
+            return None;
+        }
+        let mut substitutions = vec![None; function.generic_names.len()];
+        for (template, argument) in function.parameters.iter().zip(arguments) {
+            if !self.collect_evidence(
+                template,
+                &argument.ty,
+                &argument.expression,
+                &mut substitutions,
+            ) {
+                return None;
+            }
+        }
+        if let Some(expected) = expected_result
+            && !self.collect_evidence(&function.result, expected, expression, &mut substitutions)
+        {
+            return None;
+        }
+        if substitutions.iter().any(Option::is_none) {
+            let ordinal = substitutions.iter().position(Option::is_none).unwrap_or(0) as u32;
+            self.emit_for_parameter(ordinal, "T3004", expression, expected_result.cloned(), None);
+            return None;
+        }
+        let mut inference_roots = (0..substitutions.len())
+            .map(InferenceTerm::Variable)
+            .collect::<Vec<_>>();
+        for (ordinal, substitution) in substitutions.iter().enumerate() {
+            let term = inference_term(substitution.as_ref()?);
+            inference_roots[ordinal] = bind_inference_variable(ordinal, &term, self, expression)?;
+        }
+        let result = function.result.instantiate(&substitutions)?;
+        if expected_result.is_some_and(|expected| expected != &result) {
+            self.emit(
+                "T3001",
+                expression,
+                expected_result.cloned(),
+                Some(result),
+                true,
+            );
+            return None;
+        }
+        self.accept(result)
+    }
+
+    fn collect_evidence(
+        &mut self,
+        template: &TypeTemplate,
+        actual: &CanonicalType,
+        expression: &str,
+        substitutions: &mut [Option<CanonicalType>],
+    ) -> bool {
+        if !self.charge_operations(1) || !self.validate_depth(actual) {
+            return false;
+        }
+        match template {
+            TypeTemplate::Parameter(ordinal) => {
+                if !self.charge_evidence(1) {
+                    return false;
+                }
+                let Some(slot) = substitutions.get_mut(*ordinal as usize) else {
+                    self.emit_for_parameter(
+                        *ordinal,
+                        "T3005",
+                        expression,
+                        None,
+                        Some(actual.clone()),
+                    );
+                    return false;
+                };
+                if let Some(existing) = slot {
+                    if existing != actual {
+                        let (expected, actual) =
+                            stable_pair(existing, actual, self.limits.max_type_depth);
+                        self.emit_for_parameter(
+                            *ordinal,
+                            "T3001",
+                            expression,
+                            Some(expected),
+                            Some(actual),
+                        );
+                        return false;
+                    }
+                } else {
+                    *slot = Some(actual.clone());
+                }
+                true
+            }
+            TypeTemplate::Canonical(expected) => {
+                if expected == actual {
+                    true
+                } else {
+                    self.emit(
+                        "T3001",
+                        expression,
+                        Some(expected.clone()),
+                        Some(actual.clone()),
+                        true,
+                    );
+                    false
+                }
+            }
+            TypeTemplate::Nominal { symbol, arguments } => {
+                let CanonicalType::Nominal {
+                    symbol: actual_symbol,
+                    arguments: actual_arguments,
+                } = actual
+                else {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                };
+                if symbol != actual_symbol || arguments.len() != actual_arguments.len() {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                }
+                arguments
+                    .iter()
+                    .zip(actual_arguments)
+                    .all(|(template, actual)| {
+                        self.collect_evidence(template, actual, expression, substitutions)
+                    })
+            }
+            TypeTemplate::Tuple(elements) => {
+                let CanonicalType::Tuple(actual_elements) = actual else {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                };
+                if elements.len() != actual_elements.len() {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                }
+                elements
+                    .iter()
+                    .zip(actual_elements)
+                    .all(|(template, actual)| {
+                        self.collect_evidence(template, actual, expression, substitutions)
+                    })
+            }
+            TypeTemplate::Array { element, length } => {
+                let CanonicalType::Array {
+                    element: actual_element,
+                    length: actual_length,
+                } = actual
+                else {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                };
+                if length != actual_length {
+                    self.emit("T3001", expression, None, Some(actual.clone()), true);
+                    return false;
+                }
+                self.collect_evidence(element, actual_element, expression, substitutions)
+            }
+        }
+    }
+
+    fn accept(&mut self, ty: CanonicalType) -> Option<CanonicalType> {
+        if self.exhausted {
+            return None;
+        }
+        let response_bytes = ty
+            .canonical_bytes(self.limits.max_type_depth)
+            .map_or(self.limits.max_response_bytes.saturating_add(1), |bytes| {
+                bytes.len()
+            });
+        if !self.charge_response_bytes(response_bytes) {
+            return None;
+        }
+        self.accepted_types.push(ty.clone());
+        Some(ty)
+    }
+
+    fn validate_depth(&mut self, ty: &CanonicalType) -> bool {
+        match ty.canonical_bytes(self.limits.max_type_depth) {
+            Ok(_) => true,
+            Err(TypeError::LimitExceeded(TypeLimit::TypeDepth)) => {
+                self.exhaust(TypeLimit::TypeDepth);
+                false
+            }
+            Err(_) => {
+                self.emit("T3001", "type", None, Some(ty.clone()), true);
+                false
+            }
+        }
+    }
+
+    fn emit(
+        &mut self,
+        code: &'static str,
+        expression: &str,
+        expected: Option<CanonicalType>,
+        actual: Option<CanonicalType>,
+        complete: bool,
+    ) -> ErrorType {
+        let token = ErrorType(DiagnosticToken(self.next_diagnostic_token));
+        self.next_diagnostic_token = self.next_diagnostic_token.saturating_add(1);
+        self.push_diagnostic(code, expression, expected, actual, complete, Some(token));
+        token
+    }
+
+    fn emit_hole(&mut self, expression: &str, expected: Option<CanonicalType>) {
+        self.push_diagnostic("A7001", expression, expected, None, false, None);
+    }
+
+    fn emit_for_parameter(
+        &mut self,
+        ordinal: u32,
+        code: &'static str,
+        expression: &str,
+        expected: Option<CanonicalType>,
+        actual: Option<CanonicalType>,
+    ) {
+        let previous = self.current_parameter.replace(ordinal);
+        self.emit(code, expression, expected, actual, true);
+        self.current_parameter = previous;
+    }
+
+    fn push_diagnostic(
+        &mut self,
+        code: &'static str,
+        expression: &str,
+        expected: Option<CanonicalType>,
+        actual: Option<CanonicalType>,
+        complete: bool,
+        poison: Option<ErrorType>,
+    ) {
+        if self.exhausted {
+            return;
+        }
+        if self.metrics.diagnostics >= self.limits.max_diagnostics {
+            self.exhaust(TypeLimit::Diagnostics);
+            return;
+        }
+        if self.metrics.explanation_operations >= self.limits.max_explanation_operations {
+            self.exhaust(TypeLimit::ExplanationOperations);
+            return;
+        }
+        let response_bytes = code.len()
+            + expression.len()
+            + expected
+                .as_ref()
+                .and_then(|ty| ty.canonical_bytes(self.limits.max_type_depth).ok())
+                .map_or(0, |bytes| bytes.len())
+            + actual
+                .as_ref()
+                .and_then(|ty| ty.canonical_bytes(self.limits.max_type_depth).ok())
+                .map_or(0, |bytes| bytes.len());
+        if !self.charge_response_bytes(response_bytes) {
+            return;
+        }
+        self.metrics.diagnostics += 1;
+        self.metrics.explanation_operations += 1;
+        self.diagnostics.push(TypeDiagnostic {
+            code,
+            expression: expression.into(),
+            expected,
+            actual,
+            complete,
+            declaration: self.current_declaration.clone(),
+            parameter_ordinal: self.current_parameter,
+            causes: Box::new([]),
+            poison,
+        });
+    }
+
+    fn charge_operations(&mut self, amount: usize) -> bool {
+        self.charge(amount, TypeLimit::Operations)
+    }
+
+    fn begin_inference(&mut self, amount: usize) -> bool {
+        if self.exhausted {
+            return false;
+        }
+        let Some(live) = self.live_inference_variables.checked_add(amount) else {
+            self.exhaust(TypeLimit::InferenceVariables);
+            return false;
+        };
+        if live > self.limits.max_inference_variables {
+            self.exhaust(TypeLimit::InferenceVariables);
+            return false;
+        }
+        self.live_inference_variables = live;
+        self.metrics.inference_variables = self.metrics.inference_variables.max(live);
+        true
+    }
+
+    fn end_inference(&mut self, amount: usize) {
+        self.live_inference_variables = self.live_inference_variables.saturating_sub(amount);
+    }
+
+    fn charge_evidence(&mut self, amount: usize) -> bool {
+        self.charge(amount, TypeLimit::Evidence)
+    }
+
+    fn charge_response_bytes(&mut self, amount: usize) -> bool {
+        self.charge(amount, TypeLimit::ResponseBytes)
+    }
+
+    fn charge(&mut self, amount: usize, limit: TypeLimit) -> bool {
+        if self.exhausted {
+            return false;
+        }
+        let (counter, maximum) = match limit {
+            TypeLimit::Operations => (&mut self.metrics.operations, self.limits.max_operations),
+            TypeLimit::Evidence => (&mut self.metrics.evidence, self.limits.max_evidence),
+            TypeLimit::ResponseBytes => (
+                &mut self.metrics.response_bytes,
+                self.limits.max_response_bytes,
+            ),
+            _ => unreachable!("charged by dedicated paths"),
+        };
+        let Some(next) = counter.checked_add(amount) else {
+            self.exhaust(limit);
+            return false;
+        };
+        if next > maximum {
+            self.exhaust(limit);
+            false
+        } else {
+            *counter = next;
+            true
+        }
+    }
+
+    fn exhaust(&mut self, _limit: TypeLimit) {
+        if self.exhausted {
+            return;
+        }
+        self.exhausted = true;
+        self.accepted_types.clear();
+        self.operators.clear();
+        self.holes.clear();
+        self.diagnostics.clear();
+        let token = ErrorType(DiagnosticToken(self.next_diagnostic_token));
+        self.next_diagnostic_token = self.next_diagnostic_token.saturating_add(1);
+        self.diagnostics.push(TypeDiagnostic {
+            code: "T3007",
+            expression: "type-check".into(),
+            expected: None,
+            actual: None,
+            complete: true,
+            declaration: self.current_declaration.clone(),
+            parameter_ordinal: self.current_parameter,
+            causes: Box::new([]),
+            poison: Some(token),
+        });
+    }
+}
+
+fn operator_binding(symbol: &str, arity: usize) -> Option<&'static OperatorBinding> {
+    OPERATORS
+        .iter()
+        .find(|binding| binding.operands.len() == arity && binding.symbols.contains(&symbol))
+}
+
+fn applicable_failures(
+    binding: &OperatorBinding,
+    operands: &[CanonicalType],
+) -> Box<[FailureMode]> {
+    binding
+        .failures
+        .iter()
+        .copied()
+        .filter(|mode| {
+            FAILURE_MODES
+                .iter()
+                .find(|definition| definition.mode == *mode)
+                .is_some_and(|definition| {
+                    definition.family.is_none_or(|family| {
+                        operands
+                            .get(definition.operand.unwrap_or(0) as usize)
+                            .is_some_and(|operand| type_in_primitive_family(operand, family))
+                    }) && definition.left_family.is_none_or(|family| {
+                        operands
+                            .first()
+                            .is_some_and(|operand| type_in_primitive_family(operand, family))
+                    })
+                })
+        })
+        .collect()
+}
+
+fn type_in_primitive_family(ty: &CanonicalType, family: TypeFamily) -> bool {
+    matches!(ty, CanonicalType::Primitive(primitive) if primitive_in_family(*primitive, family))
+}
+
+fn primitive_in_family(primitive: PrimitiveType, family: TypeFamily) -> bool {
+    TYPE_FAMILIES
+        .iter()
+        .find(|binding| binding.family == family)
+        .is_some_and(|binding| {
+            binding.primitive_members.contains(&primitive.as_str())
+                || binding
+                    .union_of
+                    .iter()
+                    .any(|nested| primitive_in_family(primitive, *nested))
+        })
+}
+
+fn is_numeric_type(ty: &CanonicalType) -> bool {
+    matches!(ty, CanonicalType::Primitive(primitive) if primitive_in_family(*primitive, TypeFamily::Numeric))
+}
+
+fn constraint_accepts_primitive(constraint: &OperandConstraint, ty: &CanonicalType) -> bool {
+    let CanonicalType::Primitive(primitive) = ty else {
+        return false;
+    };
+    match constraint {
+        OperandConstraint::Exact(name) => primitive.as_str() == *name,
+        OperandConstraint::Family(family) => primitive_in_family(*primitive, *family),
+        OperandConstraint::SameTypeAs(_) => false,
+    }
+}
+
+fn integer_suffix_type(literal: &str) -> Option<PrimitiveType> {
+    [
+        ("_i128", PrimitiveType::I128),
+        ("_u128", PrimitiveType::U128),
+        ("_usize", PrimitiveType::Usize),
+        ("_i64", PrimitiveType::I64),
+        ("_u64", PrimitiveType::U64),
+        ("_i32", PrimitiveType::I32),
+        ("_u32", PrimitiveType::U32),
+        ("_i16", PrimitiveType::I16),
+        ("_u16", PrimitiveType::U16),
+        ("_i8", PrimitiveType::I8),
+        ("_u8", PrimitiveType::U8),
+    ]
+    .into_iter()
+    .find_map(|(suffix, primitive)| literal.ends_with(suffix).then_some(primitive))
+}
+
+fn float_suffix_type(literal: &str) -> Option<PrimitiveType> {
+    if literal.ends_with("_f32") {
+        Some(PrimitiveType::F32)
+    } else if literal.ends_with("_f64") {
+        Some(PrimitiveType::F64)
+    } else {
+        None
+    }
+}
+
+fn parse_integer(literal: &str) -> Option<u128> {
+    let digits = literal.split('_').next().unwrap_or(literal);
+    if literal.contains('_')
+        && !literal
+            .as_bytes()
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+    {
+        return None;
+    }
+    let normalized = literal.replace('_', "");
+    let numeric = normalized
+        .split_once(['i', 'u'])
+        .map_or(normalized.as_str(), |(value, _)| value);
+    let (radix, value) = if let Some(value) = numeric
+        .strip_prefix("0x")
+        .or_else(|| numeric.strip_prefix("0X"))
+    {
+        (16, value)
+    } else if let Some(value) = numeric
+        .strip_prefix("0o")
+        .or_else(|| numeric.strip_prefix("0O"))
+    {
+        (8, value)
+    } else if let Some(value) = numeric
+        .strip_prefix("0b")
+        .or_else(|| numeric.strip_prefix("0B"))
+    {
+        (2, value)
+    } else {
+        (10, numeric)
+    };
+    let _ = digits;
+    u128::from_str_radix(value, radix).ok()
+}
+
+fn stable_pair(
+    left: &CanonicalType,
+    right: &CanonicalType,
+    max_depth: usize,
+) -> (CanonicalType, CanonicalType) {
+    let left_bytes = left.canonical_bytes(max_depth).unwrap_or_default();
+    let right_bytes = right.canonical_bytes(max_depth).unwrap_or_default();
+    if left_bytes <= right_bytes {
+        (left.clone(), right.clone())
+    } else {
+        (right.clone(), left.clone())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StoredType {
+    Canonical(CanonicalType),
+    Nominal {
+        symbol: Box<str>,
+        arguments: Box<[StoredType]>,
+    },
+    Tuple(Box<[StoredType]>),
+    Array {
+        element: Box<StoredType>,
+        length: u64,
+    },
+    Boxed(Box<StoredType>),
+}
+
+impl StoredType {
+    pub fn nominal<I>(symbol: impl Into<Box<str>>, arguments: I) -> Self
+    where
+        I: IntoIterator<Item = StoredType>,
+    {
+        Self::Nominal {
+            symbol: symbol.into(),
+            arguments: arguments.into_iter().collect(),
+        }
+    }
+
+    pub fn boxed(inner: StoredType) -> Self {
+        Self::Boxed(Box::new(inner))
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NominalDefinition {
+    symbol: Box<str>,
+    external_layout: bool,
+    fields: Box<[StoredType]>,
+}
+
+impl NominalDefinition {
+    pub fn new<I>(symbol: impl Into<Box<str>>, external_layout: bool, fields: I) -> Self
+    where
+        I: IntoIterator<Item = StoredType>,
+    {
+        Self {
+            symbol: symbol.into(),
+            external_layout,
+            fields: fields.into_iter().collect(),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct StorageValidation {
+    checker: TypeChecker,
+}
+
+impl StorageValidation {
+    pub fn diagnostic_codes(&self) -> Vec<&'static str> {
+        self.checker.diagnostic_codes()
+    }
+
+    pub fn diagnostics(&self) -> &[TypeDiagnostic] {
+        self.checker.diagnostics()
+    }
+
+    pub fn is_build_accepted(&self) -> bool {
+        self.checker.is_build_accepted()
+    }
+}
+
+pub fn validate_storage(
+    definitions: &[NominalDefinition],
+    limits: TypeLimits,
+) -> StorageValidation {
+    let mut checker = TypeChecker::new(limits, CheckMode::Build)
+        .expect("TypeLimits can only be constructed when valid");
+    let definitions = definitions
+        .iter()
+        .map(|definition| (definition.symbol.as_ref(), definition))
+        .collect::<BTreeMap<_, _>>();
+    for symbol in definitions.keys() {
+        let mut visiting = BTreeSet::new();
+        if has_inline_cycle(symbol, symbol, &definitions, &mut visiting, &mut checker) {
+            checker.emit("T3006", symbol, None, None, true);
+            break;
+        }
+        if checker.exhausted {
+            break;
+        }
+    }
+    StorageValidation { checker }
+}
+
+fn has_inline_cycle(
+    root: &str,
+    current: &str,
+    definitions: &BTreeMap<&str, &NominalDefinition>,
+    visiting: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+) -> bool {
+    if !checker.charge_operations(1) {
+        return false;
+    }
+    if !visiting.insert(current.into()) {
+        return current == root;
+    }
+    let cyclic = definitions.get(current).is_some_and(|definition| {
+        !definition.external_layout
+            && definition
+                .fields
+                .iter()
+                .any(|field| stored_type_reaches(root, field, definitions, visiting, checker))
+    });
+    visiting.remove(current);
+    cyclic
+}
+
+fn stored_type_reaches(
+    root: &str,
+    ty: &StoredType,
+    definitions: &BTreeMap<&str, &NominalDefinition>,
+    visiting: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+) -> bool {
+    if !checker.charge_operations(1) {
+        return false;
+    }
+    match ty {
+        StoredType::Canonical(_) | StoredType::Boxed(_) => false,
+        StoredType::Nominal { symbol, arguments } => {
+            symbol.as_ref() == root
+                || has_inline_cycle(root, symbol, definitions, visiting, checker)
+                || arguments.iter().any(|argument| {
+                    stored_type_reaches(root, argument, definitions, visiting, checker)
+                })
+        }
+        StoredType::Tuple(elements) => elements
+            .iter()
+            .any(|element| stored_type_reaches(root, element, definitions, visiting, checker)),
+        StoredType::Array { element, .. } => {
+            stored_type_reaches(root, element, definitions, visiting, checker)
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PublicDeclaration {
+    symbol: Box<str>,
+    public: bool,
+    ty: CanonicalType,
+}
+
+impl PublicDeclaration {
+    pub fn new(symbol: impl Into<Box<str>>, public: bool, ty: CanonicalType) -> Self {
+        Self {
+            symbol: symbol.into(),
+            public,
+            ty,
+        }
+    }
+}
+
+pub fn provisional_interface_fingerprint(
+    declarations: &[PublicDeclaration],
+    max_depth: usize,
+) -> Result<String, TypeError> {
+    let mut public = declarations
+        .iter()
+        .filter(|declaration| declaration.public)
+        .collect::<Vec<_>>();
+    public.sort_by(|left, right| left.symbol.cmp(&right.symbol));
+    let mut digest = Sha256::new();
+    digest.update(b"anvl:provisional-interface:1");
+    digest.update([0]);
+    for declaration in public {
+        digest.update(declaration.symbol.as_bytes());
+        digest.update([0]);
+        digest.update(declaration.ty.canonical_bytes(max_depth)?);
+        digest.update([0]);
+    }
+    Ok(sha256_text(digest.finalize().as_ref()))
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedDeclaration {
+    symbol: Box<str>,
+    ty: Option<CanonicalType>,
+}
+
+impl CheckedDeclaration {
+    pub fn symbol(&self) -> &str {
+        &self.symbol
+    }
+
+    pub const fn ty(&self) -> Option<&CanonicalType> {
+        self.ty.as_ref()
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct CheckedGraph {
+    declarations: Box<[CheckedDeclaration]>,
+    operators: Box<[TypedOperator]>,
+    diagnostics: Box<[TypeDiagnostic]>,
+    holes: Box<[HoleObligation]>,
+    build_accepted: bool,
+    metrics: TypeMetrics,
+}
+
+impl CheckedGraph {
+    pub fn declarations(&self) -> &[CheckedDeclaration] {
+        &self.declarations
+    }
+
+    pub fn declaration(&self, symbol: &str) -> Option<&CheckedDeclaration> {
+        self.declarations
+            .binary_search_by(|declaration| declaration.symbol.as_ref().cmp(symbol))
+            .ok()
+            .map(|index| &self.declarations[index])
+    }
+
+    pub fn diagnostics(&self) -> &[TypeDiagnostic] {
+        &self.diagnostics
+    }
+
+    pub fn operators(&self) -> &[TypedOperator] {
+        &self.operators
+    }
+
+    pub fn diagnostic_codes(&self) -> Vec<&'static str> {
+        self.diagnostics.iter().map(TypeDiagnostic::code).collect()
+    }
+
+    pub fn holes(&self) -> &[HoleObligation] {
+        &self.holes
+    }
+
+    pub const fn metrics(&self) -> TypeMetrics {
+        self.metrics
+    }
+
+    pub const fn is_build_accepted(&self) -> bool {
+        self.build_accepted
+    }
+}
+
+#[derive(Clone)]
+struct SourceFunction {
+    node: SyntaxNode,
+    generic: GenericFunction,
+    parameter_names: Box<[Box<str>]>,
+    canonical: CanonicalType,
+}
+
+#[derive(Clone, Default)]
+struct SourceEnvironment {
+    values: BTreeMap<Box<str>, CanonicalType>,
+    functions: BTreeMap<Box<str>, SourceFunction>,
+    equality_definitions: Box<[EqualityDefinition]>,
+}
+
+fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
+    match node.kind() {
+        NodeKind::Syntax(kind) => Some(kind),
+        NodeKind::Error => None,
+    }
+}
+
+fn child(node: &SyntaxNode, kind: SyntaxKind) -> Option<SyntaxNode> {
+    node.children()
+        .find(|child| syntax_kind(child) == Some(kind))
+}
+
+fn children(node: &SyntaxNode, kind: SyntaxKind) -> Vec<SyntaxNode> {
+    node.children()
+        .filter(|child| syntax_kind(child) == Some(kind))
+        .collect()
+}
+
+fn descendants(node: &SyntaxNode, kind: SyntaxKind, output: &mut Vec<SyntaxNode>) {
+    for child in node.children() {
+        if syntax_kind(&child) == Some(kind) {
+            output.push(child.clone());
+        }
+        descendants(&child, kind, output);
+    }
+}
+
+fn token_text(node: &SyntaxNode, kind: TokenKind) -> Option<Box<str>> {
+    node.tokens()
+        .find_map(|token| (token.leaf_kind() == LeafKind::Token(kind)).then(|| token.text().into()))
+}
+
+fn declaration_name(node: &SyntaxNode) -> Option<Box<str>> {
+    child(node, SyntaxKind::Identifier)
+        .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+}
+
+fn generic_names(node: &SyntaxNode) -> Box<[Box<str>]> {
+    child(node, SyntaxKind::GenericParams).map_or_else(Box::<[Box<str>]>::default, |parameters| {
+        children(&parameters, SyntaxKind::Identifier)
+            .into_iter()
+            .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))
+            .collect()
+    })
+}
+
+fn parse_source_type(
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+) -> Result<TypeTemplate, TypeError> {
+    let kind = syntax_kind(node).ok_or(TypeError::InvalidCanonicalType)?;
+    match kind {
+        SyntaxKind::Type => parse_source_type(
+            &node
+                .children()
+                .next()
+                .ok_or(TypeError::InvalidCanonicalType)?,
+            module,
+            generics,
+        ),
+        SyntaxKind::PrimaryType => {
+            if let Some(tuple) = child(node, SyntaxKind::TupleType) {
+                return parse_source_type(&tuple, module, generics);
+            }
+            if let Some(array) = child(node, SyntaxKind::ArrayType) {
+                return parse_source_type(&array, module, generics);
+            }
+            let path = child(node, SyntaxKind::Path).ok_or(TypeError::InvalidCanonicalType)?;
+            let name = path.text().replace(char::is_whitespace, "");
+            if let Some(ordinal) = generics.iter().position(|generic| generic.as_ref() == name) {
+                return Ok(TypeTemplate::Parameter(ordinal as u32));
+            }
+            if let Some(primitive) = PrimitiveType::parse(&name) {
+                return Ok(TypeTemplate::Canonical(CanonicalType::Primitive(primitive)));
+            }
+            let local_name = name.rsplit("::").next().unwrap_or(&name);
+            let symbol = module
+                .symbol(local_name)
+                .map(|symbol| symbol.id())
+                .or_else(|| {
+                    module
+                        .binding(local_name)
+                        .map(|binding| binding.target_id())
+                })
+                .ok_or(TypeError::InvalidCanonicalType)?;
+            let arguments = child(node, SyntaxKind::TypeArguments).map_or_else(
+                || Ok(Box::<[TypeTemplate]>::default()),
+                |arguments| {
+                    children(&arguments, SyntaxKind::Type)
+                        .iter()
+                        .map(|argument| parse_source_type(argument, module, generics))
+                        .collect::<Result<Box<[_]>, _>>()
+                },
+            )?;
+            Ok(TypeTemplate::Nominal {
+                symbol: symbol.into(),
+                arguments,
+            })
+        }
+        SyntaxKind::TupleType => {
+            let elements = children(node, SyntaxKind::Type);
+            if elements.is_empty() {
+                Ok(TypeTemplate::Canonical(CanonicalType::Primitive(
+                    PrimitiveType::Unit,
+                )))
+            } else {
+                Ok(TypeTemplate::Tuple(
+                    elements
+                        .iter()
+                        .map(|element| parse_source_type(element, module, generics))
+                        .collect::<Result<Box<[_]>, _>>()?,
+                ))
+            }
+        }
+        SyntaxKind::ArrayType => {
+            let element = child(node, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
+            let length = child(node, SyntaxKind::IntegerLiteral)
+                .and_then(|literal| token_text(&literal, TokenKind::IntegerLiteral))
+                .and_then(|literal| parse_integer(&literal))
+                .and_then(|length| u64::try_from(length).ok())
+                .ok_or(TypeError::InvalidCanonicalType)?;
+            Ok(TypeTemplate::Array {
+                element: Box::new(parse_source_type(&element, module, generics)?),
+                length,
+            })
+        }
+        SyntaxKind::FunctionType => {
+            let parameters = child(node, SyntaxKind::ParameterTypeList)
+                .map(|list| children(&list, SyntaxKind::ParameterType))
+                .unwrap_or_default();
+            let mut canonical_parameters = Vec::new();
+            for parameter in parameters {
+                let ty =
+                    child(&parameter, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
+                canonical_parameters.push(FunctionParameter {
+                    mode: source_parameter_mode(&parameter),
+                    ty: parse_source_type(&ty, module, generics)?.canonical_parameterized()?,
+                });
+            }
+            let result = children(node, SyntaxKind::Type)
+                .into_iter()
+                .next()
+                .ok_or(TypeError::InvalidCanonicalType)?;
+            Ok(TypeTemplate::Canonical(CanonicalType::Function {
+                parameters: canonical_parameters.into_boxed_slice(),
+                result: Box::new(
+                    parse_source_type(&result, module, generics)?.canonical_parameterized()?,
+                ),
+                effects: source_effects(node),
+            }))
+        }
+        _ => Err(TypeError::InvalidCanonicalType),
+    }
+}
+
+fn source_parameter_mode(node: &SyntaxNode) -> ParameterMode {
+    child(node, SyntaxKind::AccessMode)
+        .and_then(|mode| {
+            if token_text(&mode, TokenKind::KwRead).is_some() {
+                Some(ParameterMode::Read)
+            } else if token_text(&mode, TokenKind::KwInout).is_some() {
+                Some(ParameterMode::Write)
+            } else if token_text(&mode, TokenKind::KwTake).is_some() {
+                Some(ParameterMode::Take)
+            } else {
+                None
+            }
+        })
+        .unwrap_or(ParameterMode::Take)
+}
+
+fn source_effects(node: &SyntaxNode) -> Box<[Effect]> {
+    let Some(clause) = child(node, SyntaxKind::EffectClause) else {
+        return Box::new([]);
+    };
+    let mut effects = children(&clause, SyntaxKind::EffectName)
+        .into_iter()
+        .filter_map(|effect| match effect.text().trim() {
+            "alloc" => Some(Effect::Alloc),
+            "io" => Some(Effect::Io),
+            "panic" => Some(Effect::Panic),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    effects.sort();
+    effects.dedup();
+    effects.into_boxed_slice()
+}
+
+fn parse_source_function(
+    node: &SyntaxNode,
+    symbol: &str,
+    module: &ResolvedModule,
+) -> Result<SourceFunction, TypeError> {
+    let generic_names = generic_names(node);
+    let parameter_nodes = child(node, SyntaxKind::ParameterList)
+        .map(|list| children(&list, SyntaxKind::Parameter))
+        .unwrap_or_default();
+    let mut parameter_names = Vec::new();
+    let mut parameter_types = Vec::new();
+    let mut modes = Vec::new();
+    for parameter in parameter_nodes {
+        parameter_names.push(
+            child(&parameter, SyntaxKind::Identifier)
+                .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+                .ok_or(TypeError::InvalidCanonicalType)?,
+        );
+        let ty = child(&parameter, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
+        parameter_types.push(parse_source_type(&ty, module, &generic_names)?);
+        modes.push(source_parameter_mode(&parameter));
+    }
+    let result = children(node, SyntaxKind::Type).into_iter().next().map_or(
+        Ok(TypeTemplate::Canonical(CanonicalType::Primitive(
+            PrimitiveType::Unit,
+        ))),
+        |ty| parse_source_type(&ty, module, &generic_names),
+    )?;
+    let generic = GenericFunction::new(
+        symbol,
+        generic_names.iter().cloned(),
+        parameter_types,
+        result,
+        source_effects(node),
+    )?
+    .with_parameter_modes(modes.into_boxed_slice())?;
+    let canonical = generic.canonical_type()?;
+    Ok(SourceFunction {
+        node: node.clone(),
+        generic,
+        parameter_names: parameter_names.into_boxed_slice(),
+        canonical,
+    })
+}
+
+fn expression_id(module_path: &str, node: &SyntaxNode) -> String {
+    let span = node.text_range();
+    format!("{module_path}:{:020}:{:020}", span.start, span.end)
+}
+
+fn check_source_function_body(
+    function: &SourceFunction,
+    module: &ResolvedModule,
+    module_environment: &SourceEnvironment,
+    checker: &mut TypeChecker,
+) {
+    let previous_declaration = checker
+        .current_declaration
+        .replace(function.generic.symbol().into());
+    let mut environment = module_environment.clone();
+    for (name, template) in function
+        .parameter_names
+        .iter()
+        .zip(function.generic.parameters.iter())
+    {
+        if let Ok(ty) = template.canonical_parameterized() {
+            environment.values.insert(name.clone(), ty);
+        }
+    }
+    let Some(block) = child(&function.node, SyntaxKind::Block) else {
+        checker.emit(
+            "T3001",
+            &expression_id(module.module_path(), &function.node),
+            None,
+            None,
+            true,
+        );
+        checker.current_declaration = previous_declaration;
+        return;
+    };
+    let expected = function
+        .generic
+        .result
+        .canonical_parameterized()
+        .unwrap_or(CanonicalType::Primitive(PrimitiveType::Unit));
+    let _ = check_source_block(
+        &block,
+        Some(&expected),
+        module,
+        &function.generic.generic_names,
+        &mut environment,
+        checker,
+    );
+    checker.current_declaration = previous_declaration;
+}
+
+fn check_source_block(
+    block: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    if !checker.charge_operations(1) {
+        return None;
+    }
+    let mut tail = None;
+    for node in block.children() {
+        match syntax_kind(&node) {
+            Some(SyntaxKind::Statement) => {
+                if let Some(binding) = node.children().next().filter(|binding| {
+                    matches!(
+                        syntax_kind(binding),
+                        Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
+                    )
+                }) {
+                    check_source_binding(&binding, module, generics, environment, checker);
+                } else if let Some(return_statement) = child(&node, SyntaxKind::ReturnStatement) {
+                    if let Some(expression) = child(&return_statement, SyntaxKind::Expression) {
+                        let _ = check_source_expression(
+                            &expression,
+                            expected,
+                            module,
+                            generics,
+                            environment,
+                            checker,
+                        );
+                    } else if let Some(expected) = expected {
+                        let _ = checker.check_value(
+                            &CanonicalType::Primitive(PrimitiveType::Unit),
+                            expected,
+                            &expression_id(module.module_path(), &return_statement),
+                        );
+                    }
+                }
+            }
+            Some(SyntaxKind::Expression) => tail = Some(node),
+            _ => {}
+        }
+    }
+    if let Some(tail) = tail {
+        check_source_expression(&tail, expected, module, generics, environment, checker)
+    } else {
+        let unit = CanonicalType::Primitive(PrimitiveType::Unit);
+        if let Some(expected) = expected {
+            checker.check_value(&unit, expected, &expression_id(module.module_path(), block))
+        } else {
+            checker.accept(unit)
+        }
+    }
+}
+
+fn check_source_binding(
+    binding: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) {
+    let Some(pattern) = child(binding, SyntaxKind::Pattern) else {
+        return;
+    };
+    let Some(name) = child(&pattern, SyntaxKind::Identifier)
+        .and_then(|name| token_text(&name, TokenKind::Identifier))
+    else {
+        return;
+    };
+    let annotation = child(binding, SyntaxKind::Type)
+        .and_then(|ty| parse_source_type(&ty, module, generics).ok())
+        .and_then(|ty| ty.canonical_parameterized().ok());
+    let value = child(binding, SyntaxKind::Expression).and_then(|expression| {
+        check_source_expression(
+            &expression,
+            annotation.as_ref(),
+            module,
+            generics,
+            environment,
+            checker,
+        )
+    });
+    if let Some(value) = value {
+        environment.values.insert(name, value);
+    }
+}
+
+fn check_source_expression(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    if checker.exhausted || !checker.charge_operations(1) {
+        return None;
+    }
+    let id = expression_id(module.module_path(), node);
+    match syntax_kind(node)? {
+        SyntaxKind::Expression | SyntaxKind::Primary => {
+            let nested = node.children().next()?;
+            check_source_expression(&nested, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::LogicalOr
+        | SyntaxKind::LogicalAnd
+        | SyntaxKind::Equality
+        | SyntaxKind::Comparison
+        | SyntaxKind::BitOr
+        | SyntaxKind::BitXor
+        | SyntaxKind::BitAnd
+        | SyntaxKind::Shift
+        | SyntaxKind::Additive
+        | SyntaxKind::Multiplicative => {
+            check_source_binary(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::Unary => {
+            check_source_unary(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::Postfix => {
+            check_source_postfix(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::Literal => {
+            if token_text(node, TokenKind::KwTrue).is_some()
+                || token_text(node, TokenKind::KwFalse).is_some()
+            {
+                check_synthesized(
+                    CanonicalType::Primitive(PrimitiveType::Bool),
+                    expected,
+                    &id,
+                    checker,
+                )
+            } else {
+                let nested = node.children().next()?;
+                check_source_expression(&nested, expected, module, generics, environment, checker)
+            }
+        }
+        SyntaxKind::IntegerLiteral => {
+            let literal = token_text(node, TokenKind::IntegerLiteral)?;
+            checker.check_integer_literal(&literal, expected, &id)
+        }
+        SyntaxKind::FloatLiteral => {
+            let literal = token_text(node, TokenKind::FloatLiteral)?;
+            checker.check_float_literal(&literal, expected, &id)
+        }
+        SyntaxKind::CharLiteral => check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Char),
+            expected,
+            &id,
+            checker,
+        ),
+        SyntaxKind::TextLiteral => check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Text),
+            expected,
+            &id,
+            checker,
+        ),
+        SyntaxKind::PathPrimary => {
+            let path = child(node, SyntaxKind::Path)?;
+            let name = path.text().replace(char::is_whitespace, "");
+            let local_name = name.rsplit("::").next().unwrap_or(&name);
+            let ty = environment.values.get(local_name)?.clone();
+            check_synthesized(ty, expected, &id, checker)
+        }
+        SyntaxKind::TupleOrGroup => {
+            check_source_tuple(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::ArrayExpression => {
+            check_source_array(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::IfExpression => {
+            check_source_if(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::LoopExpression => check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Never),
+            expected,
+            &id,
+            checker,
+        ),
+        SyntaxKind::Block => {
+            check_source_block(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::TypedHole => {
+            let name = child(node, SyntaxKind::Identifier)
+                .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+                .unwrap_or_default();
+            checker.check_hole(&name, expected, &id)
+        }
+        _ => None,
+    }
+}
+
+fn direct_operator_symbols(node: &SyntaxNode, arity: usize) -> Vec<Box<str>> {
+    node.children_with_tokens()
+        .filter_map(|element| match element {
+            SyntaxElement::Token(token)
+                if matches!(token.leaf_kind(), LeafKind::Token(_))
+                    && operator_binding(token.text(), arity).is_some() =>
+            {
+                Some(token.text().into())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn source_operand_context(
+    binding: &OperatorBinding,
+    index: usize,
+    operands: &[CanonicalType],
+    expected_result: Option<&CanonicalType>,
+) -> Option<CanonicalType> {
+    match binding.operands.get(index)? {
+        OperandConstraint::Exact(name) => {
+            PrimitiveType::parse(name).map(CanonicalType::Primitive)
+        }
+        OperandConstraint::SameTypeAs(other) => operands.get(*other as usize).cloned(),
+        constraint @ OperandConstraint::Family(_) => {
+            matches!(binding.result, ResultConstraint::SameTypeAs(result) if result as usize == index)
+                .then(|| expected_result.filter(|expected| constraint_accepts_primitive(constraint, expected)).cloned())
+                .flatten()
+        }
+    }
+}
+
+fn check_source_binary(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let operands = node.children().collect::<Vec<_>>();
+    let symbols = direct_operator_symbols(node, 2);
+    let first = operands.first()?;
+    if symbols.is_empty() {
+        return check_source_expression(first, expected, module, generics, environment, checker);
+    }
+    if operands.len() != symbols.len() + 1 {
+        return None;
+    }
+    let first_binding = operator_binding(&symbols[0], 2)?;
+    let left_context = source_operand_context(first_binding, 0, &[], expected);
+    let mut current = check_source_expression(
+        first,
+        left_context.as_ref(),
+        module,
+        generics,
+        environment,
+        checker,
+    )?;
+    for (symbol, right) in symbols.iter().zip(&operands[1..]) {
+        let binding = operator_binding(symbol, 2)?;
+        let right_context = source_operand_context(binding, 1, &[current.clone()], expected);
+        let right = check_source_expression(
+            right,
+            right_context.as_ref(),
+            module,
+            generics,
+            environment,
+            checker,
+        )?;
+        current = checker
+            .check_operator(
+                symbol,
+                &[current, right],
+                &environment.equality_definitions,
+                &expression_id(module.module_path(), node),
+            )?
+            .result
+            .clone();
+    }
+    check_synthesized(
+        current,
+        expected,
+        &expression_id(module.module_path(), node),
+        checker,
+    )
+}
+
+fn check_source_unary(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let operand = node.children().next()?;
+    let symbols = direct_operator_symbols(node, 1);
+    if symbols.is_empty() {
+        return check_source_expression(&operand, expected, module, generics, environment, checker);
+    }
+    let innermost = operator_binding(symbols.last()?, 1)?;
+    let operand_context = source_operand_context(innermost, 0, &[], expected);
+    let mut current = check_source_expression(
+        &operand,
+        operand_context.as_ref(),
+        module,
+        generics,
+        environment,
+        checker,
+    )?;
+    for symbol in symbols.iter().rev() {
+        current = checker
+            .check_operator(
+                symbol,
+                &[current],
+                &environment.equality_definitions,
+                &expression_id(module.module_path(), node),
+            )?
+            .result
+            .clone();
+    }
+    check_synthesized(
+        current,
+        expected,
+        &expression_id(module.module_path(), node),
+        checker,
+    )
+}
+
+fn check_synthesized(
+    actual: CanonicalType,
+    expected: Option<&CanonicalType>,
+    expression: &str,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    if let Some(expected) = expected {
+        checker.check_value(&actual, expected, expression)
+    } else {
+        checker.accept(actual)
+    }
+}
+
+fn check_source_postfix(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let primary = child(node, SyntaxKind::Primary)?;
+    let calls = children(node, SyntaxKind::CallSuffix);
+    if calls.is_empty() {
+        return check_source_expression(&primary, expected, module, generics, environment, checker);
+    }
+    if calls.len() != 1 {
+        return None;
+    }
+    let mut paths = Vec::new();
+    descendants(&primary, SyntaxKind::Path, &mut paths);
+    let path = paths.first()?;
+    let name = path.text().replace(char::is_whitespace, "");
+    let local_name = name.rsplit("::").next().unwrap_or(&name);
+    let function = environment.functions.get(local_name)?.clone();
+    let arguments = child(&calls[0], SyntaxKind::ArgumentList)
+        .map(|list| children(&list, SyntaxKind::Argument))
+        .unwrap_or_default();
+    check_source_call(
+        &function,
+        &arguments,
+        expected,
+        module,
+        generics,
+        environment,
+        checker,
+        &expression_id(module.module_path(), node),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_source_call(
+    function: &SourceFunction,
+    arguments: &[SyntaxNode],
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Option<CanonicalType> {
+    if !checker.begin_inference(function.generic.generic_names.len()) {
+        return None;
+    }
+    let result = check_source_call_inner(
+        function,
+        arguments,
+        expected,
+        module,
+        generics,
+        environment,
+        checker,
+        expression,
+    );
+    checker.end_inference(function.generic.generic_names.len());
+    result
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_source_call_inner(
+    function: &SourceFunction,
+    arguments: &[SyntaxNode],
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Option<CanonicalType> {
+    if arguments.len() != function.generic.parameters.len() {
+        checker.emit("T3001", expression, None, None, true);
+        return None;
+    }
+    let mut substitutions = vec![None; function.generic.generic_names.len()];
+    if !function.generic.generic_names.is_empty()
+        && let Some(expected) = expected
+        && !checker.collect_evidence(
+            &function.generic.result,
+            expected,
+            expression,
+            &mut substitutions,
+        )
+    {
+        return None;
+    }
+    for (template, argument) in function.generic.parameters.iter().zip(arguments) {
+        let argument_expression = child(argument, SyntaxKind::Expression)?;
+        let contextual = template.instantiate(&substitutions);
+        let actual = check_source_expression(
+            &argument_expression,
+            contextual.as_ref(),
+            module,
+            generics,
+            environment,
+            checker,
+        )?;
+        if !checker.collect_evidence(
+            template,
+            &actual,
+            &expression_id(module.module_path(), argument),
+            &mut substitutions,
+        ) {
+            return None;
+        }
+    }
+    if substitutions.iter().any(Option::is_none) {
+        let ordinal = substitutions.iter().position(Option::is_none).unwrap_or(0) as u32;
+        checker.emit_for_parameter(ordinal, "T3004", expression, expected.cloned(), None);
+        return None;
+    }
+    let result = function.generic.result.instantiate(&substitutions)?;
+    check_synthesized(result, expected, expression, checker)
+}
+
+fn check_source_tuple(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let expressions = children(node, SyntaxKind::Expression);
+    if expressions.is_empty() {
+        return check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            expected,
+            &expression_id(module.module_path(), node),
+            checker,
+        );
+    }
+    let has_comma = node
+        .tokens()
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
+    if expressions.len() == 1 && !has_comma {
+        return check_source_expression(
+            &expressions[0],
+            expected,
+            module,
+            generics,
+            environment,
+            checker,
+        );
+    }
+    let contextual = match expected {
+        Some(CanonicalType::Tuple(elements)) if elements.len() == expressions.len() => {
+            Some(elements.as_ref())
+        }
+        Some(expected) => {
+            checker.emit(
+                "T3001",
+                &expression_id(module.module_path(), node),
+                Some(expected.clone()),
+                None,
+                true,
+            );
+            return None;
+        }
+        None => None,
+    };
+    let elements = expressions
+        .iter()
+        .enumerate()
+        .map(|(index, expression)| {
+            check_source_expression(
+                expression,
+                contextual.map(|elements| &elements[index]),
+                module,
+                generics,
+                environment,
+                checker,
+            )
+        })
+        .collect::<Option<Box<[_]>>>()?;
+    check_synthesized(
+        CanonicalType::Tuple(elements),
+        expected,
+        &expression_id(module.module_path(), node),
+        checker,
+    )
+}
+
+fn check_source_array(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let expressions = children(node, SyntaxKind::Expression);
+    let contextual = match expected {
+        Some(CanonicalType::Array { element, length }) if *length == expressions.len() as u64 => {
+            Some(element.as_ref())
+        }
+        Some(expected) => {
+            checker.emit(
+                "T3001",
+                &expression_id(module.module_path(), node),
+                Some(expected.clone()),
+                None,
+                true,
+            );
+            return None;
+        }
+        None => None,
+    };
+    let mut element_type = contextual.cloned();
+    for expression in &expressions {
+        let actual = check_source_expression(
+            expression,
+            element_type.as_ref(),
+            module,
+            generics,
+            environment,
+            checker,
+        )?;
+        if let Some(current) = &element_type {
+            if current != &actual {
+                return None;
+            }
+        } else {
+            element_type = Some(actual);
+        }
+    }
+    let Some(element) = element_type else {
+        checker.emit(
+            "T3004",
+            &expression_id(module.module_path(), node),
+            expected.cloned(),
+            None,
+            true,
+        );
+        return None;
+    };
+    check_synthesized(
+        CanonicalType::Array {
+            element: Box::new(element),
+            length: expressions.len() as u64,
+        },
+        expected,
+        &expression_id(module.module_path(), node),
+        checker,
+    )
+}
+
+fn check_source_if(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let condition = child(node, SyntaxKind::Expression)?;
+    check_source_expression(
+        &condition,
+        Some(&CanonicalType::Primitive(PrimitiveType::Bool)),
+        module,
+        generics,
+        environment,
+        checker,
+    )?;
+    let blocks = children(node, SyntaxKind::Block);
+    let then_block = blocks.first()?;
+    let mut then_environment = environment.clone();
+    let then_type = check_source_block(
+        then_block,
+        expected,
+        module,
+        generics,
+        &mut then_environment,
+        checker,
+    )?;
+    let else_type = if let Some(else_block) = blocks.get(1) {
+        let mut else_environment = environment.clone();
+        check_source_block(
+            else_block,
+            expected,
+            module,
+            generics,
+            &mut else_environment,
+            checker,
+        )?
+    } else if let Some(else_if) = child(node, SyntaxKind::IfExpression) {
+        let mut else_environment = environment.clone();
+        check_source_if(
+            &else_if,
+            expected,
+            module,
+            generics,
+            &mut else_environment,
+            checker,
+        )?
+    } else {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            expected,
+            &expression_id(module.module_path(), node),
+            checker,
+        )?
+    };
+    if expected.is_some() {
+        expected.cloned()
+    } else {
+        checker.join(
+            &then_type,
+            &else_type,
+            &expression_id(module.module_path(), node),
+        )
+    }
+}
+
+#[derive(Clone)]
+struct AliasDefinition {
+    arity: usize,
+    target: CanonicalType,
+}
+
+fn expand_alias_type(
+    ty: &CanonicalType,
+    aliases: &BTreeMap<Box<str>, AliasDefinition>,
+    visiting: &mut BTreeSet<Box<str>>,
+    depth: usize,
+    max_depth: usize,
+) -> Result<CanonicalType, TypeError> {
+    if depth > max_depth {
+        return Err(TypeError::LimitExceeded(TypeLimit::TypeDepth));
+    }
+    Ok(match ty {
+        CanonicalType::Nominal { symbol, arguments } if aliases.contains_key(symbol) => {
+            let alias = &aliases[symbol];
+            if arguments.len() != alias.arity || !visiting.insert(symbol.clone()) {
+                return Err(TypeError::InvalidCanonicalType);
+            }
+            let substituted = substitute_alias_type(&alias.target, arguments)?;
+            let expanded =
+                expand_alias_type(&substituted, aliases, visiting, depth + 1, max_depth)?;
+            visiting.remove(symbol);
+            expanded
+        }
+        CanonicalType::Nominal { symbol, arguments } => CanonicalType::Nominal {
+            symbol: symbol.clone(),
+            arguments: arguments
+                .iter()
+                .map(|argument| {
+                    expand_alias_type(argument, aliases, visiting, depth + 1, max_depth)
+                })
+                .collect::<Result<Box<[_]>, _>>()?,
+        },
+        CanonicalType::Tuple(elements) => CanonicalType::Tuple(
+            elements
+                .iter()
+                .map(|element| expand_alias_type(element, aliases, visiting, depth + 1, max_depth))
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        CanonicalType::Array { element, length } => CanonicalType::Array {
+            element: Box::new(expand_alias_type(
+                element,
+                aliases,
+                visiting,
+                depth + 1,
+                max_depth,
+            )?),
+            length: *length,
+        },
+        CanonicalType::Function {
+            parameters,
+            result,
+            effects,
+        } => CanonicalType::Function {
+            parameters: parameters
+                .iter()
+                .map(|parameter| {
+                    Ok(FunctionParameter {
+                        mode: parameter.mode,
+                        ty: expand_alias_type(
+                            &parameter.ty,
+                            aliases,
+                            visiting,
+                            depth + 1,
+                            max_depth,
+                        )?,
+                    })
+                })
+                .collect::<Result<Box<[_]>, TypeError>>()?,
+            result: Box::new(expand_alias_type(
+                result,
+                aliases,
+                visiting,
+                depth + 1,
+                max_depth,
+            )?),
+            effects: effects.clone(),
+        },
+        CanonicalType::Primitive(_) | CanonicalType::Parameter { .. } => ty.clone(),
+    })
+}
+
+fn substitute_alias_type(
+    ty: &CanonicalType,
+    arguments: &[CanonicalType],
+) -> Result<CanonicalType, TypeError> {
+    Ok(match ty {
+        CanonicalType::Parameter { ordinal } => arguments
+            .get(*ordinal as usize)
+            .cloned()
+            .ok_or(TypeError::InvalidCanonicalType)?,
+        CanonicalType::Nominal {
+            symbol,
+            arguments: nested,
+        } => CanonicalType::Nominal {
+            symbol: symbol.clone(),
+            arguments: nested
+                .iter()
+                .map(|nested| substitute_alias_type(nested, arguments))
+                .collect::<Result<Box<[_]>, _>>()?,
+        },
+        CanonicalType::Tuple(elements) => CanonicalType::Tuple(
+            elements
+                .iter()
+                .map(|element| substitute_alias_type(element, arguments))
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        CanonicalType::Array { element, length } => CanonicalType::Array {
+            element: Box::new(substitute_alias_type(element, arguments)?),
+            length: *length,
+        },
+        CanonicalType::Function {
+            parameters,
+            result,
+            effects,
+        } => CanonicalType::Function {
+            parameters: parameters
+                .iter()
+                .map(|parameter| {
+                    Ok(FunctionParameter {
+                        mode: parameter.mode,
+                        ty: substitute_alias_type(&parameter.ty, arguments)?,
+                    })
+                })
+                .collect::<Result<Box<[_]>, TypeError>>()?,
+            result: Box::new(substitute_alias_type(result, arguments)?),
+            effects: effects.clone(),
+        },
+        CanonicalType::Primitive(_) => ty.clone(),
+    })
+}
+
+fn expand_alias_template(
+    template: &TypeTemplate,
+    aliases: &BTreeMap<Box<str>, AliasDefinition>,
+    visiting: &mut BTreeSet<Box<str>>,
+    max_depth: usize,
+) -> Result<TypeTemplate, TypeError> {
+    Ok(match template {
+        TypeTemplate::Canonical(ty) => {
+            TypeTemplate::Canonical(expand_alias_type(ty, aliases, visiting, 1, max_depth)?)
+        }
+        TypeTemplate::Parameter(_) => template.clone(),
+        TypeTemplate::Nominal { symbol, arguments } if aliases.contains_key(symbol) => {
+            let alias = &aliases[symbol];
+            if arguments.len() != alias.arity || !visiting.insert(symbol.clone()) {
+                return Err(TypeError::InvalidCanonicalType);
+            }
+            let substituted = alias_type_to_template(&alias.target, arguments)?;
+            let expanded = expand_alias_template(&substituted, aliases, visiting, max_depth)?;
+            visiting.remove(symbol);
+            expanded
+        }
+        TypeTemplate::Nominal { symbol, arguments } => TypeTemplate::Nominal {
+            symbol: symbol.clone(),
+            arguments: arguments
+                .iter()
+                .map(|argument| expand_alias_template(argument, aliases, visiting, max_depth))
+                .collect::<Result<Box<[_]>, _>>()?,
+        },
+        TypeTemplate::Tuple(elements) => TypeTemplate::Tuple(
+            elements
+                .iter()
+                .map(|element| expand_alias_template(element, aliases, visiting, max_depth))
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        TypeTemplate::Array { element, length } => TypeTemplate::Array {
+            element: Box::new(expand_alias_template(
+                element, aliases, visiting, max_depth,
+            )?),
+            length: *length,
+        },
+    })
+}
+
+fn alias_type_to_template(
+    ty: &CanonicalType,
+    arguments: &[TypeTemplate],
+) -> Result<TypeTemplate, TypeError> {
+    Ok(match ty {
+        CanonicalType::Parameter { ordinal } => arguments
+            .get(*ordinal as usize)
+            .cloned()
+            .ok_or(TypeError::InvalidCanonicalType)?,
+        CanonicalType::Nominal {
+            symbol,
+            arguments: nested,
+        } => TypeTemplate::Nominal {
+            symbol: symbol.clone(),
+            arguments: nested
+                .iter()
+                .map(|nested| alias_type_to_template(nested, arguments))
+                .collect::<Result<Box<[_]>, _>>()?,
+        },
+        CanonicalType::Tuple(elements) => TypeTemplate::Tuple(
+            elements
+                .iter()
+                .map(|element| alias_type_to_template(element, arguments))
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        CanonicalType::Array { element, length } => TypeTemplate::Array {
+            element: Box::new(alias_type_to_template(element, arguments)?),
+            length: *length,
+        },
+        CanonicalType::Primitive(_) | CanonicalType::Function { .. } => {
+            TypeTemplate::Canonical(ty.clone())
+        }
+    })
+}
+
+fn expand_source_function_aliases(
+    mut function: SourceFunction,
+    aliases: &BTreeMap<Box<str>, AliasDefinition>,
+    max_depth: usize,
+) -> Result<SourceFunction, TypeError> {
+    function.generic.parameters = function
+        .generic
+        .parameters
+        .iter()
+        .map(|parameter| expand_alias_template(parameter, aliases, &mut BTreeSet::new(), max_depth))
+        .collect::<Result<Box<[_]>, _>>()?;
+    function.generic.result = expand_alias_template(
+        &function.generic.result,
+        aliases,
+        &mut BTreeSet::new(),
+        max_depth,
+    )?;
+    function.canonical = function.generic.canonical_type()?;
+    Ok(function)
+}
+
+fn source_equality_fields(
+    declaration: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+) -> Result<Vec<TypeTemplate>, TypeError> {
+    let mut fields = Vec::new();
+    for field in children(declaration, SyntaxKind::FieldDecl) {
+        let ty = child(&field, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
+        fields.push(parse_source_type(&ty, module, generics)?);
+    }
+    for variant in children(declaration, SyntaxKind::VariantDecl) {
+        for field in children(&variant, SyntaxKind::FieldDecl) {
+            let ty = child(&field, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
+            fields.push(parse_source_type(&ty, module, generics)?);
+        }
+        if let Some(types) = child(&variant, SyntaxKind::TypeList) {
+            for ty in children(&types, SyntaxKind::Type) {
+                fields.push(parse_source_type(&ty, module, generics)?);
+            }
+        }
+    }
+    Ok(fields)
+}
+
+pub fn check_modules(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    limits: TypeLimits,
+    mode: CheckMode,
+) -> Result<CheckedGraph, TypeError> {
+    let source_rejected = inputs.iter().any(|input| {
+        if mode == CheckMode::Build {
+            !input.parsed.is_build_accepted()
+        } else {
+            !input.parsed.is_complete()
+                || input.parsed.recovered()
+                || !input.parsed.diagnostics().is_empty()
+        }
+    });
+    if !resolved.is_build_accepted() || source_rejected || inputs.len() != resolved.modules().len()
+    {
+        return Err(TypeError::RejectedInput);
+    }
+    let mut checker = TypeChecker::new(limits, mode)?;
+    let mut declarations = Vec::new();
+    let mut functions_by_id = BTreeMap::<Box<str>, SourceFunction>::new();
+    let mut values_by_id = BTreeMap::<Box<str>, CanonicalType>::new();
+    let mut module_nodes = BTreeMap::<(Box<str>, Box<str>), SyntaxNode>::new();
+
+    for input in inputs {
+        module_nodes.insert(
+            (input.package_id.into(), input.module_path.into()),
+            input.parsed.root(),
+        );
+    }
+    let mut aliases = BTreeMap::<Box<str>, AliasDefinition>::new();
+    for module in resolved.modules() {
+        let root = module_nodes
+            .get(&(module.package_id().into(), module.module_path().into()))
+            .ok_or(TypeError::RejectedInput)?;
+        for symbol in module
+            .symbols()
+            .iter()
+            .filter(|symbol| symbol.kind() == DeclarationKind::Type)
+        {
+            let declaration_node = find_declaration(root, symbol.kind(), symbol.name())
+                .ok_or(TypeError::RejectedInput)?;
+            let generics = generic_names(&declaration_node);
+            let target = child(&declaration_node, SyntaxKind::Type)
+                .ok_or(TypeError::InvalidCanonicalType)?;
+            aliases.insert(
+                symbol.id().into(),
+                AliasDefinition {
+                    arity: generics.len(),
+                    target: parse_source_type(&target, module, &generics)?
+                        .canonical_parameterized()?,
+                },
+            );
+        }
+    }
+    let mut equality_definitions = Vec::new();
+    for module in resolved.modules() {
+        let root = module_nodes
+            .get(&(module.package_id().into(), module.module_path().into()))
+            .ok_or(TypeError::RejectedInput)?;
+        for symbol in module.symbols().iter().filter(|symbol| {
+            matches!(
+                symbol.kind(),
+                DeclarationKind::Struct | DeclarationKind::Enum
+            )
+        }) {
+            if symbol.name() == "Box" {
+                equality_definitions.push(EqualityDefinition::excluded(symbol.id()));
+                continue;
+            }
+            let declaration = find_declaration(root, symbol.kind(), symbol.name())
+                .ok_or(TypeError::RejectedInput)?;
+            let generics = generic_names(&declaration);
+            let fields = source_equality_fields(&declaration, module, &generics)?
+                .iter()
+                .map(|field| {
+                    expand_alias_template(
+                        field,
+                        &aliases,
+                        &mut BTreeSet::new(),
+                        limits.max_type_depth,
+                    )
+                })
+                .collect::<Result<Box<[_]>, _>>()?;
+            equality_definitions.push(EqualityDefinition::structural(
+                symbol.id(),
+                generics.len(),
+                fields,
+            )?);
+        }
+    }
+    for module in resolved.modules() {
+        let root = module_nodes
+            .get(&(module.package_id().into(), module.module_path().into()))
+            .ok_or(TypeError::RejectedInput)?;
+        for symbol in module.symbols() {
+            if !checker.charge_operations(1) {
+                break;
+            }
+            let declaration_node = find_declaration(root, symbol.kind(), symbol.name())
+                .ok_or(TypeError::RejectedInput)?;
+            let ty = match symbol.kind() {
+                DeclarationKind::Struct | DeclarationKind::Enum => CanonicalType::Nominal {
+                    symbol: symbol.id().into(),
+                    arguments: (0..symbol.generic_arity())
+                        .map(|ordinal| CanonicalType::Parameter {
+                            ordinal: ordinal as u32,
+                        })
+                        .collect(),
+                },
+                DeclarationKind::Type => {
+                    let alias = aliases
+                        .get(symbol.id())
+                        .ok_or(TypeError::InvalidCanonicalType)?;
+                    expand_alias_type(
+                        &alias.target,
+                        &aliases,
+                        &mut BTreeSet::from([symbol.id().into()]),
+                        1,
+                        limits.max_type_depth,
+                    )?
+                }
+                DeclarationKind::Const => {
+                    let annotation = child(&declaration_node, SyntaxKind::Type)
+                        .ok_or(TypeError::InvalidCanonicalType)?;
+                    let raw =
+                        parse_source_type(&annotation, module, &[])?.canonical_parameterized()?;
+                    expand_alias_type(
+                        &raw,
+                        &aliases,
+                        &mut BTreeSet::new(),
+                        1,
+                        limits.max_type_depth,
+                    )?
+                }
+                DeclarationKind::Fn => {
+                    let function = expand_source_function_aliases(
+                        parse_source_function(&declaration_node, symbol.id(), module)?,
+                        &aliases,
+                        limits.max_type_depth,
+                    )?;
+                    let ty = function.canonical.clone();
+                    functions_by_id.insert(symbol.id().into(), function);
+                    ty
+                }
+            };
+            if symbol.kind() == DeclarationKind::Const {
+                values_by_id.insert(symbol.id().into(), ty.clone());
+            }
+            let accepted = checker.accept(ty);
+            declarations.push(CheckedDeclaration {
+                symbol: symbol.id().into(),
+                ty: accepted,
+            });
+        }
+    }
+
+    for module in resolved.modules() {
+        let mut environment = SourceEnvironment {
+            equality_definitions: equality_definitions.clone().into_boxed_slice(),
+            ..SourceEnvironment::default()
+        };
+        for symbol in module.symbols() {
+            if let Some(function) = functions_by_id.get(symbol.id()) {
+                environment
+                    .functions
+                    .insert(symbol.name().into(), function.clone());
+            }
+            if let Some(value) = values_by_id.get(symbol.id()) {
+                environment
+                    .values
+                    .insert(symbol.name().into(), value.clone());
+            }
+        }
+        for binding in module.bindings() {
+            if let Some(function) = functions_by_id.get(binding.target_id()) {
+                environment
+                    .functions
+                    .insert(binding.name().into(), function.clone());
+            }
+            if let Some(value) = values_by_id.get(binding.target_id()) {
+                environment
+                    .values
+                    .insert(binding.name().into(), value.clone());
+            }
+        }
+        for symbol in module.symbols() {
+            if let Some(function) = functions_by_id.get(symbol.id()) {
+                check_source_function_body(function, module, &environment, &mut checker);
+            }
+        }
+    }
+    declarations.sort_by(|left, right| left.symbol.cmp(&right.symbol));
+    if checker.exhausted {
+        declarations
+            .iter_mut()
+            .for_each(|declaration| declaration.ty = None);
+    }
+    let build_accepted = checker.is_build_accepted();
+    checker.diagnostics.sort_by(|left, right| {
+        (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
+    });
+    Ok(CheckedGraph {
+        declarations: declarations.into_boxed_slice(),
+        operators: checker.operators.into_boxed_slice(),
+        diagnostics: checker.diagnostics.into_boxed_slice(),
+        holes: checker.holes.into_boxed_slice(),
+        build_accepted,
+        metrics: checker.metrics,
+    })
+}
+
+fn find_declaration(
+    root: &SyntaxNode,
+    declaration_kind: DeclarationKind,
+    name: &str,
+) -> Option<SyntaxNode> {
+    let syntax = match declaration_kind {
+        DeclarationKind::Struct => SyntaxKind::StructDecl,
+        DeclarationKind::Enum => SyntaxKind::EnumDecl,
+        DeclarationKind::Type => SyntaxKind::TypeAlias,
+        DeclarationKind::Const => SyntaxKind::ConstDecl,
+        DeclarationKind::Fn => SyntaxKind::FunctionDecl,
+    };
+    let mut candidates = Vec::new();
+    descendants(root, syntax, &mut candidates);
+    candidates
+        .into_iter()
+        .find(|candidate| declaration_name(candidate).as_deref() == Some(name))
+}
+
+fn sha256_text(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity("sha256:".len() + bytes.len() * 2);
+    output.push_str("sha256:");
+    for byte in bytes {
+        output.push(HEX[(byte >> 4) as usize] as char);
+        output.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    output
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum InferenceTerm {
+    Variable(usize),
+    Canonical(CanonicalType),
+    Tuple(Box<[InferenceTerm]>),
+}
+
+fn bind_inference_variable(
+    variable: usize,
+    term: &InferenceTerm,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Option<InferenceTerm> {
+    if term == &InferenceTerm::Variable(variable) {
+        return Some(term.clone());
+    }
+    if occurs(variable, term, checker) {
+        checker.emit("T3005", expression, None, None, true);
+        None
+    } else {
+        Some(term.clone())
+    }
+}
+
+fn inference_term(ty: &CanonicalType) -> InferenceTerm {
+    match ty {
+        CanonicalType::Tuple(elements) => {
+            InferenceTerm::Tuple(elements.iter().map(inference_term).collect::<Box<[_]>>())
+        }
+        _ => InferenceTerm::Canonical(ty.clone()),
+    }
+}
+
+fn occurs(variable: usize, term: &InferenceTerm, checker: &mut TypeChecker) -> bool {
+    if !checker.charge_operations(1) {
+        return false;
+    }
+    match term {
+        InferenceTerm::Variable(candidate) => variable == *candidate,
+        InferenceTerm::Canonical(_) => false,
+        InferenceTerm::Tuple(elements) => elements
+            .iter()
+            .any(|element| occurs(variable, element, checker)),
+    }
+}
+
+#[cfg(test)]
+mod internal_tests {
+    use super::*;
+
+    fn limits() -> TypeLimits {
+        TypeLimits::new(32, 100, 8, 16, 8, 16, 4_096).unwrap()
+    }
+
+    #[test]
+    fn recursive_inference_emits_a_causal_poison() {
+        let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
+        let recursive = InferenceTerm::Tuple(vec![InferenceTerm::Variable(0)].into_boxed_slice());
+        assert!(bind_inference_variable(0, &recursive, &mut checker, "e:recursive").is_none());
+        assert_eq!(checker.diagnostic_codes(), vec!["T3005"]);
+        assert_eq!(checker.diagnostics()[0].poison().unwrap().0.0, 1);
+    }
+
+    #[test]
+    fn non_recursive_inference_binding_succeeds() {
+        let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
+        let term = InferenceTerm::Canonical(CanonicalType::Primitive(PrimitiveType::U8));
+        assert_eq!(
+            bind_inference_variable(0, &term, &mut checker, "e:value"),
+            Some(term)
+        );
+        assert!(checker.diagnostics().is_empty());
+    }
+}

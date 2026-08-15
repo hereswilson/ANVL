@@ -1,0 +1,103 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1B-003",
+  "status": "complete",
+  "objective": "Implement exact Core-0 unary and binary operator typing from the normative generated registry, including contextual literals, structural equality eligibility, stable diagnostic precedence, and downstream evaluation/failure metadata.",
+  "non_goals": [
+    "No user-defined operators, traits, overload resolution, implicit conversions, or operator behavior outside spec/operators.json.",
+    "No runtime operator evaluation, constant evaluation, target numeric lowering, optimization, or panic execution.",
+    "No M1B-004 constant engine, M1B-005 pattern analysis, M1B-006 ownership, M1B-007 access overlap, or M1B-008 effects implementation.",
+    "No stable TSG, ABI, package, semantic-transaction, or protocol representation."
+  ],
+  "rules": [
+    "OP-001",
+    "OP-002",
+    "OP-003",
+    "OP-004",
+    "TYP-002",
+    "TYP-003",
+    "TYP-006",
+    "TYP-008",
+    "TYP-009",
+    "LIT-001",
+    "LIT-002",
+    "DIA-001",
+    "DIA-002",
+    "AUTH-001",
+    "ENG-001",
+    "ENG-002",
+    "ENG-003",
+    "TST-001",
+    "TST-002",
+    "TST-004",
+    "TST-005",
+    "TST-006",
+    "REPRO-001",
+    "SUPPLY-001",
+    "LEAN-004",
+    "AGENT-009",
+    "AGENT-014"
+  ],
+  "depends_on": [
+    "M1B-002",
+    "M1B-002A",
+    "PROCESS-007",
+    "PROCESS-008"
+  ],
+  "allowed_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-type/**",
+    "evidence/agent/M1B-003.json",
+    "experiments/design-coverage-001/**",
+    "experiments/operator-typing-001/**",
+    "scripts/check.ps1",
+    "semantics/independent/**",
+    "spec/**",
+    "tasks/M1B-003.json",
+    "tools/bindgen.ps1",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1",
+    "tools/status-check.ps1",
+    "tools/type-conformance.ps1"
+  ],
+  "acceptance": [
+    "The implementation consumes the generated OPERATORS and TYPE_FAMILIES bindings as its only operator authority and rejects unknown symbols or arities.",
+    "Every registry-approved primitive operator/type row returns the exact result, evaluation mode, failure list, and constant-eligibility bit without handwritten semantic duplication.",
+    "Source checking folds unary and binary syntax in language order, sends exact contexts into literals, respects explicit literal suffixes, and never widens or narrows an already typed value.",
+    "Tuple, array, struct, enum, Option, and Result equality is accepted exactly when every stored component is equality-comparable; function and Box values are rejected.",
+    "Unsupported combinations emit T3040, while otherwise-supported numeric relationships that differ only by a forbidden conversion emit T3003; poisoned operands cause no dependent cascade.",
+    "Checked arithmetic, division, remainder, shift, structural-equality, short-circuit, and constant-eligibility metadata are retained for later phases without implementing their runtime behavior.",
+    "Fail-first tests exhaust every accepted primitive row and generated rejected operand pair, plus precedence, chaining, contextual, aggregate, permutation, mutation, diagnostic, and resource adversaries.",
+    "A separately written standard-library-only model agrees on the frozen registry-derived subset, and portable source conformance covers representative positive and negative paths.",
+    "Representative release measurements report registry/dispatch time, memory or allocation proxy, diagnostic stability, and bounded agent-context bytes before any optimization is selected.",
+    "Task, evidence, guide, status, design ledger, generated authority, bindings, conformance claims, dependency review, Windows, and locked/offline Ubuntu/WSL gates reproduce."
+  ],
+  "required_outputs": [
+    "crates/anvl-type/src/lib.rs",
+    "crates/anvl-type/tests/operator_typing.rs",
+    "conformance/cases/type/**",
+    "experiments/operator-typing-001/manifest.json",
+    "experiments/operator-typing-001/holdouts.json",
+    "experiments/operator-typing-001/results.json",
+    "semantics/independent/operator-model.ps1",
+    "semantics/independent/fixtures/operators.json",
+    "semantics/independent/fixtures/operators.expected.json",
+    "tasks/M1B-003.json",
+    "evidence/agent/M1B-003.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "denied"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Operator acceptance, result types, metadata, contextual typing, and diagnostic precedence are observable semantics, so the frozen registry-derived suite must fail before production dispatch exists."
+  }
+}

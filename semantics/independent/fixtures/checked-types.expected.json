@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-independent-type-results/0.4.1",
+  "generated_roundtrips": 128,
+  "results": [
+    { "id": "canonical.function", "outcome": "ok", "type": null, "diagnostic": null, "canonical": "[\"function\",[[\"take\",[\"primitive\",\"u8\"]]],[\"parameter\",\"0\"],[\"alloc\",\"io\",\"panic\"]]", "hash": "sha256:ee58b7f788eb1e6f17aa018d5dc1b49b7217c154de4acd5d8a8838c0effb8fc5" },
+    { "id": "canonical.tuple-array", "outcome": "ok", "type": null, "diagnostic": null, "canonical": "[\"tuple\",[[\"array\",[\"primitive\",\"char\"],\"12\"],[\"primitive\",\"bool\"]]]", "hash": "sha256:1d22637755843878d9b89fb188e08699acffc8dfe68ee6d920d627df6ac43392" },
+    { "id": "generic.arguments", "outcome": "ok", "type": ["primitive", "u8"], "diagnostic": null, "canonical": null, "hash": null },
+    { "id": "generic.expected-result", "outcome": "ok", "type": ["primitive", "u16"], "diagnostic": null, "canonical": null, "hash": null },
+    { "id": "generic.conflict", "outcome": "error", "type": null, "diagnostic": "T3001", "canonical": null, "hash": null },
+    { "id": "generic.underconstrained", "outcome": "error", "type": null, "diagnostic": "T3004", "canonical": null, "hash": null },
+    { "id": "generic.evidence-limit", "outcome": "error", "type": null, "diagnostic": "T3007", "canonical": null, "hash": null },
+    { "id": "join.never", "outcome": "ok", "type": ["primitive", "u32"], "diagnostic": null, "canonical": null, "hash": null },
+    { "id": "storage.direct-cycle", "outcome": "error", "type": null, "diagnostic": "T3006", "canonical": null, "hash": null },
+    { "id": "storage.boxed-cycle", "outcome": "ok", "type": ["storage", "finite"], "diagnostic": null, "canonical": null, "hash": null },
+    { "id": "diagnostic.numeric-conversion", "outcome": "error", "type": null, "diagnostic": "T3003", "canonical": null, "hash": null },
+    { "id": "limit.depth", "outcome": "error", "type": null, "diagnostic": "T3007", "canonical": null, "hash": null }
+  ]
+}

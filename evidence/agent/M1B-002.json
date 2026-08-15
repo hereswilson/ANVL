@@ -1,0 +1,103 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-002",
+  "base_revision": "aba207f3b85545a1f00f52e8fee4ef396a348cf7",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first TDD, pre-registration, independent semantics, measured optimization, and owner-approved Decisions 0018 and 0020"
+  },
+  "inputs": {
+    "spec_rules": [
+      "TYP-001", "TYP-002", "TYP-003", "TYP-004", "TYP-005", "TYP-006", "TYP-007", "TYP-008", "TYP-009",
+      "GEN-001", "GEN-002", "GEN-003", "AGT-001", "DIA-001", "DIA-002", "TSG-002", "TSG-003", "TSG-004", "TSG-005",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014"
+    ],
+    "context_hash": "sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**", "crates/anvl-resolve/**", "crates/anvl-spec/**", "crates/anvl-type/**", "evidence/agent/M1B-002.json", "experiments/design-coverage-001/ledger.json", "experiments/type-checker-001/**", "scripts/check.ps1", "semantics/independent/**", "spec/**", "tasks/M1B-002.json", "tools/specgen.ps1", "tools/type-conformance.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:d52c109215086a34ec729d17e47c29dcca46b21578b66732e65c3d9e108c0c9a"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type"],
+      "exit_code": 0,
+      "output_hash": "sha256:bf4cfaf865842e8fa684c6d384da3871edbf6de650288f9450d8ad279fcbeced"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:afc6f2ca35b6848a7f460feca17bb0deb68dc1c6f940fd845e94db3dd86622cd"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/type-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:ab9e272c38ef4663a63a1c321d2ac249495b15f022e007c46936c12e4781160a"
+    },
+    {
+      "argv": ["cargo", "tree", "--locked", "-p", "anvl-type", "--depth", "1", "--edges", "normal", "plus locked license inventory"],
+      "exit_code": 0,
+      "output_hash": "sha256:882ea32bce5649c7a7636c61fa49018b0165add183aad2306159d71e1372a774"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:473139340b3c53a576d81714cbbca330862a28acd657dc6b546c08cff5d1cd03"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked offline metadata, fmt, workspace tests, and workspace clippy in isolated Linux target directory"],
+      "exit_code": 0,
+      "output_hash": "sha256:e965f32fd3a6763640c8151e8276b2743c992d87a4e4b1fdae56d110d1f64423"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "python3", "-", "run every type conformance fixture twice against the Linux inspector and compare exact JSON"],
+      "exit_code": 0,
+      "output_hash": "sha256:ece58a2c8f8ae893379497a56d486d5d0a4b264392717a34a62ddea111e9e154"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked offline release measurement with /usr/bin/time"],
+      "exit_code": 0,
+      "output_hash": "sha256:1b2f43f70bdfdfdd5e9056c4cf6283970c624acebfa52a30aa4d159501fca6ee"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "type_checking"],
+      "exit_code": 101,
+      "output_hash": "sha256:eb72bf67087fbe191a234eea1352cc994cc5acec36e51678c0be484b300c96d7",
+      "expected_failure": "The frozen authority-derived suite failed solely because the intended canonical type, checker, inference, storage, diagnostic, and graph APIs did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "type_checking"],
+      "exit_code": 0,
+      "output_hash": "sha256:c31e475deb98b7855ddb8492a35dc86e2ecb8306b655493706ec06376999cd8f"
+    }
+  },
+  "results": {
+    "tests_passed": 23,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1B-002 implements only the approved Core-0 checked-type boundary; operator dispatch, constant evaluation, pattern exhaustiveness, ownership, access overlap, and effect inference remain M1B-003 through M1B-008.",
+    "The public-projection fingerprint is explicitly provisional and is not a stable interface, obligation envelope, TSG, ABI, package, transaction, or protocol format.",
+    "Type aliases expand before canonical checking; cyclic aliases currently fail the checker API as invalid canonical input rather than receiving a separately standardized source diagnostic.",
+    "Source-level Box, Option, and Result prelude symbol identities still require their governed prelude declaration assets; recursive-storage behavior is therefore exercised through the stable-symbol storage API and independent model.",
+    "The release measurements are local observations. Encoded bytes are an allocation proxy, and three deterministic repair probes are not a general agent-productivity claim.",
+    "The maximal-reuse hash-cache probe did not establish a realistic whole-system need, so production interning and caching remain absent pending representative incremental workloads."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

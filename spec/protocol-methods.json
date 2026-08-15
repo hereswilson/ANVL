@@ -1,18 +1,120 @@
 {
   "baseline": "LSP 3.18 compatible transport style",
   "methods": [
-    "anvl/initialize",
-    "anvl/document/open",
-    "anvl/document/change",
-    "anvl/parse",
-    "anvl/analyze",
-    "anvl/slice",
-    "anvl/explain",
-    "anvl/hole/complete",
-    "anvl/patch/validate",
-    "anvl/patch/apply",
-    "anvl/cost"
+    {
+      "authority_class": "read_only",
+      "document_version": "not_applicable",
+      "name": "anvl/initialize",
+      "operation_class": "initialization",
+      "purpose": "Negotiate schema versions, authority hashes, supported views, limits, and security policy.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "session_write",
+      "document_version": "returns_new",
+      "name": "anvl/document/open",
+      "operation_class": "document",
+      "purpose": "Open source text as a versioned in-memory document.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "session_write",
+      "document_version": "required_base_and_returns_new",
+      "name": "anvl/document/change",
+      "operation_class": "document",
+      "purpose": "Apply versioned text edits to an in-memory document and return syntax reuse information.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "propose"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/parse",
+      "operation_class": "analysis",
+      "purpose": "Return full-fidelity syntax or a requested subtree, including recovery nodes.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/analyze",
+      "operation_class": "analysis",
+      "purpose": "Return diagnostics and typed semantic nodes for a document or scope.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/slice",
+      "operation_class": "analysis",
+      "purpose": "Return a deterministic sufficient semantic slice under declared limits.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/explain",
+      "operation_class": "analysis",
+      "purpose": "Explain a diagnostic, rule, lowering decision, type, effect, access, obligation, or ownership transition.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/hole/complete",
+      "operation_class": "analysis",
+      "purpose": "Return typed-hole obligations and candidate in-scope constructions under declared limits.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "propose"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/patch/validate",
+      "operation_class": "change_validation",
+      "purpose": "Validate a semantic transaction against an isolated complete compiler state and report impact and obligations.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "validate"
+    },
+    {
+      "authority_class": "workspace_write",
+      "document_version": "required_base_and_returns_new",
+      "name": "anvl/patch/apply",
+      "operation_class": "change_application",
+      "purpose": "Atomically apply a previously validated transaction when authority, version, hash, capability, evidence, and approval preconditions still hold.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "apply"
+    },
+    {
+      "authority_class": "read_only",
+      "document_version": "required_base",
+      "name": "anvl/cost",
+      "operation_class": "analysis",
+      "purpose": "Report source and semantic size, changed-node count, compile work, resource obligations, and selected runtime cost explanations.",
+      "request_schema": "deferred",
+      "result_schema": "deferred",
+      "transaction_role": "none"
+    }
   ],
+  "payload_schema_gate": "M1E-002",
+  "protocol_version": "0.3.1",
   "schema": "anvl-protocol-methods/0.4.1",
+  "status": "bootstrap_method_registry",
   "transport": "JSON-RPC 2.0"
 }

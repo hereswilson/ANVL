@@ -1,0 +1,287 @@
+{
+  "schema": "anvl-design-coverage-results/1",
+  "experiment_id": "design-coverage-001",
+  "status": "complete_owner_approved",
+  "owner_outcome": {
+    "reviewer": "hereswilson",
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity"],
+    "applied_by": "M1B-001A, M1B-002, and M1B-003; Decisions 0018 and 0020 retain the later public-format gates",
+    "not_promoted": ["qualified import syntax", "public interface format", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline"]
+  },
+  "input_hashes": {
+    "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
+    "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
+    "ledger": "sha256:21c723dc0f6f4d93cc24d32edac40021b31fce766a41289897ea079606e70bb7"
+  },
+  "frozen_rubric": {
+    "identity": "Exactly one record is bound to the decision path and content hash.",
+    "evidence": "Evidence class, current primary or local source, scope, pin, and caution are explicit; link count is not scored.",
+    "alternatives": "At least one serious rejected or deferred alternative is named in proportion to decision risk.",
+    "executable": "A deterministic check, conformance corpus, or scheduled executable gate can falsify the material contract.",
+    "migration": "Compatibility, migration, and rollback are explicit enough to avoid an irreversible silent freeze.",
+    "timing": "Revisit triggers and, for frontiers, earliest review and latest safe decision points are explicit.",
+    "authority": "Repository-owner promotion is preserved; research and experiments cannot approve themselves.",
+    "proportionality": "Low-risk reversible work is not forced through a full competing prototype study.",
+    "architecture_risk": "High-risk cross-boundary work is reviewed before an activation task makes it expensive to change.",
+    "replay": "The recorded policy and evidence validate offline without the originating model or network."
+  },
+  "candidate_results": [
+    {
+      "candidate": "uniform_full_experiment_for_every_decision",
+      "hard_constraints": "reject",
+      "strengths": [
+        "Makes alternatives and owner review difficult to forget.",
+        "Would likely catch high-risk architecture choices before promotion."
+      ],
+      "failures": [
+        "Violates proportionality by imposing the same prototype cost on repository-specific and reversible choices.",
+        "Encourages artificial experiments whose outcomes are already falsified more directly by deterministic conformance.",
+        "Raises maintenance cost enough to incentivize stale ceremonial records."
+      ]
+    },
+    {
+      "candidate": "risk_tiered_machine_checked_trigger_ledger",
+      "hard_constraints": "pass",
+      "strengths": [
+        "Binds every decision to exact bytes and every material frontier to a deadline and owner gate.",
+        "Requires deeper research and experiments where migration cost, security, or semantic consequence is high.",
+        "Allows tests plus measurable revisit triggers for small reversible choices.",
+        "Replays offline through the existing dependency-free schema checker."
+      ],
+      "failures": [
+        "One-agent source classification can still be wrong and requires owner or independent review.",
+        "Event-triggered deadlines depend on task cards and roadmap state remaining accurately maintained."
+      ]
+    },
+    {
+      "candidate": "implementation_tests_only",
+      "hard_constraints": "reject",
+      "strengths": [
+        "Lowest immediate process cost.",
+        "Strong for detecting regressions against already selected observable behavior."
+      ],
+      "failures": [
+        "Cannot show that serious alternatives were considered before a public or semantic interface froze.",
+        "Does not schedule version-sensitive research, migration analysis, or owner decisions.",
+        "Would not have found the cross-package identity problem in M1B-001's otherwise passing single-package tests."
+      ]
+    }
+  ],
+  "decision_audit": {
+    "scope": "Decisions 0001 through 0020",
+    "count": 20,
+    "disposition_counts": {
+      "sufficient": 5,
+      "sufficient_with_trigger": 15,
+      "bounded_repair_required": 0,
+      "owner_review_required": 0
+    },
+    "rows": [
+      {
+        "id": "0001",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Repository-specific missing-authority identity is best falsified by deterministic generation and hashes; revisit if the original kit appears."
+      },
+      {
+        "id": "0002",
+        "risk": "medium",
+        "disposition": "sufficient",
+        "basis": "The distinct BOM and bare-CR diagnostic codes match actual byte validity and portable conformance cases."
+      },
+      {
+        "id": "0003",
+        "risk": "medium",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Normative obligations, portable cases, and implementation claims are independently represented and checked."
+      },
+      {
+        "id": "0004",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Canonical byte spans and derived display coordinates are cross-interface and executable; adapters preserve migration."
+      },
+      {
+        "id": "0005",
+        "risk": "medium",
+        "disposition": "sufficient_with_trigger",
+        "basis": "TDD versus validation-first is machine-classified without fabricating red runs for non-behavioral work."
+      },
+      {
+        "id": "0006",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Research, fuzz, dependency, portability, and provenance gates have explicit activation events."
+      },
+      {
+        "id": "0007",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Current Component Model and OCI evidence supports keeping artifacts, interfaces, and transports orthogonal; exact versions remain M2 and M7 choices."
+      },
+      {
+        "id": "0008",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Target SDK and publication direction is migration-friendly, while vendor and reproducibility facts are deliberately rechecked at M2, M3, and M7."
+      },
+      {
+        "id": "0009",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "LSP, MCP, SARIF, and OpenTelemetry reinforce transport-neutral typed tools and untrusted metadata; method details remain an M1E experiment."
+      },
+      {
+        "id": "0010",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Staged bounded proof programs and correctness-first comparison avoid both one-benchmark gaming and premature product clones."
+      },
+      {
+        "id": "0011",
+        "risk": "high",
+        "disposition": "sufficient",
+        "basis": "Pinned Unicode data, scanner alternatives, fuzzing, portability, and measurable replacement triggers are present."
+      },
+      {
+        "id": "0012",
+        "risk": "high",
+        "disposition": "sufficient",
+        "basis": "Rowan, Tree-sitter, Roslyn, rust-analyzer, dependency cost, safe implementation, and tree conformance were compared."
+      },
+      {
+        "id": "0013",
+        "risk": "high",
+        "disposition": "sufficient",
+        "basis": "Generated, combinator, and handwritten parsers plus bounded recovery were compared against executable lossless and adversarial cases."
+      },
+      {
+        "id": "0014",
+        "risk": "high",
+        "disposition": "sufficient",
+        "basis": "Canonical formatting and reuse-aware reparse have equivalence, idempotence, reuse, resource, and replacement gates."
+      },
+      {
+        "id": "0015",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner-approved focused repair replaced globally unique module paths with exact package-instance and local-path tuples while preserving single-package behavior and deterministic ambiguity rejection."
+      },
+      {
+        "id": "0016",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the package-instance tuple after the primary-source comparison, pre-registered experiment, holdouts, and migration plan; every later syntax and package choice remains separately gated."
+      },
+      {
+        "id": "0017",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the risk-tiered trigger policy; exact decision hashes, activation timing, evidence depth, migration, and owner gates remain machine checked."
+      },
+      {
+        "id": "0018",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted bounded bidirectional checking after the pre-registered comparison of three executable models across 20 holdouts and a 28-source matrix; recorded feature and measurement triggers can reopen it."
+      },
+      {
+        "id": "0019",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the verified-semantic-transaction architecture and earlier innovation gates while exact obligation, identity, memory, protocol, and adoption choices retained separate experiments and rollback."
+      },
+      {
+        "id": "0020",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the layered recommendation after the pre-registered obligation/identity experiment covered 30 primary/local sources, 42 hard scenarios, four candidates on each axis, and all pairings."
+      }
+    ]
+  },
+  "frontier_audit": {
+    "count": 31,
+    "owner_decision_required": [],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
+    "active_now": ["F-ADOPT-EARLY-VERTICAL"],
+    "researched_and_deferred_to_recorded_trigger": [
+      "F-M1B-004-CONST",
+      "F-M1B-005-PATTERNS",
+      "F-M1B-006-AFFINE",
+      "F-M1B-007-ACCESS",
+      "F-M1B-008-EFFECTS",
+      "F-M1C-001-TSG",
+      "F-M1C-002-INTERPRETER",
+      "F-M1D-SSA",
+      "F-M1E-DIAGNOSTICS",
+      "F-M1E-AGENT-PROTOCOL",
+      "F-M1F-INDEPENDENT-SEMANTICS",
+      "F-M2-PORTABLE",
+      "F-M3-NATIVE",
+      "F-M4-BUILD-STAGE1",
+      "F-M5-BOOTSTRAP",
+      "F-M6-CORE1-ADMISSION",
+      "F-M7-PACKAGE-ECOSYSTEM",
+      "F-M7-PROOF-APPLICATIONS",
+      "F-M1B-MEMORY-ARCH",
+      "F-M1E-INCOMPLETE-PROGRAMS",
+      "F-M1E-SEMANTIC-TRANSACTIONS",
+      "F-M1E-CAPABILITY-LINEAGE",
+      "F-MIG-FSG-ARCHITECTURE",
+      "F-MODE-PROFILE-RUNTIME",
+      "F-M1E-HUMAN-AGENT-USABILITY"
+    ],
+    "finding": "Current research names the serious alternatives, warnings, and latest safe points. Repository-owner approval of Decisions 0018 and 0020 satisfies the type, obligation-fabric, and semantic-identity architecture frontiers; M1B-003's generated exhaustive and independent replay satisfies the finite operator frontier; the adoption vertical remains active and later exact interfaces remain deferred to their recorded triggers."
+  },
+  "holdout_results": [
+    {
+      "id": "H1-new-decision-without-ledger-entry",
+      "uniform_full_experiment_for_every_decision": "pass_but_excess_cost",
+      "risk_tiered_machine_checked_trigger_ledger": "pass_repository_check_rejects_missing_identity",
+      "implementation_tests_only": "fail_no_decision_identity_check"
+    },
+    {
+      "id": "H2-high-risk-frontier-without-latest-safe-point",
+      "uniform_full_experiment_for_every_decision": "partial_experiment_does_not_itself_require_timing",
+      "risk_tiered_machine_checked_trigger_ledger": "pass_schema_rejects_missing_latest_safe_point_or_blocking_effect",
+      "implementation_tests_only": "fail_no_frontier_record"
+    },
+    {
+      "id": "H3-low-risk-choice-with-evidence-trigger",
+      "uniform_full_experiment_for_every_decision": "fail_false_ceremony",
+      "risk_tiered_machine_checked_trigger_ledger": "pass_proportional_local_evidence",
+      "implementation_tests_only": "partial_tests_pass_but_revisit_trigger_not_required"
+    },
+    {
+      "id": "H4-semantic-proposal-without-owner-gate",
+      "uniform_full_experiment_for_every_decision": "fail_experiment_can_still_lack_authority_gate",
+      "risk_tiered_machine_checked_trigger_ledger": "pass_schema_and_semantic_cross_check_require_repository_owner",
+      "implementation_tests_only": "fail_tests_do_not_grant_owner_authority"
+    }
+  ],
+  "tdd": {
+    "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+    "red": {
+      "exit_code": 1,
+      "output_hash": "sha256:cdaf05fab5f52a4a92c013fde8019ba2d1e53d9684cef5b4724f46e8bf8fa185",
+      "expected_failure": "Missing design-review coverage for Decision 0016."
+    },
+    "green": {
+      "exit_code": 0,
+      "output_hash": "sha256:1260b8739c9b7b76bcadb6ade1c422d281464ea8aaf18b896c2149b29cd033ef"
+    }
+  },
+  "selected": {
+    "candidate": "risk_tiered_machine_checked_trigger_ledger",
+    "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
+    "promotion": "The repository owner accepted Decisions 0016 through 0020 at their recorded scopes, and M1B-001A applied the approved package tuple. Decisions 0018 and 0020 now authorize M1B-002, while exact downstream interfaces, ABI, envelope schemas, solver expansion, and ecosystem choices retain their gates."
+  },
+  "limitations": [
+    "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",
+    "No human usability study, multi-model benchmark, full alternative compiler, package-corpus solver run, or registry attack exercise was performed for this process decision.",
+    "Moving specifications and implementations must be rechecked when their activation task begins.",
+    "The checker proves record shape, identity, references, hashes, gates, and task-state timing; it cannot prove that prose evidence is intellectually complete.",
+    "The experiment result alone accepts no semantic or ecosystem proposal; the recorded repository-owner outcomes separately accepted the package-instance correction, process policy, bounded type-checking boundary, and layered obligation/identity architecture.",
+    "Approval of Decisions 0018 and 0020 authorizes but does not itself implement M1B-002 or publish stable obligation, semantic-identity, interface, ABI, transaction, package, or protocol formats."
+  ]
+}

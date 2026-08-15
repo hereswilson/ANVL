@@ -52,7 +52,7 @@ Authority-bearing schemas for semantic nodes, patches, target descriptions, capa
 | Can a team write a deterministic lexer and parser? | Yes. Encoding, tokens, grammar, precedence, disambiguation, and bounded recovery obligations are frozen for Core-0. |
 | Can two teams build type checkers with the same acceptance boundary? | For the Core-0 feature set, yes in principle. Operator typing, constant evaluation, ownership/access, effects, matching, and conversions are now explicitly covered. Independent implementation testing is still required. |
 | Can programs be executed without guessing evaluation behavior? | Yes for Core-0. Strict evaluation, short-circuiting, checked arithmetic, panic unwinding, drop order, resource assumptions, matching, text, arrays, and constants are specified. |
-| Can an AI agent receive stable compiler feedback? | Yes. Diagnostics, repair metadata, semantic slices, typed holes, document versions, structural patches, bounded-query completeness, and authority hashes are specified. |
+| Can an AI agent receive stable compiler feedback? | The transport-independent method surface, authority classes, semantic-transaction invariants, and design gates are specified. Exact request/result payloads and an implemented service remain M1E deliverables and are not claimed by the bootstrap authority. |
 | Can optimized/native backends be called conforming immediately? | No. M2 conformance requires source/SSA agreement plus a second independently implemented or mechanized semantic oracle. |
 | Can existing programs be translated automatically today? | The semantic migration architecture, statuses, manifests, and evidence gates are specified. Production-grade translators remain implementation work and may claim only the fidelity proven for their source-language subset. |
 | Is small, fast, and simple now an enforceable goal? | Yes as a development policy: runtime tiers, pay-for-use linkage, footprint baselines, release budgets, cost attribution, and a language-complexity budget are normative. Their numerical baselines are established by implementation evidence. |
@@ -173,6 +173,10 @@ The graph itself does not hash its own bytes. The release checksum manifest hash
 | Rule | Requirement |
 | --- | --- |
 | AGENT-013 | Authority pinning. Every agent task that can affect semantics MUST name the specification-graph hash, rule-set hash, edition, and schema versions it was evaluated against. A stale or mismatched authority context invalidates the patch. |
+
+| Rule | Requirement |
+| --- | --- |
+| AGENT-014 | Timed design coverage. Every numbered decision MUST have a machine-checked risk-proportionate review record, and every unresolved material frontier MUST name its evidence trigger, earliest review point, latest safe decision point, blocking effect, migration or rollback path, and repository-owner gate. Starting a recorded activation task with a stale deferred frontier MUST fail validation. Research or ledger state MUST NOT promote semantics by itself. |
 
 ## 0.3 Agent context hierarchy
 
@@ -413,6 +417,150 @@ The design choices below were selected after comparing current specifications, a
 | D-15 | Semantic coverage over raw fuzz counts | Conformance measures rule, feature-combination, state-transition, diagnostic-origin, and optimizer-path coverage. Raw input counts are supporting evidence, not a success criterion by themselves. |
 | D-16 | Compatibility and supply-chain commitments are explicit | Source, semantic, effect, capability, layout, ABI, package, and assurance compatibility are classified separately. Public distribution combines reproducible provenance with compromise-resistant update metadata. [R92] [R93] |
 
+### M1B-002 type implementation frontier
+
+Decision 0018 is the accepted implementation dossier for the already normative
+Core-0 rules; acceptance authorizes M1B-002 without itself changing Core-0. Its
+pre-registered `type-system-001` experiment compares fully syntax-directed,
+bounded bidirectional, and broader local constraint checking across 20 frozen
+authority/adversarial scenarios and a 28-source primary/local research matrix.
+The syntax-only model passes 17/20 scenarios. Both other candidates pass 20/20,
+but bounded bidirectional checking uses fewer modeled operations and only a
+checking mode plus call-local substitution instead of a constraint graph,
+solver worklist, trail, and provenance edges. The accepted boundary therefore
+uses syntax-directed synthesize/check rules plus bounded equality inference only
+inside an explicit generic-call boundary; broader solving remains a migration
+candidate if later governed features or measurements justify it.
+
+The dossier also proposes an exact portable checked-type encoding: fixed-order
+UTF-8 JSON arrays, stable TSG-005 nominal symbols, declaration-ordinal generic
+parameters, structural tuples/arrays/functions, deduplicated sorted closed
+effects, and a domain-separated SHA-256 type hash. Canonical build types are a
+different category from invocation-scoped inference variables, analysis-only
+hole obligations, diagnostic-backed error poison, interning handles, and
+caches. Type checking, diagnostic explanations, and agent context have declared
+deterministic work/state/depth/output limits and fail closed rather than
+publishing partial build acceptance. Exact resource defaults remain an
+M1B-002 corpus measurement, not an unmeasured language constant.
+
+The research retains contrary evidence from Hindley-Milner, Swift, Rust,
+Kotlin, C#, GHC, OCaml, and recent typed-hole and type-constrained-generation
+work. Those systems establish that broader inference is useful, while also
+showing its generalization, overload, subtype, conversion, trait, diagnostic,
+complexity, and migration costs. Core-0 currently forbids the features that
+would pay for that machinery. Full findings, cautions, executable results,
+rollback, and reopen triggers are recorded in
+`spec/decisions/0018-bounded-bidirectional-type-frontier.md` and
+`experiments/type-system-001/`. `F-M1B-002-TYPES` is satisfied by the owner
+approval recorded on 2026-08-14. M1B-002 subsequently promoted TYP-006 through
+TYP-009 and T3004 through T3007 and implemented the boundary in `anvl-type`.
+Its fail-first corpus covers direct and parsed-source checks, all seven resource
+budgets, alpha-renaming, permutation, privacy, cross-module identity, error
+poison, generated mutations, and analysis holes. Five portable source cases and
+a separate PowerShell model with twelve fixed cases plus 128 generated JSON
+round-trips agree with the Rust implementation.
+
+The reference Windows x86-64 release observation for 512 canonical types and
+256 generic calls over 51 samples measured a 0.5216 ms median and a 4,845,568
+byte process working set; 22,757 encoded bytes are reported only as an
+allocation-pressure proxy. A deliberately maximal-reuse hash-cache probe was
+faster but retained 36,352 bytes and did not establish a realistic hit rate,
+invalidation policy, or end-to-end need, so production interning and caching
+remain absent. These observations select no universal resource defaults and
+make no superiority claim. Exact public interface, envelope, TSG, ABI, and
+protocol formats retain their later owner gates. Full reproducible results and
+limitations are in `experiments/type-checker-001/results.json`. [R159]
+
+### M1B-002A obligation and semantic-identity frontier
+
+Decision 0020 and `experiments/obligation-identity-001/` complete the early
+comparison required by Decision 0019 without changing Core-0 or implementing a
+production checker. The pre-registration freezes ten hard constraints and 42
+scenarios before candidate encoding or scoring. A 30-source primary/official
+research matrix covers proof/checker boundaries, heterogeneous evidence,
+authorization, supply chain, content addressing and hash agility, compiler and
+interface fingerprints, names, evolution and compatibility, incrementality,
+resource cost, and human/agent use.
+
+The executable proxy compares four obligation designs and four identity
+designs, then evaluates all sixteen pairings. Feature-local records pass 7/18
+obligation scenarios; a typed graph with registry-keyed evidence passes 15/18;
+a universal proof calculus passes 10/18; and content-addressed obligation
+envelopes with domain adapters pass 18/18. Logical names pass 0/16 exact
+identity/evolution scenarios; pure exact content and compiler-private IDs plus
+public fingerprints each pass 8/16; exact content plus explicit successor
+lineage passes 16/16. Only the recommended pair passes all eight composition
+scenarios. All 264 candidate/scenario rows replay deterministically.
+
+The proposal is deliberately layered. Type, effect, access, contract,
+resource, interface, unsafe/FFI, supply-chain, build, deployment, and authority
+validators keep compact native state. They export immutable typed claim and
+evidence envelopes only at composition, persistence, replay, cache, or trust
+boundaries. The common composer checks exact subject, policy, validator,
+authority, causality, completeness, rollback, and apply invariants; it does not
+replace domain soundness or require one proof calculus.
+
+Exact canonical semantic content, human names, compiler-private IDs and caches,
+public-interface fingerprints, compatibility judgments, and intended evolution
+lineage are separate. Changed content always receives a new exact identity. A
+lineage continues only through explicit successor evidence binding the exact
+before/after subjects, policy, compatibility or migration evidence, authority,
+and approval. Neither a name, version, lineage, nor agent proposal manufactures
+semantic equality or compatibility.
+
+The experiment's operation and byte counts are transparent architecture
+proxies, not optimized Rust benchmarks. Exact encodings, SCC/recursive hashing,
+hash migration, signatures, compatibility relations, storage, transaction
+payloads, and protocol schemas remain later owner gates. Decision 0018's
+bounded bidirectional checker remains the M1B-002 control and keeps inference,
+holes, diagnostics, interning, and cache state private. Decisions 0018 and 0020
+were owner-approved on 2026-08-14; their architecture-selection frontiers are
+satisfied and the M1B-002 authority patch and red-green implementation are now
+authorized. Exact downstream public encodings remain separately gated. [R160]
+
+### M1B-003 operator-typing implementation
+
+M1B-003 makes the already normative finite operator matrix executable without
+adding language behavior. The checker linearly selects the generated
+`OPERATORS` row by symbol and arity, applies generated exact/family/same-type
+constraints, and returns the generated result, evaluation mode, applicable
+checked-failure identifiers, and constant-eligibility bit. Failure identifiers
+are filtered through their generated family guards, so floating arithmetic does
+not acquire integer panic behavior and unsigned division does not acquire a
+signed-minimum failure. No handwritten operator table, overload solver, index,
+cache, dependency, or implicit conversion was added.
+
+Bidirectional source checking folds the parser's flattened binary nodes left to
+right within their existing precedence levels and applies unary operators from
+the operand outward. Exact and result-linked contexts flow into literals;
+explicit integer and floating suffixes remain authoritative. The existing
+literal implementation was corrected accordingly, including exact
+representability when an unsuffixed integer is checked as `f32` or `f64`.
+Different already-typed numeric operands on an otherwise valid relationship
+produce T3003; unsupported families, symbols, and arities produce T3040; an
+operand's primary failure suppresses the dependent operator diagnostic.
+
+Structural equality recursively checks tuples, fixed arrays, and stable-symbol
+nominals using their declared stored-field templates after generic
+substitution. Functions and the current `Box` prelude bridge are excluded.
+Nominal shapes and checked operator records are provisional compiler data, not
+a stable TSG, interface, ABI, or protocol. Stable prelude symbol assets will
+replace the temporary source-name bridge when that separately governed prelude
+work is activated.
+
+The fail-first Rust corpus derives all 229 accepted primitive rows from the
+registry, sweeps the remaining 5,657 primitive combinations, and adds real
+source, aggregate, mutation, permutation, parenthesization, cascade, and limit
+checks. Five new portable source cases and a separately written PowerShell
+model agree on ten fixed cases and all 5,886 primitive combinations. A Windows
+x86-64 release observation over all accepted rows and 51 samples measured a
+0.163 ms median and a 4,997,120-byte process working set; 10,804 bytes are an
+encoded metadata/allocation-pressure proxy. The 128 diagnostic permutations
+produce one signature and the complete compact failure context is 25 bytes.
+These local observations justify retaining linear generated dispatch only; they
+are not performance guarantees. Reproducible details are in
+`experiments/operator-typing-001/`. `F-M1B-003-OPERATORS` is satisfied.
+
 ### 2.1 What was deliberately rejected for Core-0
 
 - A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
@@ -457,7 +605,7 @@ The following corrections are normative and supersede conflicting v0.3 wording:
 | --- | --- |
 
 
-| SRC-003 | Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. [R46] [R119] [R121] |
+| SRC-003 | Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script security analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. Under the Stage-0 NAM-009 profile, script mixing warns only when distinct normalized names are confusable; script plurality alone does not warn. [R46] [R119] [R121] |
 | --- | --- |
 
 
@@ -597,6 +745,22 @@ Core-0 has one versioned whole-file format and no style options. Formatting is a
 | --- | --- |
 
 
+| NAM-006 | Explicit module graph. Core-0 resolution consumes a finite declared graph and MUST NOT discover modules from the filesystem, environment, network, or source order. Each graph entry has a nonempty package_id without U+0000, one package-local canonical module path, and exactly one build-accepted source file; the pair `(package_id, module_path)` MUST be unique. `package_id` denotes the exact immutable authorized package instance, separate from source-local aliases and package lineage. A canonical module path is one or more lowercase ASCII identifier segments separated by `::`; a present module declaration MUST match it. Invalid graph metadata or a deterministic graph limit fails resolution without a partial graph. Multiple-file module fragments require a future governed rule. |
+| --- | --- |
+
+
+| NAM-007 | Deterministic import resolution. Declarations are collected before imports. Every use path is absolute in the declared graph: for an ungrouped use the final segment names the symbol and preceding segments name its package-local module path; a grouped use prefix names that path and each item names one symbol. The module path first selects the matching module in the importing package instance. Until the separately governed source-local dependency-alias layer replaces this compatibility bridge, absence of that local module selects a different package instance only when exactly one graph entry has the requested module path; zero or multiple external candidates are unresolved and MUST NOT bind by graph order. A one-segment ungrouped use has no module prefix and is unresolved. Public re-export chains resolve to a deterministic fixed point and retain the original declaration's symbol_id. Cycles without a reachable declaration are unresolved. Graph-entry order MUST NOT affect any output. On build-accepted graphs, semantic symbol IDs, bindings, and exports MUST be independent of declaration and import order; source spans remain tied to their actual text, and diagnostics are canonically sorted. |
+| --- | --- |
+
+
+| NAM-008 | Import conflicts and access. A private declaration is accessible only from its defining module and MUST NOT be exposed by an import or public re-export from another module. Two imports that bind the same NFC-normalized local name emit N2003 even if they target the same declaration. A local declaration conflicting with an imported name, or two declarations with the same normalized name, emits N2002. Missing modules, symbols, and ungrounded re-export cycles emit N2001; a declared/assigned module mismatch emits N2004; private access emits N2005. |
+| --- | --- |
+
+
+| NAM-009 | Scoped identifier security. NFC remains the only identifier-identity transformation. When distinct NFC-normalized declaration names in one module scope have the same Unicode 17.0.0 UTS #39 internal skeleton, resolution emits N2006 as a warning and does not alias or reject either name. The internal skeleton is NFD, removal of Default_Ignorable_Code_Point, the Unicode 17.0.0 `confusables.txt` MA mapping per scalar, then NFD. Script mixing alone does not warn. This Stage-0 same-scope check is intentionally not a claim of full bidi-skeleton or UTS #55 source-security conformance. The exact Unicode data files are normative hashed authority assets. |
+| --- | --- |
+
+
 MODULE EXAMPLE
 
 ```text
@@ -642,6 +806,22 @@ pub struct User {
 
 
 | TYP-005 | Public boundary explicitness. Every function parameter and return type is explicit. A public function MUST include an effect clause, including !{} for no observable effects. Private functions MAY omit the effect clause and receive an inferred closed set. |
+| --- | --- |
+
+
+| TYP-006 | Checked-type separation. A build-eligible `CanonicalType` is immutable and complete and contains only primitive types, stable-symbol nominal types with invariant arguments, structural tuples, fixed arrays, structural functions, and declaration-ordinal type parameters. Invocation-local inference variables, typed-hole obligations, diagnostic-backed error poison, interners, caches, source aliases, and allocation identity are distinct categories and MUST NOT be representable as canonical checked types. |
+| --- | --- |
+
+
+| TYP-007 | Canonical type identity. Version 1 canonical type bytes are UTF-8 JSON arrays with no insignificant whitespace: `["primitive",name]`, `["nominal",symbol_id,[arguments...]]`, `["tuple",[elements...]]`, `["array",element,length_decimal_string]`, `["function",[[mode,type]...],result,[effects...]]`, and `["parameter",declaration_ordinal_decimal_string]`. Array lengths and parameter ordinals use canonical unsigned decimal without leading zeroes except zero; effects are exact lowercase names, deduplicated, and sorted. The lowercase type identity is SHA-256 over `UTF8("anvl:type:1") || 0x00 || canonical_bytes`. This is a checked-type identity, not a stable binary ABI or complete public-interface format. |
+| --- | --- |
+
+
+| TYP-008 | Bounded checking. Every type operation receives positive caller-declared maxima for canonical type depth, checking operations, simultaneously live inference variables, gathered generic evidence, emitted diagnostics, explanation operations, and response bytes. Counters use checked arithmetic. Exhaustion emits T3007 and publishes no canonical module or partially build-accepted result; elapsed wall time and cancellation may abort but MUST NOT choose a semantic outcome. Default values are implementation measurements, not language semantics. |
+| --- | --- |
+
+
+| TYP-009 | Causal type failures. A primary type diagnostic records a causal expression identity, stable code, canonical expected and actual types when known, relevant stable declaration or parameter identity, a bounded causal chain, and completeness. An `ErrorType` requires an unforgeable token returned by emitting that primary diagnostic. Dependent operations propagate the token and suppress diagnostics whose only cause is the poisoned value. Typed holes remain separate incomplete obligations and never become build types. |
 | --- | --- |
 
 
@@ -1025,7 +1205,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | --- | --- |
 
 
-| TSG-005 | Symbol identifiers. symbol_id is s:sha256: followed by lowercase hexadecimal SHA-256 of UTF-8 fields package_id, module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity joined by a zero byte. A rename, move, kind change, package change, or arity change creates a new symbol_id. |
+| TSG-005 | Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier. |
 | --- | --- |
 
 
@@ -1204,9 +1384,9 @@ MACHINE DIAGNOSTIC
 
 ## 17. AI agent protocol
 
-The protocol is a versioned JSON-RPC service compatible in transport style with LSP 3.18 while exposing language-specific semantic operations. Every initialization pins protocol version 0.3.1, specification-graph hash, rule-set hash, supported schema versions, and limits. Exact payloads are defined by the companion schemas. [R22]
+The protocol is a versioned JSON-RPC service compatible in transport style with LSP 3.18 while exposing language-specific semantic operations. Every initialization pins protocol version 0.3.1, specification-graph hash, rule-set hash, supported schema versions, and limits. The generated `spec/protocol-methods.json` registry fixes method identity, purpose, document-version behavior, authority class, and semantic-transaction role. Exact request and result payload schemas are intentionally blocked on the M1E-002 competing-design gate; the bootstrap registry does not claim that a conforming server can already be implemented. [R22]
 
-| PRO-001 | Protocol conformance. A Core-0 agent server MUST validate requests and responses against schemas/protocol-methods.schema.json, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. |
+| PRO-001 | Protocol conformance. Before any Core-0 agent server is accepted, M1E-002 MUST publish exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`; the server MUST validate against them, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. The bootstrap method registry alone is not implementation-conformance evidence. |
 | --- | --- |
 
 
@@ -1268,6 +1448,16 @@ The project’s primary AI metric is total model tokens per correct, verified ch
 | Outcome | Parse/type success, conformance tests, task tests, unintended behavior/effect/API changes. |
 | Efficiency | Input tokens, output tokens, round trips, diagnostics, changed semantic nodes, wall-clock compile/analysis time. |
 | Review | Whether a human reviewer correctly understands and accepts the resulting change. |
+
+### 17.4 Bootstrap protocol boundary
+
+`spec/protocol-methods.json` is an executable inventory, not a placeholder
+claim of complete wire semantics. It prevents method renaming, authority-class
+drift, or accidental mutation behavior while the typed semantic graph,
+diagnostics, incomplete-program model, and semantic-transaction experiment are
+still unresolved. M1E-002 must compare exact payload designs, include malformed
+and stale-version holdouts, and publish request/result schemas before protocol
+implementation begins.
 
 
 ## Part IV — Reference implementation and conformance
@@ -1482,7 +1672,7 @@ The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved 
 (* ANVL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
-use-decl         = ["pub"], "use", path, ["::", "{", use-item, {",", use-item}, [","], "}"], ";" ;
+use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
 use-item         = identifier, ["as", identifier] ;
 path             = identifier, {"::", identifier} ;
 qualified-path   = identifier, "::", identifier, {"::", identifier} ;
@@ -1602,9 +1792,16 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | N2001 | unresolved_name | A name does not resolve in active scope. |
 | N2002 | duplicate_or_shadowed_name | Declaration duplicates or shadows a visible name. |
 | N2003 | ambiguous_import | Explicit imports bind the same local name. |
+| N2004 | module_path_mismatch | A source module declaration is invalid or does not equal its assigned module path. |
+| N2005 | inaccessible_name | A referenced declaration is private to another module. |
+| N2006 | confusable_identifier | Distinct normalized declaration names in one scope have the same pinned Unicode security skeleton. |
 | T3001 | type_mismatch | Actual type does not equal expected type. |
 | T3002 | literal_out_of_range | Numeric literal does not fit contextual type. |
 | T3003 | implicit_numeric_conversion | Operation would require a forbidden implicit conversion. |
+| T3004 | underconstrained_generic | A declared generic parameter has no consistent argument or expected-result evidence. |
+| T3005 | recursive_inference | A call-local inference variable would contain itself. |
+| T3006 | infinite_size_type | Nominal storage recursion does not cross `Box<T>`. |
+| T3007 | type_resource_limit | Type checking exhausted a declared deterministic resource limit and produced no accepted partial result. |
 | T3010 | optional_value_requires_handling | `Option<T>` is used where `T` is required. |
 | T3011 | null_not_in_language | `null`/`nil`/`undefined` is not a language value. |
 | T3020 | non_exhaustive_match | Closed sum type has unhandled cases. |
@@ -2722,6 +2919,62 @@ without the originating agent or model service.
 | AGENT-LIFE-005 | Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score. |
 | AGENT-LIFE-006 | Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider. |
 
+### 60.2 Verified semantic transactions and the obligation fabric
+
+The common lifecycle record is a **semantic transaction**. A human, script, or
+agent proposes it; deterministic tools validate it; only an authorized apply
+step may commit it. Proposal quality may be probabilistic or creative, but
+acceptance is not. The generated `spec/semantic-transaction-model.json` fixes
+the shared boundary without prematurely fixing the M1E wire format.
+
+| Transaction element | Cross-lifecycle meaning |
+| --- | --- |
+| Authority preconditions | Exact specification, rule, document, dependency, artifact, environment, and policy bases that were inspected |
+| Intent and payloads | Requested outcome plus source, structural patch, manifest, build, migration, deployment, authority, or external-state changes |
+| Impact | Interfaces, effects, capabilities, dependencies, targets, resources, security boundaries, and compatibility classes affected |
+| Obligations | Explicit claims that must be discharged, guarded, deferred under policy, or rejected |
+| Evidence | Replayable checks, tests, proofs, independent semantics, translation validation, runtime guards, measurements, and approvals |
+| Rollback | Reversal or containment plan recorded before application |
+| Validation result | Complete deterministic judgment; a budget-limited result cannot authorize apply |
+
+The **obligation fabric** is one versioned vocabulary, not one proof technique.
+It covers types, effects, access, contracts, resources, interface evolution,
+unsafe/FFI, packages and supply chain, builds, deployments, and authority.
+An obligation may be discharged by a static check, mechanized proof,
+independent semantics, translation validation, conformance test, checked
+runtime guard, or required human approval. The applicable frontier must define
+which modes are sound for its domain. An unresolved obligation remains visible;
+an agent, score, or fluent explanation cannot erase it.
+
+This architecture does not make every compiler record public and does not put
+an AI model in the trusted computing base. Public semantic identities and
+transaction payloads remain versioned interfaces; compiler-private query and
+cache data may evolve independently.
+
+### 60.3 Continuous innovation checkpoints
+
+Every high-cost or difficult-to-reverse frontier compares a conservative
+baseline, serious established alternatives, and at least one first-principles
+or synthesized candidate. Candidate generation may use agents, CEGIS,
+equality saturation, search, or human design, but frozen hard constraints and
+deterministic evaluators remain outside the search space. This requirement
+activates before dependent representation or public-interface work, not at the
+late Core-1 laboratory.
+
+The first advanced checkpoints are deliberately cross-cutting:
+
+| Checkpoint | Latest safe point |
+| --- | --- |
+| Shared obligation representation | Before M1B-002 promotion fixes type identity and before M1B-008 fixes effect/contract identity |
+| Ownership and memory architecture | Before M1B-006 or M1B-007 encodes ownership/access state into public checked nodes |
+| Semantic identity and evolution | Before M1C-001 publishes TSG/interface hashes |
+| Incomplete-program semantics | Before M1E payload schemas or executable typed-hole behavior |
+| Semantic-transaction payloads and capability lineage | Before M1E-002/003 exposes authority-bearing operations |
+| FSG architecture | Before a migration frontend publishes a common graph schema |
+| Profile/runtime composition | Before managed storage, alternate runtimes, or domain packs become stable package requirements |
+| Human and agent usability | Before ergonomics, token-efficiency, or broad productivity claims |
+| Adoption wedge | Before broad proof-application investment or ecosystem positioning |
+
 M1E establishes the shared query, proposal, validation, security, and evidence
 protocol. M2 and M3 connect it to portable/native targets and measured
 optimization. M6 uses it for governed language experiments. M7 connects it to
@@ -2771,6 +3024,7 @@ The laboratory may compare its own research methods - evolutionary search, MCTS,
 
 ```text
 W0 Specification harness and generated assets
+  -> W0I Cross-cutting innovation gates and executable traceability
   -> W1 Syntax and full-fidelity tree
   -> W2 Resolution, types, ownership, effects, contracts
   -> W3 Typed semantic graph and reference interpreter
@@ -2795,10 +3049,10 @@ W0 Specification harness and generated assets
 | --- | --- | --- |
 | M0 Spec authority | Graph, generators, schemas, rules, obligations, task/evidence formats | All assets validate, hash, and reproduce; no orphan rule/obligation |
 | M1A Syntax | Lexer, reuse-aware incremental lossless parser, formatter, bounded recovery | Grammar/syntax coverage, clean/incremental and parse/format/parse equivalence, idempotence, reuse, progress, and deterministic budget behavior |
-| M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | All rule obligations and stable diagnostics |
-| M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace | Runtime conformance under declared assumptions |
+| M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | Shared-obligation and ownership/memory gates pass before dependent representations; all rule obligations and stable diagnostics |
+| M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace, first verified-change vertical proof | Semantic-identity gate and runtime conformance under declared assumptions; vertical proof results reproduced |
 | M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
-| M1E Agent service | LSP 3.18, semantic protocol, holes, bounded slices, structural patches | Agent/security/authority benchmark |
+| M1E Agent service | LSP 3.18, exact semantic-transaction protocol, holes, bounded slices, structural patches, lifecycle capability deltas | Protocol, incomplete-program, capability-lineage, human/agent, security, and authority gates plus benchmark |
 | M1F Independent semantics | Second interpreter/model or mechanized Core semantics | Agreement and independence dossier |
 | M2 Portable backend | WebAssembly Component backend and portable artifact contract | M1F complete; backend differential and target tests |
 | M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux artifacts | Translation validation, semantic-path fuzzing, Tier evidence |
@@ -2825,20 +3079,23 @@ W0 Specification harness and generated assets
 | M1A-004 | Implement precedence parser and bounded deterministic recovery from EBNF. |
 | M1A-005 | Implement the canonical formatter, parse/format/parse and idempotence properties, and reuse-aware single-edit incremental reparse with clean-parse equivalence. |
 | M1B-001 | Implement module graph, explicit imports, visibility, and symbol IDs. |
+| M1B-002A | Compare shared obligation representations and semantic identity/evolution models; retain M1B-002's bounded bidirectional design as the conservative type-checking baseline. |
 | M1B-002 | Implement type representations and bidirectional checking. |
 | M1B-003 | Implement operator registry and exact built-in typing. |
 | M1B-004 | Implement constant dependency/evaluation engine and diagnostics. |
 | M1B-005 | Implement closed variants, qualified constructor patterns, usefulness, and exhaustiveness. |
+| M1B-005A | Compare ownership, mutable-value, region, reference-counting, managed-graph, and hybrid memory/access architectures before public ownership state is fixed. |
 | M1B-006 | Implement affine move state and definite initialization. |
 | M1B-007 | Implement read/inout overlap and match-arm access lifetimes. |
 | M1B-008 | Implement closed effect inference, contracts, and resource model. |
 | M1C-001 | Implement TSG materialization, domain-separated hashes, and provenance. |
 | M1C-002 | Implement primary reference interpreter with explicit fallible allocator model. |
+| M1C-003 | Build the first verified-change CLI vertical proof over parse, analyze, propose, validate, apply, replay, and measured human/agent comparison. |
 | M1D-001 | Implement Core SSA and verifier. |
 | M1D-002 | Implement SSA interpreter and semantic-path differential generation. |
 | M1E-001 | Implement structured diagnostics, completeness metadata, and repair applicability. |
-| M1E-002 | Implement LSP 3.18 baseline and authority-pinned ANVL initialization. |
-| M1E-003 | Implement bounded semantic slicing, typed-hole queries, and patch validation. |
+| M1E-002 | Compare protocol, incomplete-program, semantic-transaction, and capability-lineage alternatives; then publish exact schemas and implement LSP 3.18 plus authority-pinned initialization. |
+| M1E-003 | Implement bounded semantic slicing, typed-hole queries, obligation explanations, semantic-transaction validation, capability-delta reporting, and atomic patch application. |
 | M1E-004 | Build the first 100-task source-only versus semantic-slice agent benchmark. |
 | M1F-001 | Implement independent semantic model or mechanized executable subset and compare corpora. |
 
@@ -2892,7 +3149,42 @@ recreate mature ecosystems. A project begins when its prerequisite semantics,
 runtime, and target gates exist and expands only when the smaller slice remains
 correct, useful, and measured.
 
-### 69.1 Major reference portfolio
+### 69.1 First vertical proof: verified-change CLI
+
+The first proof is intentionally smaller than a database, kernel, or framework.
+After the primary interpreter exists, one local CLI exercises the complete
+value proposition without waiting for JSON-RPC, packages, native code, or an
+AI dependency:
+
+```text
+anvl change propose -> validate -> apply -> replay
+```
+
+The slice covers one hermetic workspace and three change classes: diagnostic
+repair, semantics-preserving refactor, and typed-hole completion. A human or
+agent may prepare the proposal, but the same ordinary records and deterministic
+commands validate it. Exact protocol transport remains M1E work.
+
+The first frozen corpus contains at least twelve tasks, four from each change
+class, including stale-version, underdeclared-effect, unauthorized-capability,
+incorrect-repair, and resource-budget adversaries. Every task runs in
+source/text-patch mode and semantic-transaction mode against the same expected
+behavior.
+
+| Hard success criterion | Required evidence |
+| --- | --- |
+| Correctness | Every accepted result parses, checks, executes where applicable, and passes task tests; every seeded invalid, stale, incomplete-validation, or unauthorized application is rejected |
+| Determinism | Transaction, obligation, semantic-impact, result, and evidence hashes reproduce byte-for-byte on supported Windows and Linux hosts |
+| Completeness and authority | Every applied result has complete validation, exact authority/base preconditions, a transitive capability delta, explicit unresolved obligations, approval state, and rollback; budget-limited validation never applies |
+| Agent independence | The accepted change replays without the originating model, prompt, network service, or hidden conversation state |
+| Efficiency report | Both modes report input/output tokens or equivalent bytes, round trips, changed semantic nodes, clean/incremental analysis time, peak compiler memory, runtime/size impact where applicable, and human review time |
+| Honest comparison | The first run publishes all twelve tasks and failures and establishes a baseline; it need not show an ANVL advantage to pass |
+
+This vertical proof is the earliest adoption checkpoint. It tests whether the
+semantic-transaction thesis is useful before the project invests in many
+large reference products.
+
+### 69.2 Major reference portfolio
 
 | Reference program | First bounded slice | Primary proof surface | Earliest stage |
 | --- | --- | --- | --- |
@@ -2916,7 +3208,7 @@ and disabled-optimization testing rather than query-throughput alone. [R113]
 The kernel, database, web, toolchain, and distributed labels describe comparison
 classes; public names and compatibility claims require their own accepted scope.
 
-### 69.2 Focused conformance programs
+### 69.3 Focused conformance programs
 
 Two smaller programs provide high-value evidence without becoming product
 roadmaps:
@@ -2926,7 +3218,7 @@ roadmaps:
 | Hostile-input parser | Malformed archive, image, document, or protocol data; bounded time/memory; fuzz minimization; denial-of-service and recovery behavior |
 | Critical bounded component | Contracts, no-panic and bounded-allocation policies, reproducibility, proof status, small artifact and explicit runtime closure |
 
-### 69.3 Comparison and learning contract
+### 69.4 Comparison and learning contract
 
 Before implementation, each comparison records the useful slice, user and
 agent tasks, established baselines, correctness oracle, workloads, hardware and
@@ -3088,6 +3380,38 @@ tuning effort, and failed ANVL candidates remain in the evidence.
 | R126 | rust-analyzer Syntax Architecture: position-free immutable green nodes, contextual red cursors, full-fidelity leaves, and parser/tree separation; https://rust-analyzer.github.io/book/contributing/syntax.html, accessed 2026-07-29. |
 | R127 | Microsoft Roslyn Syntax API: immutable, full-fidelity trees with exact source reproduction, nodes, tokens, trivia, and navigable structure; https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/syntax-analysis, accessed 2026-07-29. |
 | R128 | Tree-sitter official editing documentation: incremental reparsing takes an edited old tree and internally shares structure, while the library also owns parser/runtime behavior; https://tree-sitter.github.io/tree-sitter/using-parsers/3-advanced-parsing.html, accessed 2026-07-29. |
+| R129 | Rust Reference modules, use declarations, and paths: logical modules, explicit imported bindings, `pub use` re-exports, ambiguity/cycle errors, and alias-independent canonical paths; https://doc.rust-lang.org/stable/reference/items/modules.html, https://doc.rust-lang.org/stable/reference/items/use-declarations.html, and https://doc.rust-lang.org/reference/paths.html, accessed 2026-08-09. |
+| R130 | Go Language Specification: explicit imports, multi-file packages, forbidden import cycles, and deterministic package initialization; https://go.dev/ref/spec, accessed 2026-08-09. |
+| R131 | rustc development guide on DefPathHash: definition identities derived from stable logical paths rather than session-local indices; https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html, accessed 2026-08-09. |
+| R132 | Unicode Technical Standard #39 revision 32 and Unicode 17.0.0 `confusables.txt`: internal-skeleton algorithm and MA mappings; 745,683 bytes, SHA-256 `091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a`, accessed 2026-08-09. |
+| R133 | Unicode Technical Standard #55 revision 5: programming-language source-security guidance, the false-positive risk of context-free mixed-script checks, and bidi-confusability considerations; https://www.unicode.org/reports/tr55/, accessed 2026-08-09. |
+| R134 | RustCrypto SHA-2 0.11.0 official documentation and source: pure-Rust SHA-2, Apache-2.0 OR MIT, no_std, and fixed digest behavior; https://docs.rs/sha2/0.11.0/sha2/ and https://github.com/RustCrypto/hashes, accessed 2026-08-09. |
+| R135 | Gleam Language Tour and project guide: file-mapped modules, qualified-by-default use, explicit selective imports and aliases, internal-module convention, and root-project dependency manifest locking; https://tour.gleam.run/basics/modules/ and https://gleam.run/writing-gleam/, accessed 2026-08-09. |
+| R136 | Haskell 2010 module report and Backpack: explicit import/export control, recursive modules, abstract exports, and separately typecheckable package interfaces; https://www.haskell.org/onlinereport/haskell2010/ and https://plv.mpi-sws.org/backpack/, accessed 2026-08-09. |
+| R137 | OCaml 5.5 module system and Dune package-management explanation: structures, signatures, functors, compilation units, separate lock/build phases, reviewable lock directories, and current sandbox limitations; https://ocaml.org/manual/5.5/moduleexamples.html and https://dune.readthedocs.io/en/stable/explanation/package-management.html, accessed 2026-08-09. |
+| R138 | Swift language access control and SwiftPM dependency resolution: distinct modules/files/packages, package visibility, and root-project `Package.resolved` behavior; https://docs.swift.org/swift-book/documentation/the-swift-programming-language/accesscontrol/ and https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/resolvingpackageversions/, accessed 2026-08-09. |
+| R139 | Zig 0.15.2 compilation model and build-system guide: build-injected named module graphs, root source files, cross-compilation, generated inputs, caching, and explicit system-library tradeoffs; https://ziglang.org/documentation/0.15.2/#Compilation-Model and https://ziglang.org/learn/build-system/, accessed 2026-08-09. |
+| R140 | Java SE 25 Language Specification chapter 7: packages, named modules, requires/transitive dependencies, exports, opens, services, and host-observable resolution boundaries; https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html, accessed 2026-08-09. |
+| R141 | Go Modules Reference: module/package/version separation, minimal version selection, major-version paths, `go.sum`, checksum transparency, vendoring, workspaces, and network/offline controls; https://go.dev/ref/mod, accessed 2026-08-09. |
+| R142 | Cargo dependency-resolution reference: lockfiles, duplicate versions, feature unification, resolver versions, frozen mode, yanks, and overrides; https://doc.rust-lang.org/cargo/reference/resolver.html, accessed 2026-08-09. |
+| R143 | Bazel hermeticity and module lockfile documentation: tool/input isolation, action graphs, remote-input and negative-lookup hashes, extension inputs, and platform-specific locked outputs; https://bazel.build/concepts/hermeticity and https://bazel.build/external/lockfile, accessed 2026-08-09. |
+| R144 | NixOS reproducible-build guidance and the 2025 large-scale Nix reproducibility study: content-addressed derivation inputs, sandboxing, rebuild verification, and measured remaining nondeterminism; https://reproducible.nixos.org/ and https://arxiv.org/abs/2501.15919, accessed 2026-08-09. |
+| R145 | Stack Overflow 2025 Developer Survey admired-language results: Rust 72%, Gleam 70%, Elixir 66%, and Zig 64%; an adoption signal rather than module-system evidence; https://survey.stackoverflow.co/2025/technology/, accessed 2026-08-09. |
+| R146 | RepoExec context study and ICML 2025 repository-task benchmark generation: cross-file dependency context materially affects repository-level code generation, while benchmark environment and repository distribution affect external validity; https://arxiv.org/abs/2406.11927 and https://proceedings.mlr.press/v267/vergopoulos25a.html, accessed 2026-08-09. |
+| R147 | Dunfield and Krishnaswami, *Complete and Easy Bidirectional Typechecking for Higher-Rank Polymorphism*, plus the Rust Reference coercion-site contract: synthesize/check boundaries, predictable annotations, and bounded expected-type propagation; https://arxiv.org/abs/1306.6032 and https://doc.rust-lang.org/reference/type-coercions.html, accessed 2026-08-09. |
+| R148 | Rust Reference constant evaluation and Zig compile-time evaluation quota documentation: finite target-defined const subsets, cycles and errors, and explicit evaluator resource limits; https://doc.rust-lang.org/reference/const_eval.html and https://ziglang.org/documentation/master/#setEvalBranchQuota, accessed 2026-08-09. |
+| R149 | Maranget, *Warnings for Pattern Matching*, and the rustc usefulness implementation guide: shared usefulness foundations for redundancy and exhaustiveness plus production complexity warnings; https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3165B75113781E2431E3856972940347/S0956796807006223a.pdf/warnings-for-pattern-matching.pdf and https://rustc-dev-guide.rust-lang.org/pat-exhaustive-checking.html, accessed 2026-08-09. |
+| R150 | Oxide, Swift ownership declarations, Hylo bindings, and Koka effects: formal Rust-like ownership, consuming and borrowing values, mutable-value access candidates, and row-polymorphic effect alternatives; https://arxiv.org/abs/1903.00982, https://docs.swift.org/swift-book/documentation/the-swift-programming-language/declarations/, https://hylo-lang.org/docs/user/language-tour/bindings/, and https://koka-lang.github.io/koka/doc/book.html, accessed 2026-08-09. Hylo and Koka remain research-language evidence rather than production authority. |
+| R151 | Swift library evolution and GHC separate compilation: public module interfaces, resilience tradeoffs, imported-entity fingerprints, and the separation of public semantic facts from compiler-private caches; https://www.swift.org/blog/library-evolution/ and https://ghc.gitlab.haskell.org/ghc/doc/users_guide/separate_compilation.html, accessed 2026-08-09. |
+| R152 | Cytron et al. SSA construction, LLVM LangRef, and MLIR LangRef/bytecode: dominance, verifier obligations, operation results, block arguments versus phi nodes, hierarchical IR, and explicit dialect-version upgrade requirements; https://www.cs.utexas.edu/~pingali/CS380C/2007fa/papers/ssaCytron.pdf, https://llvm.org/docs/LangRef.html, https://mlir.llvm.org/docs/LangRef/, and https://mlir.llvm.org/docs/BytecodeFormat/, accessed 2026-08-09. |
+| R153 | LSP 3.18, stable MCP 2025-11-25 tools and authorization, SARIF 2.1.0, and OpenTelemetry Trace 1.59.0: complementary editor, tool, analysis-result, trace, validation, audit, and untrusted-annotation precedents; https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/, https://modelcontextprotocol.io/specification/2025-11-25/server/tools, https://www.oasis-open.org/standard/sarif-v2-1-0/, and https://opentelemetry.io/docs/specs/otel/trace/, accessed 2026-08-09. |
+| R154 | CakeML, CompCert, and the WebAssembly reference interpreter: executable and mechanized semantics, verified compilation scope, self-bootstrap, clarity-first reference execution, and explicit proof-boundary limitations; https://cakeml.org/, https://compcert.org/compcert-C.html, and https://github.com/WebAssembly/spec/tree/main/interpreter, accessed 2026-08-09. |
+| R155 | Current WebAssembly Component Model/WIT and OCI Image/Distribution material: interface-defined composition, Canonical ABI/WASI version sensitivity, content-addressed artifacts, and transport distinct from semantics; https://component-model.bytecodealliance.org/design/wit.html and https://opencontainers.org/, accessed 2026-08-09. |
+| R156 | Rust and Go bootstrap documentation: practical staged compilers, prior-version seed requirements, cross-bootstrap paths, and the distinction between operational portability and bootstrap trust; https://rustc-dev-guide.rust-lang.org/building/bootstrapping/what-bootstrapping-does.html and https://go.dev/doc/install/source, accessed 2026-08-09. |
+| R157 | Wheeler, *Fully Countering Trusting Trust through Diverse Double-Compiling*, and Reproducible Builds time/path guidance: explicit DDC assumptions, bitwise comparison, normalized time, and build-path control; https://arxiv.org/abs/1004.5548, https://reproducible-builds.org/docs/source-date-epoch/, and https://reproducible-builds.org/docs/build-path/, accessed 2026-08-09. |
+| R158 | TUF latest stable specification, SLSA 1.2, SPDX 3.0.1, and Sigstore verification: complementary update metadata, verified provenance, software bill of materials, signature/transparency, and policy-verification layers; https://theupdateframework.github.io/specification/latest/, https://slsa.dev/spec/v1.2/, https://spdx.github.io/spdx-spec/v3.0.1/scope/, and https://docs.sigstore.dev/cosign/verifying/verify/, accessed 2026-08-09. |
+| R159 | ANVL `type-system-001` research matrix and primary sources: bidirectional typing, Damas-Milner, Local Type Inference, OutsideIn(X), Swift/Kotlin/Rust/C#/Scala/GHC/OCaml production behavior, Mairson complexity, typed-hole/error-recovery work, GHC/Swift interfaces, stable rustc hashing, type-constrained generation, and provisional 2026 partial-program/type-slicing work; full URLs, pins, scoped findings, cautions, frozen holdouts, and executable results are in `experiments/type-system-001/research.json` and `spec/decisions/0018-bounded-bidirectional-type-frontier.md`, accessed 2026-08-10. |
+| R160 | ANVL `obligation-identity-001` research matrix and primary sources: PCC, Lean, CompCert, translation validation, in-toto/DSSE/SLSA, RATS, W3C VC/PROV, Macaroons, TUF, OCI, Nix, Dhall, CID, Git, Unison, rustc/GHC fingerprints, Swift evolution, SemVer, Scala capture checking, and Hazel; full URLs, pins, findings, cautions, frozen holdouts, executable model, and results are in `experiments/obligation-identity-001/research.json` and `spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md`, accessed 2026-08-14. |
 
 ## 74. v0.3.1 decisions
 
@@ -3438,7 +3762,7 @@ The following compact view mirrors `spec/conversation-traceability.json`. It exi
 
 | Theme | Governing result | Primary location |
 | --- | --- | --- |
-| AI-native and token-efficient programming | Human source plus typed semantic views, slices, structural patches, and task-level token metrics | Parts 0, III, X |
+| AI-native and token-efficient programming | Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics | Parts 0, III, X |
 | High-level and low-level unification | Core SSA and staged lowering bridge readable source to native and portable backends | Parts III, VII, IX |
 | Hoare-aligned safety | Non-null values, Option/Result, explicit effects and contracts, and no safe undefined behavior | Parts I, II, IV |
 | Best ideas from established languages | Evidence-based selection under one constitution; no wholesale feature accumulation | Parts I, VI, XII |
@@ -3455,5 +3779,6 @@ The following compact view mirrors `spec/conversation-traceability.json`. It exi
 | Embedded, OS, web, mobile, AI/ML, IoT, and other domains | Evidence-qualified capability packs outside the core | Part XIII |
 | Small, fast, simple, capable | Freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets | Part XIII |
 | Easy to build and adopt | First-party tooling, migration, reference applications, onboarding, and measured pilots | Parts IX, XI, XIII |
+| Verified semantic transactions and shared obligations | Optional creative proposal outside a deterministic kernel; cross-lifecycle authority, impact, obligations, evidence, approval, and rollback before atomic application | Parts 0, III, X |
 
 A topic not listed here may still matter, but no listed topic may be removed silently. The machine traceability file is the detailed authority for this appendix’s coverage claims.

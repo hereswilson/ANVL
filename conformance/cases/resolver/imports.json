@@ -1,0 +1,48 @@
+{
+  "schema": "anvl-resolver-conformance-case/0.4.1",
+  "id": "resolver.imports",
+  "modules": [
+    { "package_id_hex": "636f72654031", "module_path": "core", "source_hex": "6d6f64756c6520636f72653b0a70756220737472756374204f7074696f6e3c543e207b7d0a7075622073747275637420526573756c743c542c20453e207b7d0a" },
+    { "package_id_hex": "6170704031", "module_path": "api", "source_hex": "6d6f64756c65206170693b0a7075622075736520636f72653a3a4f7074696f6e206173204d617962653b0a" },
+    { "package_id_hex": "6170704031", "module_path": "app", "source_hex": "6d6f64756c65206170703b0a75736520636f72653a3a7b526573756c742c204f7074696f6e206173204f7074696f6e616c7d3b0a757365206170693a3a4d617962653b0a666e206d61696e2829207b7d0a" }
+  ],
+  "limits": { "max_modules": 32, "max_declarations": 256, "max_imports": 256, "max_operations": 100000, "max_diagnostics": 256, "max_input_bytes": 65536 },
+  "expected": {
+    "outcome": "resolved",
+    "build_accepted": true,
+    "modules": [
+      {
+        "package_id": "app@1",
+        "module_path": "api",
+        "symbols": [],
+        "bindings": [{ "name": "Maybe", "normalized_name": "Maybe", "target_id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e", "public": true }],
+        "exports": [{ "name": "Maybe", "normalized_name": "Maybe", "target_id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e", "public": true }]
+      },
+      {
+        "package_id": "app@1",
+        "module_path": "app",
+        "symbols": [{ "name": "main", "normalized_name": "main", "kind": "fn", "generic_arity": 0, "public": false, "id": "s:sha256:f5267ccc18eccd2f9f3132e641a58a1b39bff6bbec7e9d1771bba290ead5e0e3" }],
+        "bindings": [
+          { "name": "Maybe", "normalized_name": "Maybe", "target_id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e", "public": false },
+          { "name": "Optional", "normalized_name": "Optional", "target_id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e", "public": false },
+          { "name": "Result", "normalized_name": "Result", "target_id": "s:sha256:10a2f0b05f1ebc1f0ce4b5f9fe04dc69f860425efd9ad4af616c06613c4230d9", "public": false }
+        ],
+        "exports": []
+      },
+      {
+        "package_id": "core@1",
+        "module_path": "core",
+        "symbols": [
+          { "name": "Option", "normalized_name": "Option", "kind": "struct", "generic_arity": 1, "public": true, "id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e" },
+          { "name": "Result", "normalized_name": "Result", "kind": "struct", "generic_arity": 2, "public": true, "id": "s:sha256:10a2f0b05f1ebc1f0ce4b5f9fe04dc69f860425efd9ad4af616c06613c4230d9" }
+        ],
+        "bindings": [],
+        "exports": [
+          { "name": "Option", "normalized_name": "Option", "target_id": "s:sha256:3c023c7b3a2d6c888346ca4e61b4078917f0d4d097f4092682cf2684d2918c0e", "public": true },
+          { "name": "Result", "normalized_name": "Result", "target_id": "s:sha256:10a2f0b05f1ebc1f0ce4b5f9fe04dc69f860425efd9ad4af616c06613c4230d9", "public": true }
+        ]
+      }
+    ],
+    "diagnostics": []
+  }
+}

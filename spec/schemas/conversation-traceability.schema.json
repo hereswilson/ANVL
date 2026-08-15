@@ -1,0 +1,77 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-conversation-traceability/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "policy": {
+      "const": "completeness_and_change_control_not_core_semantics"
+    },
+    "schema": {
+      "const": "anvl-conversation-traceability/0.4.1"
+    },
+    "themes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_ids": {
+            "items": {
+              "pattern": "^[0-9]{4}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "governing_result": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^CT-[0-9]{3}$",
+            "type": "string"
+          },
+          "primary_locations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "rule_ids": {
+            "items": {
+              "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "theme": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "theme",
+          "governing_result",
+          "primary_locations",
+          "rule_ids",
+          "decision_ids"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "policy",
+    "themes"
+  ],
+  "title": "anvl-conversation-traceability",
+  "type": "object"
+}

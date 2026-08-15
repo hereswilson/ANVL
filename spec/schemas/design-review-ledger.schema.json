@@ -1,0 +1,348 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-design-review-ledger/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decision_root": {
+      "const": "spec/decisions"
+    },
+    "decisions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives_reviewed": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "content_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "coverage_level": {
+            "enum": [
+              "local_evidence",
+              "bounded_primary_research",
+              "competing_design_experiment"
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "sufficient",
+              "sufficient_with_trigger",
+              "bounded_repair_required",
+              "owner_review_required"
+            ]
+          },
+          "executable_evidence": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          },
+          "migration_and_rollback": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "notes": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "owner_gate": {
+            "const": "repository_owner"
+          },
+          "path": {
+            "pattern": "^spec/decisions/[0-9]{4}-[a-z0-9-]+\\.md$",
+            "type": "string"
+          },
+          "revisit_triggers": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "source_ids": {
+            "items": {
+              "pattern": "^S[0-9]{3}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "proposed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "content_hash",
+          "status",
+          "risk",
+          "coverage_level",
+          "source_ids",
+          "alternatives_reviewed",
+          "executable_evidence",
+          "migration_and_rollback",
+          "revisit_triggers",
+          "owner_gate",
+          "disposition",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "frontiers": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "activation_tasks": {
+            "items": {
+              "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "alternatives_to_compare": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "blocking_effect": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "earliest_review_point": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "evidence_trigger": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "experiment_required": {
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^F-[A-Z0-9-]+$",
+            "type": "string"
+          },
+          "latest_safe_point": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "migration_and_rollback": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "notes": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "owner_gate": {
+            "const": "repository_owner"
+          },
+          "review_depth": {
+            "enum": [
+              "bounded_primary_research",
+              "competing_design_experiment",
+              "formal_or_independent_evidence"
+            ]
+          },
+          "review_state": {
+            "enum": [
+              "active",
+              "researched_deferred",
+              "owner_decision_required",
+              "satisfied",
+              "blocked"
+            ]
+          },
+          "risk": {
+            "enum": [
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "scope": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_ids": {
+            "items": {
+              "pattern": "^S[0-9]{3}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "risk",
+          "review_state",
+          "earliest_review_point",
+          "latest_safe_point",
+          "activation_tasks",
+          "evidence_trigger",
+          "review_depth",
+          "blocking_effect",
+          "owner_gate",
+          "source_ids",
+          "alternatives_to_compare",
+          "experiment_required",
+          "migration_and_rollback",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "innovation_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_baselines_are_controls": {
+          "const": true
+        },
+        "activation_rule": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "difficult_to_reverse_frontiers_require_first_principles_candidate": {
+          "const": true
+        },
+        "search_stays_outside_trusted_kernel": {
+          "const": true
+        }
+      },
+      "required": [
+        "accepted_baselines_are_controls",
+        "difficult_to_reverse_frontiers_require_first_principles_candidate",
+        "search_stays_outside_trusted_kernel",
+        "activation_rule"
+      ],
+      "type": "object"
+    },
+    "policy": {
+      "const": "risk_tiered_machine_checked_triggers"
+    },
+    "reviewed_on": {
+      "format": "date",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-design-review-ledger/0.4.1"
+    },
+    "sources": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "accessed_on": {
+            "format": "date",
+            "type": "string"
+          },
+          "caution": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^S[0-9]{3}$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "specification",
+              "paper",
+              "official_documentation",
+              "local_evidence"
+            ]
+          },
+          "pin": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "supports": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "url",
+          "pin",
+          "accessed_on",
+          "supports",
+          "caution"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "policy",
+    "innovation_policy",
+    "reviewed_on",
+    "decision_root",
+    "sources",
+    "decisions",
+    "frontiers"
+  ],
+  "title": "anvl-design-review-ledger",
+  "type": "object"
+}

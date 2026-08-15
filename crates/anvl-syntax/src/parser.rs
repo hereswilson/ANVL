@@ -575,7 +575,12 @@ impl<'a> Parser<'a> {
         }
         self.expect(TokenKind::KwUse, &[], &mut children)?;
         children.push(self.path(true)?.into());
-        if self.at(TokenKind::PathSeparator) && self.nth_kind(1) == Some(TokenKind::LeftBrace) {
+        if self.at(TokenKind::KwAs) {
+            self.bump(&mut children)?;
+            children.push(self.identifier(&[TokenKind::Semicolon])?.into());
+        } else if self.at(TokenKind::PathSeparator)
+            && self.nth_kind(1) == Some(TokenKind::LeftBrace)
+        {
             self.bump(&mut children)?;
             self.bump(&mut children)?;
             if !self.at(TokenKind::RightBrace) {
