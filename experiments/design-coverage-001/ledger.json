@@ -1051,6 +1051,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner accepted the layered pair on 2026-08-14 after 30-source research and 42 frozen scenarios; exact production and public representations retain their staged gates and reopen triggers."
+    },
+    {
+      "id": "0021",
+      "path": "spec/decisions/0021-finite-target-aware-constant-engine.md",
+      "content_hash": "sha256:7cdbeed5797eb62023b36f17aceeec14dc49721ae414d88f6abd2b9a22ccfae8",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S008", "S009"],
+      "alternatives_reviewed": ["first-principles authority-derived finite evaluator over a private checked constant form", "reuse a typed interpreter subset before M1C", "general compile-time execution"],
+      "executable_evidence": ["experiments/constant-engine-001/check.ps1", "experiments/constant-engine-001/results.json", "experiments/constant-engine-001/holdouts.json", "experiments/constant-engine-001/research.json"],
+      "migration_and_rollback": "Keep the const registry, generated operator and primitive-boundary authority, diagnostics, and frozen corpus independent of the crate-private evaluator. Once M1C defines executable typed semantics, compare a shared adapter and replace the private walk only if all values, diagnostics, budgets, and platform checks remain identical.",
+      "revisit_triggers": ["Core-0 admits const functions, compile-time control flow, reflection, allocation, macros, or effects.", "M1C supplies a smaller shared representation that passes the frozen corpus.", "Cross-platform float differential testing finds a material divergence.", "Representative programs hit the limits or measurements justify another evaluator representation.", "Independent implementation, fuzzing, security review, or user evaluation finds a material failure."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved the sole 28/28 survivor and its K6104, deterministic limit, and integer MIN/MAX authority repairs on 2026-08-15. General compile-time execution and stable evaluator formats remain unpromoted."
     }
   ],
   "frontiers": [
@@ -1112,19 +1128,19 @@
       "id": "F-M1B-004-CONST",
       "scope": "Finite constant subset, dependency cycles, target rather than host semantics, evaluator resource bounds, and diagnostics",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After operator typing is executable",
       "latest_safe_point": "Before M1B-004 chooses evaluator representation or recursion policy",
       "activation_tasks": ["M1B-004"],
       "evidence_trigger": "Operator rows and target numeric semantics are available for constant evaluation.",
       "review_depth": "competing_design_experiment",
-      "blocking_effect": "No host-language evaluation or unbounded compile-time execution may enter M1B-004.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0021; M1B-004 may implement only the finite target-aware evaluator and authority repairs, with no host-language evaluation or unbounded compile-time execution.",
       "owner_gate": "repository_owner",
       "source_ids": ["S008", "S009"],
-      "alternatives_to_compare": ["dedicated finite evaluator", "reuse a typed interpreter subset", "general compile-time execution"],
+      "alternatives_to_compare": ["first-principles: authority-derived finite dataflow reducer over private checked constant expressions", "reuse a typed interpreter subset", "general compile-time execution"],
       "experiment_required": true,
       "migration_and_rollback": "Keep const expressions in a dedicated authority subset and compare evaluators against the same cycle, overflow, target, and budget corpus.",
-      "notes": "Rust supports a documented subset; Zig demonstrates why explicit evaluation quotas are needed."
+      "notes": "constant-engine-001 compared a dedicated checked constant AST, a shared typed-interpreter subset, and general compile-time execution against 28 frozen scenarios and 12 primary/local sources. Only the dedicated private representation survived, and the repository owner approved it with deterministic traversal, K6104, generated limits, and integer MIN/MAX authority on 2026-08-15. M1B-004 then implemented that boundary with 11 fail-first tests, 6 portable constant cases, an 11-case independent model, exact 32/64 target behavior, Windows and locked/offline Linux replay, and a measured phase-local declaration lookup; no general compile-time execution or stable evaluator format was added."
     },
     {
       "id": "F-M1B-005-PATTERNS",

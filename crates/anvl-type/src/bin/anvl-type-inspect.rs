@@ -24,6 +24,9 @@ fn run() -> Result<String, String> {
     let package_id = decode_text(required(&arguments, "package-id-hex")?)?;
     let module_path = required(&arguments, "module-path")?;
     let source = SourceText::new(decode_hex(required(&arguments, "source-hex")?)?);
+    let target_pointer_width = required(&arguments, "target-pointer-width")?
+        .parse::<u16>()
+        .map_err(|_| "invalid --target-pointer-width".to_owned())?;
     let mode = match required(&arguments, "mode")? {
         "build" => CheckMode::Build,
         "analysis" => CheckMode::Analysis,
@@ -54,8 +57,14 @@ fn run() -> Result<String, String> {
         number(&arguments, "max-response-bytes")?,
     )
     .map_err(|error| error.to_string())?;
-    let checked =
-        check_modules(&inputs, &resolved, limits, mode).map_err(|error| error.to_string())?;
+    let checked = check_modules(
+        &inputs,
+        &resolved,
+        limits,
+        mode,
+        anvl_type::ConstConfig::core0(target_pointer_width).map_err(|error| error.to_string())?,
+    )
+    .map_err(|error| error.to_string())?;
 
     let mut output = String::from("{\"outcome\":\"ok\",\"build_accepted\":");
     output.push_str(if checked.is_build_accepted() {
@@ -81,7 +90,38 @@ fn run() -> Result<String, String> {
         }
         output.push('}');
     }
-    output.push_str("],\"diagnostics\":[");
+    output.push(']');
+    if arguments
+        .get("include-constants")
+        .is_some_and(|value| value == "true")
+    {
+        output.push_str(",\"constants\":[");
+        for (index, constant) in checked.constants().iter().enumerate() {
+            if index != 0 {
+                output.push(',');
+            }
+            output.push_str("{\"symbol\":");
+            json_string(&mut output, constant.symbol());
+            output.push_str(",\"type\":");
+            let bytes = constant
+                .ty()
+                .expect("checked constants have a type")
+                .canonical_bytes(limits.max_type_depth())
+                .map_err(|error| error.to_string())?;
+            output.push_str(std::str::from_utf8(&bytes).map_err(|error| error.to_string())?);
+            output.push_str(",\"kind\":");
+            json_string(&mut output, constant.kind());
+            output.push_str(",\"value\":");
+            if let Some(value) = provisional_scalar(constant) {
+                json_string(&mut output, &value);
+            } else {
+                output.push_str("null");
+            }
+            output.push('}');
+        }
+        output.push(']');
+    }
+    output.push_str(",\"diagnostics\":[");
     for (index, diagnostic) in checked.diagnostics().iter().enumerate() {
         if index != 0 {
             output.push(',');
@@ -184,4 +224,22 @@ fn json_string(output: &mut String, value: &str) {
         }
     }
     output.push('"');
+}
+
+fn provisional_scalar(constant: &anvl_type::CheckedConstant) -> Option<String> {
+    if let Some(value) = constant.as_bool() {
+        Some(value.to_string())
+    } else if let Some(value) = constant.as_signed() {
+        Some(value.to_string())
+    } else if let Some(value) = constant.as_unsigned() {
+        Some(value.to_string())
+    } else if let Some(value) = constant.as_f32_bits() {
+        Some(format!("0x{value:08x}"))
+    } else if let Some(value) = constant.as_f64_bits() {
+        Some(format!("0x{value:016x}"))
+    } else {
+        constant
+            .as_char()
+            .map(|value| format!("U+{:04X}", value as u32))
+    }
 }

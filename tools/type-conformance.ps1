@@ -22,6 +22,7 @@ foreach ($entry in $cases) {
         @("package-id-hex", $case.package_id_hex),
         @("module-path", $case.module_path),
         @("source-hex", $case.source_hex),
+        @("target-pointer-width", $case.target_pointer_width),
         @("mode", $case.mode)
     )) {
         $arguments.Add("--$($pair[0])")
@@ -30,6 +31,10 @@ foreach ($entry in $cases) {
     foreach ($limitName in @("max_type_depth", "max_operations", "max_inference_variables", "max_evidence", "max_diagnostics", "max_explanation_operations", "max_response_bytes")) {
         $arguments.Add("--$($limitName.Replace('_', '-'))")
         $arguments.Add([string]$case.limits.$limitName)
+    }
+    if ($null -ne $case.expected.PSObject.Properties["constants"]) {
+        $arguments.Add("--include-constants")
+        $arguments.Add("true")
     }
     $first = (& $executablePath @arguments) -join "`n"
     if ($LASTEXITCODE -ne 0) { throw "Type conformance execution failed: $($entry.id)" }

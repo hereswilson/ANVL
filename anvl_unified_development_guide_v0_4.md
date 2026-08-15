@@ -561,6 +561,57 @@ These local observations justify retaining linear generated dispatch only; they
 are not performance guarantees. Reproducible details are in
 `experiments/operator-typing-001/`. `F-M1B-003-OPERATORS` is satisfied.
 
+### M1B-004 finite constant-engine implementation
+
+M1B-004 implements the owner-approved Decision 0021 as a deliberately finite
+checked evaluator, not as a general compile-time language. A crate-private
+constant expression form is derived from resolved syntax, exact checked types,
+and generated operator metadata. It accepts only literals, constant references,
+tuple and fixed-array construction, record and variant construction,
+parentheses, and const-eligible built-in operators. Calls, control flow,
+statements, indexing, field access, allocation, effects, panic, propagation,
+and holes fail with K6101. Values remain provisional checked-graph facts: no
+constant bytes, evaluator nodes, cache identity, TSG, ABI, package, or protocol
+format is stabilized.
+
+Every reference edge is collected syntactically, including edges beneath an
+invalid subtree. The engine uses deterministic iterative component analysis,
+one bounded stable K6102 causal path per cyclic component, stable topological
+evaluation of the remaining graph, and poison suppression for dependent
+declarations. Imported and forward references are accepted. A short-lived
+per-check declaration lookup prevents repeated whole-tree scans but is neither
+a persistent cache nor an observable identity.
+
+An explicit 32- or 64-bit target controls `usize`; host width is never used.
+Generated MIN and MAX declarations cover every fixed-width integer type and
+target-dependent `usize`. Checked integer overflow, division/remainder by zero,
+signed-minimum edge cases, and invalid shifts produce K6103. Floating
+evaluation remains strict binary32/binary64 with private canonical NaNs, IEEE
+comparison behavior, and no fast-math transformation. Deterministic generated
+limits cover operation steps, dependency edges, expression depth, materialized
+value nodes, and causal-path entries; first exhaustion fails closed with K6104.
+
+The fail-first Rust suite has eleven focused tests spanning all value forms,
+operator families, generated integer boundaries on both targets, imported and
+permuted dependency graphs, self/mutual/cross-module cycles, poison behavior,
+strict-float edges, forbidden constructs, and every limit. Six portable source
+cases extend the type corpus to sixteen cases with an explicit target width.
+A separately written standard-library-only PowerShell model covers eleven
+abstract cases and independently checks declaration-order, target-width, and
+short-circuit metamorphics plus mutation detection without invoking Rust.
+
+The first Windows x86-64 release measurement exposed repeated syntax-tree
+scans: 259 constants took a 487.5845 ms median. The semantics-preserving
+phase-local declaration lookup reduced the same 51-sample corpus to 13.0404 ms,
+about 37 times faster, with a 48,760-byte retained-state proxy. Ubuntu/WSL
+x86-64 measured an 8.500496 ms median and 8,252 KiB peak resident set. All 64
+diagnostic permutations produce one signature and the complete compact agent
+record is 79 bytes. These are local observations, not performance guarantees;
+they justify only the lookup repair and do not justify bytecode, interning, a
+value cache, a new numeric dependency, or general compile-time execution.
+Reproducible details are in `experiments/constant-engine-001/`.
+`F-M1B-004-CONST` is satisfied and implemented.
+
 ### 2.1 What was deliberately rejected for Core-0
 
 - A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
@@ -864,7 +915,11 @@ Core-0 supports deliberately small top-level constants so that compile-time beha
 | CST-001 | Explicit type and const-safe storage. A user `const` MUST have an explicit type. Its type must be `Copy` and must not contain `text`, `Box`, function values, access values, or any other affine or runtime-managed storage. |
 | CST-002 | Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden. |
 | CST-003 | Dependency graph and cycles. Constant references may be forward or imported. Implementations construct a deterministic dependency graph; every cycle is rejected with K6102 and a causal path. Declaration order does not change a valid constant value. |
-| CST-004 | Evaluation and failures. Constant evaluation uses the same numeric and floating rules as runtime evaluation. Overflow, division by zero, invalid shift, or another checked failure is a compile-time K6103 diagnostic rather than runtime `panic`. Invalid constructs use K6101. Evaluation is deterministic and cannot perform host effects. |
+| CST-004 | Evaluation and failures. Constant evaluation uses the same numeric and floating rules as runtime evaluation. Overflow, division by zero, invalid shift, or another checked failure is a compile-time K6103 diagnostic rather than runtime `panic`. Invalid constructs use K6101. Evaluation is deterministic, cannot perform host effects, and fails closed with K6104 when a generated evaluator resource limit is exhausted. |
+
+The generated constant-evaluation registry fixes deterministic Core-0 limits of 1,000,000 evaluated steps, 65,536 dependency edges, expression depth 256, 262,144 materialized value nodes, and 64 reported causal-path entries. Core-0 has no unlimited mode. Counters are checked before consuming a unit; the first exhausted resource in stable evaluation order is recorded with the configured limit and attempted count. Increasing a limit is compatible, while decreasing one requires recorded authority review.
+
+The generated prelude registry defines `MIN` and `MAX` for every signed and unsigned integer primitive. Fixed-width values are identical on every target; `usize::MAX` is derived from the explicit 32- or 64-bit compilation target and never from the host compiler process.
 
 Public constant names, types, and values are part of the source interface. The binary ABI remains unstable until separately specified.
 
@@ -1820,6 +1875,7 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | K6101 | invalid_constant_expression | Constant initializer uses a forbidden construct or non-const-safe type. |
 | K6102 | constant_cycle | Constant dependency graph contains a cycle. |
 | K6103 | constant_evaluation_failure | Checked constant evaluation failed. |
+| K6104 | constant_evaluation_limit | Constant evaluation exhausted a deterministic resource limit. |
 | A7001 | typed_hole | Analysis contains a typed hole; build rejects it. |
 | A7002 | incomplete_syntax | Analysis recovered syntax; build rejects it. |
 | A7003 | semantic_slice_incomplete | Semantic slice is budget-limited; response includes completeness metadata. |

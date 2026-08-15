@@ -9,6 +9,49 @@
         "build_accepted": {
           "type": "boolean"
         },
+        "constants": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "unit",
+                  "bool",
+                  "signed",
+                  "unsigned",
+                  "f32",
+                  "f64",
+                  "char",
+                  "tuple",
+                  "array",
+                  "record",
+                  "variant"
+                ]
+              },
+              "symbol": {
+                "pattern": "^s:sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "type": {
+                "type": "array"
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "symbol",
+              "type",
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "declarations": {
           "items": {
             "additionalProperties": false,
@@ -41,6 +84,10 @@
                   "A7001",
                   "A7002",
                   "A7003",
+                  "K6101",
+                  "K6102",
+                  "K6103",
+                  "K6104",
                   "T3001",
                   "T3002",
                   "T3003",
@@ -174,6 +221,12 @@
     "source_hex": {
       "pattern": "^(?:[0-9a-f]{2})+$",
       "type": "string"
+    },
+    "target_pointer_width": {
+      "enum": [
+        32,
+        64
+      ]
     }
   },
   "required": [
@@ -182,6 +235,7 @@
     "package_id_hex",
     "module_path",
     "source_hex",
+    "target_pointer_width",
     "mode",
     "limits",
     "expected"

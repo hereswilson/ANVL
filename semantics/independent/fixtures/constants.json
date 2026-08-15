@@ -1,0 +1,120 @@
+{
+  "schema": "anvl-independent-constant-fixtures/1",
+  "const_authority_hash": "sha256:d94bf540e25675d3cd6034a317b927eeb47dbb20f2da736a89f2156ce5923780",
+  "cases": [
+    {
+      "id": "values-and-dependencies",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "forward", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "ref", "name": "late" }, "right": { "op": "literal", "type": "u8", "value": "1" } } },
+        { "name": "base", "type": "u8", "expr": { "op": "literal", "type": "u8", "value": "4" } },
+        { "name": "total", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "binary", "operator": "*", "left": { "op": "ref", "name": "base" }, "right": { "op": "literal", "type": "u8", "value": "2" } }, "right": { "op": "literal", "type": "u8", "value": "1" } } },
+        { "name": "guarded", "type": "bool", "expr": { "op": "binary", "operator": "&&", "left": { "op": "literal", "type": "bool", "value": "false" }, "right": { "op": "binary", "operator": "==", "left": { "op": "binary", "operator": "/", "left": { "op": "literal", "type": "i8", "value": "1" }, "right": { "op": "literal", "type": "i8", "value": "0" } }, "right": { "op": "literal", "type": "i8", "value": "0" } } } },
+        { "name": "tuple", "type": "(u8,bool)", "expr": { "op": "tuple", "items": [{ "op": "ref", "name": "base" }, { "op": "literal", "type": "bool", "value": "true" }] } },
+        { "name": "array", "type": "[u8;2]", "expr": { "op": "array", "items": [{ "op": "literal", "type": "u8", "value": "1" }, { "op": "literal", "type": "u8", "value": "2" }] } },
+        { "name": "record", "type": "Pair", "expr": { "op": "record", "name": "Pair", "fields": [{ "name": "right", "expr": { "op": "literal", "type": "u8", "value": "6" } }, { "name": "left", "expr": { "op": "literal", "type": "u8", "value": "5" } }] } },
+        { "name": "variant", "type": "Choice", "expr": { "op": "variant", "name": "Choice::Pair", "items": [{ "op": "literal", "type": "u8", "value": "7" }, { "op": "literal", "type": "u8", "value": "8" }] } },
+        { "name": "late", "type": "u8", "expr": { "op": "literal", "type": "u8", "value": "6" } }
+      ]
+    },
+    {
+      "id": "checked-failures-and-poison",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "overflow", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "literal", "type": "u8", "value": "255" }, "right": { "op": "literal", "type": "u8", "value": "1" } } },
+        { "name": "dependent", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "ref", "name": "overflow" }, "right": { "op": "literal", "type": "u8", "value": "1" } } },
+        { "name": "divide", "type": "i8", "expr": { "op": "binary", "operator": "/", "left": { "op": "literal", "type": "i8", "value": "1" }, "right": { "op": "literal", "type": "i8", "value": "0" } } },
+        { "name": "shift", "type": "u8", "expr": { "op": "binary", "operator": "<<", "left": { "op": "literal", "type": "u8", "value": "1" }, "right": { "op": "literal", "type": "u8", "value": "8" } } },
+        { "name": "independent", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "literal", "type": "u8", "value": "4" }, "right": { "op": "literal", "type": "u8", "value": "5" } } }
+      ]
+    },
+    {
+      "id": "cycles",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "b", "type": "u8", "expr": { "op": "ref", "name": "a" } },
+        { "name": "self", "type": "u8", "expr": { "op": "ref", "name": "self" } },
+        { "name": "ok", "type": "u8", "expr": { "op": "literal", "type": "u8", "value": "3" } },
+        { "name": "a", "type": "u8", "expr": { "op": "ref", "name": "b" } }
+      ]
+    },
+    {
+      "id": "numeric-32",
+      "target_pointer_width": 32,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "minimum", "type": "i128", "expr": { "op": "bound", "type": "i128", "which": "MIN" } },
+        { "name": "maximum", "type": "usize", "expr": { "op": "bound", "type": "usize", "which": "MAX" } },
+        { "name": "nan", "type": "f32", "expr": { "op": "binary", "operator": "/", "left": { "op": "literal", "type": "f32", "value": "0" }, "right": { "op": "literal", "type": "f32", "value": "0" } } },
+        { "name": "nan_equal", "type": "bool", "expr": { "op": "binary", "operator": "==", "left": { "op": "ref", "name": "nan" }, "right": { "op": "ref", "name": "nan" } } }
+      ]
+    },
+    {
+      "id": "numeric-64",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "maximum", "type": "usize", "expr": { "op": "bound", "type": "usize", "which": "MAX" } },
+        { "name": "negative_zero", "type": "f64", "expr": { "op": "unary", "operator": "-", "operand": { "op": "literal", "type": "f64", "value": "0" } } },
+        { "name": "zeros_equal", "type": "bool", "expr": { "op": "binary", "operator": "==", "left": { "op": "ref", "name": "negative_zero" }, "right": { "op": "literal", "type": "f64", "value": "0" } } }
+      ]
+    },
+    {
+      "id": "forbidden-with-syntactic-cycle",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "bad", "type": "u8", "expr": { "op": "call", "callee": "make", "args": [{ "op": "ref", "name": "back" }] } },
+        { "name": "back", "type": "u8", "expr": { "op": "ref", "name": "bad" } },
+        { "name": "text", "type": "text", "expr": { "op": "text", "value": "no" } },
+        { "name": "conditional", "type": "u8", "expr": { "op": "if", "condition": { "op": "literal", "type": "bool", "value": "true" }, "then": { "op": "literal", "type": "u8", "value": "1" }, "else": { "op": "literal", "type": "u8", "value": "2" } } }
+      ]
+    },
+    {
+      "id": "operation-limit",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 2, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "limited", "type": "u8", "expr": { "op": "binary", "operator": "+", "left": { "op": "literal", "type": "u8", "value": "1" }, "right": { "op": "literal", "type": "u8", "value": "2" } } }
+      ]
+    },
+    {
+      "id": "dependency-limit",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 0, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "a", "type": "u8", "expr": { "op": "ref", "name": "b" } },
+        { "name": "b", "type": "u8", "expr": { "op": "literal", "type": "u8", "value": "1" } }
+      ]
+    },
+    {
+      "id": "depth-limit",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 1, "value_nodes": 1000, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "deep", "type": "u8", "expr": { "op": "unary", "operator": "+", "operand": { "op": "literal", "type": "u8", "value": "1" } } }
+      ]
+    },
+    {
+      "id": "value-limit",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1, "causal_path_entries": 64 },
+      "declarations": [
+        { "name": "materialized", "type": "(u8,u8)", "expr": { "op": "tuple", "items": [{ "op": "literal", "type": "u8", "value": "1" }, { "op": "literal", "type": "u8", "value": "2" }] } }
+      ]
+    },
+    {
+      "id": "causal-path-limit",
+      "target_pointer_width": 64,
+      "limits": { "operation_steps": 1000, "dependency_edges": 1000, "expression_depth": 64, "value_nodes": 1000, "causal_path_entries": 2 },
+      "declarations": [
+        { "name": "a", "type": "u8", "expr": { "op": "ref", "name": "b" } },
+        { "name": "b", "type": "u8", "expr": { "op": "ref", "name": "c" } },
+        { "name": "c", "type": "u8", "expr": { "op": "ref", "name": "a" } }
+      ]
+    }
+  ]
+}

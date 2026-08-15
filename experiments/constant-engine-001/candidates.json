@@ -1,0 +1,35 @@
+{
+  "schema": "anvl-constant-engine-candidates/1",
+  "candidates": [
+    {
+      "id": "dedicated_checked_const_ast",
+      "capabilities": ["explicit_type", "contextual_literal", "checked_integer", "signed_division", "fixed_width_bits", "explicit_target", "strict_float", "short_circuit", "structural_equality", "aggregate_value", "copy_allowlist", "syntax_allowlist", "forward_reference", "imported_stable_symbol", "single_evaluation", "iterative_cycle_path", "order_stability", "poison_cascade", "operation_limit", "graph_depth_value_output_limits", "no_host_effects", "canonical_nan_private", "agent_record", "current_boundary_ready", "no_stable_format", "primitive_boundaries", "independent_model"],
+      "hard_violations": [],
+      "new_semantic_surface": 0,
+      "new_runtime_layers": 0,
+      "new_dependencies": 0,
+      "migration_cost": 1,
+      "private_state_kinds": ["const_expr", "const_value", "dependency_edge", "visit_state", "evaluation_budget"]
+    },
+    {
+      "id": "shared_typed_interpreter_subset",
+      "capabilities": ["explicit_type", "contextual_literal", "checked_integer", "signed_division", "fixed_width_bits", "explicit_target", "strict_float", "short_circuit", "structural_equality", "aggregate_value", "copy_allowlist", "syntax_allowlist", "forward_reference", "imported_stable_symbol", "single_evaluation", "iterative_cycle_path", "order_stability", "poison_cascade", "operation_limit", "graph_depth_value_output_limits", "no_host_effects", "canonical_nan_private", "agent_record", "no_stable_format", "primitive_boundaries", "independent_model"],
+      "hard_violations": ["requires_unavailable_M1C_typed_execution_boundary", "would_preempt_M1C_representation_and_interpreter_gate"],
+      "new_semantic_surface": 0,
+      "new_runtime_layers": 2,
+      "new_dependencies": 0,
+      "migration_cost": 0,
+      "private_state_kinds": ["typed_runtime_ir", "interpreter_frame", "runtime_value", "const_machine_policy", "dependency_edge", "evaluation_budget"]
+    },
+    {
+      "id": "general_compile_time_execution",
+      "capabilities": ["explicit_type", "contextual_literal", "checked_integer", "signed_division", "fixed_width_bits", "explicit_target", "strict_float", "short_circuit", "structural_equality", "aggregate_value", "forward_reference", "imported_stable_symbol", "single_evaluation", "iterative_cycle_path", "order_stability", "operation_limit", "canonical_nan_private", "primitive_boundaries"],
+      "hard_violations": ["admits_forbidden_control_flow_calls_and_state", "expands_security_and_termination_surface", "preempts_M1C_runtime_and_effect_gates", "requires_a_second_compile_time_language_policy"],
+      "new_semantic_surface": 9,
+      "new_runtime_layers": 3,
+      "new_dependencies": 0,
+      "migration_cost": 4,
+      "private_state_kinds": ["typed_runtime_ir", "call_stack", "locals", "memory", "control_flow", "effect_policy", "branch_quota", "dependency_edge"]
+    }
+  ]
+}

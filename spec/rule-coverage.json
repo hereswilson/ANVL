@@ -54,11 +54,11 @@
   "covered_rule_count": 286,
   "duplicate_obligation_ids": [],
   "obligation_count": 286,
-  "obligation_set_hash": "sha256:bc56386eb87cb617cb16d9457d71b7a5fb7a7c3f032a6e89bf87aad8a9a93348",
+  "obligation_set_hash": "sha256:b53de61680a2e48565ca30cb1ff5d4d2b2332f15a84163dbba27bd13c12aef87",
   "orphan_obligation_ids": [],
   "registration_complete": true,
   "rule_count": 286,
-  "rule_set_hash": "sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5",
+  "rule_set_hash": "sha256:df405722249b855c3c3881611e63f32390d4c12c9fc6add89665087480827d31",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

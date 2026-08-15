@@ -4,14 +4,14 @@
   "status": "complete_owner_approved",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity"],
-    "applied_by": "M1B-001A, M1B-002, and M1B-003; Decisions 0018 and 0020 retain the later public-format gates",
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine"],
+    "applied_by": "M1B-001A, M1B-002, M1B-003, and M1B-004; Decisions 0018, 0020, and 0021 retain their later public-format and migration gates",
     "not_promoted": ["qualified import syntax", "public interface format", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:21c723dc0f6f4d93cc24d32edac40021b31fce766a41289897ea079606e70bb7"
+    "ledger": "sha256:00bfd87d0297d9bcc523d66f88c3564ad2de83842a0003bca1e2f622be9dd022"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -69,7 +69,7 @@
   ],
   "decision_audit": {
     "scope": "Decisions 0001 through 0020",
-    "count": 20,
+    "count": 21,
     "disposition_counts": {
       "sufficient": 5,
       "sufficient_with_trigger": 15,
@@ -196,16 +196,21 @@
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
         "basis": "The owner accepted the layered recommendation after the pre-registered obligation/identity experiment covered 30 primary/local sources, 42 hard scenarios, four candidates on each axis, and all pairings."
+      },
+      {
+        "id": "0021",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the sole 28/28 finite constant-engine survivor after a 12-source comparison, while broader compile-time execution and stable evaluator formats remain behind explicit reopen triggers."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
     "active_now": ["F-ADOPT-EARLY-VERTICAL"],
     "researched_and_deferred_to_recorded_trigger": [
-      "F-M1B-004-CONST",
       "F-M1B-005-PATTERNS",
       "F-M1B-006-AFFINE",
       "F-M1B-007-ACCESS",
@@ -231,7 +236,7 @@
       "F-MODE-PROFILE-RUNTIME",
       "F-M1E-HUMAN-AGENT-USABILITY"
     ],
-    "finding": "Current research names the serious alternatives, warnings, and latest safe points. Repository-owner approval of Decisions 0018 and 0020 satisfies the type, obligation-fabric, and semantic-identity architecture frontiers; M1B-003's generated exhaustive and independent replay satisfies the finite operator frontier; the adoption vertical remains active and later exact interfaces remain deferred to their recorded triggers."
+    "finding": "Current research names the serious alternatives, warnings, and latest safe points. Repository-owner approval of Decisions 0018, 0020, and 0021 satisfies the type, obligation-fabric, semantic-identity, and finite constant-engine architecture frontiers; M1B-003 and M1B-004 now provide generated, portable, measured, and independent replay at their finite boundaries; the adoption vertical remains active and later exact interfaces remain deferred to their recorded triggers."
   },
   "holdout_results": [
     {

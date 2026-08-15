@@ -1,0 +1,89 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1B-004",
+  "status": "complete",
+  "objective": "Implement the owner-approved finite Core-0 constant engine over checked types and generated authority, including target-aware values, deterministic cross-module dependencies and cycles, checked failures, poison suppression, and explicit resource limits.",
+  "non_goals": [
+    "No const functions, statements, control flow, matches, calls other than recognized variant construction syntax, indexing, field access, take, propagation, allocation, I/O, panic, typed holes, macros, reflection, or host-language evaluation.",
+    "No runtime interpreter, M1C typed semantic graph, M1D lowering, target code generation, or M1B-005 and later static-semantics implementation.",
+    "No user-defined operators, overload resolution, implicit conversions, arbitrary-precision constant semantics, or weakening of strict floats and checked integers.",
+    "No stable constant-value bytes, TSG identity, interface envelope, ABI, package, cache, semantic-transaction, or protocol representation.",
+    "No cache, interning, bytecode, indexed dispatch, or new numeric dependency without representative measured evidence and a separately approved experiment."
+  ],
+  "rules": [
+    "CST-001", "CST-002", "CST-003", "CST-004",
+    "OWN-001", "OP-001", "OP-002", "OP-003", "OP-004",
+    "INT-001", "INT-002", "INT-003", "FLT-001", "FLT-002",
+    "LIT-001", "LIT-002", "DIA-001", "DIA-002",
+    "AUTH-001", "ENG-001", "ENG-002", "ENG-003",
+    "TST-001", "TST-002", "TST-004", "TST-005", "TST-006",
+    "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014"
+  ],
+  "depends_on": [
+    "M1B-002",
+    "M1B-002A",
+    "M1B-003",
+    "PROCESS-007",
+    "PROCESS-008"
+  ],
+  "allowed_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "anvl_unified_development_guide_v0_4.md",
+    "conformance/**",
+    "crates/anvl-spec/**",
+    "crates/anvl-type/**",
+    "evidence/agent/M1B-004.json",
+    "experiments/constant-engine-001/**",
+    "experiments/design-coverage-001/**",
+    "scripts/check.ps1",
+    "semantics/independent/**",
+    "spec/**",
+    "tasks/M1B-004.json",
+    "tools/bindgen.ps1",
+    "tools/schema-check.ps1",
+    "tools/specgen.ps1",
+    "tools/status-check.ps1",
+    "tools/type-conformance.ps1"
+  ],
+  "acceptance": [
+    "The evaluator consumes generated constant, operator, diagnostic, and primitive-boundary authority plus canonical checked types; handwritten code does not duplicate operator eligibility, result typing, or failure classification.",
+    "Exactly the CST-002 allowlist is accepted, including literal, constant-reference, tuple, fixed-array, record, and unit/tuple/record-variant values; every forbidden form emits K6101 and produces no value.",
+    "Constant annotations remain explicit, recursively Copy storage is enforced, values preserve their exact canonical type, and text, Box, function, affine, access, or runtime-managed storage is rejected with K6101.",
+    "Forward and imported references evaluate once in deterministic topological order; stable iterative component analysis emits one K6102 causal path per cyclic component and poisons dependents without cascades.",
+    "Every const-eligible operator follows generated evaluation order and metadata; checked integer overflow, zero division/remainder, signed MIN edge cases, and invalid shifts emit K6103, while strict f32/f64 behavior and structural equality match runtime authority.",
+    "An explicit 32- or 64-bit target controls usize values and shifts without consulting the host, and every generated integer MIN/MAX constant is representable at its exact checked type.",
+    "Generated deterministic operation, dependency-edge, expression-depth, materialized-value-node, and causal-output limits fail closed with one K6104 carrying stable in-memory limit facts.",
+    "Fail-first tests cover every value kind and operator family plus forward/imported references, self/mutual/long/cross-module cycles, ordering permutations, primary/cascade behavior, target widths, float edges, adversarial depth/graph/value limits, and forbidden syntax.",
+    "Portable source conformance, a separately written standard-library-only semantic model, mutation/metamorphic cases, and representative time/memory/agent-context measurements independently agree before optimization selection.",
+    "Task, evidence, guide, status, decision, design ledger, generated authority/bindings, conformance claims, dependency review, Windows, and locked/offline Ubuntu/WSL gates reproduce."
+  ],
+  "required_outputs": [
+    "spec/decisions/0021-finite-target-aware-constant-engine.md",
+    "crates/anvl-type/src/lib.rs",
+    "crates/anvl-type/src/const_eval.rs",
+    "crates/anvl-type/src/bin/anvl-const-measure.rs",
+    "crates/anvl-type/tests/constant_evaluation.rs",
+    "conformance/cases/type/const-*.json",
+    "experiments/constant-engine-001/manifest.json",
+    "experiments/constant-engine-001/holdouts.json",
+    "experiments/constant-engine-001/results.json",
+    "experiments/constant-engine-001/measure.ps1",
+    "semantics/independent/constant-model.ps1",
+    "semantics/independent/fixtures/constants.json",
+    "semantics/independent/fixtures/constants.expected.json",
+    "tasks/M1B-004.json",
+    "evidence/agent/M1B-004.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "denied"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Constant validity, values, diagnostics, ordering, target behavior, and deterministic limits are observable semantics, so the frozen authority-derived suite must fail before production evaluation exists."
+  }
+}

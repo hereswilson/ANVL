@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.const-cycle",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20636f6e737420613a207538203d20623b20636f6e737420623a207538203d20613b20636f6e73742073656c665f6379636c653a207538203d2073656c665f6379636c653b",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:0fca2cb12fb5b7d88777cb8b6ad45e23d7241957962095f97bec148414028fab", "type": ["primitive", "u8"] },
+      { "symbol": "s:sha256:2b9183ff991c25cecbeee9746a0b03ffdafddf6cc2372987d4d4198914d8c3fc", "type": ["primitive", "u8"] },
+      { "symbol": "s:sha256:b7fe03162f247e5ca6583295a38bb212c08c2d4a7932f484e1551dca2d7ac6f0", "type": ["primitive", "u8"] }
+    ],
+    "constants": [],
+    "diagnostics": [
+      { "code": "K6102", "complete": true, "expression": "s:sha256:0fca2cb12fb5b7d88777cb8b6ad45e23d7241957962095f97bec148414028fab" },
+      { "code": "K6102", "complete": true, "expression": "s:sha256:2b9183ff991c25cecbeee9746a0b03ffdafddf6cc2372987d4d4198914d8c3fc" }
+    ],
+    "holes": []
+  }
+}

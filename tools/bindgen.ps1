@@ -119,6 +119,7 @@ function Build-Bindings([string]$Path) {
     $operators = Read-Authority "spec/operators.json"
     $constantEvaluation = Read-Authority "spec/const-eval.json"
     $diagnostics = Read-Authority "spec/diagnostics.json"
+    $prelude = Read-Authority "spec/prelude.json"
     $syntaxKinds = Read-Authority "spec/syntax-kinds.json"
     $rules = Read-Authority "spec/rules.json"
     $obligations = Read-Authority "spec/rule-obligations.json"
@@ -403,6 +404,22 @@ function Build-Bindings([string]$Path) {
     $lines.Add("pub const CONST_CYCLE_DIAGNOSTIC: &str = $(ConvertTo-RustString $constantEvaluation.dependencies.cycle_diagnostic);")
     $lines.Add("pub const CONST_INVALID_DIAGNOSTIC: &str = $(ConvertTo-RustString $constantEvaluation.failure_diagnostics.invalid_construct);")
     $lines.Add("pub const CONST_EVALUATION_FAILURE_DIAGNOSTIC: &str = $(ConvertTo-RustString $constantEvaluation.failure_diagnostics.checked_evaluation_failure);")
+    $lines.Add("pub const CONST_RESOURCE_LIMIT_DIAGNOSTIC: &str = $(ConvertTo-RustString $constantEvaluation.failure_diagnostics.resource_limit);")
+    $lines.Add("pub const CONST_TARGET_POINTER_WIDTHS: &[u16] = &[$(@($constantEvaluation.target_pointer_widths) -join ', ')];")
+    $lines.Add("pub const CONST_MAX_OPERATION_STEPS: usize = $($constantEvaluation.resource_limits.operation_steps);")
+    $lines.Add("pub const CONST_MAX_DEPENDENCY_EDGES: usize = $($constantEvaluation.resource_limits.dependency_edges);")
+    $lines.Add("pub const CONST_MAX_EXPRESSION_DEPTH: usize = $($constantEvaluation.resource_limits.expression_depth);")
+    $lines.Add("pub const CONST_MAX_MATERIALIZED_VALUE_NODES: usize = $($constantEvaluation.resource_limits.materialized_value_nodes);")
+    $lines.Add("pub const CONST_MAX_CAUSAL_PATH_ENTRIES: usize = $($constantEvaluation.resource_limits.causal_path_entries);")
+    $lines.Add("pub const CONST_UNLIMITED_EVALUATION: bool = $(@('false', 'true')[[int]$constantEvaluation.resource_limits.unlimited]);")
+    $lines.Add("")
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub struct PreludeIntegerConstant { pub path: &'static str, pub ty: &'static str, pub value_32: &'static str, pub value_64: &'static str }")
+    $lines.Add("pub const PRELUDE_INTEGER_CONSTANTS: &[PreludeIntegerConstant] = &[")
+    foreach ($constant in $prelude.integer_constants) {
+        $lines.Add("    PreludeIntegerConstant { path: $(ConvertTo-RustString $constant.path), ty: $(ConvertTo-RustString $constant.type), value_32: $(ConvertTo-RustString $constant.values_by_pointer_width.'32'), value_64: $(ConvertTo-RustString $constant.values_by_pointer_width.'64') },")
+    }
+    $lines.Add("];")
     $lines.Add("")
 
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")

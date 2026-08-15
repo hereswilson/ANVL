@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.const-forbidden",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206d616b652829202d3e20753820217b7d207b2031207d20636f6e737420746578745f76616c75653a2074657874203d20226e6f223b20636f6e73742063616c6c3a207538203d206d616b6528293b20636f6e737420636f6e646974696f6e616c3a207538203d2069662074727565207b2031207d20656c7365207b2032207d3b",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:1d8185d0a68cc55c4047cac00b270e45a77be4549b9f1c1760ec9543142f9f9d", "type": ["primitive", "text"] },
+      { "symbol": "s:sha256:671a8c5206a79eadbd9336ca28ba4473604a22b74e7d59700a28333fc3a77722", "type": ["function", [], ["primitive", "u8"], []] },
+      { "symbol": "s:sha256:cabd3deae9b393c3d777828c28341a9cab52a2d7514a69af5d281b2d36bfb76c", "type": ["primitive", "u8"] },
+      { "symbol": "s:sha256:ec4ebbdffc3a6c231149f3b4faebffcbbc2457c74b1bb42d26b35b3b83909687", "type": ["primitive", "u8"] }
+    ],
+    "constants": [],
+    "diagnostics": [
+      { "code": "K6101", "complete": true, "expression": "test:00000000000000000038:00000000000000000069" },
+      { "code": "K6101", "complete": true, "expression": "test:00000000000000000091:00000000000000000093" },
+      { "code": "K6101", "complete": true, "expression": "test:00000000000000000118:00000000000000000143" }
+    ],
+    "holes": []
+  }
+}

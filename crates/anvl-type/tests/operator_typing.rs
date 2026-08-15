@@ -337,7 +337,14 @@ fn check_source(source_text: &str, limits: TypeLimits) -> anvl_type::CheckedGrap
         ResolveLimits::new(16, 256, 256, 1_000_000, 128, 1 << 20),
     )
     .unwrap();
-    check_modules(&inputs, &resolved, limits, CheckMode::Build).unwrap()
+    check_modules(
+        &inputs,
+        &resolved,
+        limits,
+        CheckMode::Build,
+        anvl_type::ConstConfig::core0(64).unwrap(),
+    )
+    .unwrap()
 }
 
 #[test]

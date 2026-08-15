@@ -51,6 +51,11 @@
       "summary": "Checked constant evaluation failed."
     },
     {
+      "category": "constant_evaluation_limit",
+      "code": "K6104",
+      "summary": "Constant evaluation exhausted a deterministic resource limit."
+    },
+    {
       "category": "invalid_utf8",
       "code": "L1001",
       "summary": "Source contains an invalid UTF-8 byte sequence."

@@ -1,15 +1,23 @@
 #![forbid(unsafe_code)]
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::sync::Arc;
 use std::{error::Error, fmt};
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule};
 use anvl_spec::{
+    CONST_MAX_CAUSAL_PATH_ENTRIES, CONST_MAX_DEPENDENCY_EDGES, CONST_MAX_EXPRESSION_DEPTH,
+    CONST_MAX_MATERIALIZED_VALUE_NODES, CONST_MAX_OPERATION_STEPS, CONST_TARGET_POINTER_WIDTHS,
     EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint, OperatorBinding,
-    ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
+    PRELUDE_INTEGER_CONSTANTS, ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
 };
-use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
+use anvl_syntax::{
+    LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText, SyntaxElement,
+    SyntaxNode, lex,
+};
 use sha2::{Digest, Sha256};
+
+mod const_eval;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum PrimitiveType {
@@ -217,6 +225,7 @@ impl TypeLimit {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TypeError {
     InvalidLimits,
+    InvalidConstConfiguration,
     InvalidGeneric,
     InvalidCanonicalType,
     LimitExceeded(TypeLimit),
@@ -228,10 +237,80 @@ impl fmt::Display for TypeError {
         match self {
             Self::LimitExceeded(limit) => write!(formatter, "limit_exceeded:{}", limit.as_str()),
             Self::InvalidLimits => formatter.write_str("invalid_limits"),
+            Self::InvalidConstConfiguration => formatter.write_str("invalid_const_configuration"),
             Self::InvalidGeneric => formatter.write_str("invalid_generic"),
             Self::InvalidCanonicalType => formatter.write_str("invalid_canonical_type"),
             Self::RejectedInput => formatter.write_str("rejected_input"),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum ConstLimit {
+    OperationSteps,
+    DependencyEdges,
+    ExpressionDepth,
+    MaterializedValueNodes,
+    CausalPathEntries,
+}
+
+impl ConstLimit {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OperationSteps => "operation_steps",
+            Self::DependencyEdges => "dependency_edges",
+            Self::ExpressionDepth => "expression_depth",
+            Self::MaterializedValueNodes => "materialized_value_nodes",
+            Self::CausalPathEntries => "causal_path_entries",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConstConfig {
+    pointer_width: u16,
+    max_operation_steps: usize,
+    max_dependency_edges: usize,
+    max_expression_depth: usize,
+    max_materialized_value_nodes: usize,
+    max_causal_path_entries: usize,
+}
+
+impl ConstConfig {
+    pub fn core0(pointer_width: u16) -> Result<Self, TypeError> {
+        Self::new(
+            pointer_width,
+            CONST_MAX_OPERATION_STEPS,
+            CONST_MAX_DEPENDENCY_EDGES,
+            CONST_MAX_EXPRESSION_DEPTH,
+            CONST_MAX_MATERIALIZED_VALUE_NODES,
+            CONST_MAX_CAUSAL_PATH_ENTRIES,
+        )
+    }
+
+    pub fn new(
+        pointer_width: u16,
+        max_operation_steps: usize,
+        max_dependency_edges: usize,
+        max_expression_depth: usize,
+        max_materialized_value_nodes: usize,
+        max_causal_path_entries: usize,
+    ) -> Result<Self, TypeError> {
+        if !CONST_TARGET_POINTER_WIDTHS.contains(&pointer_width) {
+            return Err(TypeError::InvalidConstConfiguration);
+        }
+        Ok(Self {
+            pointer_width,
+            max_operation_steps,
+            max_dependency_edges,
+            max_expression_depth,
+            max_materialized_value_nodes,
+            max_causal_path_entries,
+        })
+    }
+
+    pub const fn pointer_width(self) -> u16 {
+        self.pointer_width
     }
 }
 
@@ -434,6 +513,37 @@ struct DiagnosticToken(u64);
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ErrorType(DiagnosticToken);
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConstantLimitFact {
+    resource: ConstLimit,
+    limit: usize,
+    attempted: usize,
+}
+
+impl ConstantLimitFact {
+    pub const fn resource(self) -> ConstLimit {
+        self.resource
+    }
+
+    pub const fn limit(self) -> usize {
+        self.limit
+    }
+
+    pub const fn attempted(self) -> usize {
+        self.attempted
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum ConstantDiagnosticDetail {
+    Cycle {
+        path: Box<[Box<str>]>,
+        truncated: bool,
+    },
+    Failure(Box<str>),
+    Limit(ConstantLimitFact),
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TypeDiagnostic {
     code: &'static str,
@@ -445,6 +555,7 @@ pub struct TypeDiagnostic {
     parameter_ordinal: Option<u32>,
     causes: Box<[ErrorType]>,
     poison: Option<ErrorType>,
+    constant_detail: Option<ConstantDiagnosticDetail>,
 }
 
 impl TypeDiagnostic {
@@ -482,6 +593,37 @@ impl TypeDiagnostic {
 
     pub const fn poison(&self) -> Option<ErrorType> {
         self.poison
+    }
+
+    pub fn causal_path(&self) -> Option<&[Box<str>]> {
+        match &self.constant_detail {
+            Some(ConstantDiagnosticDetail::Cycle { path, .. }) => Some(path),
+            _ => None,
+        }
+    }
+
+    pub fn causal_path_truncated(&self) -> bool {
+        matches!(
+            &self.constant_detail,
+            Some(ConstantDiagnosticDetail::Cycle {
+                truncated: true,
+                ..
+            })
+        )
+    }
+
+    pub fn constant_failure(&self) -> Option<&str> {
+        match &self.constant_detail {
+            Some(ConstantDiagnosticDetail::Failure(reason)) => Some(reason),
+            _ => None,
+        }
+    }
+
+    pub fn constant_limit(&self) -> Option<ConstantLimitFact> {
+        match &self.constant_detail {
+            Some(ConstantDiagnosticDetail::Limit(fact)) => Some(*fact),
+            _ => None,
+        }
     }
 }
 
@@ -1451,7 +1593,21 @@ impl TypeChecker {
             parameter_ordinal: self.current_parameter,
             causes: Box::new([]),
             poison,
+            constant_detail: None,
         });
+    }
+
+    fn emit_constant(
+        &mut self,
+        code: &'static str,
+        expression: &str,
+        detail: ConstantDiagnosticDetail,
+    ) {
+        let before = self.diagnostics.len();
+        self.emit(code, expression, None, None, true);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().constant_detail = Some(detail);
+        }
     }
 
     fn charge_operations(&mut self, amount: usize) -> bool {
@@ -1534,6 +1690,7 @@ impl TypeChecker {
             parameter_ordinal: self.current_parameter,
             causes: Box::new([]),
             poison: Some(token),
+            constant_detail: None,
         });
     }
 }
@@ -1880,14 +2037,135 @@ impl CheckedDeclaration {
     }
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum ConstValue {
+    Unit,
+    Bool(bool),
+    Signed(i128),
+    Unsigned(u128),
+    F32(u32),
+    F64(u64),
+    Char(char),
+    Tuple(Box<[Arc<ConstValue>]>),
+    Array(Box<[Arc<ConstValue>]>),
+    Record {
+        symbol: Box<str>,
+        fields: Box<[(Box<str>, Arc<ConstValue>)]>,
+    },
+    Variant {
+        symbol: Box<str>,
+        name: Box<str>,
+        fields: VariantConstFields,
+    },
+}
+
+type VariantConstFields = Box<[(Option<Box<str>>, Arc<ConstValue>)]>;
+
+#[derive(Clone, Debug)]
+pub struct CheckedConstant {
+    symbol: Box<str>,
+    ty: CanonicalType,
+    value: Arc<ConstValue>,
+}
+
+impl CheckedConstant {
+    pub fn symbol(&self) -> &str {
+        &self.symbol
+    }
+
+    pub const fn ty(&self) -> Option<&CanonicalType> {
+        Some(&self.ty)
+    }
+
+    pub fn as_bool(&self) -> Option<bool> {
+        match &*self.value {
+            ConstValue::Bool(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    pub fn as_signed(&self) -> Option<i128> {
+        match &*self.value {
+            ConstValue::Signed(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    pub fn as_unsigned(&self) -> Option<u128> {
+        match &*self.value {
+            ConstValue::Unsigned(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    pub fn as_f32_bits(&self) -> Option<u32> {
+        match &*self.value {
+            ConstValue::F32(bits) => Some(*bits),
+            _ => None,
+        }
+    }
+
+    pub fn as_f64_bits(&self) -> Option<u64> {
+        match &*self.value {
+            ConstValue::F64(bits) => Some(*bits),
+            _ => None,
+        }
+    }
+
+    pub fn as_char(&self) -> Option<char> {
+        match &*self.value {
+            ConstValue::Char(value) => Some(*value),
+            _ => None,
+        }
+    }
+
+    pub fn is_aggregate(&self) -> bool {
+        matches!(
+            &*self.value,
+            ConstValue::Unit
+                | ConstValue::Tuple(_)
+                | ConstValue::Array(_)
+                | ConstValue::Record { .. }
+                | ConstValue::Variant { .. }
+        )
+    }
+
+    pub fn kind(&self) -> &'static str {
+        match &*self.value {
+            ConstValue::Unit => "unit",
+            ConstValue::Bool(_) => "bool",
+            ConstValue::Signed(_) => "signed",
+            ConstValue::Unsigned(_) => "unsigned",
+            ConstValue::F32(_) => "f32",
+            ConstValue::F64(_) => "f64",
+            ConstValue::Char(_) => "char",
+            ConstValue::Tuple(_) => "tuple",
+            ConstValue::Array(_) => "array",
+            ConstValue::Record { .. } => "record",
+            ConstValue::Variant { .. } => "variant",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ConstMetrics {
+    pub operation_steps: usize,
+    pub dependency_edges: usize,
+    pub materialized_value_nodes: usize,
+    pub maximum_expression_depth: usize,
+    pub causal_path_entries: usize,
+}
+
 #[derive(Clone, Debug)]
 pub struct CheckedGraph {
     declarations: Box<[CheckedDeclaration]>,
+    constants: Box<[CheckedConstant]>,
     operators: Box<[TypedOperator]>,
     diagnostics: Box<[TypeDiagnostic]>,
     holes: Box<[HoleObligation]>,
     build_accepted: bool,
     metrics: TypeMetrics,
+    const_metrics: ConstMetrics,
 }
 
 impl CheckedGraph {
@@ -1904,6 +2182,25 @@ impl CheckedGraph {
 
     pub fn diagnostics(&self) -> &[TypeDiagnostic] {
         &self.diagnostics
+    }
+
+    pub fn constant(&self, symbol: &str) -> Option<&CheckedConstant> {
+        self.constants
+            .binary_search_by(|constant| constant.symbol.as_ref().cmp(symbol))
+            .ok()
+            .map(|index| &self.constants[index])
+    }
+
+    pub fn constants(&self) -> &[CheckedConstant] {
+        &self.constants
+    }
+
+    pub const fn constant_count(&self) -> usize {
+        self.constants.len()
+    }
+
+    pub const fn const_metrics(&self) -> ConstMetrics {
+        self.const_metrics
     }
 
     pub fn operators(&self) -> &[TypedOperator] {
@@ -3151,6 +3448,7 @@ pub fn check_modules(
     resolved: &ResolvedGraph,
     limits: TypeLimits,
     mode: CheckMode,
+    const_config: ConstConfig,
 ) -> Result<CheckedGraph, TypeError> {
     let source_rejected = inputs.iter().any(|input| {
         if mode == CheckMode::Build {
@@ -3177,9 +3475,13 @@ pub fn check_modules(
             input.parsed.root(),
         );
     }
+    let declaration_nodes: DeclarationNodes = module_nodes
+        .iter()
+        .map(|(key, root)| (key.clone(), index_declarations(root)))
+        .collect::<BTreeMap<_, _>>();
     let mut aliases = BTreeMap::<Box<str>, AliasDefinition>::new();
     for module in resolved.modules() {
-        let root = module_nodes
+        let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
             .ok_or(TypeError::RejectedInput)?;
         for symbol in module
@@ -3187,11 +3489,13 @@ pub fn check_modules(
             .iter()
             .filter(|symbol| symbol.kind() == DeclarationKind::Type)
         {
-            let declaration_node = find_declaration(root, symbol.kind(), symbol.name())
+            let declaration_node = declarations_for_module
+                .get(symbol.name())
+                .filter(|node| syntax_kind(node) == Some(SyntaxKind::TypeAlias))
                 .ok_or(TypeError::RejectedInput)?;
-            let generics = generic_names(&declaration_node);
-            let target = child(&declaration_node, SyntaxKind::Type)
-                .ok_or(TypeError::InvalidCanonicalType)?;
+            let generics = generic_names(declaration_node);
+            let target =
+                child(declaration_node, SyntaxKind::Type).ok_or(TypeError::InvalidCanonicalType)?;
             aliases.insert(
                 symbol.id().into(),
                 AliasDefinition {
@@ -3204,7 +3508,7 @@ pub fn check_modules(
     }
     let mut equality_definitions = Vec::new();
     for module in resolved.modules() {
-        let root = module_nodes
+        let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
             .ok_or(TypeError::RejectedInput)?;
         for symbol in module.symbols().iter().filter(|symbol| {
@@ -3217,10 +3521,19 @@ pub fn check_modules(
                 equality_definitions.push(EqualityDefinition::excluded(symbol.id()));
                 continue;
             }
-            let declaration = find_declaration(root, symbol.kind(), symbol.name())
+            let declaration = declarations_for_module
+                .get(symbol.name())
+                .filter(|node| {
+                    syntax_kind(node)
+                        == Some(match symbol.kind() {
+                            DeclarationKind::Struct => SyntaxKind::StructDecl,
+                            DeclarationKind::Enum => SyntaxKind::EnumDecl,
+                            _ => unreachable!(),
+                        })
+                })
                 .ok_or(TypeError::RejectedInput)?;
-            let generics = generic_names(&declaration);
-            let fields = source_equality_fields(&declaration, module, &generics)?
+            let generics = generic_names(declaration);
+            let fields = source_equality_fields(declaration, module, &generics)?
                 .iter()
                 .map(|field| {
                     expand_alias_template(
@@ -3239,14 +3552,15 @@ pub fn check_modules(
         }
     }
     for module in resolved.modules() {
-        let root = module_nodes
+        let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
             .ok_or(TypeError::RejectedInput)?;
         for symbol in module.symbols() {
             if !checker.charge_operations(1) {
                 break;
             }
-            let declaration_node = find_declaration(root, symbol.kind(), symbol.name())
+            let declaration_node = declarations_for_module
+                .get(symbol.name())
                 .ok_or(TypeError::RejectedInput)?;
             let ty = match symbol.kind() {
                 DeclarationKind::Struct | DeclarationKind::Enum => CanonicalType::Nominal {
@@ -3270,7 +3584,7 @@ pub fn check_modules(
                     )?
                 }
                 DeclarationKind::Const => {
-                    let annotation = child(&declaration_node, SyntaxKind::Type)
+                    let annotation = child(declaration_node, SyntaxKind::Type)
                         .ok_or(TypeError::InvalidCanonicalType)?;
                     let raw =
                         parse_source_type(&annotation, module, &[])?.canonical_parameterized()?;
@@ -3284,7 +3598,7 @@ pub fn check_modules(
                 }
                 DeclarationKind::Fn => {
                     let function = expand_source_function_aliases(
-                        parse_source_function(&declaration_node, symbol.id(), module)?,
+                        parse_source_function(declaration_node, symbol.id(), module)?,
                         &aliases,
                         limits.max_type_depth,
                     )?;
@@ -3303,6 +3617,17 @@ pub fn check_modules(
             });
         }
     }
+
+    let (constants, const_metrics) = const_eval::check_constants(
+        resolved,
+        &declaration_nodes,
+        &aliases,
+        &values_by_id,
+        &equality_definitions,
+        limits,
+        const_config,
+        &mut checker,
+    );
 
     for module in resolved.modules() {
         let mut environment = SourceEnvironment {
@@ -3351,31 +3676,36 @@ pub fn check_modules(
     });
     Ok(CheckedGraph {
         declarations: declarations.into_boxed_slice(),
+        constants,
         operators: checker.operators.into_boxed_slice(),
         diagnostics: checker.diagnostics.into_boxed_slice(),
         holes: checker.holes.into_boxed_slice(),
         build_accepted,
         metrics: checker.metrics,
+        const_metrics,
     })
 }
 
-fn find_declaration(
-    root: &SyntaxNode,
-    declaration_kind: DeclarationKind,
-    name: &str,
-) -> Option<SyntaxNode> {
-    let syntax = match declaration_kind {
-        DeclarationKind::Struct => SyntaxKind::StructDecl,
-        DeclarationKind::Enum => SyntaxKind::EnumDecl,
-        DeclarationKind::Type => SyntaxKind::TypeAlias,
-        DeclarationKind::Const => SyntaxKind::ConstDecl,
-        DeclarationKind::Fn => SyntaxKind::FunctionDecl,
-    };
-    let mut candidates = Vec::new();
-    descendants(root, syntax, &mut candidates);
-    candidates
-        .into_iter()
-        .find(|candidate| declaration_name(candidate).as_deref() == Some(name))
+type DeclarationNodes = BTreeMap<(Box<str>, Box<str>), BTreeMap<Box<str>, SyntaxNode>>;
+
+fn index_declarations(root: &SyntaxNode) -> BTreeMap<Box<str>, SyntaxNode> {
+    let mut output = BTreeMap::new();
+    for kind in [
+        SyntaxKind::StructDecl,
+        SyntaxKind::EnumDecl,
+        SyntaxKind::TypeAlias,
+        SyntaxKind::ConstDecl,
+        SyntaxKind::FunctionDecl,
+    ] {
+        let mut declarations = Vec::new();
+        descendants(root, kind, &mut declarations);
+        for declaration in declarations {
+            if let Some(name) = declaration_name(&declaration) {
+                output.insert(name, declaration);
+            }
+        }
+    }
+    output
 }
 
 fn sha256_text(bytes: &[u8]) -> String {

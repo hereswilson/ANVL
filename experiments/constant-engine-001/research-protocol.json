@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-constant-engine-research-protocol/1",
+  "frozen_on": "2026-08-15",
+  "scope": "M1B-004 only: finite constant validation and evaluation, dependency/cycle policy, target numeric behavior, deterministic limits, diagnostics, provisional values, and migration to later typed execution.",
+  "source_policy": {
+    "include": ["formal or official language specifications", "first-party compiler architecture and implementation documentation", "official implementation-limit documentation", "primary numeric implementation documentation", "local executable authority"],
+    "exclude_as_authority": ["popularity rankings", "tutorial preference", "unsourced summaries", "performance claims without semantic equivalence", "AI-generated claims without replayable evidence"],
+    "moving_facts": "Moving compiler and language documentation is pinned by release or access date and must be rechecked if a later milestone broadens the constant subset, shares a runtime interpreter, or publishes stable constant-value bytes."
+  },
+  "coverage_strata": [
+    "finite syntactic constant subsets and explicit rejection",
+    "dedicated expression evaluators versus shared typed interpreters",
+    "broad compile-time execution and its semantic expansion cost",
+    "target-versus-host integer and pointer-width semantics",
+    "strict IEEE binary32/binary64 behavior and NaN caveats",
+    "dependency graphs, forward references, cycles, and causal diagnostics",
+    "operation, recursion, allocation, value-size, and output quotas",
+    "checked failures, short circuiting, and cascade suppression",
+    "provisional value representation, serialization, and migration",
+    "determinism, security, independent replay, and agent-facing context"
+  ],
+  "comparison_questions": [
+    "Can the candidate express only the existing allowlist without a second evolving language hidden inside the compiler?",
+    "Does it consume checked types and generated operator facts rather than duplicate type or operator authority?",
+    "How does it guarantee target integer widths and strict floats without host overflow, excess precision, fast math, or observable NaN-payload dependence?",
+    "Can it build and traverse the dependency graph deterministically without recursive stack failure or declaration-order effects?",
+    "Which independent limits prevent CPU, memory, graph, depth, and diagnostic-output denial of service?",
+    "Can primary failures poison dependents without producing misleading cascades?",
+    "What must be authoritative now, and what evaluator/value representation should remain private until M1C and public-interface gates?",
+    "What compact stable facts let an agent diagnose and repair an invalid constant without exposing private evaluator state?"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.const-numeric-32",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20636f6e7374206d696e696d756d3a2069313238203d20693132383a3a4d494e3b20636f6e7374206d6178696d756d3a207573697a65203d207573697a653a3a4d41583b20636f6e7374206e616e3a20663332203d20302e305f663332202f20302e305f6633323b20636f6e7374206e616e5f657175616c3a20626f6f6c203d206e616e203d3d206e616e3b",
+  "target_pointer_width": 32,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": true,
+    "declarations": [
+      { "symbol": "s:sha256:1ae9743a9e7ee510b294594c386f0927655061e37bc11e71bfeffdde27cd0b68", "type": ["primitive", "i128"] },
+      { "symbol": "s:sha256:5298852de683b3b402b81d6407becfeaa0ce73cd1cde1dd1d1c4d2286df90bc4", "type": ["primitive", "bool"] },
+      { "symbol": "s:sha256:7bf8b9ea5544a6043dcaf34e48fcf71ac7e86866485bdfba9fc98d8eec872084", "type": ["primitive", "usize"] },
+      { "symbol": "s:sha256:e189ceb608229fd915a3c434f0edb0a4b24429b561759f5006cc4b7e12c6b85c", "type": ["primitive", "f32"] }
+    ],
+    "constants": [
+      { "symbol": "s:sha256:1ae9743a9e7ee510b294594c386f0927655061e37bc11e71bfeffdde27cd0b68", "type": ["primitive", "i128"], "kind": "signed", "value": "-170141183460469231731687303715884105728" },
+      { "symbol": "s:sha256:5298852de683b3b402b81d6407becfeaa0ce73cd1cde1dd1d1c4d2286df90bc4", "type": ["primitive", "bool"], "kind": "bool", "value": "false" },
+      { "symbol": "s:sha256:7bf8b9ea5544a6043dcaf34e48fcf71ac7e86866485bdfba9fc98d8eec872084", "type": ["primitive", "usize"], "kind": "unsigned", "value": "4294967295" },
+      { "symbol": "s:sha256:e189ceb608229fd915a3c434f0edb0a4b24429b561759f5006cc4b7e12c6b85c", "type": ["primitive", "f32"], "kind": "f32", "value": "0x7fc00000" }
+    ],
+    "diagnostics": [],
+    "holes": []
+  }
+}

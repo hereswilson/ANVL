@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-constant-engine-cases/1",
+  "cases": [
+    { "id": "H01-explicit-type", "requires": ["explicit_type"] },
+    { "id": "H02-contextual-literals", "requires": ["contextual_literal"] },
+    { "id": "H03-checked-integer-arithmetic", "requires": ["checked_integer"] },
+    { "id": "H04-division-remainder", "requires": ["signed_division"] },
+    { "id": "H05-fixed-width-bits", "requires": ["fixed_width_bits"] },
+    { "id": "H06-shifts-and-target", "requires": ["explicit_target"] },
+    { "id": "H07-strict-floats", "requires": ["strict_float"] },
+    { "id": "H08-short-circuit", "requires": ["short_circuit"] },
+    { "id": "H09-equality-order", "requires": ["structural_equality"] },
+    { "id": "H10-aggregate-construction", "requires": ["aggregate_value"] },
+    { "id": "H11-copy-safe-storage", "requires": ["copy_allowlist"] },
+    { "id": "H12-forbidden-syntax", "requires": ["syntax_allowlist"] },
+    { "id": "H13-forward-reference", "requires": ["forward_reference"] },
+    { "id": "H14-imported-reference", "requires": ["imported_stable_symbol"] },
+    { "id": "H15-diamond-dependency", "requires": ["single_evaluation"] },
+    { "id": "H16-self-cycle", "requires": ["iterative_cycle_path"] },
+    { "id": "H17-mutual-and-cross-module-cycle", "requires": ["iterative_cycle_path", "imported_stable_symbol"] },
+    { "id": "H18-declaration-order", "requires": ["order_stability"] },
+    { "id": "H19-primary-cascade", "requires": ["poison_cascade"] },
+    { "id": "H20-operation-limit", "requires": ["operation_limit"] },
+    { "id": "H21-graph-and-depth-limits", "requires": ["graph_depth_value_output_limits"] },
+    { "id": "H22-host-effect-refusal", "requires": ["no_host_effects"] },
+    { "id": "H23-naN-determinism", "requires": ["canonical_nan_private"] },
+    { "id": "H24-agent-context", "requires": ["agent_record"] },
+    { "id": "H25-migration-seam", "requires": ["current_boundary_ready"] },
+    { "id": "H26-no-stable-format", "requires": ["no_stable_format"] },
+    { "id": "H27-primitive-boundaries", "requires": ["primitive_boundaries"] },
+    { "id": "H28-independent-replay", "requires": ["independent_model"] }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "constant-engine-001",
+  "question": "Which Core-0 constant-engine representation and recursion policy best preserves the frozen finite subset, exact target numeric behavior, deterministic dependency diagnostics, explicit resource bounds, compact agent evidence, and a clean migration seam to later typed execution without importing a general compile-time language?",
+  "baseline": "dedicated_checked_const_ast",
+  "hard_constraints": [
+    "Implement exactly CST-001 through CST-004 and spec/const-eval.json; no candidate may admit calls, statements, control flow, indexing, field access, take, propagation, allocation, I/O, panic, typed holes, user operators, or implicit conversions.",
+    "Consume resolved stable symbols, canonical checked types, generated operator metadata, and an explicit target pointer width; candidate-private node identity, source order, hash iteration, host usize width, and host overflow behavior cannot affect accepted values or diagnostics.",
+    "Use exact fixed-width two's-complement integer rules and strict IEEE binary32/binary64 operations without reassociation, contraction, hidden widening, fast math, or observable dependence on NaN payload selection.",
+    "Construct a deterministic cross-module dependency graph, accept forward references, reject every syntactic constant cycle with K6102 and a stable causal path, and suppress dependent cascades after a primary failure.",
+    "Fail closed under deterministic operation, dependency, depth, value-node, and diagnostic-output limits; elapsed time may abort a host invocation but cannot change a completed semantic result.",
+    "Do not preempt M1C by inventing its typed semantic graph or general runtime interpreter; M1B-004 may define only a private constant form with a documented mechanical replacement seam.",
+    "Keep constant values and evaluator state provisional and separate from any stable TSG, public-interface encoding, ABI, package, cache, semantic-transaction, or protocol format.",
+    "Replay the comparison and frozen holdouts offline with PowerShell standard facilities and no production compiler or package installation.",
+    "Require repository-owner approval of any diagnostic, prelude authority, evaluator representation, or recursion-policy promotion before M1B-004 implementation begins."
+  ],
+  "candidates": [
+    "dedicated_checked_const_ast",
+    "shared_typed_interpreter_subset",
+    "general_compile_time_execution"
+  ],
+  "common_subset": "One authority-derived abstract corpus of typed constant declarations, resolved reference edges, primitive and aggregate values, generated built-in operator rows, explicit target widths, deterministic limits, and expected diagnostic/cascade outcomes. Every candidate receives identical inputs and is scored without candidate-specific semantic exceptions.",
+  "metrics": [
+    "authority_outcome_agreement",
+    "holdout_pass_rate",
+    "host_and_target_independence",
+    "dependency_and_diagnostic_order_stability",
+    "primary_and_cascade_diagnostic_count",
+    "operation_dependency_depth_and_value_node_cost",
+    "maximum_live_evaluator_state",
+    "agent_context_record_bytes_and_completeness",
+    "candidate_capability_private_state_and_branch_count",
+    "new_dependency_and_duplicate_semantics_count",
+    "migration_and_rollback_cost"
+  ],
+  "holdouts": "experiments/constant-engine-001/holdouts.json frozen after the activation audit and primary-source discovery, but before candidate modeling, scoring, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Core-0 constant expression validation",
+    "typed target-semantic value evaluation",
+    "cross-module dependency ordering and cycle diagnostics",
+    "deterministic evaluator resource limits",
+    "checked failure and cascade behavior",
+    "provisional checked-graph constant facts and later TSG migration",
+    "Windows and Linux deterministic replay"
+  ],
+  "models_or_agents": [
+    "three dependency-free abstract candidate models over one frozen corpus",
+    "deterministic repository schema and experiment checker",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Recheck the existing Rust and Zig sources, then review official language specifications and first-party compiler documentation spanning finite constant subsets, shared interpreters, direct expression evaluation, bytecode evaluators, broad compile-time execution, exact numeric models, target-versus-host behavior, cycles, checked failures, quotas, diagnostics, and migration. Record contrary evidence and applicability cautions; use only primary or first-party technical sources for claims and never score popularity as fitness.",
+  "selection": "Reject any candidate that fails an authority, determinism, target-semantics, safety, resource, diagnostic, offline-replay, or owner-gate constraint. Among survivors, choose the smallest representation that passes every holdout now and has an explicit migration path; projected reuse, benchmark speed, or future flexibility cannot compensate for implementing unauthorized semantics or coupling M1B-004 to an unavailable later IR.",
+  "human_gate": "required"
+}

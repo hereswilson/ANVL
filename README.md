@@ -13,14 +13,14 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:46a93d0027d1fc0d7565611e796891da266549ca97cdb6c4756086c3e07091b4` |
-| Rule set | `sha256:d8e3be2376d9b9775b7cda22489fdef85717ad32adc648aa77b9a4f166bc9da5` |
+| Specification graph | `sha256:42c180f5bc0d29b97791ecb7cdec7ecb8bfdcd10765853a9b154210917ac553b` |
+| Rule set | `sha256:df405722249b855c3c3881611e63f32390d4c12c9fc6add89665087480827d31` |
 | Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 286/286 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 52/286
+`conformance/implementations/stage0.json`; Stage-0 currently claims 56/286
 obligations through executable source, lexer, tree, parser, formatter, and
 incremental-reparse cases.
 
@@ -159,7 +159,17 @@ contextual literals and recursive structural equality are checked, and stable
 operator metadata and T3003/T3040 precedence are retained without adding
 overloads, implicit conversions, runtime evaluation, or a production cache.
 Five portable source cases and an independent model cover the same boundary.
-The next guide task is M1B-004: the governed Core-0 constant engine.
+M1B-004 now implements the owner-approved finite constant engine as a private,
+target-aware checked reducer rather than a general compile-time language. It
+supports Copy-safe scalar and aggregate values, forward and imported
+dependencies, stable cycle paths, checked integer and strict floating behavior,
+explicit 32/64-bit `usize`, generated integer boundaries, poison suppression,
+and five deterministic K6104 limits. Eleven focused tests, six portable cases,
+and an independent eleven-case model cover this boundary. The conformance
+runners cover 66 cases and Stage-0 claims all four M1B constant obligations.
+A measured phase-local lookup reduced the representative 259-constant Windows
+median from about 488 ms to 13.0 ms without a persistent cache, bytecode, new
+dependency, general compile-time execution, or stable value format. The next guide task is M1B-005: closed-variant pattern usefulness and exhaustiveness.
 
 ## Governance
 

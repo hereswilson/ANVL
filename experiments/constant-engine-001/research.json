@@ -1,0 +1,129 @@
+{
+  "schema": "anvl-constant-engine-research/1",
+  "accessed_on": "2026-08-15",
+  "method": "Primary and first-party sources were compared against the frozen ANVL authority and holdouts. Each source is used only for the stated precedent; differences from ANVL are recorded as cautions rather than silently imported.",
+  "sources": [
+    {
+      "id": "L001",
+      "kind": "local_authority",
+      "title": "ANVL Core-0 constant, operator, numeric, target, and diagnostic registries",
+      "url": "spec/const-eval.json",
+      "pin": "repository bytes at M1B-004 activation",
+      "findings": ["ANVL already fixes a small expression allowlist, Copy-only storage, exact operator eligibility, target-independent integer rules, strict floats, syntactic dependency cycles, and K6101 through K6103."],
+      "caution": "It does not yet assign a stable evaluator-limit diagnostic or machine-readable primitive MIN/MAX declarations."
+    },
+    {
+      "id": "R001",
+      "kind": "official_language_reference",
+      "title": "Rust Reference: Constant evaluation",
+      "url": "https://doc.rust-lang.org/reference/const_eval.html",
+      "pin": "current stable reference accessed 2026-08-15",
+      "findings": ["Rust distinguishes const contexts and a documented constant-expression subset, rejects recursive constants, reports checked failures during required compile-time evaluation, and interprets against the compilation target rather than the host."],
+      "caution": "Rust's subset includes const functions, memory, references, and other behavior that ANVL Core-0 deliberately excludes."
+    },
+    {
+      "id": "R002",
+      "kind": "first_party_compiler_documentation",
+      "title": "Rust Compiler Development Guide: Const-eval interpreter",
+      "url": "https://rustc-dev-guide.rust-lang.org/const-eval/interpret.html",
+      "pin": "accessed 2026-08-15",
+      "findings": ["rustc shares a MIR virtual machine with Miri, using frames and virtual memory because its compile-time language includes functions, pointers, allocations, and target layout."],
+      "caution": "This is evidence for sharing once a suitable typed runtime IR exists, and equally evidence that sharing now would import machinery ANVL's finite subset does not need."
+    },
+    {
+      "id": "Z001",
+      "kind": "official_language_documentation",
+      "title": "Zig language reference: comptime and @setEvalBranchQuota",
+      "url": "https://ziglang.org/documentation/master/#setEvalBranchQuota",
+      "pin": "moving master documentation accessed 2026-08-15",
+      "findings": ["Zig permits broad function and control-flow execution at compile time and uses an explicit backwards-branch quota, defaulting to 1000, to stop runaway evaluation."],
+      "caution": "Broad comptime is a contrasting product choice, not authority for adding calls, loops, reflection, or user-adjustable quotas to ANVL Core-0."
+    },
+    {
+      "id": "C001",
+      "kind": "first_party_compiler_documentation",
+      "title": "Clang Constant Interpreter",
+      "url": "https://clang.llvm.org/docs/ConstantInterpreter.html",
+      "pin": "Clang 24.0.0git documentation accessed 2026-08-15",
+      "findings": ["Clang uses direct evaluation for single-use top-level constant expressions and bytecode for reusable functions, explicitly avoiding bytecode where reuse cannot repay compilation cost."],
+      "caution": "C++ constexpr is much broader than ANVL constants; the relevant precedent is representation proportionality, not its object model."
+    },
+    {
+      "id": "C002",
+      "kind": "official_compiler_documentation",
+      "title": "Clang User Manual: Controlling implementation limits",
+      "url": "https://clang.llvm.org/docs/UsersManual.html#controlling-implementation-limits",
+      "pin": "Clang 23.0.0git documentation accessed 2026-08-15",
+      "findings": ["Clang separately limits constexpr invocation depth and evaluated steps; the step limit also bounds constant-evaluated allocation size."],
+      "caution": "ANVL needs its own smaller limit set and must not expose an unlimited setting as semantic authority."
+    },
+    {
+      "id": "G001",
+      "kind": "official_language_specification",
+      "title": "Go Language Specification: Constants and constant expressions",
+      "url": "https://go.dev/ref/spec#Constants",
+      "pin": "current specification accessed 2026-08-15",
+      "findings": ["Go evaluates untyped constant expressions in a larger exact numeric domain and requires minimum implementation precision before representability at a typed boundary."],
+      "caution": "ANVL explicitly uses typed runtime numeric semantics, so Go's arbitrary-precision intermediate semantics would change overflow behavior and is rejected."
+    },
+    {
+      "id": "J001",
+      "kind": "official_language_specification",
+      "title": "Java Language Specification SE 26: Constant Expressions",
+      "url": "https://docs.oracle.com/javase/specs/jls/se26/html/jls-15.html#jls-15.29",
+      "pin": "Java SE 26 specification accessed 2026-08-15",
+      "findings": ["Java defines constant expressions by a closed syntactic list of literals, selected operators, parentheses, and constant names."],
+      "caution": "Java permits String constants, casts, and a conditional operator that ANVL's Copy-only storage and allowlist exclude."
+    },
+    {
+      "id": "W001",
+      "kind": "formal_specification",
+      "title": "WebAssembly 3.0: Constant expressions",
+      "url": "https://webassembly.github.io/spec/core/valid/instructions.html#constant-expressions",
+      "pin": "WebAssembly 3.0 page dated 2026-08-12, accessed 2026-08-15",
+      "findings": ["WebAssembly validates constant expressions from an explicit instruction allowlist and constrains global references through the validation context."],
+      "caution": "WebAssembly's current instruction subset and previous-definition rule are not ANVL's source subset or forward-reference policy."
+    },
+    {
+      "id": "LLVM001",
+      "kind": "first_party_ir_specification",
+      "title": "LLVM Language Reference: Floating-point semantics",
+      "url": "https://llvm.org/docs/LangRef.html#floating-point-semantics",
+      "pin": "accessed 2026-08-15",
+      "findings": ["Core LLVM binary32/binary64 operations without unsafe flags are correctly rounded and bit-identical for non-NaN results across machines; NaN results have separately specified payload latitude."],
+      "caution": "ANVL M1B-004 does not lower to LLVM and must prevent private NaN payload selection from becoming a stable source-interface promise."
+    },
+    {
+      "id": "SF001",
+      "kind": "primary_numeric_implementation_documentation",
+      "title": "Berkeley SoftFloat Release 3e",
+      "url": "https://www.jhauser.us/arithmetic/SoftFloat-3/doc/SoftFloat.html",
+      "pin": "Release 3e, 2018-01-20",
+      "findings": ["SoftFloat demonstrates a machine-independent implementation of IEEE binary32 and binary64 basic arithmetic and comparisons with explicit rounding modes."],
+      "caution": "It is a substantial C library, lacks decimal conversion, has its own license/integration cost, and is a replacement trigger rather than an automatic Stage-0 dependency."
+    },
+    {
+      "id": "CPP001",
+      "kind": "official_compiler_documentation",
+      "title": "GCC C++ constexpr implementation limits",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-14.2.0/gcc/C_002b_002b-Dialect-Options.html",
+      "pin": "GCC 14.2 documentation accessed 2026-08-15",
+      "findings": ["GCC independently limits constexpr recursion depth, loop iterations, and total operations, and documents cache depth as a memory/performance tradeoff rather than semantics."],
+      "caution": "ANVL has no constant functions or loops and should not copy C++ defaults or add a cache before representative evidence."
+    }
+  ],
+  "coverage": {
+    "source_count": 12,
+    "strata": 10,
+    "primary_or_first_party_external": 11,
+    "local_authority": 1,
+    "secondary_sources_used_as_authority": 0
+  },
+  "synthesis": [
+    "A dedicated checked constant form is the only candidate available at M1B-004 that matches the frozen subset without preempting M1C or importing a hidden compile-time language.",
+    "Shared typed interpretation is a strong later convergence target after M1C supplies an executable typed representation; the replacement seam should be designed now but the interpreter should not be invented early.",
+    "General compile-time execution offers power but changes security, termination, language complexity, diagnostics, and implementation scope; quotas mitigate runaway work but do not make the extra semantics free.",
+    "Independent operation, dependency, depth, value-node, and output limits are justified. Budget exhaustion is neither an invalid source construct nor a checked language operation failure, so it needs a distinct diagnostic.",
+    "Stage-0 can use Rust fixed-width integer checked operations and f32/f64 round-to-nearest behavior with explicit target usize width, canonicalize private NaN storage, and retain SoftFloat or APFloat-style differential testing as a measured replacement trigger."
+  ]
+}

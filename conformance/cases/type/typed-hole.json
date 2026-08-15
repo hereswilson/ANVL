@@ -4,6 +4,7 @@
   "package_id_hex": "706b673a74657374",
   "module_path": "test",
   "source_hex": "6d6f64756c6520746573743b20666e20696e636f6d706c6574652829202d3e20753820217b7d207b203f616e73776572207d",
+  "target_pointer_width": 64,
   "mode": "analysis",
   "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
   "expected": {

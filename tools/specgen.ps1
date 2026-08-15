@@ -679,6 +679,19 @@ function Build-Bundle([string]$OutputRoot) {
         failure_diagnostics = [ordered]@{
             invalid_construct = "K6101"
             checked_evaluation_failure = "K6103"
+            resource_limit = "K6104"
+        }
+        target_pointer_widths = @(32, 64)
+        resource_limits = [ordered]@{
+            operation_steps = 1000000
+            dependency_edges = 65536
+            expression_depth = 256
+            materialized_value_nodes = 262144
+            causal_path_entries = 64
+            exceeded_diagnostic = "K6104"
+            unlimited = $false
+            counter_policy = "saturating_check_before_consume"
+            decrease_policy = "recorded_authority_review_required"
         }
         runtime_numeric_semantics = $true
         deterministic = $true
@@ -707,6 +720,30 @@ function Build-Bundle([string]$OutputRoot) {
     Add-Json "prelude.json" ([ordered]@{
         schema = "anvl-prelude/$releaseVersion"
         primitive_types = @("unit", "bool", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize", "f32", "f64", "char", "text", "never")
+        integer_constants = @(
+            [ordered]@{ path = "i8::MIN"; type = "i8"; values_by_pointer_width = [ordered]@{ "32" = "-128"; "64" = "-128" } },
+            [ordered]@{ path = "i8::MAX"; type = "i8"; values_by_pointer_width = [ordered]@{ "32" = "127"; "64" = "127" } },
+            [ordered]@{ path = "i16::MIN"; type = "i16"; values_by_pointer_width = [ordered]@{ "32" = "-32768"; "64" = "-32768" } },
+            [ordered]@{ path = "i16::MAX"; type = "i16"; values_by_pointer_width = [ordered]@{ "32" = "32767"; "64" = "32767" } },
+            [ordered]@{ path = "i32::MIN"; type = "i32"; values_by_pointer_width = [ordered]@{ "32" = "-2147483648"; "64" = "-2147483648" } },
+            [ordered]@{ path = "i32::MAX"; type = "i32"; values_by_pointer_width = [ordered]@{ "32" = "2147483647"; "64" = "2147483647" } },
+            [ordered]@{ path = "i64::MIN"; type = "i64"; values_by_pointer_width = [ordered]@{ "32" = "-9223372036854775808"; "64" = "-9223372036854775808" } },
+            [ordered]@{ path = "i64::MAX"; type = "i64"; values_by_pointer_width = [ordered]@{ "32" = "9223372036854775807"; "64" = "9223372036854775807" } },
+            [ordered]@{ path = "i128::MIN"; type = "i128"; values_by_pointer_width = [ordered]@{ "32" = "-170141183460469231731687303715884105728"; "64" = "-170141183460469231731687303715884105728" } },
+            [ordered]@{ path = "i128::MAX"; type = "i128"; values_by_pointer_width = [ordered]@{ "32" = "170141183460469231731687303715884105727"; "64" = "170141183460469231731687303715884105727" } },
+            [ordered]@{ path = "u8::MIN"; type = "u8"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "u8::MAX"; type = "u8"; values_by_pointer_width = [ordered]@{ "32" = "255"; "64" = "255" } },
+            [ordered]@{ path = "u16::MIN"; type = "u16"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "u16::MAX"; type = "u16"; values_by_pointer_width = [ordered]@{ "32" = "65535"; "64" = "65535" } },
+            [ordered]@{ path = "u32::MIN"; type = "u32"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "u32::MAX"; type = "u32"; values_by_pointer_width = [ordered]@{ "32" = "4294967295"; "64" = "4294967295" } },
+            [ordered]@{ path = "u64::MIN"; type = "u64"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "u64::MAX"; type = "u64"; values_by_pointer_width = [ordered]@{ "32" = "18446744073709551615"; "64" = "18446744073709551615" } },
+            [ordered]@{ path = "u128::MIN"; type = "u128"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "u128::MAX"; type = "u128"; values_by_pointer_width = [ordered]@{ "32" = "340282366920938463463374607431768211455"; "64" = "340282366920938463463374607431768211455" } },
+            [ordered]@{ path = "usize::MIN"; type = "usize"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
+            [ordered]@{ path = "usize::MAX"; type = "usize"; values_by_pointer_width = [ordered]@{ "32" = "4294967295"; "64" = "18446744073709551615" } }
+        )
         nominal_types = @(
             [ordered]@{ name = "Option"; parameters = @("T"); definition = "enum Option<T> { Some(T), None }"; copy = "iff T is Copy" },
             [ordered]@{ name = "Result"; parameters = @("T", "E"); definition = "enum Result<T,E> { Ok(T), Err(E) }"; copy = "iff T and E are Copy" },
@@ -1114,7 +1151,7 @@ function Build-Bundle([string]$OutputRoot) {
         symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
         type = [ordered]@{ type = @("array", "null") }
     } }
-    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|T)' } | ForEach-Object { $_.code })
+    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|T)' } | ForEach-Object { $_.code })
     $typeDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "complete", "expression"); properties = [ordered]@{
         code = [ordered]@{ enum = $typeDiagnosticCodes }
         complete = [ordered]@{ type = "boolean" }
@@ -1124,12 +1161,19 @@ function Build-Bundle([string]$OutputRoot) {
         name = $string
         expected = [ordered]@{ type = @("array", "null") }
     } }
-    $schemas["type-conformance-case.schema.json"] = New-StrictSchema "anvl-type-conformance-case" @("schema", "id", "package_id_hex", "module_path", "source_hex", "mode", "limits", "expected") ([ordered]@{
+    $typeConstant = [ordered]@{ type = "object"; additionalProperties = $false; required = @("symbol", "type", "kind", "value"); properties = [ordered]@{
+        symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+        type = [ordered]@{ type = "array" }
+        kind = [ordered]@{ enum = @("unit", "bool", "signed", "unsigned", "f32", "f64", "char", "tuple", "array", "record", "variant") }
+        value = [ordered]@{ type = @("string", "null") }
+    } }
+    $schemas["type-conformance-case.schema.json"] = New-StrictSchema "anvl-type-conformance-case" @("schema", "id", "package_id_hex", "module_path", "source_hex", "target_pointer_width", "mode", "limits", "expected") ([ordered]@{
         schema = [ordered]@{ const = "anvl-type-conformance-case/$releaseVersion" }
         id = [ordered]@{ type = "string"; pattern = '^type\.[a-z0-9][a-z0-9._-]*$' }
         package_id_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})+$' }
         module_path = [ordered]@{ type = "string"; minLength = 1 }
         source_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})+$' }
+        target_pointer_width = [ordered]@{ enum = @(32, 64) }
         mode = [ordered]@{ enum = @("build", "analysis") }
         limits = $typeLimits
         expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "build_accepted", "declarations", "diagnostics", "holes"); properties = [ordered]@{
@@ -1138,6 +1182,7 @@ function Build-Bundle([string]$OutputRoot) {
             declarations = [ordered]@{ type = "array"; items = $typeDeclaration }
             diagnostics = [ordered]@{ type = "array"; items = $typeDiagnostic }
             holes = [ordered]@{ type = "array"; items = $typeHole }
+            constants = [ordered]@{ type = "array"; items = $typeConstant }
         } }
     })
     $formatterLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_operations", "max_output_bytes"); properties = [ordered]@{

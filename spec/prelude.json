@@ -65,6 +65,184 @@
       "status": "exact"
     }
   ],
+  "integer_constants": [
+    {
+      "path": "i8::MIN",
+      "type": "i8",
+      "values_by_pointer_width": {
+        "32": "-128",
+        "64": "-128"
+      }
+    },
+    {
+      "path": "i8::MAX",
+      "type": "i8",
+      "values_by_pointer_width": {
+        "32": "127",
+        "64": "127"
+      }
+    },
+    {
+      "path": "i16::MIN",
+      "type": "i16",
+      "values_by_pointer_width": {
+        "32": "-32768",
+        "64": "-32768"
+      }
+    },
+    {
+      "path": "i16::MAX",
+      "type": "i16",
+      "values_by_pointer_width": {
+        "32": "32767",
+        "64": "32767"
+      }
+    },
+    {
+      "path": "i32::MIN",
+      "type": "i32",
+      "values_by_pointer_width": {
+        "32": "-2147483648",
+        "64": "-2147483648"
+      }
+    },
+    {
+      "path": "i32::MAX",
+      "type": "i32",
+      "values_by_pointer_width": {
+        "32": "2147483647",
+        "64": "2147483647"
+      }
+    },
+    {
+      "path": "i64::MIN",
+      "type": "i64",
+      "values_by_pointer_width": {
+        "32": "-9223372036854775808",
+        "64": "-9223372036854775808"
+      }
+    },
+    {
+      "path": "i64::MAX",
+      "type": "i64",
+      "values_by_pointer_width": {
+        "32": "9223372036854775807",
+        "64": "9223372036854775807"
+      }
+    },
+    {
+      "path": "i128::MIN",
+      "type": "i128",
+      "values_by_pointer_width": {
+        "32": "-170141183460469231731687303715884105728",
+        "64": "-170141183460469231731687303715884105728"
+      }
+    },
+    {
+      "path": "i128::MAX",
+      "type": "i128",
+      "values_by_pointer_width": {
+        "32": "170141183460469231731687303715884105727",
+        "64": "170141183460469231731687303715884105727"
+      }
+    },
+    {
+      "path": "u8::MIN",
+      "type": "u8",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "u8::MAX",
+      "type": "u8",
+      "values_by_pointer_width": {
+        "32": "255",
+        "64": "255"
+      }
+    },
+    {
+      "path": "u16::MIN",
+      "type": "u16",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "u16::MAX",
+      "type": "u16",
+      "values_by_pointer_width": {
+        "32": "65535",
+        "64": "65535"
+      }
+    },
+    {
+      "path": "u32::MIN",
+      "type": "u32",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "u32::MAX",
+      "type": "u32",
+      "values_by_pointer_width": {
+        "32": "4294967295",
+        "64": "4294967295"
+      }
+    },
+    {
+      "path": "u64::MIN",
+      "type": "u64",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "u64::MAX",
+      "type": "u64",
+      "values_by_pointer_width": {
+        "32": "18446744073709551615",
+        "64": "18446744073709551615"
+      }
+    },
+    {
+      "path": "u128::MIN",
+      "type": "u128",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "u128::MAX",
+      "type": "u128",
+      "values_by_pointer_width": {
+        "32": "340282366920938463463374607431768211455",
+        "64": "340282366920938463463374607431768211455"
+      }
+    },
+    {
+      "path": "usize::MIN",
+      "type": "usize",
+      "values_by_pointer_width": {
+        "32": "0",
+        "64": "0"
+      }
+    },
+    {
+      "path": "usize::MAX",
+      "type": "usize",
+      "values_by_pointer_width": {
+        "32": "4294967295",
+        "64": "18446744073709551615"
+      }
+    }
+  ],
   "nominal_types": [
     {
       "copy": "iff T is Copy",

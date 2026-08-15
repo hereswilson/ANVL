@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.const-checked",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20636f6e7374206f766572666c6f773a207538203d203235355f7538202b20315f75383b20636f6e737420646570656e64656e743a207538203d206f766572666c6f77202b20315f75383b20636f6e737420696e646570656e64656e743a207538203d20345f7538202b20355f75383b",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 10000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:4fd6274e52c0f267cb989b88959ff2f8e7302eb892f1b10cf8cb00d3e8d1d0c3", "type": ["primitive", "u8"] },
+      { "symbol": "s:sha256:95f00f1daf09cf75f8074e56c4d4ded47731d6783009bdebd8674a2fd8270cb7", "type": ["primitive", "u8"] },
+      { "symbol": "s:sha256:a7f71488d57b66a7de53c3fded9bc4c13783fe926a835e2a71e6129ed5dc8b8a", "type": ["primitive", "u8"] }
+    ],
+    "constants": [
+      { "symbol": "s:sha256:95f00f1daf09cf75f8074e56c4d4ded47731d6783009bdebd8674a2fd8270cb7", "type": ["primitive", "u8"], "kind": "unsigned", "value": "9" }
+    ],
+    "diagnostics": [
+      { "code": "K6103", "complete": true, "expression": "test:00000000000000000033:00000000000000000047" }
+    ],
+    "holes": []
+  }
+}

@@ -406,7 +406,14 @@ fn real_syntax_and_resolver_symbols_feed_the_checker() {
     .unwrap();
     assert!(resolved.is_build_accepted());
 
-    let checked = check_modules(&inputs, &resolved, generous_limits(), CheckMode::Build).unwrap();
+    let checked = check_modules(
+        &inputs,
+        &resolved,
+        generous_limits(),
+        CheckMode::Build,
+        anvl_type::ConstConfig::core0(64).unwrap(),
+    )
+    .unwrap();
     assert!(checked.is_build_accepted());
     assert!(
         checked
@@ -454,7 +461,14 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
         resolve_graph_analysis(&inputs, resolve_limits)
     }
     .unwrap();
-    check_modules(&inputs, &resolved, generous_limits(), mode).unwrap()
+    check_modules(
+        &inputs,
+        &resolved,
+        generous_limits(),
+        mode,
+        anvl_type::ConstConfig::core0(64).unwrap(),
+    )
+    .unwrap()
 }
 
 #[test]
@@ -595,7 +609,14 @@ fn imported_generic_functions_retain_their_resolver_identity() {
             .target_id(),
         identity.id()
     );
-    let checked = check_modules(&inputs, &resolved, generous_limits(), CheckMode::Build).unwrap();
+    let checked = check_modules(
+        &inputs,
+        &resolved,
+        generous_limits(),
+        CheckMode::Build,
+        anvl_type::ConstConfig::core0(64).unwrap(),
+    )
+    .unwrap();
     assert!(checked.is_build_accepted());
 }
 

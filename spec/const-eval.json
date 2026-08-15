@@ -19,7 +19,8 @@
   "deterministic": true,
   "failure_diagnostics": {
     "checked_evaluation_failure": "K6103",
-    "invalid_construct": "K6101"
+    "invalid_construct": "K6101",
+    "resource_limit": "K6104"
   },
   "forbidden": [
     "call",
@@ -38,6 +39,17 @@
   ],
   "host_effects": false,
   "required_explicit_type": true,
+  "resource_limits": {
+    "causal_path_entries": 64,
+    "counter_policy": "saturating_check_before_consume",
+    "decrease_policy": "recorded_authority_review_required",
+    "dependency_edges": 65536,
+    "exceeded_diagnostic": "K6104",
+    "expression_depth": 256,
+    "materialized_value_nodes": 262144,
+    "operation_steps": 1000000,
+    "unlimited": false
+  },
   "runtime_numeric_semantics": true,
   "schema": "anvl-const-eval/0.4.1",
   "storage": {
@@ -50,5 +62,9 @@
       "runtime-managed storage"
     ],
     "must_be_copy": true
-  }
+  },
+  "target_pointer_widths": [
+    32,
+    64
+  ]
 }

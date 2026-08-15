@@ -1,0 +1,116 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-004",
+  "base_revision": "66a2116e1029202b442e6e1bccb1da1c8c2129f3",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first TDD, primary-source research, frozen holdouts, independent semantics, portable conformance, measured optimization, and owner-approved Decision 0021"
+  },
+  "inputs": {
+    "spec_rules": [
+      "CST-001", "CST-002", "CST-003", "CST-004", "OWN-001", "OP-001", "OP-002", "OP-003", "OP-004", "INT-001", "INT-002", "INT-003", "FLT-001", "FLT-002", "LIT-001", "LIT-002", "DIA-001", "DIA-002", "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014"
+    ],
+    "context_hash": "sha256:42c180f5bc0d29b97791ecb7cdec7ecb8bfdcd10765853a9b154210917ac553b"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**", "crates/anvl-spec/**", "crates/anvl-type/**", "evidence/agent/M1B-004.json", "experiments/constant-engine-001/**", "experiments/design-coverage-001/**", "scripts/check.ps1", "semantics/independent/**", "spec/**", "tasks/M1B-004.json", "tools/bindgen.ps1", "tools/specgen.ps1", "tools/type-conformance.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:3b257a74952332395dbe2103493aa3c11dd7af0d64321506c50eeb7911a81560"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "constant_evaluation"],
+      "exit_code": 0,
+      "output_hash": "sha256:201fe923294d7013165cf504d8fee54986cd978eca9c681c7c654774c4ce28f1"
+    },
+    {
+      "argv": ["cargo", "clippy", "-p", "anvl-type", "--all-targets", "--", "-D", "warnings"],
+      "exit_code": 0,
+      "output_hash": "sha256:83bc7d9484ad475bead29e54cb1e786f70803035ab1a7b7c066fb47c811c7216"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:27be6c08cd7ebdf2c998b6ce48b3d657ba5ec864debb8cda35573bc92f83a66f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/constant-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:fbf81bfb48cc0c049679c54bc2c6ddc10eafef4a29294d76e48b2b23ce8edd99"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/constant-engine-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:544ef94edb93be6a49a1c2ca47079c85ad5c42d6d50dc4212134333925c44b63"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/constant-engine-001/measure.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:2109303a18b4523bec13e7c2c49f2f4cb35f1e643be8c9ff942d67f6984169fa"
+    },
+    {
+      "argv": ["cargo", "tree", "--locked", "-p", "anvl-type", "--depth", "1", "--edges", "normal", "plus locked cargo-metadata license inventory"],
+      "exit_code": 0,
+      "output_hash": "sha256:fde4bd51f3d3b3caf4da2be5296bfe3106a0f96213d02c6a29b567732bd7ebc7"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:86342856e6e2b0862548ad75085e18c872d6ff2ca7866ed77215fe299252c4fd"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "Rust 1.96.0 locked/offline metadata, fmt, workspace tests, and workspace clippy in an isolated Linux target directory"],
+      "exit_code": 0,
+      "output_hash": "sha256:54e1c8cb9b657b470704f592af3ed0b6a4a1d3b51845a593027d4a8296529e2d"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "python3", "-", "run every type conformance fixture twice against the Linux inspector and compare exact JSON"],
+      "exit_code": 0,
+      "output_hash": "sha256:adec939d2504b3dffa5df0ba85d2e4f7b5c02ed4db3b123d9d3d2cb374c8ce72"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked/offline constant release measurement with /usr/bin/time"],
+      "exit_code": 0,
+      "output_hash": "sha256:9ee5d3acab64eab6908a0592d2c7bd18d52bf836ccb07526476f100a285f2c8e"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "constant_evaluation"],
+      "exit_code": 101,
+      "output_hash": "sha256:c53a898c87b6b8f1518c00f48c698661ecbae6e4aa55a3557046c9d36db2307e",
+      "expected_failure": "The frozen authority-derived suite failed only because ConstConfig, ConstLimit, target-aware check_modules input, constant facts, and constant diagnostics did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "constant_evaluation"],
+      "exit_code": 0,
+      "output_hash": "sha256:201fe923294d7013165cf504d8fee54986cd978eca9c681c7c654774c4ce28f1"
+    }
+  },
+  "results": {
+    "tests_passed": 97,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1B-004 implements only the finite CST-002 expression subset; functions, statements, control flow, effects, allocation, host evaluation, user operators, and implicit conversions remain rejected.",
+    "Constant expressions and values are provisional private compiler data, not stable TSG nodes, value bytes, public interfaces, ABI, packages, cache keys, semantic transactions, or protocol payloads.",
+    "Option and Result have generated prelude type authority but still lack separately governed stable prelude symbol assets; user-defined unit, tuple, and record variants prove the current constant boundary without inventing that later identity layer.",
+    "Rust strict-float results agreed on Windows and Ubuntu/WSL for the covered edges; cross-architecture divergence remains the trigger for a SoftFloat/APFloat-style replacement experiment.",
+    "Release timing, process memory, retained-state size, and agent-context size are local measurements or proxies, not allocator instrumentation or hardware-independent guarantees.",
+    "Ubuntu lacks PowerShell, so the complete independent model and aggregate repository gate run on Windows while locked/offline Rust, exact conformance, Clippy, and release measurements run natively under Ubuntu/WSL."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved"
+  }
+}

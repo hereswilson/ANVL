@@ -1,0 +1,213 @@
+{
+  "schema": "anvl-constant-engine-results/1",
+  "recorded_on": "2026-08-15",
+  "input_hashes": {
+    "manifest": "sha256:81f68a0925b88912cdca5c604a1474088d0be481a3ddbb2343685926315ebe2f",
+    "holdouts": "sha256:c5e57ba860acb059170589719038b1b98bebac1f568b3c7b9c539c3773779816",
+    "research_protocol": "sha256:4983d10eb821762be13878e51d8337889dedf9dd5cb93bbe3bf4a35f55c0b915",
+    "research": "sha256:abf491498017851ff8641cb1b444995935dddf044a2476fbdb9bf6ea1d4754d7",
+    "candidates": "sha256:44c38d6f5a0bac1f78df6d11c15248071894fe3b556c80828ae86791df73b268",
+    "cases": "sha256:8962d0a09f228eb012f8520dc96c214c666f8881fe184d7acaa98b6526afc0fa",
+    "model": "sha256:0113b68775c9d041075c5ebad89a74573bef6ebdbfad9b2a6066d954b9a64950"
+  },
+  "research_summary": {
+    "sources": 12,
+    "strata": 10,
+    "external_primary_or_first_party": 11,
+    "secondary_sources_used_as_authority": 0
+  },
+  "model": {
+    "schema": "anvl-constant-engine-model/1",
+    "holdout_count": 28,
+    "source_count": 12,
+    "candidate_results": [
+      {
+        "candidate": "dedicated_checked_const_ast",
+        "hard_constraints_pass": true,
+        "hard_violations": [],
+        "holdouts_passed": 28,
+        "holdouts_total": 28,
+        "capability_count": 27,
+        "private_state_kinds": 5,
+        "modeled_cost": 6,
+        "agent_context_bytes": 87,
+        "failed_scenarios": []
+      },
+      {
+        "candidate": "shared_typed_interpreter_subset",
+        "hard_constraints_pass": false,
+        "hard_violations": [
+          "requires_unavailable_M1C_typed_execution_boundary",
+          "would_preempt_M1C_representation_and_interpreter_gate"
+        ],
+        "holdouts_passed": 27,
+        "holdouts_total": 28,
+        "capability_count": 26,
+        "private_state_kinds": 6,
+        "modeled_cost": 26,
+        "agent_context_bytes": 198,
+        "failed_scenarios": [
+          {
+            "scenario": "H25-migration-seam",
+            "pass": false,
+            "missing": ["current_boundary_ready"]
+          }
+        ]
+      },
+      {
+        "candidate": "general_compile_time_execution",
+        "hard_constraints_pass": false,
+        "hard_violations": [
+          "admits_forbidden_control_flow_calls_and_state",
+          "expands_security_and_termination_surface",
+          "preempts_M1C_runtime_and_effect_gates",
+          "requires_a_second_compile_time_language_policy"
+        ],
+        "holdouts_passed": 19,
+        "holdouts_total": 28,
+        "capability_count": 18,
+        "private_state_kinds": 8,
+        "modeled_cost": 132,
+        "agent_context_bytes": 269,
+        "failed_scenarios": [
+          {"scenario": "H11-copy-safe-storage", "pass": false, "missing": ["copy_allowlist"]},
+          {"scenario": "H12-forbidden-syntax", "pass": false, "missing": ["syntax_allowlist"]},
+          {"scenario": "H19-primary-cascade", "pass": false, "missing": ["poison_cascade"]},
+          {"scenario": "H21-graph-and-depth-limits", "pass": false, "missing": ["graph_depth_value_output_limits"]},
+          {"scenario": "H22-host-effect-refusal", "pass": false, "missing": ["no_host_effects"]},
+          {"scenario": "H24-agent-context", "pass": false, "missing": ["agent_record"]},
+          {"scenario": "H25-migration-seam", "pass": false, "missing": ["current_boundary_ready"]},
+          {"scenario": "H26-no-stable-format", "pass": false, "missing": ["no_stable_format"]},
+          {"scenario": "H28-independent-replay", "pass": false, "missing": ["independent_model"]}
+        ]
+      }
+    ],
+    "selected": "dedicated_checked_const_ast"
+  },
+  "proposal": {
+    "candidate": "dedicated_checked_const_ast",
+    "representation": "Use a crate-private checked ConstExpr and ConstValue derived from resolved CST plus canonical checked types. Publish only constant facts through the existing checked boundary; do not stabilize evaluator node, value, cache, TSG, ABI, package, or protocol encodings.",
+    "dependency_policy": "Collect every syntactic constant-reference edge after resolution, sort declarations and outgoing edges by stable symbol, traverse the graph iteratively with explicit visit state, emit one K6102 primary per cyclic component with a lexicographically stable bounded causal path, poison dependents without cascades, and evaluate the remaining DAG once in stable topological order.",
+    "expression_policy": "Evaluate only the const-eval registry allowlist. Use bounded descent for the finite expression tree, generated operator metadata for eligibility and typing, checked fixed-width integer operations, strict f32/f64 operations, short-circuit Boolean evaluation, structural Copy-value equality, and private canonical NaN storage.",
+    "target_policy": "Require the target registry pointer_width as evaluator input; support 32-bit and 64-bit usize without consulting the host width. Treat a missing or unsupported target width as compiler configuration failure, not a source-language diagnostic.",
+    "limit_policy": {
+      "operation_steps": 1000000,
+      "dependency_edges": 65536,
+      "expression_depth": 256,
+      "materialized_value_nodes": 262144,
+      "causal_path_entries": 64,
+      "behavior": "Count with deterministic saturating counters, check before consuming each unit, emit K6104 for the first exhausted category in stable evaluation order, poison affected dependents, and expose no unlimited mode in Core-0. These are implementation limits, not valid-program portability guarantees; future increases are compatible, while decreases require a recorded authority review."
+    },
+    "authority_repairs": [
+      "Add K6104 constant_evaluation_limit with stable resource, limit, and observed arguments; do not overload K6101 invalid construct or K6103 checked operation failure.",
+      "Add the five limit categories and defaults to spec/const-eval.json so Windows, Linux, tests, and agents share one generated authority.",
+      "Add machine-readable MIN and MAX prelude constants for every fixed-width signed and unsigned integer type and target-derived usize MAX; keep their spelling aligned with LIT-002 and do not add float infinity or NaN source constants."
+    ],
+    "migration_policy": "When M1C defines a typed executable representation, rerun the same corpus against a shared-interpreter adapter. Replace the private expression walker only if the adapter preserves all outcomes, diagnostics, budgets, and measurements without widening the language.",
+    "optimization_policy": "Store each successfully evaluated declaration once as required result state. Add no separate cache, bytecode, interning, numeric dependency, or indexed dispatch unless representative measurements demonstrate a bottleneck and a preregistered comparison wins."
+  },
+  "implementation_validation": {
+    "authority": {
+      "specification_graph_hash": "sha256:42c180f5bc0d29b97791ecb7cdec7ecb8bfdcd10765853a9b154210917ac553b",
+      "rule_set_hash": "sha256:df405722249b855c3c3881611e63f32390d4c12c9fc6add89665087480827d31",
+      "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23",
+      "const_authority_hash": "sha256:d94bf540e25675d3cd6034a317b927eeb47dbb20f2da736a89f2156ce5923780"
+    },
+    "artifact_hashes": {
+      "library": "sha256:f25cdc5b19e7044406890f04016b0c4c077e266232c93a19c5677c3875273700",
+      "engine": "sha256:b645406bf35bffdec400376bf4a329d00d7f70a5f1e8942c250be2c6cf9034a9",
+      "tests": "sha256:5f62655d8f49b1016f4b809ea4582fd90e6ded019471cd040af4f1498bdb5e55",
+      "measurement_binary": "sha256:0e60263cf44de74920e8a336ee5000f3b87d32779d725ec318dd29366711ddb2",
+      "independent_model": "sha256:cf06ddb9dc779c72065e8640a051320f380b6160e407dc5a2f0c4d0bc6d0f3d2",
+      "independent_fixtures": "sha256:73d5fa62620ce2016fec3291e058d5a01e98c3ac587962d423ccf8e025ca9111",
+      "independent_expected": "sha256:13558a0382553fd5b2db188ecc3b5c774cf4cd0f8c40e048c4371267b2fae9db",
+      "conformance_index": "sha256:e14beefc733154a5695ba12fbffdf05582172961c2c7cad81b2cd12b7227c748",
+      "implementation_claims": "sha256:92ef684b7b4200b5a1bae7b1edc23f3c7de78a70864669c227cb667d12f3a7f0",
+      "prelude_authority": "sha256:40e507b33ce5007e5a2bad5a1c12dac8a443cba0a50f896b2ff0d9d23f149839",
+      "diagnostic_authority": "sha256:7935460cb47d00c735bcd57eda9212d3031654123038299729a07f15d87fa5fb"
+    },
+    "tdd": {
+      "strategy": "fail_first",
+      "normalized_red_output_hash": "sha256:c53a898c87b6b8f1518c00f48c698661ecbae6e4aa55a3557046c9d36db2307e",
+      "red_reason": "The authority-derived integration test failed to compile because ConstConfig, ConstLimit, constant facts, constant diagnostics, and the target-aware check_modules input did not exist.",
+      "green": "11 constant integration tests passed"
+    },
+    "rust": {
+      "constant_tests": 11,
+      "anvl_type_tests": 43,
+      "failed": 0,
+      "unsafe_code": 0,
+      "new_dependencies": 0
+    },
+    "portable_conformance": {
+      "type_cases": 16,
+      "new_constant_cases": 6,
+      "target_widths": [32, 64],
+      "windows_exact_deterministic_json": true,
+      "linux_exact_deterministic_json": true
+    },
+    "independent_model": {
+      "implementation": "PowerShell/.NET standard library only; does not invoke or import the Rust compiler",
+      "cases": 11,
+      "metamorphics": ["declaration order", "target width", "short circuit"],
+      "mutation_detected": true,
+      "resource_counters": 5
+    },
+    "measurements": {
+      "corpus": "259 constants over pre-parsed, resolved CST; 51 release samples",
+      "windows_x86_64_baseline": {
+        "median_ns": 487584500,
+        "process_peak_working_set_bytes": 10805248
+      },
+      "windows_x86_64_phase_local_lookup": {
+        "median_ns": 13040400,
+        "process_peak_working_set_bytes": 10919936,
+        "retained_state_proxy_bytes": 48760,
+        "speedup_over_baseline": 37.39
+      },
+      "ubuntu_wsl2_x86_64_phase_local_lookup": {
+        "median_ns": 8500496,
+        "process_peak_resident_set_kib": 8252
+      },
+      "operation_steps": 772,
+      "dependency_edges": 257,
+      "materialized_value_nodes": 515,
+      "maximum_expression_depth": 31,
+      "diagnostic_permutations": 64,
+      "distinct_diagnostic_signatures": 1,
+      "agent_context_bytes": 79,
+      "agent_context_complete": true
+    },
+    "optimization_outcome": "The baseline exposed repeated whole-tree declaration scans. One short-lived per-check declaration lookup preserved semantics and removed that repeated work. The evidence did not justify persistent caching, bytecode, interning, a numeric dependency, or general compile-time execution.",
+    "platform_gates": {
+      "windows": "authority, independent model, portable conformance, workspace tests, Clippy, and release measurement",
+      "ubuntu_wsl2": "Rust 1.96.0 locked/offline metadata, formatting, workspace tests, Clippy, exact type conformance, and release measurement"
+    }
+  },
+  "limitations": [
+    "The comparison is an authority and capability model, not a claim that abstract scoring predicts production benchmark performance.",
+    "The frozen holdouts are visible and were prepared by one agent; the added independent model, mutations, metamorphics, and portable cases reduce but do not eliminate correlated-oracle risk.",
+    "Rust f32/f64 remains behind strict no-fast-math behavior and differential edge vectors; SoftFloat or an APFloat-style implementation remains a replacement trigger if later architectures diverge.",
+    "The numeric limit defaults are conservative Stage-0 implementation limits. Increases are compatible; decreases require recorded authority review and adversarial measurement.",
+    "The release timing, process memory, retained-state bytes, and agent-context bytes are local observations and proxies, not cross-hardware performance guarantees or allocator instrumentation.",
+    "Option and Result remain generated prelude type authority but do not yet have separately governed stable prelude symbol assets; M1B-004 proves user-defined unit, tuple, and record variants without inventing that later identity layer.",
+    "Owner approval authorizes this finite evaluator and the listed authority repairs only; it does not authorize const functions, general compile-time execution, effects, user-defined operators, implicit conversions, or stable evaluator formats."
+  ],
+  "owner_outcome": {
+    "reviewer": "hereswilson",
+    "approved_on": "2026-08-15",
+    "accepted": [
+      "dedicated_checked_const_ast",
+      "deterministic dependency and recursion policy",
+      "K6104 and deterministic evaluator limits",
+      "machine-readable integer MIN/MAX authority"
+    ],
+    "not_promoted": [
+      "general compile-time execution",
+      "const functions or effects",
+      "stable evaluator or value formats",
+      "M1C typed runtime representation"
+    ]
+  },
+  "status": "implemented_platform_reproduced_owner_approved"
+}
