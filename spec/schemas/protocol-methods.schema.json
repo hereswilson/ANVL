@@ -76,7 +76,7 @@
       "const": "M1E-002"
     },
     "protocol_version": {
-      "const": "0.3.1"
+      "const": "0.3.2"
     },
     "schema": {
       "const": "anvl-protocol-methods/0.4.1"

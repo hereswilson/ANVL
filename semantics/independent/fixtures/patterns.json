@@ -1,0 +1,137 @@
+{
+  "schema": "anvl-independent-pattern-cases/1",
+  "cases": [
+    {
+      "id": "closed-exhaustive",
+      "domain": ["Choice::First", "Choice::Second"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Choice::First", "values": ["Choice::First"], "wildcard": false, "guarded": false, "valid": true },
+        { "label": "Choice::Second", "values": ["Choice::Second"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "nested-witness",
+      "domain": ["Maybe::Some(false)", "Maybe::Some(true)", "Maybe::None"],
+      "open_witness": null,
+      "depth": 2,
+      "arms": [
+        { "label": "Maybe::Some(true)", "values": ["Maybe::Some(true)"], "wildcard": false, "guarded": false, "valid": true },
+        { "label": "Maybe::None", "values": ["Maybe::None"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": { "Maybe::Some(false)": 2 },
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "guard-does-not-cover",
+      "domain": ["Choice::Only"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Choice::Only if flag", "values": ["Choice::Only"], "wildcard": false, "guarded": true, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "unreachable-after-wildcard",
+      "domain": ["Choice::First", "Choice::Second"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "_", "values": [], "wildcard": true, "guarded": false, "valid": true },
+        { "label": "Choice::Second", "values": ["Choice::Second"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "open-domain",
+      "domain": null,
+      "open_witness": "_",
+      "depth": 1,
+      "arms": [
+        { "label": "0", "values": ["0"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "empty-domain",
+      "domain": [],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "poison-suppresses-coverage",
+      "domain": ["Choice::Only"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Missing::Only", "values": [], "wildcard": false, "guarded": false, "valid": false, "error_code": "N2001" }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "declaration-order-witness",
+      "domain": ["Choice::A", "Choice::B", "Choice::C"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Choice::B", "values": ["Choice::B"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "pattern-depth-limit",
+      "domain": ["Choice::Only"],
+      "open_witness": null,
+      "depth": 2,
+      "arms": [],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 1, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "specialization-limit",
+      "domain": ["Choice::First", "Choice::Second"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Choice::First", "values": ["Choice::First"], "wildcard": false, "guarded": false, "valid": true },
+        { "label": "Choice::Second", "values": ["Choice::Second"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1, "live_matrix_cells": 1000, "witness_nodes": 1000 }
+    },
+    {
+      "id": "live-cell-limit",
+      "domain": ["Choice::First", "Choice::Second"],
+      "open_witness": null,
+      "depth": 1,
+      "arms": [
+        { "label": "Choice::First", "values": ["Choice::First"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": {},
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1, "witness_nodes": 1000 }
+    },
+    {
+      "id": "witness-node-limit",
+      "domain": ["Maybe::Some(false)", "Maybe::None"],
+      "open_witness": null,
+      "depth": 2,
+      "arms": [
+        { "label": "Maybe::None", "values": ["Maybe::None"], "wildcard": false, "guarded": false, "valid": true }
+      ],
+      "witness_nodes": { "Maybe::Some(false)": 2 },
+      "limits": { "pattern_depth": 256, "specialization_steps": 1000, "live_matrix_cells": 1000, "witness_nodes": 1 }
+    }
+  ]
+}

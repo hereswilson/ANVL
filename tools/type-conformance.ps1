@@ -32,6 +32,12 @@ foreach ($entry in $cases) {
         $arguments.Add("--$($limitName.Replace('_', '-'))")
         $arguments.Add([string]$case.limits.$limitName)
     }
+    if ($null -ne $case.limits.PSObject.Properties["pattern_limits"]) {
+        foreach ($limitName in @("max_pattern_depth", "max_specialization_steps", "max_live_matrix_cells", "max_witness_nodes", "max_witnesses_per_match")) {
+            $arguments.Add("--$($limitName.Replace('_', '-'))")
+            $arguments.Add([string]$case.limits.pattern_limits.$limitName)
+        }
+    }
     if ($null -ne $case.expected.PSObject.Properties["constants"]) {
         $arguments.Add("--include-constants")
         $arguments.Add("true")

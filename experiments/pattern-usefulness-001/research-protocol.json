@@ -1,0 +1,52 @@
+{
+  "schema": "anvl-pattern-usefulness-research-protocol/1",
+  "frozen_on": "2026-08-15",
+  "scope": "M1B-005 only: constructor identity and pattern typing, usefulness, closed-variant exhaustiveness, guarded-arm coverage, stable witnesses and diagnostics, deterministic limits, private analysis representation, and migration to later lowering.",
+  "source_policy": {
+    "include": [
+      "original peer-reviewed or archival papers",
+      "formal or official language specifications",
+      "first-party compiler architecture and implementation documentation",
+      "official implementation-limit and diagnostic documentation",
+      "local executable authority"
+    ],
+    "exclude_as_authority": [
+      "popularity rankings",
+      "tutorial preference",
+      "unsourced summaries",
+      "performance claims without semantic equivalence",
+      "AI-generated claims without replayable evidence"
+    ],
+    "moving_facts": "Compiler implementation details and language documentation are pinned by release, revision, or access date and must be rechecked if later milestones add open variants, ranges, slices, or-patterns, view/active patterns, first-class references, or public pattern-analysis formats."
+  },
+  "coverage_strata": [
+    "usefulness-matrix foundations for redundancy and exhaustiveness",
+    "finite constructor-set enumeration and uncovered-space subtraction",
+    "pattern lowering and decision-tree or control-flow analysis boundaries",
+    "qualified user and prelude constructor identity across modules",
+    "generic substitution and exact payload-pattern typing",
+    "nested sums, tuples, record fields, literals, wildcards, and bindings",
+    "guard treatment, arm ordering, irrefutability, and unreachable diagnostics",
+    "witness construction, ordering, minimality, stability, and agent usefulness",
+    "worst-case complexity, memoization, explicit budgets, and denial-of-service resistance",
+    "poison/error recovery, cascade suppression, deterministic replay, and migration"
+  ],
+  "comparison_questions": [
+    "Can one core relation answer both whether a new arm is useful and whether the completed arm list covers every inhabitant?",
+    "How does the candidate obtain the finite constructor universe and instantiate generic variant payload types without duplicating resolver or type authority?",
+    "Which pattern forms require specialization, field normalization, literal partitions, or an opaque infinite-domain remainder?",
+    "How are guarded arms considered for their own reachability while excluded from coverage of later arms and final exhaustiveness?",
+    "How are impossible, ill-typed, unresolved, or poisoned patterns separated from genuinely unreachable valid arms?",
+    "Which deterministic witness ordering is stable, minimal enough for repair, and independent of hash or traversal accidents?",
+    "What adversarial nesting, product expansion, repeated rows, constructor fan-out, and witness growth trigger each explicit limit?",
+    "What analysis state must remain private so M1D can choose its own lowering without changing accepted source behavior?",
+    "What compact stable facts let an agent repair T3020 or T3021 without exposing private matrices, memo tables, or lowered control flow?"
+  ],
+  "preregistration": {
+    "candidate_models_begin_after_freeze": true,
+    "production_implementation_begin_after_owner_approval": true,
+    "holdouts_visible": true,
+    "independence_claimed": false,
+    "semantic_scoring_rule": "A hard-constraint failure rejects a candidate regardless of throughput, code size, or familiarity."
+  }
+}

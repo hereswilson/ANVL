@@ -243,12 +243,12 @@
     {
       "category": "non_exhaustive_match",
       "code": "T3020",
-      "summary": "Closed sum type has unhandled cases."
+      "summary": "A match has one deterministic source-shaped unhandled-value witness."
     },
     {
       "category": "unreachable_match_arm",
       "code": "T3021",
-      "summary": "Earlier pattern makes an arm unreachable."
+      "summary": "Earlier valid unguarded patterns make this later arm unreachable."
     },
     {
       "category": "truthiness_not_supported",

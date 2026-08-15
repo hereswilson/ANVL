@@ -1,0 +1,219 @@
+{
+  "schema": "anvl-pattern-usefulness-results/1",
+  "recorded_on": "2026-08-15",
+  "input_hashes": {
+    "manifest": "sha256:d269f2eca31847a303486e541fefdbdf26416e22b62c27622a6f4749bf67e37a",
+    "holdouts": "sha256:8000cc7d12860dc57b6b6b74fc778f1836405d6558e2213195ebf3087802d73b",
+    "research_protocol": "sha256:1facb88a4ca979bde427cc0167645056dded8e99f18f3a8fcfcc8d298ae95f44",
+    "audit": "sha256:8a46fee674b4ed31df5477f00fcd11bce526f7f5a8298d381ee7e9d8af6534cc",
+    "research": "sha256:34c18810a9594522cb84d980ba327a3faacac74e636f3f52adc62365cd3abc69",
+    "candidates": "sha256:7ac4bc535a6b9a66e8c12ddccc0aac2517c107e035881edd374274bc0cfafb5a",
+    "cases": "sha256:294860d9d89bca62f6a0a1f09d6d49406577b598068c45b3194b56f30c31bc99",
+    "model": "sha256:c64bf240fa0cc6d86a4577b9722ee57d68ada078f48ab48c17ec2018d8ed07b9"
+  },
+  "research_summary": {
+    "sources": 16,
+    "local_sources": 2,
+    "external_primary_or_first_party": 14,
+    "strata": 10,
+    "secondary_sources_used_as_authority": 0,
+    "authority_gaps": 6
+  },
+  "model": {
+    "schema": "anvl-pattern-usefulness-model/1",
+    "holdout_count": 38,
+    "source_count": 16,
+    "candidate_results": [
+      {
+        "candidate": "maranget_usefulness_matrix",
+        "hard_constraints_pass": true,
+        "hard_violations": [],
+        "holdouts_passed": 38,
+        "holdouts_total": 38,
+        "capability_count": 38,
+        "private_state_kinds": 5,
+        "representative_operation_cost": 96,
+        "worst_case_growth": "exponential_but_exact_and_fail_closed",
+        "modeled_cost": 106,
+        "agent_context_bytes": 135,
+        "failed_scenarios": []
+      },
+      {
+        "candidate": "recursive_constructor_set_enumeration",
+        "hard_constraints_pass": true,
+        "hard_violations": [],
+        "holdouts_passed": 38,
+        "holdouts_total": 38,
+        "capability_count": 38,
+        "private_state_kinds": 7,
+        "representative_operation_cost": 384,
+        "worst_case_growth": "exponential_space_fragments_and_normalization",
+        "modeled_cost": 401,
+        "agent_context_bytes": 154,
+        "failed_scenarios": []
+      },
+      {
+        "candidate": "lower_then_analyze_control_flow",
+        "hard_constraints_pass": false,
+        "hard_violations": [
+          "requires_unavailable_M1D_lowered_pattern_and_control_flow_contract",
+          "couples_source_acceptance_and_diagnostics_to_code_generation_choices",
+          "cannot_publish_stable_source_witnesses_without_reconstructing_pattern_structure",
+          "preempts_guard_effect_ownership_and_access_lowering"
+        ],
+        "holdouts_passed": 29,
+        "holdouts_total": 38,
+        "capability_count": 29,
+        "private_state_kinds": 7,
+        "representative_operation_cost": 512,
+        "worst_case_growth": "exponential_paths_plus_source_reconstruction",
+        "modeled_cost": 599,
+        "agent_context_bytes": 422,
+        "failed_scenarios": [
+          { "scenario": "H23-stable-witness-order", "pass": false, "missing": ["stable_witness"] },
+          { "scenario": "H24-witness-shape", "pass": false, "missing": ["source_shaped_witness"] },
+          { "scenario": "H28-poisoned-scrutinee", "pass": false, "missing": ["poison_suppression"] },
+          { "scenario": "H29-invalid-arm-suppression", "pass": false, "missing": ["invalid_arm_suppression"] },
+          { "scenario": "H30-never-and-uninhabited", "pass": false, "missing": ["uninhabited_type"] },
+          { "scenario": "H34-witness-output-adversary", "pass": false, "missing": ["witness_limit"] },
+          { "scenario": "H35-order-metamorphic", "pass": false, "missing": ["order_metamorphic"] },
+          { "scenario": "H36-private-boundary", "pass": false, "missing": ["private_analysis"] },
+          { "scenario": "H37-independent-replay", "pass": false, "missing": ["independent_oracle"] }
+        ]
+      }
+    ],
+    "selected": "maranget_usefulness_matrix"
+  },
+  "proposal": {
+    "candidate": "maranget_usefulness_matrix",
+    "representation": "Build a crate-private typed Pattern over exact canonical scrutinee and payload types, then run one bounded usefulness matrix. Each unguarded valid arm is tested in source order and added to coverage; guarded valid arms are tested for reachability but never added. Final exhaustiveness asks whether a virtual wildcard is useful. Matrix rows, specialization frames, memoization if later justified, and witness stacks remain private.",
+    "typing_and_identity": "Resolve a constructor by a private key of parent stable nominal symbol plus NFC variant name, with declared shape, order, and field templates supplied once by the resolver/type boundary. Substitute the scrutinee's exact generic arguments before recursively checking payload patterns. Bare identifiers always bind; unknown/inaccessible names use N2001/N2005, duplicate active bindings use N2002, and exact literal, field, arity, shape, or payload mismatches use T3001/T3002 before coverage.",
+    "prelude_identity": "Extend generated prelude authority with stable Option, Result, and Box nominal symbol IDs and ordered variant metadata for Option::Some, Option::None, Result::Ok, and Result::Err. Prelude declaration IDs use an explicit domain-separated prelude-symbol scheme; variant identity is the parent symbol plus normalized variant name, while shape remains separate interface data. The predeclared type names cannot be silently replaced by user declarations.",
+    "match_totality": "Every match expression must be exhaustive because Core-0 defines no fall-through value or MatchError. Closed enums, bool, unit, tuples, structs, and their nested products use finite constructor specialization; integer, float, char, text, arrays, functions, Box, and other opaque/open value domains retain one grouped remainder that only wildcard/binding coverage can eliminate.",
+    "record_policy": "A record pattern without `..` must name every declared field exactly once. One `..` may appear only after all named fields and explicitly ignores every unlisted field. Field source order is irrelevant, analysis uses declared field order, shorthand field means field: field, and explicit field: _ ignores one value. Unknown or duplicate fields, duplicate rest, non-final rest, and omission without rest are invalid patterns, not exhaustiveness facts.",
+    "empty_type_policy": "Core-0 has no unsafe invalid values, so never and zero-variant enums are uninhabited. An empty match over either is exhaustive, every supplied arm is unreachable, and an empty match synthesizes never when no expected result type is available.",
+    "guard_policy": "A valid guard is checked exactly as bool but is never evaluated, constant-folded, or effect-analyzed by M1B-005. An arm, guarded or not, is unreachable only when earlier unguarded valid rows cover its complete pattern. Guarded rows never cover later arms or the final virtual wildcard.",
+    "witness_policy": "T3020 carries exactly one deterministic smallest source-shaped witness. Constructor and named-field choice follows declaration order; nested detail is expanded only until it proves a missing space, with remaining payloads rendered as _. Constructors use the deterministic in-scope qualified display path, and T3021 points at the later arm pattern. A limit never truncates into an accepted completeness claim.",
+    "limit_policy": {
+      "pattern_depth": 256,
+      "specialization_steps": 1000000,
+      "live_matrix_cells": 262144,
+      "witness_nodes": 4096,
+      "witnesses_per_match": 1,
+      "behavior": "Generate the defaults from spec/pattern-analysis.json, use checked counters and charge before consumption, expose resource/limit/attempted facts, and emit T3007 with no accepted partial checked graph when any category or the existing response-byte budget is exhausted. Increases are compatible; decreases require recorded authority review."
+    },
+    "diagnostic_policy": "Keep T3020 and T3021 as the only new match-coverage codes. Extend in-memory TypeDiagnostic detail with a source-shaped T3020 witness or a pattern-limit fact; keep stable expression/arm identity and sorted source order. Primary resolver/type/limit poison suppresses dependent T3020/T3021 cascades.",
+    "migration_policy": "Preserve the frozen abstract and source corpus and keep usefulness separate from code generation. M1D may lower accepted typed patterns independently. Reopen the candidate comparison only when ranges, slices, or-patterns, active/view patterns, open variants, GADTs, dependent refinements, or measured matrix pressure enters scope.",
+    "optimization_policy": "Start with direct specialization and required stable declaration indexes only. Add constructor grouping, relevancy pruning, memoization, or another representation solely after representative measurements show pressure and mutation/metamorphic equivalence preserves every frozen result and limit behavior."
+  },
+  "authority_repairs_requiring_owner_approval": [
+    "Clarify EXP-004 so every match expression is exhaustive, not only closed-enum matches, and broaden T3020's summary to unhandled match values.",
+    "Clarify record patterns as exact-field patterns by default and add one explicit final `..` marker for intentional omission; never treat silent omission as a wildcard.",
+    "Define never and zero-variant enum matching as uninhabited under Core-0's no-unsafe validity model.",
+    "Add generated prelude nominal symbol and ordered variant metadata plus a domain-separated prelude symbol identity scheme.",
+    "Add spec/pattern-analysis.json with four generated fail-closed default counters and one-witness policy, reusing T3007 rather than adding a new diagnostic code.",
+    "Define stable T3020 witness and T3021 arm-detail contracts, declaration-order reconstruction, and poison/limit suppression."
+  ],
+  "implementation_plan_after_approval": [
+    "Freeze fail-first Rust integration tests and portable source conformance from the 38 holdouts before production APIs exist.",
+    "Generate prelude constructor and pattern-limit authority, extend resolver variant facts, and implement exact typed pattern construction without ownership/access state.",
+    "Implement the private usefulness matrix and match result/guard checking, then satisfy the frozen red suite.",
+    "Add a separately written standard-library-only oracle, mutation and metamorphic checks, representative Windows and Linux time/memory/state/context measurements, and select only evidence-justified pruning.",
+    "Reconcile the guide, decision, frontier, task, evidence, generated bindings, conformance claims, and platform gates without touching M1B-005A or later milestones."
+  ],
+  "implementation_validation": {
+    "tdd": {
+      "clean_red_command": "cargo test -p anvl-type --test pattern_usefulness",
+      "clean_red_normalized_output": "sha256:9c3a16bb9ebd93be2790c408900866ce501a91fcb7c857e06b82cdde6eb54758",
+      "red_reason": "The frozen suite failed because PatternConfig, PatternLimit, generated constructor facts, typed-pattern diagnostics, metrics, and the usefulness implementation did not exist.",
+      "green_rust_tests": 13,
+      "portable_type_cases_added": 8,
+      "portable_parser_cases_added": 1,
+      "independent_cases": 12,
+      "independent_metamorphics": 2,
+      "independent_mutation_classes": 6
+    },
+    "authority": {
+      "specification_graph_hash": "sha256:e066c78c9766134a7eeb14cac8c2c202e43b0105987982aa85f43b179051fa99",
+      "rule_set_hash": "sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d",
+      "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383",
+      "pattern_authority_hash": "sha256:49c0659cf9080169468cc036f2c7ef9a391d994fba174277c90bb2e2f1ffac89",
+      "stage0_obligation_claims": 62,
+      "conformance_cases": 75
+    },
+    "artifact_hashes": {
+      "type_library": "sha256:9e529d1dcaa502af78960c442e5b5758126dd04718c3c6ceadd2e2ffff119b76",
+      "pattern_engine": "sha256:e8dd201a2e65f41b97d82b3849174088401d77c17251925347bc51f63419921d",
+      "rust_tests": "sha256:9b9bc09a3e9f13b4995594f826ab49ae795163924f5883b33b8dfafdf1e14a22",
+      "measurement_binary": "sha256:626edd81d45d71dbdfd8e88da6a761b04ff1cca27974712003e766404fcef896",
+      "independent_model": "sha256:4ed08e6c19afbf6f19e38587841d3900ae3e716ff749dd0d9a65b83ea01714d2",
+      "independent_inputs": "sha256:a058c5495ce5abf2024b9ac7124102f14a6b685dcfc9820e26f76f191f84d04d",
+      "independent_expected": "sha256:cacc4a051a144df236fa19237030cac2247e6c36c67cded20363cbe1a6d991f2",
+      "decision": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1",
+      "conformance_index": "sha256:13496f5eaf3fe7a10293c8e9b1b89c91ebb7cb0f25a76c27529eebbf4f43a5f2",
+      "implementation_claims": "sha256:294b304be023c3113c38c41cf827f26a1b0e7e9c75c6f4c0c496612171eb532e",
+      "prelude_authority": "sha256:eb78f6f1222b35dd05d9a06cfdb4f614582f8eabeda67e47d86b9410704b6e6b",
+      "diagnostic_authority": "sha256:d7a04a6356e1935e2d2a37b7282ff16eb07fae7d0c41fbcd7037cc704229f19b",
+      "resolver": "sha256:08a9f39c726cc8e438b0edd23cea8ee337d576ac7f35dfdcd5afd1396f25236f",
+      "parser": "sha256:0511905597fa871ff38dd927db28c8c5f034700dc2015d4fa34ae12390bf6c94"
+    },
+    "windows_release_measurement": {
+      "platform": "Win32NT x64",
+      "process_peak_working_set_bytes": 17068032,
+      "samples": 51,
+      "median_ns": 168816200,
+      "matches": 128,
+      "arms": 1152,
+      "specialization_steps": 23168,
+      "maximum_pattern_depth": 2,
+      "maximum_live_matrix_cells": 27,
+      "witness_nodes": 0,
+      "retained_state_proxy_bytes": 17905,
+      "diagnostic_permutations": 64,
+      "distinct_diagnostic_signatures": 1,
+      "agent_context_bytes": 94
+    },
+    "ubuntu_wsl_release_measurement": {
+      "platform": "Linux Ubuntu under WSL2 x64",
+      "process_peak_resident_set_kib": 14272,
+      "samples": 51,
+      "median_ns": 120319147,
+      "matches": 128,
+      "arms": 1152,
+      "specialization_steps": 23168,
+      "maximum_pattern_depth": 2,
+      "maximum_live_matrix_cells": 27,
+      "witness_nodes": 0,
+      "retained_state_proxy_bytes": 17905,
+      "diagnostic_permutations": 64,
+      "distinct_diagnostic_signatures": 1,
+      "agent_context_bytes": 94
+    },
+    "implementation_selection": {
+      "selected": "direct_private_usefulness_specialization",
+      "pruning": "not selected",
+      "memoization": "not selected",
+      "new_dependency": "not selected",
+      "reason": "The representative 128-match, 1,152-arm corpus stays within 27 simultaneously live cells, has one stable diagnostic signature across 64 permutations, and reproduces exactly on Windows and Ubuntu. No measurement justifies a second representation, memo table, or dependency."
+    },
+    "platform_validation": {
+      "windows": "authority, independent model, exact conformance, workspace tests, and focused Clippy reproduced",
+      "ubuntu_wsl": "Rust 1.96.0 locked/offline formatting, workspace tests, Clippy, exact 24-case type conformance, and release measurement reproduced",
+      "network_access": false
+    }
+  },
+  "limitations": [
+    "The candidate model is an executable capability and transparent cost comparison, not a production benchmark or proof that its cost proxy predicts Rust implementation performance.",
+    "The 38 frozen visible holdouts and 16-source synthesis were prepared by one agent. The owner-approved record-rest amendment adds seven visible cases without rewriting those inputs; an independent oracle, mutations, metamorphics, portable conformance, and platform replay remain required.",
+    "The 2026 Agda formalization proves a simpler core and is explicitly work in progress; ANVL has not mechanized its guards, diagnostics, generic constructor environment, or limits.",
+    "The generated defaults are conservative Stage-0 implementation limits, not language portability guarantees. Increases are compatible; decreases require recorded authority review.",
+    "Windows and Ubuntu timings and process-memory observations are local measurements, not cross-hardware performance guarantees or allocator instrumentation.",
+    "The repository owner approved the revised six decisions on 2026-08-15; that approval does not promote ownership, access, effects, lowering, runtime matching, open variants, GADTs, or richer pattern forms."
+  ],
+  "owner_approval": {
+    "owner": "hereswilson",
+    "approved_on": "2026-08-15",
+    "scope_amendment": "experiments/pattern-usefulness-001/scope-amendment.json"
+  },
+  "status": "implemented_platform_reproduced_owner_approved"
+}

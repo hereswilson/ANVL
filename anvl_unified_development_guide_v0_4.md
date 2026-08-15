@@ -612,6 +612,58 @@ value cache, a new numeric dependency, or general compile-time execution.
 Reproducible details are in `experiments/constant-engine-001/`.
 `F-M1B-004-CONST` is satisfied and implemented.
 
+### M1B-005 bounded typed-pattern implementation
+
+M1B-005 implements owner-approved Decision 0022 with one crate-private,
+bounded usefulness relation over exact checked types. Resolver facts now retain
+each user enum's parent symbol, normalized variant name, declared order, and
+unit, tuple, or record shape. Generated prelude authority supplies the same
+stable nominal and ordered variant data for `Option`, `Result`, and opaque
+`Box`. Qualified constructors therefore keep identity separate from spelling,
+while a bare identifier pattern always binds. Generic payload templates are
+instantiated from the exact scrutinee arguments before recursive checking.
+
+Patterns are rejected before coverage when constructor identity, payload type,
+tuple arity, record shape, literal context, or active binding identity is
+invalid. Record patterns are exact by default; the grammar's one final `..`
+explicitly ignores fields not named by the pattern. Named-field source order is
+irrelevant, while analysis and witnesses use declaration order. Primary name,
+type, poison, or resource failures suppress dependent T3020/T3021 coverage
+diagnostics and prevent partial build acceptance.
+
+Valid arms are processed top-to-bottom by a private Maranget-style
+specialization relation. Earlier valid unguarded rows alone contribute
+coverage. A guarded arm can be reachable, and its guard is checked as `bool`,
+but it never covers later arms or the final virtual wildcard. T3021 identifies
+a wholly covered later arm. T3020 carries exactly one stable smallest
+source-shaped missing witness. Closed enums, `bool`, unit, tuples, records, and
+nested products are finite; open scalar and opaque domains require a wildcard
+or binding. `never` and zero-variant enums are uninhabited.
+
+Generated checked counters bound pattern depth, specialization steps,
+simultaneously live matrix cells, and witness nodes, with one witness per
+match. First exhaustion fails closed through T3007 with stable
+resource/limit/attempted facts. The fail-first Rust suite has thirteen focused
+tests, including aliases, imports, generated prelude constructors, records,
+generics, guards, poison, uninhabited types, ordering, and all four counters.
+Eight portable type cases on explicit 32- and 64-bit targets plus one parser
+case carry exact diagnostics and record-rest syntax. A separately written
+PowerShell set-space model covers twelve cases, two metamorphics, and six
+mutation classes without invoking Rust.
+
+A representative 128-match, 1,152-arm release corpus measured a 168.8162 ms
+median and 17,068,032-byte peak working set on Windows x86-64, and a 120.319147
+ms median with 14,272 KiB peak resident set on Ubuntu/WSL x86-64. Both runs
+recorded 23,168 specialization steps, maximum pattern depth 2, at most 27 live
+matrix cells, a 17,905-byte retained-state proxy, and one diagnostic signature
+across 64 permutations. These local observations justify the direct private
+specialization implementation only; pruning, memoization, a second
+representation, and a new dependency are not selected. Reproducible details
+are in `experiments/pattern-usefulness-001/`.
+`F-M1B-005-PATTERNS` is satisfied and implemented. The next roadmap gate is
+M1B-005A's memory/access architecture comparison, not an implicit extension of
+pattern semantics.
+
 ### 2.1 What was deliberately rejected for Core-0
 
 - A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
@@ -1014,7 +1066,7 @@ fn example() -> text !{} {
 | EXP-001 | Expression-oriented blocks. A block’s value is its final expression when that expression has no semicolon. A block ending in a statement has type `unit`. |
 | EXP-002 | Assignment. The left side must be an initialized mutable local, an `inout` parameter, or a mutable projection thereof. Assignment evaluates the right side first, drops the old affine value if any, then stores the new value. |
 | EXP-003 | If. `if` requires `bool`. An `else` branch is required when a non-unit value is expected. Branches follow bidirectional checking rules. |
-| EXP-004 | Match. Arms are tested top-to-bottom. Closed enum matching must be exhaustive after guards are ignored for coverage. A guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
+| EXP-004 | Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
 | EXP-005 | Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred. |
 | EXP-006 | Return. `return` checks its expression against the declared function return type. Returning a named affine value requires `take` unless it is a fresh temporary. |
 
@@ -1180,6 +1232,9 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | MAT-001 | Pattern semantics. Patterns test literals and constructors structurally. In `match take x`, `x` moves as a whole and payload bindings own their values. |
 | MAT-002 | Constructor qualification. A bare identifier pattern always introduces a binding. Unit/tuple enum constructors in patterns MUST use a syntactically qualified path containing at least one `::`, such as `Option::Some`. Record patterns are disambiguated by `{`, but enum variants still require their declared qualified path during resolution. |
 | MAT-003 | Non-consuming match access lifetime. A non-consuming match creates a read access to the scrutinee for each candidate arm. For the selected arm, that access and every affine payload read binding remain active through the guard and the complete arm body, then end before control leaves the arm. A false guard releases that arm’s accesses before the next arm is tested. Such bindings cannot escape or be stored. |
+| MAT-004 | Record patterns. Without `..`, a record pattern MUST name every declared field exactly once. A single `..` MAY appear only after all named fields and explicitly ignores every unlisted field. Source field order is irrelevant; checking and witnesses use declaration order. Unknown fields, duplicate fields or bindings, non-final or duplicate `..`, and omission without `..` are rejected before usefulness. This marker does not introduce ranges, slices, array rest, spread, or record update. |
+| MAT-005 | Usefulness and witnesses. Valid arms are analyzed top-to-bottom against only earlier valid unguarded rows. T3021 identifies a wholly covered later arm. Final virtual-wildcard usefulness emits T3020 with exactly one deterministic smallest source-shaped missing witness in declaration order. Primary resolution, pattern typing, poison, or limit failure suppresses dependent T3020/T3021 diagnostics. `never` and zero-variant enums are uninhabited: an empty match is exhaustive and every supplied arm is unreachable. |
+| MAT-006 | Bounded pattern analysis. Pattern depth, usefulness specialization steps, simultaneously live matrix cells, witness nodes, and witnesses per match use generated positive Core-0 limits with checked counters charged before consumption. Exhaustion emits T3007 with stable resource facts, clears partially accepted checked state, and MUST NOT select a semantic result from elapsed time or cancellation. |
 | PAN-001 | Unwinding. `panic` stops normal evaluation, creates structured `PanicInfo`, and unwinds to the host boundary. Every completed live affine local is dropped exactly once; partially initialized aggregates drop completed fields in reverse initialization order. Host ResourceAbort is separate and makes no unwinding promise. |
 
 
@@ -1724,7 +1779,7 @@ The v0.3.1 kit expands the seed corpus for operator semantics, constants, patter
 The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved by Section 3 and `spec/lexical.json`.
 
 ```text
-(* ANVL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
+(* ANVL Core-0 normative grammar, version 0.3.2, 2026-08-15. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -1798,7 +1853,9 @@ typed-hole       = "?", [identifier] ;
 pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;
 tuple-pattern    = "(", ")" | "(", pattern, ",", [pattern, {",", pattern}, [","]], ")" ;
 variant-pattern  = qualified-path, ["(", [pattern, {",", pattern}, [","]], ")"] ;
-record-pattern   = path, "{", [field-pattern, {",", field-pattern}, [","]], "}" ;
+record-pattern   = path, "{", [record-pattern-elements], "}" ;
+record-pattern-elements = "..", [","] | field-pattern, {",", field-pattern}, [",", record-rest-pattern], [","] ;
+record-rest-pattern = ".." ;
 field-pattern    = identifier, [":", pattern] ;
 place            = identifier, {(".", identifier) | ("[", expression, "]")} ;
 
@@ -1859,8 +1916,8 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | T3007 | type_resource_limit | Type checking exhausted a declared deterministic resource limit and produced no accepted partial result. |
 | T3010 | optional_value_requires_handling | `Option<T>` is used where `T` is required. |
 | T3011 | null_not_in_language | `null`/`nil`/`undefined` is not a language value. |
-| T3020 | non_exhaustive_match | Closed sum type has unhandled cases. |
-| T3021 | unreachable_match_arm | Earlier pattern makes an arm unreachable. |
+| T3020 | non_exhaustive_match | A match has one deterministic source-shaped unhandled-value witness. |
+| T3021 | unreachable_match_arm | Earlier valid unguarded patterns make this later arm unreachable. |
 | T3030 | truthiness_not_supported | Condition must have type `bool`. |
 | T3040 | operator_not_defined | Built-in operator is not defined for the operand type combination. |
 | O4001 | use_after_take | Affine value is read after ownership transfer. |

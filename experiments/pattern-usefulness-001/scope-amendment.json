@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-pattern-usefulness-scope-amendment/1",
+  "recorded_on": "2026-08-15",
+  "owner": "hereswilson",
+  "authorization": "The repository owner approved the revised six M1B-005 decisions, replacing exact-only record patterns with explicit final record rest syntax.",
+  "preserves_frozen_inputs": {
+    "manifest": "sha256:d269f2eca31847a303486e541fefdbdf26416e22b62c27622a6f4749bf67e37a",
+    "holdouts": "sha256:8000cc7d12860dc57b6b6b74fc778f1836405d6558e2213195ebf3087802d73b"
+  },
+  "change": {
+    "replaces": "A record pattern must list every declared field exactly once, with no rest syntax in Core-0.",
+    "with": "A record pattern without `..` must list every declared field exactly once. A single final `..` explicitly ignores every unlisted field. Field omission without `..` remains an error.",
+    "reason": "The explicit marker preserves typo detection and local auditability while allowing intentional partial destructuring and forward-compatible source where the author opted in.",
+    "scope_firewall": "This adds only record-rest syntax and its parsing, formatting, typing, and coverage behavior. It does not add range, slice, array-rest, spread, update, or open-record semantics."
+  },
+  "additional_holdouts": [
+    { "id": "A01-omission-needs-rest", "required_result": "A record pattern omitting a declared field without `..` is rejected before usefulness analysis." },
+    { "id": "A02-rest-zero-or-more", "required_result": "A final `..` accepts zero or more unlisted declared fields and contributes wildcard coverage for each omitted field." },
+    { "id": "A03-rest-final-once", "required_result": "`..` appears at most once and only after all named fields; any other placement is a parse error." },
+    { "id": "A04-rest-does-not-hide-invalid-fields", "required_result": "Unknown or duplicate named fields remain errors even when `..` is present." },
+    { "id": "A05-record-order", "required_result": "Named field source order and use of `..` do not alter declared-order specialization or diagnostics." },
+    { "id": "A06-other-patterns-unchanged", "required_result": "The token and grammar change does not create tuple, variant-tuple, array, expression spread, or range patterns." },
+    { "id": "A07-tooling-roundtrip", "required_result": "Lexer, lossless parser, canonical formatter, and reuse-aware reparse preserve and deterministically format final `..`." }
+  ]
+}

@@ -215,6 +215,65 @@ pub struct Binding {
     span: ByteSpan,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VariantField {
+    name: Box<str>,
+    normalized_name: Box<str>,
+}
+
+impl VariantField {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn normalized_name(&self) -> &str {
+        &self.normalized_name
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum VariantShape {
+    Unit,
+    Tuple { arity: usize },
+    Record { fields: Box<[VariantField]> },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Variant {
+    parent_id: Box<str>,
+    name: Box<str>,
+    normalized_name: Box<str>,
+    ordinal: usize,
+    shape: VariantShape,
+    span: ByteSpan,
+}
+
+impl Variant {
+    pub fn parent_id(&self) -> &str {
+        &self.parent_id
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn normalized_name(&self) -> &str {
+        &self.normalized_name
+    }
+
+    pub const fn ordinal(&self) -> usize {
+        self.ordinal
+    }
+
+    pub const fn shape(&self) -> &VariantShape {
+        &self.shape
+    }
+
+    pub const fn span(&self) -> ByteSpan {
+        self.span
+    }
+}
+
 impl Binding {
     pub fn name(&self) -> &str {
         &self.name
@@ -270,6 +329,7 @@ pub struct ResolvedModule {
     symbols: Box<[Symbol]>,
     bindings: Box<[Binding]>,
     exports: Box<[Binding]>,
+    variants: Box<[Variant]>,
 }
 
 impl ResolvedModule {
@@ -291,6 +351,23 @@ impl ResolvedModule {
 
     pub fn exports(&self) -> &[Binding] {
         &self.exports
+    }
+
+    pub fn variants(&self, parent_id: &str) -> &[Variant] {
+        let start = self
+            .variants
+            .partition_point(|variant| variant.parent_id() < parent_id);
+        let end = self.variants[start..]
+            .partition_point(|variant| variant.parent_id() == parent_id)
+            + start;
+        &self.variants[start..end]
+    }
+
+    pub fn variant(&self, parent_id: &str, name: &str) -> Option<&Variant> {
+        let normalized = nfc(name);
+        self.variants(parent_id)
+            .iter()
+            .find(|variant| variant.normalized_name() == normalized)
     }
 
     pub fn symbol(&self, name: &str) -> Option<&Symbol> {
@@ -392,6 +469,7 @@ struct WorkModule {
     imports: Vec<Import>,
     bindings: BTreeMap<Box<str>, Binding>,
     exports: BTreeMap<Box<str>, Binding>,
+    variants: Vec<Variant>,
 }
 
 type ModuleKey = (Box<str>, Box<str>);
@@ -495,12 +573,19 @@ fn resolve_graph_internal(
 
     let modules = work
         .into_values()
-        .map(|module| ResolvedModule {
-            package_id: module.package_id,
-            module_path: module.module_path,
-            symbols: module.symbols.into_values().collect(),
-            bindings: module.bindings.into_values().collect(),
-            exports: module.exports.into_values().collect(),
+        .map(|mut module| {
+            module.variants.sort_by(|left, right| {
+                (left.parent_id.as_ref(), left.ordinal)
+                    .cmp(&(right.parent_id.as_ref(), right.ordinal))
+            });
+            ResolvedModule {
+                package_id: module.package_id,
+                module_path: module.module_path,
+                symbols: module.symbols.into_values().collect(),
+                bindings: module.bindings.into_values().collect(),
+                exports: module.exports.into_values().collect(),
+                variants: module.variants.into_boxed_slice(),
+            }
         })
         .collect::<Vec<_>>()
         .into_boxed_slice();
@@ -524,6 +609,8 @@ fn collect_module(
     let root = input.parsed.root();
     let mut symbols = BTreeMap::new();
     let mut imports = Vec::new();
+    let mut variants = Vec::new();
+    let mut variant_keys = BTreeSet::new();
     let mut skeletons = BTreeMap::<String, (Box<str>, Box<str>)>::new();
 
     for node in root.children() {
@@ -602,6 +689,23 @@ fn collect_module(
                     } else {
                         skeletons.insert(skeleton, (normalized.clone(), symbol.name.clone()));
                     }
+                    if symbol.kind == DeclarationKind::Enum {
+                        for variant in collect_variants(&node, &symbol) {
+                            let key = (variant.parent_id.clone(), variant.normalized_name.clone());
+                            if !variant_keys.insert(key) {
+                                push_diagnostic(
+                                    diagnostics,
+                                    limits,
+                                    "N2002",
+                                    Severity::Error,
+                                    input.module_path,
+                                    variant.span,
+                                )?;
+                            } else {
+                                variants.push(variant);
+                            }
+                        }
+                    }
                     symbols.insert(normalized, symbol);
                 }
             }
@@ -646,7 +750,67 @@ fn collect_module(
         imports,
         bindings: BTreeMap::new(),
         exports,
+        variants,
     })
+}
+
+fn collect_variants(item: &SyntaxNode, parent: &Symbol) -> Vec<Variant> {
+    let Some(declaration) = item
+        .children()
+        .find(|node| syntax_kind(node) == Some(SyntaxKind::EnumDecl))
+    else {
+        return Vec::new();
+    };
+    declaration
+        .children()
+        .filter(|node| syntax_kind(node) == Some(SyntaxKind::VariantDecl))
+        .enumerate()
+        .filter_map(|(ordinal, node)| {
+            let identifier = node
+                .children()
+                .find(|child| syntax_kind(child) == Some(SyntaxKind::Identifier))?;
+            let name = identifier_text(&identifier)?;
+            let normalized_name = nfc(&name);
+            let shape = if direct_has_token(&node, TokenKind::LeftParen) {
+                let arity = node
+                    .children()
+                    .find(|child| syntax_kind(child) == Some(SyntaxKind::TypeList))
+                    .map_or(0, |types| {
+                        types
+                            .children()
+                            .filter(|child| syntax_kind(child) == Some(SyntaxKind::Type))
+                            .count()
+                    });
+                VariantShape::Tuple { arity }
+            } else if direct_has_token(&node, TokenKind::LeftBrace) {
+                let fields = node
+                    .children()
+                    .filter(|child| syntax_kind(child) == Some(SyntaxKind::FieldDecl))
+                    .filter_map(|field| {
+                        let identifier = field
+                            .children()
+                            .find(|child| syntax_kind(child) == Some(SyntaxKind::Identifier))?;
+                        let name = identifier_text(&identifier)?;
+                        Some(VariantField {
+                            normalized_name: nfc(&name).into_boxed_str(),
+                            name: name.into_boxed_str(),
+                        })
+                    })
+                    .collect();
+                VariantShape::Record { fields }
+            } else {
+                VariantShape::Unit
+            };
+            Some(Variant {
+                parent_id: parent.id.clone(),
+                name: name.into_boxed_str(),
+                normalized_name: normalized_name.into_boxed_str(),
+                ordinal,
+                shape,
+                span: identifier.text_range(),
+            })
+        })
+        .collect()
 }
 
 fn collect_symbol(input: &ModuleInput<'_>, item: &SyntaxNode) -> Option<Symbol> {
@@ -1056,8 +1220,12 @@ fn valid_module_path(path: &str) -> bool {
         })
 }
 
-fn nfc(text: &str) -> String {
+pub fn normalize_identifier(text: &str) -> String {
     text.nfc().collect()
+}
+
+fn nfc(text: &str) -> String {
+    normalize_identifier(text)
 }
 
 fn symbol_id(

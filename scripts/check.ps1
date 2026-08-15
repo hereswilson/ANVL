@@ -43,6 +43,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/pattern-usefulness-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -54,6 +59,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "semantics/independent/constant-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "semantics/independent/pattern-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

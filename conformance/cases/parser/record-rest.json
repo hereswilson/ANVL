@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-parser-conformance-case/0.4.1",
+  "id": "parser.record-rest",
+  "input_hex": "6d6f64756c65206d61696e3b20666e20662874616b652076616c75653a205061697229202d3e20626f6f6c207b206d617463682076616c7565207b2050616972207b206c6566743a20747275652c202e2e207d203d3e20747275652c2050616972207b206c6566743a2066616c73652c202e2e207d203d3e2066616c73652c207d207d",
+  "limits": { "max_source_bytes": 4096, "max_operations": 50000, "max_nodes": 10000, "max_depth": 256, "max_tree_elements": 50000, "max_tree_depth": 512 },
+  "expected": {
+    "complete": true,
+    "recovered": false,
+    "build_accepted": true,
+    "diagnostics": [],
+    "required_nodes": ["match_expression", "record_pattern", "field_pattern", "record_rest_pattern"],
+    "forbidden_nodes": ["error"],
+    "required_leaves": [{ "kind": "token", "name": "dot_dot", "text_hex": "2e2e", "count": 2 }],
+    "operators": []
+  }
+}

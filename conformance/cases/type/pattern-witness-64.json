@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1", "id": "type.pattern-witness-64",
+  "package_id_hex": "706b673a7061747465726e73", "module_path": "main",
+  "source_hex": "6d6f64756c65206d61696e3b20656e756d204d617962653c543e207b20536f6d652854292c204e6f6e652c207d20666e20662874616b652076616c75653a204d617962653c626f6f6c3e29202d3e20626f6f6c207b206d617463682076616c7565207b204d617962653a3a536f6d65287472756529203d3e20747275652c204d617962653a3a4e6f6e65203d3e2066616c73652c207d207d",
+  "target_pointer_width": 64, "mode": "build",
+  "limits": { "max_type_depth": 256, "max_operations": 4000000, "max_inference_variables": 4096, "max_evidence": 4096, "max_diagnostics": 4096, "max_explanation_operations": 4096, "max_response_bytes": 4194304 },
+  "expected": { "outcome": "ok", "build_accepted": false, "declarations": [
+    { "symbol": "s:sha256:c61f88940c123aa424fce9084d3c91f5963c6f581c9ebab699d1090d677a67b1", "type": ["function", [["take", ["nominal", "s:sha256:e2c0f4de8e19fb49d33bd8e988d3e2375ad245625d00ed72b0c229a7bbb48eb5", [["primitive", "bool"]]]]], ["primitive", "bool"], []] },
+    { "symbol": "s:sha256:e2c0f4de8e19fb49d33bd8e988d3e2375ad245625d00ed72b0c229a7bbb48eb5", "type": ["nominal", "s:sha256:e2c0f4de8e19fb49d33bd8e988d3e2375ad245625d00ed72b0c229a7bbb48eb5", [["parameter", "0"]]] }
+  ], "diagnostics": [{ "code": "T3020", "complete": true, "expression": "main:00000000000000000085:00000000000000000150", "pattern_witness": "Maybe::Some(false)" }], "holes": [] }
+}

@@ -207,3 +207,35 @@ fn every_green_leaf_reconstructs_the_source() {
     }
     assert_eq!(text, parsed.root().text());
 }
+
+#[test]
+fn record_rest_is_explicit_final_and_lossless() {
+    let valid = parse_text(
+        "struct Pair { left: bool, right: bool, } fn f(take value: Pair) { match value { Pair { right: _, left, .. } => (), } }",
+    );
+    assert!(valid.is_build_accepted(), "{:?}", valid.diagnostics());
+    assert_eq!(
+        valid.root().text(),
+        "struct Pair { left: bool, right: bool, } fn f(take value: Pair) { match value { Pair { right: _, left, .. } => (), } }"
+    );
+    assert!(node_kinds(&valid.root()).contains(&SyntaxKind::RecordRestPattern));
+    assert_eq!(
+        valid
+            .root()
+            .tokens()
+            .filter(|token| token.leaf_kind() == LeafKind::Token(TokenKind::DotDot))
+            .count(),
+        1
+    );
+
+    for invalid in [
+        "fn f(take value: Pair) { match value { Pair { .., left } => (), } }",
+        "fn f(take value: Pair) { match value { Pair { left, .., .. } => (), } }",
+    ] {
+        let parsed = parse_text(invalid);
+        assert!(
+            !parsed.is_build_accepted(),
+            "fixture unexpectedly accepted: {invalid}"
+        );
+    }
+}

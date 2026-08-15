@@ -118,6 +118,7 @@ function Build-Bindings([string]$Path) {
     $lexical = Read-Authority "spec/lexical.json"
     $operators = Read-Authority "spec/operators.json"
     $constantEvaluation = Read-Authority "spec/const-eval.json"
+    $patternAnalysis = Read-Authority "spec/pattern-analysis.json"
     $diagnostics = Read-Authority "spec/diagnostics.json"
     $prelude = Read-Authority "spec/prelude.json"
     $syntaxKinds = Read-Authority "spec/syntax-kinds.json"
@@ -413,11 +414,41 @@ function Build-Bindings([string]$Path) {
     $lines.Add("pub const CONST_MAX_CAUSAL_PATH_ENTRIES: usize = $($constantEvaluation.resource_limits.causal_path_entries);")
     $lines.Add("pub const CONST_UNLIMITED_EVALUATION: bool = $(@('false', 'true')[[int]$constantEvaluation.resource_limits.unlimited]);")
     $lines.Add("")
+    $lines.Add("pub const PATTERN_MAX_DEPTH: usize = $($patternAnalysis.resource_limits.pattern_depth);")
+    $lines.Add("pub const PATTERN_MAX_SPECIALIZATION_STEPS: usize = $($patternAnalysis.resource_limits.specialization_steps);")
+    $lines.Add("pub const PATTERN_MAX_LIVE_MATRIX_CELLS: usize = $($patternAnalysis.resource_limits.live_matrix_cells);")
+    $lines.Add("pub const PATTERN_MAX_WITNESS_NODES: usize = $($patternAnalysis.resource_limits.witness_nodes);")
+    $lines.Add("pub const PATTERN_MAX_WITNESSES_PER_MATCH: usize = $($patternAnalysis.resource_limits.witnesses_per_match);")
+    $lines.Add("pub const PATTERN_NON_EXHAUSTIVE_DIAGNOSTIC: &str = $(ConvertTo-RustString $patternAnalysis.diagnostics.non_exhaustive);")
+    $lines.Add("pub const PATTERN_UNREACHABLE_ARM_DIAGNOSTIC: &str = $(ConvertTo-RustString $patternAnalysis.diagnostics.unreachable_arm);")
+    $lines.Add("pub const PATTERN_RESOURCE_LIMIT_DIAGNOSTIC: &str = $(ConvertTo-RustString $patternAnalysis.diagnostics.resource_limit);")
+    $lines.Add("")
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
     $lines.Add("pub struct PreludeIntegerConstant { pub path: &'static str, pub ty: &'static str, pub value_32: &'static str, pub value_64: &'static str }")
     $lines.Add("pub const PRELUDE_INTEGER_CONSTANTS: &[PreludeIntegerConstant] = &[")
     foreach ($constant in $prelude.integer_constants) {
         $lines.Add("    PreludeIntegerConstant { path: $(ConvertTo-RustString $constant.path), ty: $(ConvertTo-RustString $constant.type), value_32: $(ConvertTo-RustString $constant.values_by_pointer_width.'32'), value_64: $(ConvertTo-RustString $constant.values_by_pointer_width.'64') },")
+    }
+    $lines.Add("];")
+    $lines.Add("")
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub enum PreludeNominalKind { Enum, Opaque }")
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub enum PreludeVariantShape { Unit, Tuple }")
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub struct PreludeVariantBinding { pub name: &'static str, pub ordinal: usize, pub shape: PreludeVariantShape, pub parameter_ordinals: &'static [u32] }")
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub struct PreludeNominalBinding { pub name: &'static str, pub symbol: &'static str, pub kind: PreludeNominalKind, pub generic_arity: usize, pub variants: &'static [PreludeVariantBinding] }")
+    $lines.Add("pub const PRELUDE_NOMINAL_TYPES: &[PreludeNominalBinding] = &[")
+    foreach ($nominal in $prelude.nominal_types) {
+        $kind = "PreludeNominalKind::$(ConvertTo-RustVariant ([string]$nominal.kind))"
+        $variants = @($nominal.variants | ForEach-Object {
+            $shape = "PreludeVariantShape::$(ConvertTo-RustVariant ([string]$_.shape))"
+            $ordinals = if (@($_.parameter_ordinals).Count -eq 0) { "&[]" } else { "&[$(@($_.parameter_ordinals) -join ', ')]" }
+            "PreludeVariantBinding { name: $(ConvertTo-RustString $_.name), ordinal: $($_.ordinal), shape: $shape, parameter_ordinals: $ordinals }"
+        })
+        $variantSlice = if ($variants.Count -eq 0) { "&[]" } else { "&[$($variants -join ', ')]" }
+        $lines.Add("    PreludeNominalBinding { name: $(ConvertTo-RustString $nominal.name), symbol: $(ConvertTo-RustString $nominal.symbol), kind: $kind, generic_arity: $(@($nominal.parameters).Count), variants: $variantSlice },")
     }
     $lines.Add("];")
     $lines.Add("")

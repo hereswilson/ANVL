@@ -343,6 +343,7 @@ fn check_source(source_text: &str, limits: TypeLimits) -> anvl_type::CheckedGrap
         limits,
         CheckMode::Build,
         anvl_type::ConstConfig::core0(64).unwrap(),
+        anvl_type::PatternConfig::core0(),
     )
     .unwrap()
 }

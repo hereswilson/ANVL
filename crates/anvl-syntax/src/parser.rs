@@ -1568,17 +1568,37 @@ impl<'a> Parser<'a> {
             &mut children,
         )?;
         if !self.at(TokenKind::RightBrace) {
-            children.push(self.field_pattern()?.into());
-            while self.at(TokenKind::Comma) {
-                self.bump(&mut children)?;
-                if self.at(TokenKind::RightBrace) {
-                    break;
+            if self.at(TokenKind::DotDot) {
+                children.push(self.record_rest_pattern()?.into());
+                if self.at(TokenKind::Comma) {
+                    self.bump(&mut children)?;
                 }
+            } else {
                 children.push(self.field_pattern()?.into());
+                while self.at(TokenKind::Comma) {
+                    self.bump(&mut children)?;
+                    if self.at(TokenKind::RightBrace) {
+                        break;
+                    }
+                    if self.at(TokenKind::DotDot) {
+                        children.push(self.record_rest_pattern()?.into());
+                        if self.at(TokenKind::Comma) {
+                            self.bump(&mut children)?;
+                        }
+                        break;
+                    }
+                    children.push(self.field_pattern()?.into());
+                }
             }
         }
         self.expect(TokenKind::RightBrace, &[], &mut children)?;
         self.node(SyntaxKind::RecordPattern, children)
+    }
+
+    fn record_rest_pattern(&mut self) -> ParseResult<GreenNode> {
+        let mut children = Vec::new();
+        self.expect(TokenKind::DotDot, &[TokenKind::RightBrace], &mut children)?;
+        self.node(SyntaxKind::RecordRestPattern, children)
     }
 
     fn field_pattern(&mut self) -> ParseResult<GreenNode> {

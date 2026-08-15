@@ -433,6 +433,11 @@
     },
     {
       "class": "punctuation",
+      "kind": "dot_dot",
+      "spelling": ".."
+    },
+    {
+      "class": "punctuation",
       "kind": "dot",
       "spelling": "."
     },

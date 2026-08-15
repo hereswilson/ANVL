@@ -1,6 +1,6 @@
 use anvl_resolve::{
     DeclarationKind, ModuleInput, ResolveError, ResolveLimit, ResolveLimits, Severity,
-    resolve_graph,
+    VariantShape, resolve_graph,
 };
 use anvl_syntax::{LexLimits, ParseLimits, Parsed, SourceText, TreeLimits, lex, parse};
 
@@ -140,6 +140,41 @@ fn assigns_exact_stable_symbol_ids_for_all_declaration_kinds() {
         assert_eq!(symbol.id(), id);
         assert!(symbol.is_public());
     }
+}
+
+#[test]
+fn records_stable_declared_variant_facts() {
+    let graph = resolve(&[(
+        "pkg@1",
+        "app",
+        parsed("module app; enum Choice<T> { None, Some(T), Named { value: T, flag: bool, }, }"),
+    )]);
+    let module = graph.module("pkg@1", "app").unwrap();
+    let parent = module.symbol("Choice").unwrap().id();
+    let variants = module.variants(parent);
+    assert_eq!(variants.len(), 3);
+    assert_eq!(
+        (
+            variants[0].name(),
+            variants[0].normalized_name(),
+            variants[0].ordinal()
+        ),
+        ("None", "None", 0)
+    );
+    assert_eq!(variants[0].parent_id(), parent);
+    assert_eq!(variants[0].shape(), &VariantShape::Unit);
+    assert_eq!(variants[1].shape(), &VariantShape::Tuple { arity: 1 });
+    let VariantShape::Record { fields } = variants[2].shape() else {
+        panic!("expected record variant");
+    };
+    assert_eq!(
+        fields
+            .iter()
+            .map(|field| (field.name(), field.normalized_name()))
+            .collect::<Vec<_>>(),
+        [("value", "value"), ("flag", "flag")]
+    );
+    assert_eq!(module.variant(parent, "Named"), Some(&variants[2]));
 }
 
 #[test]

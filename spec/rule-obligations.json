@@ -729,7 +729,7 @@
       "rule_id": "EXP-003"
     },
     {
-      "expectation": "Match. Arms are tested top-to-bottom. Closed enum matching must be exhaustive after guards are ignored for coverage. A guarded arm never covers a case by itself. Unreachable arms are rejected with T3021.",
+      "expectation": "Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021.",
       "id": "OBL-EXP-004",
       "kind": "execution",
       "milestone": "M1C",
@@ -1182,6 +1182,27 @@
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "MAT-003"
+    },
+    {
+      "expectation": "Record patterns. Without `..`, a record pattern MUST name every declared field exactly once. A single `..` MAY appear only after all named fields and explicitly ignores every unlisted field. Source field order is irrelevant; checking and witnesses use declaration order. Unknown fields, duplicate fields or bindings, non-final or duplicate `..`, and omission without `..` are rejected before usefulness. This marker does not introduce ranges, slices, array rest, spread, or record update.",
+      "id": "OBL-MAT-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-004"
+    },
+    {
+      "expectation": "Usefulness and witnesses. Valid arms are analyzed top-to-bottom against only earlier valid unguarded rows. T3021 identifies a wholly covered later arm. Final virtual-wildcard usefulness emits T3020 with exactly one deterministic smallest source-shaped missing witness in declaration order. Primary resolution, pattern typing, poison, or limit failure suppresses dependent T3020/T3021 diagnostics. `never` and zero-variant enums are uninhabited: an empty match is exhaustive and every supplied arm is unreachable.",
+      "id": "OBL-MAT-005",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-005"
+    },
+    {
+      "expectation": "Bounded pattern analysis. Pattern depth, usefulness specialization steps, simultaneously live matrix cells, witness nodes, and witnesses per match use generated positive Core-0 limits with checked counters charged before consumption. Exhaustion emits T3007 with stable resource facts, clears partially accepted checked state, and MUST NOT select a semantic result from elapsed time or cancellation.",
+      "id": "OBL-MAT-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-006"
     },
     {
       "expectation": "No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs.",

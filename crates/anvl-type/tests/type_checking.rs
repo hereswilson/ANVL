@@ -412,6 +412,7 @@ fn real_syntax_and_resolver_symbols_feed_the_checker() {
         generous_limits(),
         CheckMode::Build,
         anvl_type::ConstConfig::core0(64).unwrap(),
+        anvl_type::PatternConfig::core0(),
     )
     .unwrap();
     assert!(checked.is_build_accepted());
@@ -467,6 +468,7 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
         generous_limits(),
         mode,
         anvl_type::ConstConfig::core0(64).unwrap(),
+        anvl_type::PatternConfig::core0(),
     )
     .unwrap()
 }
@@ -615,6 +617,7 @@ fn imported_generic_functions_retain_their_resolver_identity() {
         generous_limits(),
         CheckMode::Build,
         anvl_type::ConstConfig::core0(64).unwrap(),
+        anvl_type::PatternConfig::core0(),
     )
     .unwrap();
     assert!(checked.is_build_accepted());

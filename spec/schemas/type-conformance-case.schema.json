@@ -88,6 +88,12 @@
                   "K6102",
                   "K6103",
                   "K6104",
+                  "N2001",
+                  "N2002",
+                  "N2003",
+                  "N2004",
+                  "N2005",
+                  "N2006",
                   "T3001",
                   "T3002",
                   "T3003",
@@ -107,6 +113,39 @@
                 "type": "boolean"
               },
               "expression": {
+                "type": "string"
+              },
+              "pattern_arm": {
+                "type": "string"
+              },
+              "pattern_limit": {
+                "additionalProperties": false,
+                "properties": {
+                  "attempted": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "resource": {
+                    "enum": [
+                      "pattern_depth",
+                      "specialization_steps",
+                      "live_matrix_cells",
+                      "witness_nodes"
+                    ]
+                  }
+                },
+                "required": [
+                  "resource",
+                  "limit",
+                  "attempted"
+                ],
+                "type": "object"
+              },
+              "pattern_witness": {
                 "type": "string"
               }
             },
@@ -188,6 +227,38 @@
         "max_type_depth": {
           "minimum": 1,
           "type": "integer"
+        },
+        "pattern_limits": {
+          "additionalProperties": false,
+          "properties": {
+            "max_live_matrix_cells": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_pattern_depth": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_specialization_steps": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_witness_nodes": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_witnesses_per_match": {
+              "const": 1
+            }
+          },
+          "required": [
+            "max_pattern_depth",
+            "max_specialization_steps",
+            "max_live_matrix_cells",
+            "max_witness_nodes",
+            "max_witnesses_per_match"
+          ],
+          "type": "object"
         }
       },
       "required": [

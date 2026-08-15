@@ -1067,6 +1067,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved the sole 28/28 survivor and its K6104, deterministic limit, and integer MIN/MAX authority repairs on 2026-08-15. General compile-time execution and stable evaluator formats remain unpromoted."
+    },
+    {
+      "id": "0022",
+      "path": "spec/decisions/0022-bounded-typed-pattern-usefulness.md",
+      "content_hash": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S010", "S011"],
+      "alternatives_reviewed": ["Maranget-style usefulness matrix", "first-principles recursive constructor-space subtraction", "analyze after runtime pattern and control-flow lowering"],
+      "executable_evidence": ["experiments/pattern-usefulness-001/check.ps1", "experiments/pattern-usefulness-001/results.json", "experiments/pattern-usefulness-001/holdouts.json", "experiments/pattern-usefulness-001/scope-amendment.json", "experiments/pattern-usefulness-001/research.json"],
+      "migration_and_rollback": "Keep constructor authority, pattern limits, diagnostics, and the frozen plus amended corpus independent of the crate-private usefulness matrix. M1D lowers only accepted typed patterns, and a later algorithm may replace the matrix behind identical typing, usefulness, witnesses, budgets, and diagnostics.",
+      "revisit_triggers": ["Core-0 admits ranges, slices, array rest, or-patterns, aliases with subpatterns, open variants, GADTs, refinements, view patterns, pattern synonyms, or unsafe invalid values.", "Representative programs hit pattern limits or measurements justify pruning, memoization, or another representation.", "A later guard representation can improve precision without changing source meaning.", "Independent implementation, fuzzing, security review, or user evaluation finds a material failure."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved the revised six decisions on 2026-08-15 after the 16-source, 38-holdout comparison. A transparent post-freeze amendment adds explicit final record rest and seven cases without rewriting the frozen inputs. M1B-005 now reproduces with fail-first Rust tests, portable 32/64-bit cases, an independent model, mutations, metamorphics, deterministic limits, and Windows plus Ubuntu measurements."
     }
   ],
   "frontiers": [
@@ -1146,19 +1162,19 @@
       "id": "F-M1B-005-PATTERNS",
       "scope": "Closed variants, qualified constructors, usefulness, exhaustiveness, redundancy, diagnostics, and complexity limits",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After variants have canonical checked types",
       "latest_safe_point": "Before M1B-005 freezes match-matrix semantics or diagnostics",
       "activation_tasks": ["M1B-005"],
       "evidence_trigger": "Variant and constructor typing can supply a finite constructor universe.",
       "review_depth": "competing_design_experiment",
-      "blocking_effect": "M1B-005 cannot claim exhaustiveness without adversarial complexity and usefulness equivalence cases.",
+      "blocking_effect": "Satisfied and implemented by owner-approved Decision 0022 and M1B-005's private bounded matrix plus six repairs, including explicit final record rest, without pulling lowering, ownership, access, or effects forward.",
       "owner_gate": "repository_owner",
       "source_ids": ["S010", "S011"],
-      "alternatives_to_compare": ["Maranget-style pattern matrix", "constructor-set enumeration", "lower patterns first and analyze control flow"],
+      "alternatives_to_compare": ["Maranget-style pattern matrix", "first-principles: recursive constructor-set enumeration over canonical closed types", "lower patterns first and analyze control flow"],
       "experiment_required": true,
       "migration_and_rollback": "Keep analysis separate from code generation and preserve a frozen pattern corpus so algorithms can be replaced.",
-      "notes": "Usefulness can drive both redundancy and exhaustiveness, but resource behavior must be ANVL-specific."
+      "notes": "Activated and completed on 2026-08-15 for M1B-005. pattern-usefulness-001 froze three candidates and 38 adversarial holdouts before research or production work. A 16-source comparison selected a private Maranget-style matrix; recursive constructor-space subtraction remained a larger exact control, while post-runtime-lowering analysis failed the M1B/M1D boundary. The repository owner approved Decision 0022's revised six repairs; an explicit post-freeze amendment added final record rest and seven cases while preserving the original inputs. Production, independent, portable, mutation, limit, and two-platform measurement evidence now reproduce."
     },
     {
       "id": "F-M1B-006-AFFINE",

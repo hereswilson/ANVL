@@ -62,6 +62,8 @@
     "qualified_path",
     "record_initializer",
     "record_pattern",
+    "record_pattern_elements",
+    "record_rest_pattern",
     "return_statement",
     "shift",
     "source_file",

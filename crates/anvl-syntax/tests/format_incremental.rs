@@ -141,6 +141,43 @@ fn formatter_has_one_canonical_layout_and_is_idempotent() {
 }
 
 #[test]
+fn formatter_and_reparse_preserve_record_rest() {
+    let input = "struct Pair{left:bool,right:bool,}fn f(take value:Pair)->bool{match value{Pair{left:true,..}=>true,Pair{left:false,..}=>false,}}";
+    let (_, parsed) = parse_text(input);
+    assert!(parsed.is_build_accepted(), "{:?}", parsed.diagnostics());
+    let formatted = format(&parsed, generous_format_limits()).unwrap();
+    assert!(formatted.contains("        ..\n"));
+    let (_, reparsed) = parse_text(&formatted);
+    assert!(reparsed.is_build_accepted(), "{:?}", reparsed.diagnostics());
+    assert_eq!(
+        syntax_signature(&parsed.root()),
+        syntax_signature(&reparsed.root())
+    );
+    assert_eq!(
+        format(&reparsed, generous_format_limits()).unwrap(),
+        formatted
+    );
+
+    let offset = input.find("..").unwrap();
+    let edited = reparse(
+        &SourceText::new(input.as_bytes()),
+        &parsed,
+        TextEdit::new(
+            ByteSpan {
+                start: offset,
+                end: offset + 2,
+            },
+            "",
+        ),
+        LexLimits::new(MAX_SOURCE),
+        parse_limits(),
+    )
+    .unwrap();
+    assert!(edited.parsed().is_build_accepted());
+    assert_eq!(edited.parsed().root().text(), input.replacen("..", "", 1));
+}
+
+#[test]
 fn formatter_preserves_comments_and_normalizes_only_their_line_endings() {
     let input = "/*head\r\nline*/const x:i32=1;//tail\r\nfn f(){let/*mid*/x=1;}";
     let expected = concat!(

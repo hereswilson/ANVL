@@ -113,7 +113,7 @@
     }
   ],
   "payload_schema_gate": "M1E-002",
-  "protocol_version": "0.3.1",
+  "protocol_version": "0.3.2",
   "schema": "anvl-protocol-methods/0.4.1",
   "status": "bootstrap_method_registry",
   "transport": "JSON-RPC 2.0"

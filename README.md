@@ -13,16 +13,16 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:42c180f5bc0d29b97791ecb7cdec7ecb8bfdcd10765853a9b154210917ac553b` |
-| Rule set | `sha256:df405722249b855c3c3881611e63f32390d4c12c9fc6add89665087480827d31` |
-| Semantic configuration | `sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23` |
+| Specification graph | `sha256:e066c78c9766134a7eeb14cac8c2c202e43b0105987982aa85f43b179051fa99` |
+| Rule set | `sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d` |
+| Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 286/286 rules with registered,
+`spec/rule-coverage.json` report records 289/289 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 56/286
-obligations through executable source, lexer, tree, parser, formatter, and
-incremental-reparse cases.
+`conformance/implementations/stage0.json`; Stage-0 currently claims 62/289
+obligations through 75 executable source, lexer, tree, parser, formatter,
+incremental-reparse, resolver, and type cases.
 
 ## Local foundation check
 
@@ -166,10 +166,19 @@ dependencies, stable cycle paths, checked integer and strict floating behavior,
 explicit 32/64-bit `usize`, generated integer boundaries, poison suppression,
 and five deterministic K6104 limits. Eleven focused tests, six portable cases,
 and an independent eleven-case model cover this boundary. The conformance
-runners cover 66 cases and Stage-0 claims all four M1B constant obligations.
+runners cover 75 cases and Stage-0 claims all four M1B constant obligations
+plus EXP-004 and MAT-001/002/004/005/006.
 A measured phase-local lookup reduced the representative 259-constant Windows
 median from about 488 ms to 13.0 ms without a persistent cache, bytecode, new
-dependency, general compile-time execution, or stable value format. The next guide task is M1B-005: closed-variant pattern usefulness and exhaustiveness.
+dependency, general compile-time execution, or stable value format. M1B-005 now
+implements the owner-approved bounded typed-pattern phase: stable user and
+prelude constructor identity, exact generic payload and record checking,
+explicit final record `..`, guarded-arm policy, redundancy, exhaustiveness,
+stable witnesses, poison suppression, and four deterministic limits. Thirteen
+focused Rust tests, eight portable 32/64-bit type cases, one parser case, and a
+separate twelve-case model with mutation/metamorphic checks cover the boundary.
+Windows and Ubuntu/WSL measurements retain the direct private specialization
+implementation without pruning, memoization, or a new dependency. The next guide task is M1B-005A: compare memory and access architectures before ownership state is fixed.
 
 ## Governance
 

@@ -4,12 +4,17 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 use std::{error::Error, fmt};
 
-use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule};
+use anvl_resolve::{
+    DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule, normalize_identifier,
+};
 use anvl_spec::{
     CONST_MAX_CAUSAL_PATH_ENTRIES, CONST_MAX_DEPENDENCY_EDGES, CONST_MAX_EXPRESSION_DEPTH,
     CONST_MAX_MATERIALIZED_VALUE_NODES, CONST_MAX_OPERATION_STEPS, CONST_TARGET_POINTER_WIDTHS,
     EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint, OperatorBinding,
-    PRELUDE_INTEGER_CONSTANTS, ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
+    PATTERN_MAX_DEPTH, PATTERN_MAX_LIVE_MATRIX_CELLS, PATTERN_MAX_SPECIALIZATION_STEPS,
+    PATTERN_MAX_WITNESS_NODES, PATTERN_MAX_WITNESSES_PER_MATCH, PRELUDE_INTEGER_CONSTANTS,
+    PRELUDE_NOMINAL_TYPES, PreludeNominalKind, PreludeVariantShape, ResultConstraint, SyntaxKind,
+    TYPE_FAMILIES, TokenKind, TypeFamily,
 };
 use anvl_syntax::{
     LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText, SyntaxElement,
@@ -18,6 +23,7 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod const_eval;
+mod pattern;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum PrimitiveType {
@@ -226,6 +232,7 @@ impl TypeLimit {
 pub enum TypeError {
     InvalidLimits,
     InvalidConstConfiguration,
+    InvalidPatternConfiguration,
     InvalidGeneric,
     InvalidCanonicalType,
     LimitExceeded(TypeLimit),
@@ -238,10 +245,77 @@ impl fmt::Display for TypeError {
             Self::LimitExceeded(limit) => write!(formatter, "limit_exceeded:{}", limit.as_str()),
             Self::InvalidLimits => formatter.write_str("invalid_limits"),
             Self::InvalidConstConfiguration => formatter.write_str("invalid_const_configuration"),
+            Self::InvalidPatternConfiguration => {
+                formatter.write_str("invalid_pattern_configuration")
+            }
             Self::InvalidGeneric => formatter.write_str("invalid_generic"),
             Self::InvalidCanonicalType => formatter.write_str("invalid_canonical_type"),
             Self::RejectedInput => formatter.write_str("rejected_input"),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum PatternLimit {
+    PatternDepth,
+    SpecializationSteps,
+    LiveMatrixCells,
+    WitnessNodes,
+}
+
+impl PatternLimit {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::PatternDepth => "pattern_depth",
+            Self::SpecializationSteps => "specialization_steps",
+            Self::LiveMatrixCells => "live_matrix_cells",
+            Self::WitnessNodes => "witness_nodes",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PatternConfig {
+    max_pattern_depth: usize,
+    max_specialization_steps: usize,
+    max_live_matrix_cells: usize,
+    max_witness_nodes: usize,
+    max_witnesses_per_match: usize,
+}
+
+impl PatternConfig {
+    pub const fn core0() -> Self {
+        Self {
+            max_pattern_depth: PATTERN_MAX_DEPTH,
+            max_specialization_steps: PATTERN_MAX_SPECIALIZATION_STEPS,
+            max_live_matrix_cells: PATTERN_MAX_LIVE_MATRIX_CELLS,
+            max_witness_nodes: PATTERN_MAX_WITNESS_NODES,
+            max_witnesses_per_match: PATTERN_MAX_WITNESSES_PER_MATCH,
+        }
+    }
+
+    pub fn new(
+        max_pattern_depth: usize,
+        max_specialization_steps: usize,
+        max_live_matrix_cells: usize,
+        max_witness_nodes: usize,
+        max_witnesses_per_match: usize,
+    ) -> Result<Self, TypeError> {
+        if max_pattern_depth == 0
+            || max_specialization_steps == 0
+            || max_live_matrix_cells == 0
+            || max_witness_nodes == 0
+            || max_witnesses_per_match != 1
+        {
+            return Err(TypeError::InvalidPatternConfiguration);
+        }
+        Ok(Self {
+            max_pattern_depth,
+            max_specialization_steps,
+            max_live_matrix_cells,
+            max_witness_nodes,
+            max_witnesses_per_match,
+        })
     }
 }
 
@@ -534,6 +608,27 @@ impl ConstantLimitFact {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PatternLimitFact {
+    resource: PatternLimit,
+    limit: usize,
+    attempted: usize,
+}
+
+impl PatternLimitFact {
+    pub const fn resource(self) -> PatternLimit {
+        self.resource
+    }
+
+    pub const fn limit(self) -> usize {
+        self.limit
+    }
+
+    pub const fn attempted(self) -> usize {
+        self.attempted
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum ConstantDiagnosticDetail {
     Cycle {
@@ -542,6 +637,13 @@ enum ConstantDiagnosticDetail {
     },
     Failure(Box<str>),
     Limit(ConstantLimitFact),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum PatternDiagnosticDetail {
+    Witness(Box<str>),
+    Arm(Box<str>),
+    Limit(PatternLimitFact),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -556,6 +658,7 @@ pub struct TypeDiagnostic {
     causes: Box<[ErrorType]>,
     poison: Option<ErrorType>,
     constant_detail: Option<ConstantDiagnosticDetail>,
+    pattern_detail: Option<PatternDiagnosticDetail>,
 }
 
 impl TypeDiagnostic {
@@ -622,6 +725,27 @@ impl TypeDiagnostic {
     pub fn constant_limit(&self) -> Option<ConstantLimitFact> {
         match &self.constant_detail {
             Some(ConstantDiagnosticDetail::Limit(fact)) => Some(*fact),
+            _ => None,
+        }
+    }
+
+    pub fn pattern_witness(&self) -> Option<&str> {
+        match &self.pattern_detail {
+            Some(PatternDiagnosticDetail::Witness(witness)) => Some(witness),
+            _ => None,
+        }
+    }
+
+    pub fn pattern_arm(&self) -> Option<&str> {
+        match &self.pattern_detail {
+            Some(PatternDiagnosticDetail::Arm(arm)) => Some(arm),
+            _ => None,
+        }
+    }
+
+    pub fn pattern_limit(&self) -> Option<PatternLimitFact> {
+        match &self.pattern_detail {
+            Some(PatternDiagnosticDetail::Limit(fact)) => Some(*fact),
             _ => None,
         }
     }
@@ -931,6 +1055,8 @@ pub struct TypeChecker {
     current_declaration: Option<Box<str>>,
     current_parameter: Option<u32>,
     live_inference_variables: usize,
+    pattern_config: PatternConfig,
+    pattern_metrics: PatternMetrics,
 }
 
 impl TypeChecker {
@@ -948,6 +1074,8 @@ impl TypeChecker {
             current_declaration: None,
             current_parameter: None,
             live_inference_variables: 0,
+            pattern_config: PatternConfig::core0(),
+            pattern_metrics: PatternMetrics::default(),
         })
     }
 
@@ -1594,6 +1722,7 @@ impl TypeChecker {
             causes: Box::new([]),
             poison,
             constant_detail: None,
+            pattern_detail: None,
         });
     }
 
@@ -1608,6 +1737,36 @@ impl TypeChecker {
         if self.diagnostics.len() > before {
             self.diagnostics.last_mut().unwrap().constant_detail = Some(detail);
         }
+    }
+
+    fn emit_pattern_witness(&mut self, expression: &str, witness: &str) {
+        if !self.charge_response_bytes(witness.len()) {
+            return;
+        }
+        let before = self.diagnostics.len();
+        self.emit("T3020", expression, None, None, true);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().pattern_detail =
+                Some(PatternDiagnosticDetail::Witness(witness.into()));
+        }
+    }
+
+    fn emit_pattern_arm(&mut self, expression: &str) {
+        let before = self.diagnostics.len();
+        self.emit("T3021", expression, None, None, true);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().pattern_detail =
+                Some(PatternDiagnosticDetail::Arm(expression.into()));
+        }
+    }
+
+    fn exhaust_pattern(&mut self, fact: PatternLimitFact) {
+        if self.exhausted {
+            return;
+        }
+        self.exhaust(TypeLimit::Operations);
+        self.diagnostics.last_mut().unwrap().pattern_detail =
+            Some(PatternDiagnosticDetail::Limit(fact));
     }
 
     fn charge_operations(&mut self, amount: usize) -> bool {
@@ -1691,6 +1850,7 @@ impl TypeChecker {
             causes: Box::new([]),
             poison: Some(token),
             constant_detail: None,
+            pattern_detail: None,
         });
     }
 }
@@ -2156,6 +2316,17 @@ pub struct ConstMetrics {
     pub causal_path_entries: usize,
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct PatternMetrics {
+    pub matches: usize,
+    pub arms: usize,
+    pub specialization_steps: usize,
+    pub maximum_live_matrix_cells: usize,
+    pub maximum_pattern_depth: usize,
+    pub witness_nodes: usize,
+    pub witnesses: usize,
+}
+
 #[derive(Clone, Debug)]
 pub struct CheckedGraph {
     declarations: Box<[CheckedDeclaration]>,
@@ -2166,6 +2337,7 @@ pub struct CheckedGraph {
     build_accepted: bool,
     metrics: TypeMetrics,
     const_metrics: ConstMetrics,
+    pattern_metrics: PatternMetrics,
 }
 
 impl CheckedGraph {
@@ -2203,6 +2375,10 @@ impl CheckedGraph {
         self.const_metrics
     }
 
+    pub const fn pattern_metrics(&self) -> PatternMetrics {
+        self.pattern_metrics
+    }
+
     pub fn operators(&self) -> &[TypedOperator] {
         &self.operators
     }
@@ -2237,6 +2413,8 @@ struct SourceEnvironment {
     values: BTreeMap<Box<str>, CanonicalType>,
     functions: BTreeMap<Box<str>, SourceFunction>,
     equality_definitions: Box<[EqualityDefinition]>,
+    pattern_definitions: Arc<[pattern::Definition]>,
+    pattern_names: BTreeMap<Box<str>, Box<str>>,
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -2323,6 +2501,12 @@ fn parse_source_type(
                     module
                         .binding(local_name)
                         .map(|binding| binding.target_id())
+                })
+                .or_else(|| {
+                    PRELUDE_NOMINAL_TYPES
+                        .iter()
+                        .find(|nominal| nominal.name == local_name)
+                        .map(|nominal| nominal.symbol)
                 })
                 .ok_or(TypeError::InvalidCanonicalType)?;
             let arguments = child(node, SyntaxKind::TypeArguments).map_or_else(
@@ -2700,6 +2884,9 @@ fn check_source_expression(
         }
         SyntaxKind::IfExpression => {
             check_source_if(node, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::MatchExpression => {
+            pattern::check_match(node, expected, module, generics, environment, checker)
         }
         SyntaxKind::LoopExpression => check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Never),
@@ -3449,6 +3636,7 @@ pub fn check_modules(
     limits: TypeLimits,
     mode: CheckMode,
     const_config: ConstConfig,
+    pattern_config: PatternConfig,
 ) -> Result<CheckedGraph, TypeError> {
     let source_rejected = inputs.iter().any(|input| {
         if mode == CheckMode::Build {
@@ -3464,6 +3652,7 @@ pub fn check_modules(
         return Err(TypeError::RejectedInput);
     }
     let mut checker = TypeChecker::new(limits, mode)?;
+    checker.pattern_config = pattern_config;
     let mut declarations = Vec::new();
     let mut functions_by_id = BTreeMap::<Box<str>, SourceFunction>::new();
     let mut values_by_id = BTreeMap::<Box<str>, CanonicalType>::new();
@@ -3551,6 +3740,12 @@ pub fn check_modules(
             )?);
         }
     }
+    let pattern_definitions = pattern::definitions(
+        resolved,
+        &declaration_nodes,
+        &aliases,
+        limits.max_type_depth,
+    )?;
     for module in resolved.modules() {
         let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
@@ -3632,8 +3827,14 @@ pub fn check_modules(
     for module in resolved.modules() {
         let mut environment = SourceEnvironment {
             equality_definitions: equality_definitions.clone().into_boxed_slice(),
+            pattern_definitions: pattern_definitions.clone(),
             ..SourceEnvironment::default()
         };
+        for nominal in PRELUDE_NOMINAL_TYPES {
+            environment
+                .pattern_names
+                .insert(nominal.symbol.into(), nominal.name.into());
+        }
         for symbol in module.symbols() {
             if let Some(function) = functions_by_id.get(symbol.id()) {
                 environment
@@ -3644,6 +3845,14 @@ pub fn check_modules(
                 environment
                     .values
                     .insert(symbol.name().into(), value.clone());
+            }
+            if matches!(
+                symbol.kind(),
+                DeclarationKind::Struct | DeclarationKind::Enum
+            ) {
+                environment
+                    .pattern_names
+                    .insert(symbol.id().into(), symbol.name().into());
             }
         }
         for binding in module.bindings() {
@@ -3656,6 +3865,14 @@ pub fn check_modules(
                 environment
                     .values
                     .insert(binding.name().into(), value.clone());
+            }
+            if pattern_definitions
+                .iter()
+                .any(|definition| definition.symbol.as_ref() == binding.target_id())
+            {
+                environment
+                    .pattern_names
+                    .insert(binding.target_id().into(), binding.name().into());
             }
         }
         for symbol in module.symbols() {
@@ -3683,6 +3900,7 @@ pub fn check_modules(
         build_accepted,
         metrics: checker.metrics,
         const_metrics,
+        pattern_metrics: checker.pattern_metrics,
     })
 }
 

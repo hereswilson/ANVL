@@ -57,12 +57,25 @@ fn run() -> Result<String, String> {
         number(&arguments, "max-response-bytes")?,
     )
     .map_err(|error| error.to_string())?;
+    let pattern_config = if arguments.contains_key("max-pattern-depth") {
+        anvl_type::PatternConfig::new(
+            number(&arguments, "max-pattern-depth")?,
+            number(&arguments, "max-specialization-steps")?,
+            number(&arguments, "max-live-matrix-cells")?,
+            number(&arguments, "max-witness-nodes")?,
+            number(&arguments, "max-witnesses-per-match")?,
+        )
+        .map_err(|error| error.to_string())?
+    } else {
+        anvl_type::PatternConfig::core0()
+    };
     let checked = check_modules(
         &inputs,
         &resolved,
         limits,
         mode,
         anvl_type::ConstConfig::core0(target_pointer_width).map_err(|error| error.to_string())?,
+        pattern_config,
     )
     .map_err(|error| error.to_string())?;
 
@@ -136,6 +149,23 @@ fn run() -> Result<String, String> {
         });
         output.push_str(",\"expression\":");
         json_string(&mut output, diagnostic.expression());
+        if let Some(witness) = diagnostic.pattern_witness() {
+            output.push_str(",\"pattern_witness\":");
+            json_string(&mut output, witness);
+        }
+        if let Some(arm) = diagnostic.pattern_arm() {
+            output.push_str(",\"pattern_arm\":");
+            json_string(&mut output, arm);
+        }
+        if let Some(fact) = diagnostic.pattern_limit() {
+            output.push_str(",\"pattern_limit\":{\"resource\":");
+            json_string(&mut output, fact.resource().as_str());
+            output.push_str(",\"limit\":");
+            output.push_str(&fact.limit().to_string());
+            output.push_str(",\"attempted\":");
+            output.push_str(&fact.attempted().to_string());
+            output.push('}');
+        }
         output.push('}');
     }
     output.push_str("],\"holes\":[");

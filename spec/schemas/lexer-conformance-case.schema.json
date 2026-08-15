@@ -113,6 +113,7 @@
                   "semicolon",
                   "colon",
                   "path_separator",
+                  "dot_dot",
                   "dot",
                   "thin_arrow",
                   "fat_arrow",

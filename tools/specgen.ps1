@@ -10,7 +10,7 @@ $decisionPath = Join-Path $repoRoot "spec/decisions/0001-authority-bootstrap.md"
 $decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/decisions") -Filter "*.md" | Sort-Object Name)
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
-$coreVersion = "0.3.1"
+$coreVersion = "0.3.2"
 $edition = "core0-2026"
 $externalAssets = @(
     [ordered]@{
@@ -30,6 +30,12 @@ function Write-Utf8([string]$Path, [string]$Content) {
     $null = New-Item -ItemType Directory -Force -Path $directory
     $normalized = $Content.Replace("`r`n", "`n").TrimEnd("`r", "`n") + "`n"
     [IO.File]::WriteAllText($Path, $normalized, [Text.UTF8Encoding]::new($false))
+}
+
+function Get-PreludeSymbolId([string]$Kind, [string]$Name, [int]$Arity) {
+    $payload = "anvl:prelude-symbol:1`0$Kind`0$Name`0$Arity"
+    $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($payload))
+    "s:sha256:$([Convert]::ToHexString($hash).ToLowerInvariant())"
 }
 
 function ConvertTo-JsonString([string]$Value) {
@@ -412,6 +418,7 @@ function Build-Bundle([string]$OutputRoot) {
         [ordered]@{ kind = "semicolon"; class = "punctuation"; spelling = ";" },
         [ordered]@{ kind = "colon"; class = "punctuation"; spelling = ":" },
         [ordered]@{ kind = "path_separator"; class = "punctuation"; spelling = "::" },
+        [ordered]@{ kind = "dot_dot"; class = "punctuation"; spelling = ".." },
         [ordered]@{ kind = "dot"; class = "punctuation"; spelling = "." },
         [ordered]@{ kind = "thin_arrow"; class = "punctuation"; spelling = "->" },
         [ordered]@{ kind = "fat_arrow"; class = "punctuation"; spelling = "=>" },
@@ -698,6 +705,45 @@ function Build-Bundle([string]$OutputRoot) {
         host_effects = $false
     })
 
+    Add-Json "pattern-analysis.json" ([ordered]@{
+        schema = "anvl-pattern-analysis/$releaseVersion"
+        algorithm = "private_bounded_marangeet_usefulness_matrix"
+        every_match_exhaustive = $true
+        bare_identifier = "binding"
+        enum_constructor_qualification = "syntactically_qualified"
+        record_rest = [ordered]@{
+            spelling = ".."
+            maximum = 1
+            position = "final"
+            omission_without_rest = "error"
+            omitted_fields = "wildcard"
+        }
+        guards = [ordered]@{
+            expected_type = "bool"
+            evaluated_for_coverage = $false
+            contributes_coverage = $false
+        }
+        uninhabited = @("never", "zero_variant_enum")
+        diagnostics = [ordered]@{
+            non_exhaustive = "T3020"
+            unreachable_arm = "T3021"
+            resource_limit = "T3007"
+            witnesses_per_match = 1
+            witness_order = "declaration_order_smallest_source_shape"
+            dependent_coverage_suppression = $true
+        }
+        resource_limits = [ordered]@{
+            pattern_depth = 256
+            specialization_steps = 1000000
+            live_matrix_cells = 262144
+            witness_nodes = 4096
+            witnesses_per_match = 1
+            unlimited = $false
+            counter_policy = "checked_before_consume"
+            decrease_policy = "recorded_authority_review_required"
+        }
+    })
+
     Add-Json "resource-model.json" ([ordered]@{
         schema = "anvl-resource-model/$releaseVersion"
         effects = @("io", "alloc", "panic")
@@ -744,10 +790,23 @@ function Build-Bundle([string]$OutputRoot) {
             [ordered]@{ path = "usize::MIN"; type = "usize"; values_by_pointer_width = [ordered]@{ "32" = "0"; "64" = "0" } },
             [ordered]@{ path = "usize::MAX"; type = "usize"; values_by_pointer_width = [ordered]@{ "32" = "4294967295"; "64" = "18446744073709551615" } }
         )
+        nominal_symbol_scheme = "sha256(UTF8('anvl:prelude-symbol:1') || 0x00 || kind || 0x00 || NFC-name || 0x00 || generic-arity-decimal)"
         nominal_types = @(
-            [ordered]@{ name = "Option"; parameters = @("T"); definition = "enum Option<T> { Some(T), None }"; copy = "iff T is Copy" },
-            [ordered]@{ name = "Result"; parameters = @("T", "E"); definition = "enum Result<T,E> { Ok(T), Err(E) }"; copy = "iff T and E are Copy" },
-            [ordered]@{ name = "Box"; parameters = @("T"); definition = "unique affine indirection"; copy = "never" }
+            [ordered]@{
+                name = "Option"; symbol = Get-PreludeSymbolId "enum" "Option" 1; kind = "enum"; parameters = @("T"); definition = "enum Option<T> { Some(T), None }"; copy = "iff T is Copy"
+                variants = @(
+                    [ordered]@{ name = "Some"; ordinal = 0; shape = "tuple"; parameter_ordinals = @(0) },
+                    [ordered]@{ name = "None"; ordinal = 1; shape = "unit"; parameter_ordinals = @() }
+                )
+            },
+            [ordered]@{
+                name = "Result"; symbol = Get-PreludeSymbolId "enum" "Result" 2; kind = "enum"; parameters = @("T", "E"); definition = "enum Result<T,E> { Ok(T), Err(E) }"; copy = "iff T and E are Copy"
+                variants = @(
+                    [ordered]@{ name = "Ok"; ordinal = 0; shape = "tuple"; parameter_ordinals = @(0) },
+                    [ordered]@{ name = "Err"; ordinal = 1; shape = "tuple"; parameter_ordinals = @(1) }
+                )
+            },
+            [ordered]@{ name = "Box"; symbol = Get-PreludeSymbolId "opaque" "Box" 1; kind = "opaque"; parameters = @("T"); definition = "unique affine indirection"; copy = "never"; variants = @() }
         )
         unresolved_machine_contracts = @(
             [ordered]@{ name = "AllocError"; fixed_behavior = "fallible allocation returns this error type"; missing = "exact source declaration and constructors" },
@@ -1138,6 +1197,13 @@ function Build-Bundle([string]$OutputRoot) {
             diagnostics = [ordered]@{ type = @("array", "null"); items = $resolverDiagnostic }
         } }
     })
+    $patternTypeLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_pattern_depth", "max_specialization_steps", "max_live_matrix_cells", "max_witness_nodes", "max_witnesses_per_match"); properties = [ordered]@{
+        max_pattern_depth = [ordered]@{ type = "integer"; minimum = 1 }
+        max_specialization_steps = [ordered]@{ type = "integer"; minimum = 1 }
+        max_live_matrix_cells = [ordered]@{ type = "integer"; minimum = 1 }
+        max_witness_nodes = [ordered]@{ type = "integer"; minimum = 1 }
+        max_witnesses_per_match = [ordered]@{ const = 1 }
+    } }
     $typeLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_type_depth", "max_operations", "max_inference_variables", "max_evidence", "max_diagnostics", "max_explanation_operations", "max_response_bytes"); properties = [ordered]@{
         max_type_depth = [ordered]@{ type = "integer"; minimum = 1 }
         max_operations = [ordered]@{ type = "integer"; minimum = 1 }
@@ -1146,16 +1212,25 @@ function Build-Bundle([string]$OutputRoot) {
         max_diagnostics = [ordered]@{ type = "integer"; minimum = 1 }
         max_explanation_operations = [ordered]@{ type = "integer"; minimum = 1 }
         max_response_bytes = [ordered]@{ type = "integer"; minimum = 1 }
+        pattern_limits = $patternTypeLimits
     } }
     $typeDeclaration = [ordered]@{ type = "object"; additionalProperties = $false; required = @("symbol", "type"); properties = [ordered]@{
         symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
         type = [ordered]@{ type = @("array", "null") }
     } }
-    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|T)' } | ForEach-Object { $_.code })
+    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|N|T)' } | ForEach-Object { $_.code })
+    $patternLimitFact = [ordered]@{ type = "object"; additionalProperties = $false; required = @("resource", "limit", "attempted"); properties = [ordered]@{
+        resource = [ordered]@{ enum = @("pattern_depth", "specialization_steps", "live_matrix_cells", "witness_nodes") }
+        limit = [ordered]@{ type = "integer"; minimum = 1 }
+        attempted = [ordered]@{ type = "integer"; minimum = 1 }
+    } }
     $typeDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "complete", "expression"); properties = [ordered]@{
         code = [ordered]@{ enum = $typeDiagnosticCodes }
         complete = [ordered]@{ type = "boolean" }
         expression = $string
+        pattern_witness = $string
+        pattern_arm = $string
+        pattern_limit = $patternLimitFact
     } }
     $typeHole = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "expected"); properties = [ordered]@{
         name = $string

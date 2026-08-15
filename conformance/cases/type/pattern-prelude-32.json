@@ -1,0 +1,10 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1", "id": "type.pattern-prelude-32",
+  "package_id_hex": "706b673a7061747465726e73", "module_path": "main",
+  "source_hex": "6d6f64756c65206d61696e3b20666e20662874616b652076616c75653a204f7074696f6e3c626f6f6c3e29202d3e20626f6f6c207b206d617463682076616c7565207b204f7074696f6e3a3a536f6d6528696e6e657229203d3e20696e6e65722c204f7074696f6e3a3a4e6f6e65203d3e2066616c73652c207d207d",
+  "target_pointer_width": 32, "mode": "build",
+  "limits": { "max_type_depth": 256, "max_operations": 4000000, "max_inference_variables": 4096, "max_evidence": 4096, "max_diagnostics": 4096, "max_explanation_operations": 4096, "max_response_bytes": 4194304 },
+  "expected": { "outcome": "ok", "build_accepted": true, "declarations": [
+    { "symbol": "s:sha256:c61f88940c123aa424fce9084d3c91f5963c6f581c9ebab699d1090d677a67b1", "type": ["function", [["take", ["nominal", "s:sha256:a5f06102c3581371fc7c38196311aee6a7e28299872a49443316674cdaa791d4", [["primitive", "bool"]]]]], ["primitive", "bool"], []] }
+  ], "diagnostics": [], "holes": [] }
+}

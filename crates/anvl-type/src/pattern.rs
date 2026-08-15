@@ -1,0 +1,1244 @@
+use super::*;
+
+#[derive(Clone, Debug)]
+pub(super) struct Definition {
+    pub(super) symbol: Box<str>,
+    name: Box<str>,
+    generic_arity: usize,
+    kind: DefinitionKind,
+}
+
+#[derive(Clone, Debug)]
+enum DefinitionKind {
+    Struct(Box<[Field]>),
+    Enum(Box<[Variant]>),
+    Opaque,
+}
+
+#[derive(Clone, Debug)]
+struct Variant {
+    name: Box<str>,
+    normalized_name: Box<str>,
+    shape: Shape,
+}
+
+#[derive(Clone, Debug)]
+enum Shape {
+    Unit,
+    Tuple(Box<[TypeTemplate]>),
+    Record(Box<[Field]>),
+}
+
+#[derive(Clone, Debug)]
+struct Field {
+    name: Box<str>,
+    normalized_name: Box<str>,
+    ty: TypeTemplate,
+}
+
+pub(super) fn definitions(
+    resolved: &ResolvedGraph,
+    declaration_nodes: &DeclarationNodes,
+    aliases: &BTreeMap<Box<str>, AliasDefinition>,
+    max_depth: usize,
+) -> Result<Arc<[Definition]>, TypeError> {
+    let mut output = Vec::new();
+    for nominal in PRELUDE_NOMINAL_TYPES {
+        let kind = match nominal.kind {
+            PreludeNominalKind::Opaque => DefinitionKind::Opaque,
+            PreludeNominalKind::Enum => DefinitionKind::Enum(
+                nominal
+                    .variants
+                    .iter()
+                    .map(|variant| Variant {
+                        name: variant.name.into(),
+                        normalized_name: variant.name.into(),
+                        shape: match variant.shape {
+                            PreludeVariantShape::Unit => Shape::Unit,
+                            PreludeVariantShape::Tuple => Shape::Tuple(
+                                variant
+                                    .parameter_ordinals
+                                    .iter()
+                                    .copied()
+                                    .map(TypeTemplate::Parameter)
+                                    .collect(),
+                            ),
+                        },
+                    })
+                    .collect(),
+            ),
+        };
+        output.push(Definition {
+            symbol: nominal.symbol.into(),
+            name: nominal.name.into(),
+            generic_arity: nominal.generic_arity,
+            kind,
+        });
+    }
+
+    for module in resolved.modules() {
+        let nodes = declaration_nodes
+            .get(&(module.package_id().into(), module.module_path().into()))
+            .ok_or(TypeError::RejectedInput)?;
+        for symbol in module.symbols().iter().filter(|symbol| {
+            matches!(
+                symbol.kind(),
+                DeclarationKind::Struct | DeclarationKind::Enum
+            )
+        }) {
+            let declaration = nodes.get(symbol.name()).ok_or(TypeError::RejectedInput)?;
+            let generics = generic_names(declaration);
+            let kind = if symbol.kind() == DeclarationKind::Struct {
+                DefinitionKind::Struct(fields(declaration, module, &generics, aliases, max_depth)?)
+            } else {
+                let resolved_variants = module.variants(symbol.id());
+                let mut variants = Vec::new();
+                for (ordinal, node) in children(declaration, SyntaxKind::VariantDecl)
+                    .into_iter()
+                    .enumerate()
+                {
+                    let name = declaration_name(&node).ok_or(TypeError::RejectedInput)?;
+                    let normalized_name = normalize_identifier(&name);
+                    let fact = resolved_variants
+                        .iter()
+                        .find(|variant| variant.normalized_name() == normalized_name)
+                        .ok_or(TypeError::RejectedInput)?;
+                    if fact.ordinal() != ordinal {
+                        return Err(TypeError::RejectedInput);
+                    }
+                    let shape = if node
+                        .tokens()
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftParen))
+                    {
+                        let templates = child(&node, SyntaxKind::TypeList).map_or_else(
+                            || Ok(Box::<[TypeTemplate]>::default()),
+                            |list| {
+                                children(&list, SyntaxKind::Type)
+                                    .iter()
+                                    .map(|ty| {
+                                        let raw = parse_source_type(ty, module, &generics)?;
+                                        expand_alias_template(
+                                            &raw,
+                                            aliases,
+                                            &mut BTreeSet::new(),
+                                            max_depth,
+                                        )
+                                    })
+                                    .collect::<Result<Box<[_]>, TypeError>>()
+                            },
+                        )?;
+                        Shape::Tuple(templates)
+                    } else if node
+                        .tokens()
+                        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftBrace))
+                    {
+                        Shape::Record(fields(&node, module, &generics, aliases, max_depth)?)
+                    } else {
+                        Shape::Unit
+                    };
+                    variants.push(Variant {
+                        name,
+                        normalized_name: normalized_name.into_boxed_str(),
+                        shape,
+                    });
+                }
+                DefinitionKind::Enum(variants.into_boxed_slice())
+            };
+            output.push(Definition {
+                symbol: symbol.id().into(),
+                name: symbol.name().into(),
+                generic_arity: symbol.generic_arity(),
+                kind,
+            });
+        }
+    }
+    output.sort_by(|left, right| left.symbol.cmp(&right.symbol));
+    Ok(output.into())
+}
+
+fn fields(
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    aliases: &BTreeMap<Box<str>, AliasDefinition>,
+    max_depth: usize,
+) -> Result<Box<[Field]>, TypeError> {
+    children(node, SyntaxKind::FieldDecl)
+        .into_iter()
+        .map(|field| {
+            let name = declaration_name(&field).ok_or(TypeError::RejectedInput)?;
+            let ty = child(&field, SyntaxKind::Type).ok_or(TypeError::RejectedInput)?;
+            let raw = parse_source_type(&ty, module, generics)?;
+            Ok(Field {
+                normalized_name: normalize_identifier(&name).into_boxed_str(),
+                name,
+                ty: expand_alias_template(&raw, aliases, &mut BTreeSet::new(), max_depth)?,
+            })
+        })
+        .collect()
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum Pattern {
+    Wild,
+    Constructor(Constructor, Box<[Pattern]>),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Constructor {
+    key: Box<str>,
+    display: Box<str>,
+    fields: Box<[CanonicalType]>,
+    style: ConstructorStyle,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum ConstructorStyle {
+    Atom,
+    Tuple,
+    Record(Box<[Box<str>]>),
+}
+
+pub(super) fn check_match(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    checker.pattern_metrics.matches = checker.pattern_metrics.matches.saturating_add(1);
+    let scrutinee_node = child(node, SyntaxKind::Expression)?;
+    let scrutinee = check_source_expression(
+        &scrutinee_node,
+        None,
+        module,
+        generics,
+        environment,
+        checker,
+    )?;
+    let arm_nodes = children(node, SyntaxKind::MatchArm);
+    checker.pattern_metrics.arms = checker.pattern_metrics.arms.saturating_add(arm_nodes.len());
+    let mut typed_arms = Vec::new();
+    let mut match_valid = true;
+    let mut result_type = expected.cloned();
+
+    for arm in &arm_nodes {
+        let Some(pattern_node) = child(arm, SyntaxKind::Pattern) else {
+            match_valid = false;
+            continue;
+        };
+        let mut arm_environment = environment.clone();
+        let mut bindings = BTreeSet::new();
+        let pattern = build_pattern(
+            &pattern_node,
+            &scrutinee,
+            module,
+            generics,
+            &mut arm_environment,
+            &mut bindings,
+            checker,
+            1,
+        );
+        let expressions = children(arm, SyntaxKind::Expression);
+        let guarded = arm
+            .tokens()
+            .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwIf));
+        let (guard, body) = if guarded {
+            (expressions.first(), expressions.get(1))
+        } else {
+            (None, expressions.first())
+        };
+        let guard_valid = guard.is_none_or(|guard| {
+            check_source_expression(
+                guard,
+                Some(&CanonicalType::Primitive(PrimitiveType::Bool)),
+                module,
+                generics,
+                &mut arm_environment,
+                checker,
+            )
+            .is_some()
+        });
+        let body_type = body.and_then(|body| {
+            check_source_expression(
+                body,
+                result_type.as_ref(),
+                module,
+                generics,
+                &mut arm_environment,
+                checker,
+            )
+        });
+        if result_type.is_none() {
+            result_type = body_type.clone();
+        }
+        if let Some(pattern) = pattern {
+            typed_arms.push((
+                pattern,
+                guarded,
+                expression_id(module.module_path(), &pattern_node),
+            ));
+        } else {
+            match_valid = false;
+        }
+        match_valid &= guard_valid && body_type.is_some();
+    }
+
+    if match_valid && !checker.exhausted {
+        let mut matrix = Vec::<Vec<Pattern>>::new();
+        let mut budget = Budget::new(checker.pattern_config, checker.pattern_metrics);
+        for (pattern, guarded, arm_id) in &typed_arms {
+            match useful(
+                &matrix,
+                std::slice::from_ref(pattern),
+                std::slice::from_ref(&scrutinee),
+                environment,
+                &mut budget,
+            ) {
+                Ok(None) => checker.emit_pattern_arm(arm_id),
+                Ok(Some(_)) if !guarded => matrix.push(vec![pattern.clone()]),
+                Ok(Some(_)) => {}
+                Err(fact) => {
+                    checker.pattern_metrics = budget.metrics;
+                    checker.exhaust_pattern(fact);
+                    return None;
+                }
+            }
+        }
+        match useful(
+            &matrix,
+            &[Pattern::Wild],
+            std::slice::from_ref(&scrutinee),
+            environment,
+            &mut budget,
+        ) {
+            Ok(Some(witness)) => {
+                let Some(witness) = witness.first() else {
+                    checker.pattern_metrics = budget.metrics;
+                    return None;
+                };
+                match render(witness, &mut budget) {
+                    Ok(rendered) => {
+                        budget.metrics.witnesses = budget.metrics.witnesses.saturating_add(1);
+                        checker.emit_pattern_witness(
+                            &expression_id(module.module_path(), node),
+                            &rendered,
+                        );
+                    }
+                    Err(fact) => {
+                        checker.pattern_metrics = budget.metrics;
+                        checker.exhaust_pattern(fact);
+                        return None;
+                    }
+                }
+            }
+            Ok(None) => {}
+            Err(fact) => {
+                checker.pattern_metrics = budget.metrics;
+                checker.exhaust_pattern(fact);
+                return None;
+            }
+        }
+        checker.pattern_metrics = budget.metrics;
+    }
+
+    let result = result_type.unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
+    check_synthesized(
+        result,
+        expected,
+        &expression_id(module.module_path(), node),
+        checker,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_pattern(
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    bindings: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+    depth: usize,
+) -> Option<Pattern> {
+    checker.pattern_metrics.maximum_pattern_depth =
+        checker.pattern_metrics.maximum_pattern_depth.max(depth);
+    if depth > checker.pattern_config.max_pattern_depth {
+        checker.exhaust_pattern(PatternLimitFact {
+            resource: PatternLimit::PatternDepth,
+            limit: checker.pattern_config.max_pattern_depth,
+            attempted: depth,
+        });
+        return None;
+    }
+    match syntax_kind(node)? {
+        SyntaxKind::Pattern => {
+            if node.children_with_tokens().any(|element| {
+                element.into_token().is_some_and(|token| {
+                    token.leaf_kind() == LeafKind::Token(TokenKind::Underscore)
+                })
+            }) {
+                return Some(Pattern::Wild);
+            }
+            build_pattern(
+                &node.children().next()?,
+                expected,
+                module,
+                generics,
+                environment,
+                bindings,
+                checker,
+                depth,
+            )
+        }
+        SyntaxKind::Identifier => {
+            let name = token_text(node, TokenKind::Identifier)?;
+            bind(
+                &name,
+                expected,
+                node,
+                module,
+                environment,
+                bindings,
+                checker,
+            )?;
+            Some(Pattern::Wild)
+        }
+        SyntaxKind::Literal => literal_pattern(node, expected, module, checker),
+        SyntaxKind::TuplePattern => tuple_pattern(
+            node,
+            expected,
+            module,
+            generics,
+            environment,
+            bindings,
+            checker,
+            depth,
+        ),
+        SyntaxKind::VariantPattern => variant_pattern(
+            node,
+            expected,
+            module,
+            generics,
+            environment,
+            bindings,
+            checker,
+            depth,
+        ),
+        SyntaxKind::RecordPattern => record_pattern(
+            node,
+            expected,
+            module,
+            generics,
+            environment,
+            bindings,
+            checker,
+            depth,
+        ),
+        _ => invalid("T3001", node, expected, module, checker),
+    }
+}
+
+fn bind(
+    name: &str,
+    ty: &CanonicalType,
+    node: &SyntaxNode,
+    module: &ResolvedModule,
+    environment: &mut SourceEnvironment,
+    bindings: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+) -> Option<()> {
+    let normalized = normalize_identifier(name).into_boxed_str();
+    if bindings.contains(&normalized)
+        || environment
+            .values
+            .keys()
+            .any(|visible| normalize_identifier(visible) == normalized.as_ref())
+    {
+        checker.emit(
+            "N2002",
+            &expression_id(module.module_path(), node),
+            None,
+            None,
+            true,
+        );
+        return None;
+    }
+    bindings.insert(normalized);
+    environment.values.insert(name.into(), ty.clone());
+    Some(())
+}
+
+fn literal_pattern(
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) -> Option<Pattern> {
+    let id = expression_id(module.module_path(), node);
+    let (key, display) = if token_text(node, TokenKind::KwTrue).is_some() {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Bool),
+            Some(expected),
+            &id,
+            checker,
+        )?;
+        ("bool:true".into(), "true".into())
+    } else if token_text(node, TokenKind::KwFalse).is_some() {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Bool),
+            Some(expected),
+            &id,
+            checker,
+        )?;
+        ("bool:false".into(), "false".into())
+    } else if let Some(text) = token_text(node, TokenKind::IntegerLiteral) {
+        checker.check_integer_literal(&text, Some(expected), &id)?;
+        (format!("integer:{}", parse_integer(&text)?).into(), text)
+    } else if let Some(text) = token_text(node, TokenKind::FloatLiteral) {
+        checker.check_float_literal(&text, Some(expected), &id)?;
+        let normalized = normalized_literal(&text)?;
+        let key = match (expected, normalized) {
+            (
+                CanonicalType::Primitive(PrimitiveType::F32),
+                NormalizedValue::Float { spelling, .. },
+            ) => format!("f32:{:08x}", spelling.parse::<f32>().ok()?.to_bits()),
+            (
+                CanonicalType::Primitive(PrimitiveType::F64),
+                NormalizedValue::Float { spelling, .. },
+            ) => format!("f64:{:016x}", spelling.parse::<f64>().ok()?.to_bits()),
+            _ => return None,
+        };
+        (key.into(), text)
+    } else if let Some(text) = token_text(node, TokenKind::CharacterLiteral) {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Char),
+            Some(expected),
+            &id,
+            checker,
+        )?;
+        let NormalizedValue::Character(character) = normalized_literal(&text)? else {
+            return None;
+        };
+        (format!("char:{:08x}", character as u32).into(), text)
+    } else if let Some(text) = token_text(node, TokenKind::TextLiteral) {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Text),
+            Some(expected),
+            &id,
+            checker,
+        )?;
+        let NormalizedValue::Text(value) = normalized_literal(&text)? else {
+            return None;
+        };
+        (format!("text:{value}").into(), text)
+    } else {
+        return invalid("T3001", node, expected, module, checker);
+    };
+    Some(Pattern::Constructor(
+        Constructor {
+            key,
+            display,
+            fields: Box::new([]),
+            style: ConstructorStyle::Atom,
+        },
+        Box::new([]),
+    ))
+}
+
+fn normalized_literal(text: &str) -> Option<NormalizedValue> {
+    let source = SourceText::new(text.as_bytes());
+    let lexed = lex(&source, LexLimits::new(text.len())).ok()?;
+    lexed.items().first()?.value.clone()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tuple_pattern(
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    bindings: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+    depth: usize,
+) -> Option<Pattern> {
+    let nodes = children(node, SyntaxKind::Pattern);
+    if nodes.is_empty() {
+        if expected != &CanonicalType::Primitive(PrimitiveType::Unit) {
+            return invalid("T3001", node, expected, module, checker);
+        }
+        return Some(Pattern::Constructor(
+            Constructor {
+                key: "unit".into(),
+                display: "()".into(),
+                fields: Box::new([]),
+                style: ConstructorStyle::Atom,
+            },
+            Box::new([]),
+        ));
+    }
+    let CanonicalType::Tuple(types) = expected else {
+        return invalid("T3001", node, expected, module, checker);
+    };
+    if nodes.len() != types.len() {
+        return invalid("T3001", node, expected, module, checker);
+    }
+    let patterns = nodes
+        .iter()
+        .zip(types)
+        .map(|(node, ty)| {
+            build_pattern(
+                node,
+                ty,
+                module,
+                generics,
+                environment,
+                bindings,
+                checker,
+                depth + 1,
+            )
+        })
+        .collect::<Option<Box<[_]>>>()?;
+    Some(Pattern::Constructor(
+        Constructor {
+            key: format!("tuple:{}", types.len()).into(),
+            display: "tuple".into(),
+            fields: types.clone(),
+            style: ConstructorStyle::Tuple,
+        },
+        patterns,
+    ))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn variant_pattern(
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    bindings: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+    depth: usize,
+) -> Option<Pattern> {
+    let CanonicalType::Nominal { symbol, arguments } = expected else {
+        return invalid("T3001", node, expected, module, checker);
+    };
+    let path = child(node, SyntaxKind::QualifiedPath)?;
+    let segments = path_segments(&path);
+    if segments.len() < 2 {
+        return invalid("N2001", node, expected, module, checker);
+    }
+    let Some(parent) = resolve_nominal(module, &segments[segments.len() - 2]) else {
+        return invalid("N2001", node, expected, module, checker);
+    };
+    if parent != symbol.as_ref() {
+        return invalid("T3001", node, expected, module, checker);
+    }
+    let definition = definition(environment, symbol)?.clone();
+    let DefinitionKind::Enum(variants) = &definition.kind else {
+        return invalid("T3001", node, expected, module, checker);
+    };
+    let variant_name = normalize_identifier(&segments[segments.len() - 1]);
+    let Some(variant) = variants
+        .iter()
+        .find(|variant| variant.normalized_name.as_ref() == variant_name)
+    else {
+        return invalid("N2001", node, expected, module, checker);
+    };
+    let has_tuple = node
+        .tokens()
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::LeftParen));
+    let nodes = children(node, SyntaxKind::Pattern);
+    let (templates, style) = match &variant.shape {
+        Shape::Unit if !has_tuple => (Box::<[TypeTemplate]>::default(), ConstructorStyle::Atom),
+        Shape::Tuple(fields) if has_tuple && fields.len() == nodes.len() => {
+            (fields.clone(), ConstructorStyle::Tuple)
+        }
+        _ => return invalid("T3001", node, expected, module, checker),
+    };
+    let fields = instantiate(&templates, arguments, definition.generic_arity)?;
+    let patterns = nodes
+        .iter()
+        .zip(&fields)
+        .map(|(node, ty)| {
+            build_pattern(
+                node,
+                ty,
+                module,
+                generics,
+                environment,
+                bindings,
+                checker,
+                depth + 1,
+            )
+        })
+        .collect::<Option<Box<[_]>>>()?;
+    let type_name = display_name(environment, &definition);
+    Some(Pattern::Constructor(
+        Constructor {
+            key: format!("variant:{symbol}:{}", variant.normalized_name).into(),
+            display: format!("{type_name}::{}", variant.name).into(),
+            fields,
+            style,
+        },
+        patterns,
+    ))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn record_pattern(
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    bindings: &mut BTreeSet<Box<str>>,
+    checker: &mut TypeChecker,
+    depth: usize,
+) -> Option<Pattern> {
+    let CanonicalType::Nominal { symbol, arguments } = expected else {
+        return invalid("T3001", node, expected, module, checker);
+    };
+    let path = child(node, SyntaxKind::Path)?;
+    let segments = path_segments(&path);
+    let definition = definition(environment, symbol)?.clone();
+    let (fields, display, key) = match &definition.kind {
+        DefinitionKind::Struct(fields) => {
+            let Some(parent) = segments
+                .last()
+                .and_then(|name| resolve_nominal(module, name))
+            else {
+                return invalid("N2001", node, expected, module, checker);
+            };
+            if parent != symbol.as_ref() {
+                return invalid("T3001", node, expected, module, checker);
+            }
+            (
+                fields.as_ref(),
+                display_name(environment, &definition).to_owned(),
+                format!("record:{symbol}"),
+            )
+        }
+        DefinitionKind::Enum(variants) if segments.len() >= 2 => {
+            let Some(parent) = resolve_nominal(module, &segments[segments.len() - 2]) else {
+                return invalid("N2001", node, expected, module, checker);
+            };
+            if parent != symbol.as_ref() {
+                return invalid("T3001", node, expected, module, checker);
+            }
+            let variant_name = normalize_identifier(segments.last()?);
+            let Some(variant) = variants.iter().find(|variant| {
+                variant.normalized_name.as_ref() == variant_name
+                    && matches!(variant.shape, Shape::Record(_))
+            }) else {
+                return invalid("N2001", node, expected, module, checker);
+            };
+            let Shape::Record(fields) = &variant.shape else {
+                unreachable!()
+            };
+            (
+                fields.as_ref(),
+                format!(
+                    "{}::{}",
+                    display_name(environment, &definition),
+                    variant.name
+                ),
+                format!("variant:{symbol}:{}", variant.normalized_name),
+            )
+        }
+        _ => return invalid("T3001", node, expected, module, checker),
+    };
+    let types = instantiate_fields(fields, arguments, definition.generic_arity)?;
+    let rest = child(node, SyntaxKind::RecordRestPattern).is_some();
+    let mut supplied = BTreeMap::<Box<str>, SyntaxNode>::new();
+    for field_pattern in children(node, SyntaxKind::FieldPattern) {
+        let name_node = child(&field_pattern, SyntaxKind::Identifier)?;
+        let name = token_text(&name_node, TokenKind::Identifier)?;
+        let normalized = normalize_identifier(&name).into_boxed_str();
+        if !fields
+            .iter()
+            .any(|field| field.normalized_name == normalized)
+            || supplied.insert(normalized, field_pattern.clone()).is_some()
+        {
+            return invalid("T3001", &field_pattern, expected, module, checker);
+        }
+    }
+    if !rest && supplied.len() != fields.len() {
+        return invalid("T3001", node, expected, module, checker);
+    }
+    let mut patterns = Vec::new();
+    for (field, ty) in fields.iter().zip(&types) {
+        let Some(field_pattern) = supplied.get(&field.normalized_name) else {
+            patterns.push(Pattern::Wild);
+            continue;
+        };
+        if let Some(nested) = child(field_pattern, SyntaxKind::Pattern) {
+            patterns.push(build_pattern(
+                &nested,
+                ty,
+                module,
+                generics,
+                environment,
+                bindings,
+                checker,
+                depth + 1,
+            )?);
+        } else {
+            bind(
+                &field.name,
+                ty,
+                field_pattern,
+                module,
+                environment,
+                bindings,
+                checker,
+            )?;
+            patterns.push(Pattern::Wild);
+        }
+    }
+    Some(Pattern::Constructor(
+        Constructor {
+            key: key.into(),
+            display: display.into(),
+            fields: types,
+            style: ConstructorStyle::Record(
+                fields.iter().map(|field| field.name.clone()).collect(),
+            ),
+        },
+        patterns.into_boxed_slice(),
+    ))
+}
+
+fn invalid(
+    code: &'static str,
+    node: &SyntaxNode,
+    expected: &CanonicalType,
+    module: &ResolvedModule,
+    checker: &mut TypeChecker,
+) -> Option<Pattern> {
+    checker.emit(
+        code,
+        &expression_id(module.module_path(), node),
+        Some(expected.clone()),
+        None,
+        true,
+    );
+    None
+}
+
+fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
+    children(node, SyntaxKind::Identifier)
+        .into_iter()
+        .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))
+        .collect()
+}
+
+fn resolve_nominal<'a>(module: &'a ResolvedModule, name: &str) -> Option<&'a str> {
+    module
+        .symbol(name)
+        .map(|symbol| symbol.id())
+        .or_else(|| module.binding(name).map(|binding| binding.target_id()))
+        .or_else(|| {
+            PRELUDE_NOMINAL_TYPES
+                .iter()
+                .find(|nominal| nominal.name == name)
+                .map(|nominal| nominal.symbol)
+        })
+}
+
+fn definition<'a>(environment: &'a SourceEnvironment, symbol: &str) -> Option<&'a Definition> {
+    environment
+        .pattern_definitions
+        .binary_search_by(|definition| definition.symbol.as_ref().cmp(symbol))
+        .ok()
+        .map(|index| &environment.pattern_definitions[index])
+}
+
+fn display_name<'a>(environment: &'a SourceEnvironment, definition: &'a Definition) -> &'a str {
+    environment
+        .pattern_names
+        .get(definition.symbol.as_ref())
+        .map_or(definition.name.as_ref(), Box::as_ref)
+}
+
+fn instantiate(
+    templates: &[TypeTemplate],
+    arguments: &[CanonicalType],
+    arity: usize,
+) -> Option<Box<[CanonicalType]>> {
+    if arguments.len() != arity {
+        return None;
+    }
+    let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+    templates
+        .iter()
+        .map(|template| template.instantiate(&substitutions))
+        .collect()
+}
+
+fn instantiate_fields(
+    fields: &[Field],
+    arguments: &[CanonicalType],
+    arity: usize,
+) -> Option<Box<[CanonicalType]>> {
+    if arguments.len() != arity {
+        return None;
+    }
+    let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+    fields
+        .iter()
+        .map(|field| field.ty.instantiate(&substitutions))
+        .collect()
+}
+
+fn constructors(ty: &CanonicalType, environment: &SourceEnvironment) -> Option<Vec<Constructor>> {
+    match ty {
+        CanonicalType::Primitive(PrimitiveType::Never) => Some(Vec::new()),
+        CanonicalType::Primitive(PrimitiveType::Bool) => {
+            Some(vec![atom("bool:false", "false"), atom("bool:true", "true")])
+        }
+        CanonicalType::Primitive(PrimitiveType::Unit) => Some(vec![atom("unit", "()")]),
+        CanonicalType::Tuple(fields) => Some(vec![Constructor {
+            key: format!("tuple:{}", fields.len()).into(),
+            display: "tuple".into(),
+            fields: fields.clone(),
+            style: ConstructorStyle::Tuple,
+        }]),
+        CanonicalType::Nominal { symbol, arguments } => {
+            let definition = definition(environment, symbol)?;
+            match &definition.kind {
+                DefinitionKind::Opaque => None,
+                DefinitionKind::Struct(fields) => Some(vec![Constructor {
+                    key: format!("record:{symbol}").into(),
+                    display: display_name(environment, definition).into(),
+                    fields: instantiate_fields(fields, arguments, definition.generic_arity)?,
+                    style: ConstructorStyle::Record(
+                        fields.iter().map(|field| field.name.clone()).collect(),
+                    ),
+                }]),
+                DefinitionKind::Enum(variants) => variants
+                    .iter()
+                    .map(|variant| {
+                        let (templates, style) = match &variant.shape {
+                            Shape::Unit => (&[][..], ConstructorStyle::Atom),
+                            Shape::Tuple(fields) => (fields.as_ref(), ConstructorStyle::Tuple),
+                            Shape::Record(fields) => {
+                                let types = instantiate_fields(
+                                    fields,
+                                    arguments,
+                                    definition.generic_arity,
+                                )?;
+                                return Some(Constructor {
+                                    key: format!("variant:{symbol}:{}", variant.normalized_name)
+                                        .into(),
+                                    display: format!(
+                                        "{}::{}",
+                                        display_name(environment, definition),
+                                        variant.name
+                                    )
+                                    .into(),
+                                    fields: types,
+                                    style: ConstructorStyle::Record(
+                                        fields.iter().map(|field| field.name.clone()).collect(),
+                                    ),
+                                });
+                            }
+                        };
+                        Some(Constructor {
+                            key: format!("variant:{symbol}:{}", variant.normalized_name).into(),
+                            display: format!(
+                                "{}::{}",
+                                display_name(environment, definition),
+                                variant.name
+                            )
+                            .into(),
+                            fields: instantiate(templates, arguments, definition.generic_arity)?,
+                            style,
+                        })
+                    })
+                    .collect(),
+            }
+        }
+        CanonicalType::Primitive(_)
+        | CanonicalType::Array { .. }
+        | CanonicalType::Function { .. }
+        | CanonicalType::Parameter { .. } => None,
+    }
+}
+
+fn atom(key: &str, display: &str) -> Constructor {
+    Constructor {
+        key: key.into(),
+        display: display.into(),
+        fields: Box::new([]),
+        style: ConstructorStyle::Atom,
+    }
+}
+
+struct Budget {
+    config: PatternConfig,
+    metrics: PatternMetrics,
+    live_cells: usize,
+}
+
+impl Budget {
+    const fn new(config: PatternConfig, metrics: PatternMetrics) -> Self {
+        Self {
+            config,
+            metrics,
+            live_cells: 0,
+        }
+    }
+
+    fn step(&mut self) -> Result<(), PatternLimitFact> {
+        let attempted =
+            self.metrics
+                .specialization_steps
+                .checked_add(1)
+                .ok_or(PatternLimitFact {
+                    resource: PatternLimit::SpecializationSteps,
+                    limit: self.config.max_specialization_steps,
+                    attempted: usize::MAX,
+                })?;
+        if attempted > self.config.max_specialization_steps {
+            return Err(PatternLimitFact {
+                resource: PatternLimit::SpecializationSteps,
+                limit: self.config.max_specialization_steps,
+                attempted,
+            });
+        }
+        self.metrics.specialization_steps = attempted;
+        Ok(())
+    }
+
+    fn enter_cells(&mut self, amount: usize) -> Result<(), PatternLimitFact> {
+        let attempted = self
+            .live_cells
+            .checked_add(amount)
+            .ok_or(PatternLimitFact {
+                resource: PatternLimit::LiveMatrixCells,
+                limit: self.config.max_live_matrix_cells,
+                attempted: usize::MAX,
+            })?;
+        if attempted > self.config.max_live_matrix_cells {
+            return Err(PatternLimitFact {
+                resource: PatternLimit::LiveMatrixCells,
+                limit: self.config.max_live_matrix_cells,
+                attempted,
+            });
+        }
+        self.live_cells = attempted;
+        self.metrics.maximum_live_matrix_cells =
+            self.metrics.maximum_live_matrix_cells.max(attempted);
+        Ok(())
+    }
+
+    fn leave_cells(&mut self, amount: usize) {
+        self.live_cells = self.live_cells.saturating_sub(amount);
+    }
+
+    fn witness_node(&mut self) -> Result<(), PatternLimitFact> {
+        let attempted = self
+            .metrics
+            .witness_nodes
+            .checked_add(1)
+            .ok_or(PatternLimitFact {
+                resource: PatternLimit::WitnessNodes,
+                limit: self.config.max_witness_nodes,
+                attempted: usize::MAX,
+            })?;
+        if attempted > self.config.max_witness_nodes {
+            return Err(PatternLimitFact {
+                resource: PatternLimit::WitnessNodes,
+                limit: self.config.max_witness_nodes,
+                attempted,
+            });
+        }
+        self.metrics.witness_nodes = attempted;
+        Ok(())
+    }
+}
+
+fn useful(
+    matrix: &[Vec<Pattern>],
+    vector: &[Pattern],
+    types: &[CanonicalType],
+    environment: &SourceEnvironment,
+    budget: &mut Budget,
+) -> Result<Option<Vec<Pattern>>, PatternLimitFact> {
+    let cells = matrix
+        .iter()
+        .try_fold(0_usize, |total, row| total.checked_add(row.len()))
+        .and_then(|total| total.checked_add(vector.len()))
+        .and_then(|total| total.checked_add(types.len()))
+        .ok_or(PatternLimitFact {
+            resource: PatternLimit::LiveMatrixCells,
+            limit: budget.config.max_live_matrix_cells,
+            attempted: usize::MAX,
+        })?;
+    budget.enter_cells(cells)?;
+    let result = useful_inner(matrix, vector, types, environment, budget);
+    budget.leave_cells(cells);
+    result
+}
+
+fn useful_inner(
+    matrix: &[Vec<Pattern>],
+    vector: &[Pattern],
+    types: &[CanonicalType],
+    environment: &SourceEnvironment,
+    budget: &mut Budget,
+) -> Result<Option<Vec<Pattern>>, PatternLimitFact> {
+    budget.step()?;
+    if vector.is_empty() {
+        return Ok(matrix.is_empty().then(Vec::new));
+    }
+    let head_type = &types[0];
+    let tail_types = &types[1..];
+    match &vector[0] {
+        Pattern::Constructor(constructor, arguments) => {
+            let specialized = specialize_matrix(matrix, constructor, budget)?;
+            let mut specialized_vector = arguments.to_vec();
+            specialized_vector.extend_from_slice(&vector[1..]);
+            let mut specialized_types = constructor.fields.to_vec();
+            specialized_types.extend_from_slice(tail_types);
+            let Some(witness) = useful(
+                &specialized,
+                &specialized_vector,
+                &specialized_types,
+                environment,
+                budget,
+            )?
+            else {
+                return Ok(None);
+            };
+            Ok(Some(rebuild(constructor, witness)))
+        }
+        Pattern::Wild => {
+            if let Some(constructors) = constructors(head_type, environment) {
+                for constructor in constructors {
+                    budget.step()?;
+                    let specialized = specialize_matrix(matrix, &constructor, budget)?;
+                    let mut specialized_vector = vec![Pattern::Wild; constructor.fields.len()];
+                    specialized_vector.extend_from_slice(&vector[1..]);
+                    let mut specialized_types = constructor.fields.to_vec();
+                    specialized_types.extend_from_slice(tail_types);
+                    if let Some(witness) = useful(
+                        &specialized,
+                        &specialized_vector,
+                        &specialized_types,
+                        environment,
+                        budget,
+                    )? {
+                        return Ok(Some(rebuild(&constructor, witness)));
+                    }
+                }
+                Ok(None)
+            } else {
+                let default = default_matrix(matrix, budget)?;
+                let Some(mut witness) =
+                    useful(&default, &vector[1..], tail_types, environment, budget)?
+                else {
+                    return Ok(None);
+                };
+                witness.insert(0, Pattern::Wild);
+                Ok(Some(witness))
+            }
+        }
+    }
+}
+
+fn specialize_matrix(
+    matrix: &[Vec<Pattern>],
+    constructor: &Constructor,
+    budget: &mut Budget,
+) -> Result<Vec<Vec<Pattern>>, PatternLimitFact> {
+    let mut output = Vec::new();
+    for row in matrix {
+        budget.step()?;
+        let Some(head) = row.first() else {
+            continue;
+        };
+        match head {
+            Pattern::Wild => {
+                let mut specialized = vec![Pattern::Wild; constructor.fields.len()];
+                specialized.extend_from_slice(&row[1..]);
+                output.push(specialized);
+            }
+            Pattern::Constructor(found, arguments) if found.key == constructor.key => {
+                let mut specialized = arguments.to_vec();
+                specialized.extend_from_slice(&row[1..]);
+                output.push(specialized);
+            }
+            Pattern::Constructor(_, _) => {}
+        }
+    }
+    Ok(output)
+}
+
+fn default_matrix(
+    matrix: &[Vec<Pattern>],
+    budget: &mut Budget,
+) -> Result<Vec<Vec<Pattern>>, PatternLimitFact> {
+    let mut output = Vec::new();
+    for row in matrix {
+        budget.step()?;
+        if matches!(row.first(), Some(Pattern::Wild)) {
+            output.push(row[1..].to_vec());
+        }
+    }
+    Ok(output)
+}
+
+fn rebuild(constructor: &Constructor, witness: Vec<Pattern>) -> Vec<Pattern> {
+    let arity = constructor.fields.len();
+    let arguments = witness[..arity].to_vec().into_boxed_slice();
+    let mut output = vec![Pattern::Constructor(constructor.clone(), arguments)];
+    output.extend_from_slice(&witness[arity..]);
+    output
+}
+
+fn render(pattern: &Pattern, budget: &mut Budget) -> Result<String, PatternLimitFact> {
+    budget.witness_node()?;
+    match pattern {
+        Pattern::Wild => Ok("_".into()),
+        Pattern::Constructor(constructor, arguments) => match &constructor.style {
+            ConstructorStyle::Atom => Ok(constructor.display.to_string()),
+            ConstructorStyle::Tuple => {
+                let rendered = arguments
+                    .iter()
+                    .map(|argument| render(argument, budget))
+                    .collect::<Result<Vec<_>, _>>()?;
+                if constructor.display.as_ref() == "tuple" {
+                    let suffix = if rendered.len() == 1 { "," } else { "" };
+                    Ok(format!("({}{suffix})", rendered.join(", ")))
+                } else {
+                    Ok(format!("{}({})", constructor.display, rendered.join(", ")))
+                }
+            }
+            ConstructorStyle::Record(fields) => {
+                let mut rendered = Vec::new();
+                let mut has_wild = false;
+                for (field, argument) in fields.iter().zip(arguments) {
+                    if argument == &Pattern::Wild {
+                        has_wild = true;
+                    } else {
+                        rendered.push(format!("{field}: {}", render(argument, budget)?));
+                    }
+                }
+                if has_wild {
+                    rendered.push("..".into());
+                }
+                Ok(format!(
+                    "{} {{ {} }}",
+                    constructor.display,
+                    rendered.join(", ")
+                ))
+            }
+        },
+    }
+}

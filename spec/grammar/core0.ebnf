@@ -1,4 +1,4 @@
-(* ANVL Core-0 normative grammar, version 0.3.1, 2026-07-26. *)
+(* ANVL Core-0 normative grammar, version 0.3.2, 2026-08-15. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -72,7 +72,9 @@ typed-hole       = "?", [identifier] ;
 pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;
 tuple-pattern    = "(", ")" | "(", pattern, ",", [pattern, {",", pattern}, [","]], ")" ;
 variant-pattern  = qualified-path, ["(", [pattern, {",", pattern}, [","]], ")"] ;
-record-pattern   = path, "{", [field-pattern, {",", field-pattern}, [","]], "}" ;
+record-pattern   = path, "{", [record-pattern-elements], "}" ;
+record-pattern-elements = "..", [","] | field-pattern, {",", field-pattern}, [",", record-rest-pattern], [","] ;
+record-rest-pattern = ".." ;
 field-pattern    = identifier, [":", pattern] ;
 place            = identifier, {(".", identifier) | ("[", expression, "]")} ;
 

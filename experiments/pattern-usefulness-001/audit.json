@@ -1,0 +1,96 @@
+{
+  "schema": "anvl-pattern-usefulness-audit/1",
+  "audited_on": "2026-08-15",
+  "scope": [
+    "EXP-004",
+    "MAT-001",
+    "MAT-002",
+    "MAT-003",
+    "TYP-008",
+    "T3020",
+    "T3021",
+    "Core-0 pattern grammar",
+    "resolver and canonical checked-type boundary",
+    "prelude nominal and constructor authority",
+    "F-M1B-005-PATTERNS"
+  ],
+  "confirmed_contracts": [
+    "Match arms are tested top-to-bottom.",
+    "Bare identifier patterns bind and are not constructor references.",
+    "Enum constructors in unit, tuple, or record patterns require a syntactically qualified path containing ::.",
+    "A guarded arm never establishes coverage by itself.",
+    "Closed enum matches must be exhaustive, with T3020 for a missing case and T3021 for an arm made unreachable by earlier coverage.",
+    "Patterns, match arms, tuple patterns, variant patterns, record patterns, and field patterns already have lossless CST kinds.",
+    "Canonical nominal types identify their parent declaration by stable symbol and preserve exact generic arguments.",
+    "TYP-008 already requires fail-closed caller-declared type-operation, depth, state, diagnostic, explanation, and response limits through T3007.",
+    "MAT-003 fixes later access-lifetime behavior but belongs to M1B-007; M1B-005 must not encode ownership or access state into usefulness."
+  ],
+  "implementation_boundary": {
+    "parser": "The parser already accepts every Core-0 pattern form and match guards. No M1B-005 syntax is missing for the currently documented grammar.",
+    "resolver": "The resolver creates stable symbols only for top-level struct, enum, type, const, and function declarations. Enum variants and fields have no resolved identity or lookup API, and pattern paths are not resolved.",
+    "type_checker": "The checker indexes enum CST only for aggregate equality and constant construction. check_source_expression has no MatchExpression branch, SourceEnvironment has no nominal shape or constructor map, and arm-local pattern bindings are not typed.",
+    "checked_types": "CanonicalType::Nominal contains a stable parent symbol plus exact arguments, which is sufficient input for variant-universe lookup and generic payload substitution without changing canonical type encoding.",
+    "prelude": "Option and Result shapes are generated only as prose-like nominal definitions. They have no stable type symbol, variant identity, field metadata, declared order, or resolver binding; prior evidence explicitly deferred this bridge to M1B-005.",
+    "diagnostics": "T3020 and T3021 exist but have no normative witness, arm-location, constructor-order, or completeness detail contract. N2001/N2002 and T3001 can cover unresolved names, duplicate bindings, and exact type mismatch without inventing extra codes.",
+    "resources": "The general TYP-008 counters can fail the whole checked graph closed, but there are no generated pattern-specialization, live-state, pattern-depth, or witness-node defaults or facts for portable adversarial tests."
+  },
+  "authority_gaps_requiring_owner_decision": [
+    {
+      "id": "G01-match-totality",
+      "gap": "EXP-004 explicitly requires exhaustiveness only for closed enum matching, while the grammar permits primitive, tuple, record, and literal matches and the language defines no fall-through value or MatchError.",
+      "safe_options": [
+        "Require every match expression to be exhaustive; closed enums enumerate variants and open primitive domains require wildcard or binding remainder coverage.",
+        "Reject non-enum top-level matches in Core-0 with a new governed diagnostic until their totality rule is added."
+      ]
+    },
+    {
+      "id": "G02-record-omission",
+      "gap": "The grammar has no record rest pattern and does not state whether omitted fields are ignored or invalid.",
+      "safe_options": [
+        "Require every declared field exactly once; explicit wildcard field patterns ignore values, and a future milestone may add a governed rest pattern.",
+        "Treat omitted fields as implicit wildcards and accept the compatibility and accidental-widening risk.",
+        "Reopen M1A grammar now to add an explicit rest marker before M1B-005."
+      ]
+    },
+    {
+      "id": "G03-empty-enums",
+      "gap": "No rule states whether an empty match over a zero-variant enum is exhaustive or whether arms over that type are unreachable.",
+      "safe_options": [
+        "Because Core-0 has no unsafe invalid values, treat the empty constructor set as uninhabited: an empty match is exhaustive and every arm is unreachable.",
+        "Defer zero-variant enums by rejecting their declaration or use in matches."
+      ]
+    },
+    {
+      "id": "G04-witness-contract",
+      "gap": "T3020 does not define how many witnesses are emitted, their syntax, constructor and field order, or how output limits affect completeness.",
+      "safe_options": [
+        "Emit one smallest deterministic source-shaped witness per match, using declared constructor/field order and wildcard payloads where deeper detail is unnecessary; limit exhaustion fails the whole type result with T3007.",
+        "Emit a bounded list of witnesses with explicit completeness metadata, which would preempt part of M1E."
+      ]
+    },
+    {
+      "id": "G05-constructor-authority",
+      "gap": "User variants lack resolved identities and generated prelude Option/Result types lack stable symbols and variant metadata.",
+      "safe_options": [
+        "Represent a private constructor key as parent stable nominal symbol plus normalized variant name, expose declared shape/order/field templates from the resolver/type boundary, and generate fixed prelude symbols plus equivalent variant metadata.",
+        "Resolve variants ad hoc by source spelling in the type checker, retaining alias and collision ambiguity."
+      ]
+    },
+    {
+      "id": "G06-pattern-limits",
+      "gap": "TYP-008 is fail-closed but no machine registry supplies portable defaults or pattern-specific counters needed by the activated frontier.",
+      "safe_options": [
+        "Add generated defaults for pattern depth, specialization steps, live matrix/state cells, and witness nodes; charge general response bytes and emit T3007 on exhaustion.",
+        "Use only caller-provided general operation/depth limits, losing portable category-specific adversarial evidence."
+      ]
+    }
+  ],
+  "non_gaps": [
+    "Guards need no constant evaluation policy: EXP-004 already says they never cover by themselves, so M1B-005 can conservatively ignore guard truth while still type-checking the guard as bool.",
+    "Literal patterns need no finite enumeration for exhaustiveness: equality of explicitly present contextual literals can establish overlap, while the unmentioned remainder of an open primitive domain stays grouped behind wildcard coverage.",
+    "Canonical type serialization need not change: constructor and usefulness records remain private until M1C and public-interface gates.",
+    "MAT-001 move ownership and MAT-003 access lifetime do not belong in this phase; pattern bindings can receive exact types now and later phases attach move/access state.",
+    "No code-generation decision is needed: M1B-005 answers source validity and diagnostics before M1D chooses lowering."
+  ],
+  "gate_state": "active_research_preregistered_owner_decision_pending"
+}

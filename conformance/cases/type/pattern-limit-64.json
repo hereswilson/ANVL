@@ -1,0 +1,13 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1", "id": "type.pattern-limit-64",
+  "package_id_hex": "706b673a7061747465726e73", "module_path": "main",
+  "source_hex": "6d6f64756c65206d61696e3b20666e20662874616b652076616c75653a2028626f6f6c2c20626f6f6c2c2929202d3e20626f6f6c207b206d617463682076616c7565207b2028747275652c205f29203d3e20747275652c202866616c73652c205f29203d3e2066616c73652c207d207d",
+  "target_pointer_width": 64, "mode": "build",
+  "limits": {
+    "max_type_depth": 256, "max_operations": 4000000, "max_inference_variables": 4096, "max_evidence": 4096, "max_diagnostics": 4096, "max_explanation_operations": 4096, "max_response_bytes": 4194304,
+    "pattern_limits": { "max_pattern_depth": 100, "max_specialization_steps": 1000, "max_live_matrix_cells": 1, "max_witness_nodes": 1000, "max_witnesses_per_match": 1 }
+  },
+  "expected": { "outcome": "ok", "build_accepted": false, "declarations": [
+    { "symbol": "s:sha256:c61f88940c123aa424fce9084d3c91f5963c6f581c9ebab699d1090d677a67b1", "type": null }
+  ], "diagnostics": [{ "code": "T3007", "complete": true, "expression": "type-check", "pattern_limit": { "resource": "live_matrix_cells", "limit": 1, "attempted": 2 } }], "holes": [] }
+}

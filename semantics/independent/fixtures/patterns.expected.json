@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-independent-pattern-results/1",
+  "results": [
+    { "id": "closed-exhaustive", "build_accepted": true, "diagnostics": [], "metrics": { "specialization_steps": 2, "maximum_live_matrix_cells": 3, "witness_nodes": 0 } },
+    { "id": "nested-witness", "build_accepted": false, "diagnostics": [{ "code": "T3020", "detail": "Maybe::Some(false)" }], "metrics": { "specialization_steps": 2, "maximum_live_matrix_cells": 3, "witness_nodes": 2 } },
+    { "id": "guard-does-not-cover", "build_accepted": false, "diagnostics": [{ "code": "T3020", "detail": "Choice::Only" }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 1 } },
+    { "id": "unreachable-after-wildcard", "build_accepted": false, "diagnostics": [{ "code": "T3021", "detail": "Choice::Second" }], "metrics": { "specialization_steps": 2, "maximum_live_matrix_cells": 4, "witness_nodes": 0 } },
+    { "id": "open-domain", "build_accepted": false, "diagnostics": [{ "code": "T3020", "detail": "_" }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 1 } },
+    { "id": "empty-domain", "build_accepted": true, "diagnostics": [], "metrics": { "specialization_steps": 0, "maximum_live_matrix_cells": 0, "witness_nodes": 0 } },
+    { "id": "poison-suppresses-coverage", "build_accepted": false, "diagnostics": [{ "code": "N2001", "detail": "Missing::Only" }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 1, "witness_nodes": 0 } },
+    { "id": "declaration-order-witness", "build_accepted": false, "diagnostics": [{ "code": "T3020", "detail": "Choice::A" }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 1 } },
+    { "id": "pattern-depth-limit", "build_accepted": false, "diagnostics": [{ "code": "T3007", "detail": { "resource": "pattern_depth", "limit": 1, "attempted": 2 } }], "metrics": { "specialization_steps": 0, "maximum_live_matrix_cells": 0, "witness_nodes": 0 } },
+    { "id": "specialization-limit", "build_accepted": false, "diagnostics": [{ "code": "T3007", "detail": { "resource": "specialization_steps", "limit": 1, "attempted": 2 } }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 0 } },
+    { "id": "live-cell-limit", "build_accepted": false, "diagnostics": [{ "code": "T3007", "detail": { "resource": "live_matrix_cells", "limit": 1, "attempted": 2 } }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 0 } },
+    { "id": "witness-node-limit", "build_accepted": false, "diagnostics": [{ "code": "T3007", "detail": { "resource": "witness_nodes", "limit": 1, "attempted": 2 } }], "metrics": { "specialization_steps": 1, "maximum_live_matrix_cells": 2, "witness_nodes": 0 } }
+  ]
+}

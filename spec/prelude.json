@@ -243,31 +243,73 @@
       }
     }
   ],
+  "nominal_symbol_scheme": "sha256(UTF8('anvl:prelude-symbol:1') || 0x00 || kind || 0x00 || NFC-name || 0x00 || generic-arity-decimal)",
   "nominal_types": [
     {
       "copy": "iff T is Copy",
       "definition": "enum Option<T> { Some(T), None }",
+      "kind": "enum",
       "name": "Option",
       "parameters": [
         "T"
+      ],
+      "symbol": "s:sha256:a5f06102c3581371fc7c38196311aee6a7e28299872a49443316674cdaa791d4",
+      "variants": [
+        {
+          "name": "Some",
+          "ordinal": 0,
+          "parameter_ordinals": [
+            0
+          ],
+          "shape": "tuple"
+        },
+        {
+          "name": "None",
+          "ordinal": 1,
+          "parameter_ordinals": [],
+          "shape": "unit"
+        }
       ]
     },
     {
       "copy": "iff T and E are Copy",
       "definition": "enum Result<T,E> { Ok(T), Err(E) }",
+      "kind": "enum",
       "name": "Result",
       "parameters": [
         "T",
         "E"
+      ],
+      "symbol": "s:sha256:f59662572e675a4fea504930c8879d475376b905dfb8e3c20d2ccf32c175c22b",
+      "variants": [
+        {
+          "name": "Ok",
+          "ordinal": 0,
+          "parameter_ordinals": [
+            0
+          ],
+          "shape": "tuple"
+        },
+        {
+          "name": "Err",
+          "ordinal": 1,
+          "parameter_ordinals": [
+            1
+          ],
+          "shape": "tuple"
+        }
       ]
     },
     {
       "copy": "never",
       "definition": "unique affine indirection",
+      "kind": "opaque",
       "name": "Box",
       "parameters": [
         "T"
-      ]
+      ],
+      "symbol": "s:sha256:210621dc8e8e7a1b59e2f7c28f95187f1d811e1beae38a5900ddd407eca9d7b4",
+      "variants": []
     }
   ],
   "primitive_types": [

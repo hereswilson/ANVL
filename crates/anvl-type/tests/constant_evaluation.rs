@@ -59,7 +59,15 @@ fn check(
         })
         .collect();
     (
-        check_modules(&inputs, &resolved, type_limits(), CheckMode::Build, config).unwrap(),
+        check_modules(
+            &inputs,
+            &resolved,
+            type_limits(),
+            CheckMode::Build,
+            config,
+            anvl_type::PatternConfig::core0(),
+        )
+        .unwrap(),
         symbols,
     )
 }

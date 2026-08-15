@@ -1,0 +1,132 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-005",
+  "base_revision": "e3e8f2f690d12b39bcddd2940d7cc5b7f97bf31e",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first TDD, frozen and transparently amended holdouts, primary-source research, explicit owner gates, separately written semantics, mutations, metamorphics, portable conformance, measured optimization, and owner-approved Decision 0022"
+  },
+  "inputs": {
+    "spec_rules": [
+      "EXP-004", "MAT-001", "MAT-002", "MAT-004", "MAT-005", "MAT-006",
+      "NAM-005", "NAM-007", "NAM-008", "TYP-001", "TYP-002", "TYP-003",
+      "TYP-008", "ERR-001", "ERR-002", "PRE-001", "DIA-001", "DIA-002",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "TST-001", "TST-002",
+      "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001",
+      "LEAN-004", "AGENT-009", "AGENT-014"
+    ],
+    "context_hash": "sha256:e066c78c9766134a7eeb14cac8c2c202e43b0105987982aa85f43b179051fa99"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**",
+      "crates/anvl-resolve/**", "crates/anvl-spec/**", "crates/anvl-syntax/**",
+      "crates/anvl-type/**", "evidence/agent/M1B-005.json",
+      "experiments/design-coverage-001/**", "experiments/pattern-usefulness-001/**",
+      "scripts/check.ps1", "semantics/independent/**", "spec/**",
+      "tasks/M1B-005.json", "tools/bindgen.ps1", "tools/schema-check.ps1",
+      "tools/specgen.ps1", "tools/status-check.ps1", "tools/type-conformance.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:dd34fb02848477cb0b4b03ba4231e2132eefbcf8b025bf40d0bcc9f778adfbe6"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "pattern_usefulness", "--quiet"],
+      "exit_code": 0,
+      "output_hash": "sha256:988de0277167abadf48484cbca4eb078fd18197dec3a2c1c714abe234e80334d"
+    },
+    {
+      "argv": ["cargo", "clippy", "-p", "anvl-type", "--all-targets", "--", "-D", "warnings"],
+      "exit_code": 0,
+      "output_hash": "sha256:3adb86754a43bd3be23558b6175f3112a5e95a7071d2585f62a8a22ac7d18bf8"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:93934fb7439e6607c0aadc35ebe7fd1a540066128f42d461c667d44ca94e9922"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/parser-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:863c8a8f2fb25597e4de28c136c203f4a46abcdcdd8358c34ea5a51b80c81ee7"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/pattern-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5d47522ec4a5574da68de9dd83d3905e50cf3f61d74def6848a6a8fa114bda1d"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/pattern-usefulness-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:d889ef35fbd8d7eaaac1165de43dfc4c61cbd782705573cff249377b5e57cbd8"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/pattern-usefulness-001/measure.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:44d5c9f334c38a8f2252b4cb65c83b706ccbad2cd98b5c6753c376684459bcfe"
+    },
+    {
+      "argv": ["cargo", "tree", "--locked", "-p", "anvl-type", "--depth", "1", "--edges", "normal"],
+      "exit_code": 0,
+      "output_hash": "sha256:956d8c6ab430db198152c98ad884b7b4ede6b77a6018d020b0cebe1a6e1751b1"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "Rust 1.96.0 locked/offline fmt, workspace all-target tests, and workspace all-target Clippy in an isolated Linux target directory"],
+      "exit_code": 0,
+      "output_hash": "sha256:8780861e4f3c2e0d7c9021a4a9cb37f0254dae9c7ec1d875885bab47f12ae65c"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "python3", "-c", "run every type conformance fixture twice against the native Linux inspector and compare exact JSON"],
+      "exit_code": 0,
+      "output_hash": "sha256:18fbeba159f23708515f87d6a7e222d825507b51cace3482500d761f7b9a5c2e"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked/offline release pattern measurement with /usr/bin/time"],
+      "exit_code": 0,
+      "output_hash": "sha256:3ea0143619e5f11207d84a0c267dc4c0abeb8d7ea0ec7383e8fd5971d7fdb240"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:4f2116af0c820112672edae600cd55c745621e5f8daf5ebac1a60b61a3fefa92"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "pattern_usefulness"],
+      "exit_code": 101,
+      "output_hash": "sha256:9c3a16bb9ebd93be2790c408900866ce501a91fcb7c857e06b82cdde6eb54758",
+      "expected_failure": "The frozen authority-derived suite failed only because PatternConfig, PatternLimit, generated constructor facts, typed-pattern details, metrics, and the usefulness implementation did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "pattern_usefulness"],
+      "exit_code": 0,
+      "output_hash": "sha256:be0fd6b8c0c87df6765d6a7e19ec22cf7eb67dc4e9d266a860a38b0a4d34b5df"
+    }
+  },
+  "results": {
+    "tests_passed": 113,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The usefulness matrix, typed Pattern, matrix rows, and witness stack are crate-private implementation details, not stable TSG, interface, ABI, cache, package, or protocol formats.",
+    "Exact analysis can grow exponentially; generated checked counters fail closed before elapsed time or cancellation can select a semantic result.",
+    "Ranges, slices, array rest, or-patterns, aliases with subpatterns, open variants, GADTs, refinements, view patterns, pattern synonyms, unsafe invalid values, runtime matching, and guard evaluation remain outside M1B-005.",
+    "The independent set-space model is separately written and mutation-sensitive but shares the visible authority corpus and still needs independent human or implementation review before later oracle promotion.",
+    "Release timing, process memory, retained-state size, and agent-context size are local observations or proxies, not hardware-independent guarantees or allocator instrumentation.",
+    "Ubuntu lacks PowerShell, so the independent model and aggregate repository gate run on Windows while locked/offline Rust, exact type conformance, Clippy, and release measurements run natively under Ubuntu/WSL."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "approved_revised_six_and_execution"
+  }
+}

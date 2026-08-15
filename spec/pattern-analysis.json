@@ -1,0 +1,41 @@
+{
+  "algorithm": "private_bounded_marangeet_usefulness_matrix",
+  "bare_identifier": "binding",
+  "diagnostics": {
+    "dependent_coverage_suppression": true,
+    "non_exhaustive": "T3020",
+    "resource_limit": "T3007",
+    "unreachable_arm": "T3021",
+    "witness_order": "declaration_order_smallest_source_shape",
+    "witnesses_per_match": 1
+  },
+  "enum_constructor_qualification": "syntactically_qualified",
+  "every_match_exhaustive": true,
+  "guards": {
+    "contributes_coverage": false,
+    "evaluated_for_coverage": false,
+    "expected_type": "bool"
+  },
+  "record_rest": {
+    "maximum": 1,
+    "omission_without_rest": "error",
+    "omitted_fields": "wildcard",
+    "position": "final",
+    "spelling": ".."
+  },
+  "resource_limits": {
+    "counter_policy": "checked_before_consume",
+    "decrease_policy": "recorded_authority_review_required",
+    "live_matrix_cells": 262144,
+    "pattern_depth": 256,
+    "specialization_steps": 1000000,
+    "unlimited": false,
+    "witness_nodes": 4096,
+    "witnesses_per_match": 1
+  },
+  "schema": "anvl-pattern-analysis/0.4.1",
+  "uninhabited": [
+    "never",
+    "zero_variant_enum"
+  ]
+}

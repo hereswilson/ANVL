@@ -1,0 +1,57 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "pattern-usefulness-001",
+  "question": "Which bounded Core-0 pattern-analysis design best provides exact typed constructor validation, top-to-bottom usefulness, closed-variant exhaustiveness, stable witnesses and diagnostics, adversarial resource behavior, and a clean replacement seam without coupling analysis to ownership, access checking, lowering, or execution?",
+  "baseline": "recursive_constructor_set_enumeration",
+  "hard_constraints": [
+    "Conform to EXP-004 and the pattern-only portions of MAT-001 and MAT-002: arms are tested top-to-bottom, bare identifiers bind, enum constructors are syntactically qualified, guarded arms do not contribute coverage, and earlier unguarded coverage makes later arms unreachable.",
+    "Consume resolved declaration identity and exact canonical checked types; source aliases, module traversal order, allocation identity, hash iteration, candidate-private indexes, and host behavior cannot affect constructor selection or diagnostics.",
+    "Validate every pattern against the exact scrutinee or payload type before usefulness analysis, including generic substitution, tuple arity, record fields, variant shape, contextual literals, wildcards, and bindings.",
+    "Emit deterministic T3020 witnesses and T3021 arm diagnostics while suppressing cascades from unresolved constructors, invalid patterns, poisoned scrutinee types, and exhausted analysis.",
+    "Fail closed under explicit deterministic pattern depth, specialization, matrix or state, witness, and output limits; elapsed time or cancellation may abort an invocation but cannot select a semantic result.",
+    "Keep usefulness data private and replaceable; publish no M1C typed-semantic-graph format, M1D lowered representation, ABI, cache key, semantic-transaction payload, or protocol schema.",
+    "Do not implement or decide M1B-005A memory architecture, M1B-006 moves and definite initialization, M1B-007 access lifetimes, M1B-008 effects, guard execution, code generation, or runtime matching.",
+    "Replay the candidate comparison and frozen holdouts offline using only standard-library facilities and no production compiler dependency.",
+    "Require repository-owner approval before any constructor-identity, record-pattern, witness-order, diagnostic-detail, resource-limit, prelude, or source-semantic repair is promoted."
+  ],
+  "candidates": [
+    "maranget_usefulness_matrix",
+    "recursive_constructor_set_enumeration",
+    "lower_then_analyze_control_flow"
+  ],
+  "common_subset": "One authority-derived abstract corpus of exact canonical types, closed user and prelude variants, qualified constructors, nested tuple/record/variant patterns, contextual literals, wildcards and bindings, guarded and unguarded arms, poison states, deterministic limits, and expected usefulness, witness, and diagnostic outcomes. Every candidate receives identical inputs and may not use candidate-specific semantic exceptions.",
+  "metrics": [
+    "authority_outcome_agreement",
+    "holdout_pass_rate",
+    "qualified_constructor_and_generic_type_accuracy",
+    "usefulness_and_exhaustiveness_equivalence",
+    "guard_and_top_to_bottom_diagnostic_accuracy",
+    "witness_minimality_stability_and_bytes",
+    "operation_depth_state_and_output_limit_behavior",
+    "maximum_live_analysis_state",
+    "input_and_declaration_order_stability",
+    "agent_context_record_bytes_and_completeness",
+    "candidate_model_lines_branches_and_private_state",
+    "new_dependency_semantic_surface_and_migration_cost"
+  ],
+  "holdouts": "experiments/pattern-usefulness-001/holdouts.json frozen before external research, candidate modeling, scoring, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Core-0 user and prelude closed variants",
+    "qualified constructor and record-pattern resolution",
+    "exact typed pattern validation and local bindings",
+    "top-to-bottom usefulness and guarded-arm policy",
+    "closed-variant exhaustiveness and stable witnesses",
+    "deterministic adversarial resource limits",
+    "private analysis representation and later lowering seam",
+    "Windows and Linux deterministic replay"
+  ],
+  "models_or_agents": [
+    "three dependency-free abstract candidate models over one frozen corpus",
+    "separately implemented standard-library-only semantic oracle after promotion",
+    "deterministic repository schema and experiment checks",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Review the Maranget paper and current first-party compiler or language documentation for Rust, OCaml, GHC, Swift, Scala, and other directly relevant production systems. Compare usefulness matrices, finite constructor-space enumeration, and post-lowering control-flow analysis across typed constructors, generics, nested products and sums, literals, guards, witnesses, redundancy, complexity defenses, diagnostics, incremental replacement, and lowering boundaries. Record contrary evidence, version/date pins, and applicability cautions; use secondary material only to locate primary sources and never score popularity as fitness.",
+  "selection": "Reject any candidate that fails an authority, typing, constructor-identity, guard, diagnostic, determinism, resource, poison-suppression, offline-replay, boundary, or owner-gate constraint. Among survivors, select the smallest replaceable design that passes every frozen holdout with stable minimal witnesses and measured bounded state; speed or implementation reuse cannot compensate for semantic disagreement, unbounded worst-case behavior, or premature coupling to lowering.",
+  "human_gate": "required"
+}

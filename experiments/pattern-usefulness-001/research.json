@@ -1,0 +1,219 @@
+{
+  "schema": "anvl-pattern-usefulness-research/1",
+  "accessed_on": "2026-08-15",
+  "method": "Primary papers, official language references, first-party compiler documentation and source, and local executable authority were compared against the frozen protocol and holdouts. Each source is used only for its stated precedent; ANVL-specific semantics are not inferred from another language and all material differences are recorded as cautions.",
+  "coverage": {
+    "source_count": 16,
+    "local_sources": 2,
+    "external_primary_or_first_party": 14,
+    "coverage_strata": 10,
+    "secondary_sources_used_as_authority": 0
+  },
+  "sources": [
+    {
+      "id": "L001",
+      "kind": "local_authority",
+      "title": "ANVL EXP-004, MAT-001 through MAT-003, TYP-008, pattern grammar, and diagnostic registry",
+      "url": "anvl_unified_development_guide_v0_4.md",
+      "pin": "repository bytes at M1B-005 activation",
+      "findings": [
+        "ANVL fixes top-to-bottom arms, qualified enum constructors, bare-name bindings, guarded-arm coverage exclusion, closed-enum exhaustiveness, T3020/T3021, and fail-closed bounded type checking.",
+        "The documented pattern language is deliberately smaller than Rust, OCaml, Scala, or Haskell: no ranges, slices, or-patterns, view/active patterns, open variants, GADTs, or first-class references."
+      ],
+      "caution": "It leaves match totality outside closed enums, record omission, empty enums, witness details, prelude constructor identity, and pattern-specific portable limits under-specified."
+    },
+    {
+      "id": "L002",
+      "kind": "local_implementation",
+      "title": "ANVL Stage-0 parser, resolver, and checked-type implementation",
+      "url": "crates/anvl-type/src/lib.rs",
+      "pin": "commit e3e8f2f plus preregistration-only working tree",
+      "findings": [
+        "The CST already preserves match and every Core-0 pattern form, canonical nominal types already carry stable parent symbols and exact arguments, and the type checker already provides poison-aware bounded diagnostics.",
+        "Resolver variant identity, prelude symbols, typed patterns, match expression checking, and usefulness are absent, leaving a clean implementation seam rather than behavior to preserve."
+      ],
+      "caution": "Current source-name bridges for values and prelude-like types are provisional and must not become the constructor identity contract."
+    },
+    {
+      "id": "P001",
+      "kind": "paper",
+      "title": "Luc Maranget, Warnings for Pattern Matching",
+      "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3165B75113781E2431E3856972940347/S0956796807006223a.pdf/warnings-for-pattern-matching.pdf",
+      "pin": "Journal of Functional Programming 17(3), 2007, DOI 10.1017/S0956796807006223",
+      "findings": [
+        "One usefulness relation over pattern matrices detects both useless clauses and non-exhaustiveness by asking whether a virtual wildcard is useful.",
+        "Constructor specialization and default matrices operate structurally over sums and products and can reconstruct concrete witnesses by reversing specialization.",
+        "The algorithm was integrated into OCaml and is applicable to strict and non-strict languages."
+      ],
+      "caution": "The paper's base algorithm does not supply ANVL's exact resource budgets, stable diagnostic ordering, constructor identity, poison behavior, or agent-facing witness contract."
+    },
+    {
+      "id": "R001",
+      "kind": "first_party_compiler_documentation",
+      "title": "Rust Compiler Development Guide: Pattern and exhaustiveness checking",
+      "url": "https://rustc-dev-guide.rust-lang.org/pat-exhaustive-checking.html",
+      "pin": "accessed 2026-08-15",
+      "findings": [
+        "rustc uses the same usefulness foundation for redundancy and exhaustiveness before MIR construction.",
+        "Values and patterns decompose into typed constructors with fixed-arity fields, and constructor splitting groups indistinguishable missing cases for tractability.",
+        "Bindings are treated as wildcards for coverage while preserving separate binding semantics."
+      ],
+      "caution": "Rust supports ranges, slices, opaque constants, or-patterns, references, invalid places, non-exhaustive APIs, and unsafe behavior that Core-0 intentionally lacks."
+    },
+    {
+      "id": "R002",
+      "kind": "first_party_compiler_source_documentation",
+      "title": "rustc_pattern_analysis::usefulness",
+      "url": "https://doc.rust-lang.org/nightly/nightly-rustc/rustc_pattern_analysis/usefulness/index.html",
+      "pin": "rustc 1.99.0-nightly d453bdd8f, 2026-08-14",
+      "findings": [
+        "The production implementation computes per-arm usefulness and final witnesses in one matrix traversal, specializes typed constructors, and unspecializes witnesses.",
+        "Its documentation states exhaustiveness is NP-complete and shows constructor splitting plus relevancy pruning changing an important Boolean-product family from exponential to linear.",
+        "The usefulness report deliberately exposes arm results and witnesses, not private matrix identity."
+      ],
+      "caution": "Optimizations reduce common cases but do not remove worst-case complexity; ANVL must still use deterministic fail-closed limits and should not copy Rust's empty-place or opaque-constant compromises."
+    },
+    {
+      "id": "R003",
+      "kind": "official_language_reference",
+      "title": "Rust Reference: Patterns",
+      "url": "https://doc.rust-lang.org/reference/patterns.html",
+      "pin": "accessed 2026-08-15",
+      "findings": [
+        "Bare identifiers bind, enum constructors are path-resolved, and named record fields normalize independently of pattern source order.",
+        "A record pattern without an explicit rest marker must name every field; field shorthand means field: field, and the rest marker makes omission explicit."
+      ],
+      "caution": "Rust's namespace ambiguity, binding modes, rest syntax, unions, references, and moves are not ANVL semantics; only the explicit-field precedent informs the currently rest-less Core-0 grammar."
+    },
+    {
+      "id": "R004",
+      "kind": "official_language_reference",
+      "title": "Rust Reference: Match expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/match-expr.html",
+      "pin": "accessed 2026-08-15",
+      "findings": [
+        "A guard runs only after its pattern matches, false continues to the next arm, and pattern bindings scope across the guard and arm body.",
+        "Match expressions require exhaustive patterns and preserve top-to-bottom selection behavior."
+      ],
+      "caution": "Rust has or-pattern guard behavior and reference/place semantics that remain outside M1B-005."
+    },
+    {
+      "id": "R005",
+      "kind": "official_language_reference",
+      "title": "Rust Reference: Enumerations and namespaces",
+      "url": "https://doc.rust-lang.org/reference/items/enumerations.html",
+      "pin": "accessed 2026-08-15",
+      "findings": [
+        "An enum simultaneously defines one nominal type and a finite set of independently named constructors addressed through the enum path.",
+        "Unit, tuple, and record variants retain distinct shapes, and zero-variant enums have no valid values."
+      ],
+      "caution": "Rust variants occupy language namespaces and permit imports; ANVL deliberately requires syntactic qualification and can use a smaller parent-symbol-plus-variant-name key."
+    },
+    {
+      "id": "O001",
+      "kind": "official_language_reference",
+      "title": "OCaml Manual: Patterns and record patterns",
+      "url": "https://ocaml.org/manual/4.11/patterns.html",
+      "pin": "language reference accessed 2026-08-15",
+      "findings": [
+        "OCaml record patterns normalize named fields and treat omitted fields as ignored; an optional explicit marker communicates intentional omission.",
+        "The manual's warning policy acknowledges that implicit omission can make matches fragile when record fields are added."
+      ],
+      "caution": "ANVL has no rest marker or warning code, so silently copying OCaml omission would lose the explicit intent signal that OCaml itself recommends."
+    },
+    {
+      "id": "O002",
+      "kind": "first_party_compiler_source",
+      "title": "OCaml parmatch.ml",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/trunk/typing/parmatch.ml",
+      "pin": "trunk source accessed 2026-08-15",
+      "findings": [
+        "OCaml's production checker identifies itself as detection of partial matches and unused cases and implements Maranget-style specialized/default matrices.",
+        "Record fields are sorted by declared position, missing fields become wildcard columns, and constructor group order follows first source occurrence to improve counterexamples.",
+        "Typed coherence checks protect matrix assumptions before recursive analysis."
+      ],
+      "caution": "OCaml supports open polymorphic variants, extension-constructor rebinding, or-patterns, arrays, lazy patterns, and GADTs; its approximations and source-order witness policy are not automatically ANVL authority."
+    },
+    {
+      "id": "G001",
+      "kind": "paper",
+      "title": "Graf, Peyton Jones, and Scott, Lower Your Guards: A Compositional Pattern-Match Coverage Checker",
+      "url": "https://simon.peytonjones.org/assets/pdfs/lower-your-guards.pdf",
+      "pin": "PACMPL 4 (ICFP 2020), DOI 10.1145/3408989",
+      "findings": [
+        "Desugaring rich patterns and guards to a tiny guard-tree language can make coverage analysis compositional and separate it from full runtime code generation.",
+        "The design improves accuracy for Haskell's GADTs, pattern guards, view patterns, strictness, and long-distance constraints, and reports large improvements on selected prior worst cases."
+      ],
+      "caution": "Core-0 deliberately lacks the features that justify refinement types and guard trees; adopting this machinery now would add solver and lowering surface without improving the frozen simple-pattern semantics."
+    },
+    {
+      "id": "G002",
+      "kind": "official_compiler_documentation",
+      "title": "GHC User's Guide: pattern-match checker model limit",
+      "url": "https://downloads.haskell.org/ghc/latest/docs/users_guide/using-warnings.html",
+      "pin": "GHC 9.14.1 documentation accessed 2026-08-15",
+      "findings": [
+        "GHC documents exponential behavior in pattern arity and guard count and exposes -fmax-pmcheck-models with a default of 30.",
+        "On reaching its model limit GHC deliberately forgets refined information to keep checking polynomial rather than treating the result as exact."
+      ],
+      "caution": "That graceful approximation is appropriate for warnings but cannot authorize ANVL build acceptance; ANVL must fail closed with T3007 if exact coverage cannot be completed."
+    },
+    {
+      "id": "G003",
+      "kind": "first_party_compiler_documentation",
+      "title": "GHC.HsToCore.Pmc coverage checker",
+      "url": "https://downloads.haskell.org/ghc/9.14.1/docs/libraries/ghc-9.14.1-da80/GHC-HsToCore-Pmc.html",
+      "pin": "GHC 9.14.1 documentation accessed 2026-08-15",
+      "findings": [
+        "GHC desugars source patterns to guard structures, checks coverage with a separate solver, then collects redundancy information before later code generation.",
+        "The phase reports uncovered patterns, redundant equations, and inaccessible right-hand sides from typed constraints."
+      ],
+      "caution": "This supports a separate typed analysis seam, not analyze-after-runtime-CFG for ANVL's much smaller pattern language."
+    },
+    {
+      "id": "S001",
+      "kind": "official_language_reference",
+      "title": "Swift Language Reference: Patterns and Enumerations",
+      "url": "https://docs.swift.org/swift-book/ReferenceManual/Patterns.html",
+      "pin": "accessed 2026-08-15",
+      "findings": [
+        "An enum case pattern is checked against an existing enum type and must supply one tuple element for each associated value.",
+        "Swift switch is exhaustive and associated-value cases are destructured using the declared case shape."
+      ],
+      "caution": "Swift's expression-pattern operator, optional sugar, resilience model, and where clauses differ from ANVL's exact structural literal and qualified-constructor rules."
+    },
+    {
+      "id": "C001",
+      "kind": "official_language_specification",
+      "title": "Scala 2.13 Language Specification: Pattern Matching",
+      "url": "https://github.com/scala/scala/blob/2.13.x/spec/08-pattern-matching.md",
+      "pin": "2.13.x specification accessed 2026-08-15",
+      "findings": [
+        "Patterns are type-checked under an expected scrutinee type, variable patterns bind and match every value, and guarded cases continue on false.",
+        "Sealed type hierarchies give the compiler a finite exhaustiveness universe."
+      ],
+      "caution": "Scala includes subtyping, erasure, extractors, unchecked type tests, and potentially reordered evaluation, all forbidden or absent in Core-0."
+    },
+    {
+      "id": "F001",
+      "kind": "peer_reviewed_formalization",
+      "title": "Takimoto, Moriguchi, and Watanabe, Formalization of Coverage Checking in Agda",
+      "url": "https://www.atlantis-press.com/proceedings/wctp-25/126023788",
+      "pin": "WCTP 2025 proceedings, published 2026-04-30, DOI 10.2991/978-94-6239-638-8_4",
+      "findings": [
+        "The work-in-progress Agda formalization proves correctness and termination for a simple-pattern form of Maranget's algorithm and can extract readable Haskell through agda2hs.",
+        "It identifies proof-carrying usefulness witnesses and simultaneous Rust-style usefulness/exhaustiveness as future extensions."
+      ],
+      "caution": "It does not yet cover guards, GADTs, full witness lists, ANVL diagnostics, or resource budgets; it supports a later mechanization path but is not a production oracle for M1B-005."
+    }
+  ],
+  "synthesis": {
+    "shared_result": "Typed constructor decomposition plus one usefulness relation is the strongest common foundation for ANVL's current simple closed patterns. Production Rust and OCaml use that family; the 2026 Agda work establishes correctness and termination for a simple core, while Rust documents the unavoidable NP-complete worst case and practical pruning.",
+    "guards": "ANVL's existing rule is simpler and safer than importing guard solving: type-check guards as bool, test an arm's usefulness against earlier unguarded valid rows, and never add a guarded row to later or final coverage.",
+    "lowering": "Rust performs usefulness before MIR, OCaml keeps parmatch distinct from matching compilation, and GHC lowers only to a coverage-specific guard language before its solver. None supports coupling ANVL's source-validity decision to a future runtime CFG.",
+    "records": "Rust requires every field unless explicit rest is written; OCaml permits omission but adds an explicit marker and warning to expose fragility. Because ANVL has no rest marker, requiring every field now is the only option that does not silently invent omission intent.",
+    "resources": "Constructor splitting and relevancy are useful optimizations, not a proof of polynomial behavior. GHC's approximate model cap cannot be used for build validity. ANVL needs exact results or a fail-closed T3007 under generated pattern-specific defaults.",
+    "identity": "The finite constructor universe belongs to resolved nominal declarations. A parent stable symbol plus normalized variant name and declared shape is sufficient private identity; prelude variants should use the same generated facts rather than source-name special cases.",
+    "witnesses": "Reverse specialization naturally creates source-shaped counterexamples. One deterministic minimal witness is enough for M1B-005 and avoids preempting M1E's richer completeness and repair protocol."
+  }
+}

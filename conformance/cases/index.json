@@ -1,9 +1,9 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:42c180f5bc0d29b97791ecb7cdec7ecb8bfdcd10765853a9b154210917ac553b",
-    "rule_set_hash": "sha256:df405722249b855c3c3881611e63f32390d4c12c9fc6add89665087480827d31",
-    "semantic_configuration_hash": "sha256:de365321cf8a95db0ee352e3b4201272ce7483e781dc95cb98459d1fe1e8af23"
+    "specification_graph_hash": "sha256:e066c78c9766134a7eeb14cac8c2c202e43b0105987982aa85f43b179051fa99",
+    "rule_set_hash": "sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d",
+    "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383"
   },
   "cases": [
     {
@@ -207,6 +207,11 @@
       "rules": ["NAM-001", "NAM-003", "NAM-004", "TSG-005"]
     },
     {
+      "id": "parser.record-rest",
+      "path": "conformance/cases/parser/record-rest.json",
+      "rules": ["PAR-001", "MAT-004"]
+    },
+    {
       "id": "type.const-checked",
       "path": "conformance/cases/type/const-checked.json",
       "rules": ["CST-004", "INT-001"]
@@ -265,6 +270,46 @@
       "id": "type.operator-unsupported",
       "path": "conformance/cases/type/operator-unsupported.json",
       "rules": ["OP-004"]
+    },
+    {
+      "id": "type.pattern-exhaustive-64",
+      "path": "conformance/cases/type/pattern-exhaustive-64.json",
+      "rules": ["EXP-004", "MAT-001", "MAT-002", "MAT-005"]
+    },
+    {
+      "id": "type.pattern-guard-32",
+      "path": "conformance/cases/type/pattern-guard-32.json",
+      "rules": ["EXP-004", "MAT-005"]
+    },
+    {
+      "id": "type.pattern-limit-64",
+      "path": "conformance/cases/type/pattern-limit-64.json",
+      "rules": ["MAT-006", "TYP-008"]
+    },
+    {
+      "id": "type.pattern-poison-64",
+      "path": "conformance/cases/type/pattern-poison-64.json",
+      "rules": ["MAT-005", "DIA-001"]
+    },
+    {
+      "id": "type.pattern-prelude-32",
+      "path": "conformance/cases/type/pattern-prelude-32.json",
+      "rules": ["MAT-001", "MAT-002", "MAT-005", "PRE-001"]
+    },
+    {
+      "id": "type.pattern-record-exact-32",
+      "path": "conformance/cases/type/pattern-record-exact-32.json",
+      "rules": ["MAT-004"]
+    },
+    {
+      "id": "type.pattern-unreachable-64",
+      "path": "conformance/cases/type/pattern-unreachable-64.json",
+      "rules": ["MAT-005"]
+    },
+    {
+      "id": "type.pattern-witness-64",
+      "path": "conformance/cases/type/pattern-witness-64.json",
+      "rules": ["EXP-004", "MAT-001", "MAT-002", "MAT-005"]
     },
     {
       "id": "type.mismatch-cascade",

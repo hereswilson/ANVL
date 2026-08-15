@@ -56,6 +56,7 @@ fn check_source(source: &str) -> CheckedGraph {
         type_limits(),
         CheckMode::Build,
         ConstConfig::core0(64).expect("target configuration"),
+        anvl_type::PatternConfig::core0(),
     )
     .expect("check corpus")
 }
@@ -136,8 +137,15 @@ fn main() {
     let config = ConstConfig::core0(64).expect("target configuration");
 
     for _ in 0..10 {
-        let checked = check_modules(&inputs, &resolved, type_limits(), CheckMode::Build, config)
-            .expect("warmup");
+        let checked = check_modules(
+            &inputs,
+            &resolved,
+            type_limits(),
+            CheckMode::Build,
+            config,
+            anvl_type::PatternConfig::core0(),
+        )
+        .expect("warmup");
         assert!(checked.is_build_accepted());
     }
 
@@ -147,8 +155,15 @@ fn main() {
     let mut retained_proxy = 0;
     for _ in 0..51 {
         let started = Instant::now();
-        let checked = check_modules(&inputs, &resolved, type_limits(), CheckMode::Build, config)
-            .expect("measurement");
+        let checked = check_modules(
+            &inputs,
+            &resolved,
+            type_limits(),
+            CheckMode::Build,
+            config,
+            anvl_type::PatternConfig::core0(),
+        )
+        .expect("measurement");
         samples.push(started.elapsed().as_nanos());
         assert!(checked.is_build_accepted());
         metrics = checked.const_metrics();

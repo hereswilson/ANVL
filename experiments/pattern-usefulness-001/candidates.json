@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-pattern-usefulness-candidates/1",
+  "candidates": [
+    {
+      "id": "maranget_usefulness_matrix",
+      "capabilities": [
+        "bare_binding", "qualified_constructor", "wrong_enum_rejection", "unknown_constructor_primary", "exact_variant_shape", "generic_substitution", "tuple_specialization", "record_normalization", "record_shorthand", "contextual_literal", "literal_overlap", "wildcard_binding_coverage", "empty_match", "complete_closed_enum", "nested_witness", "unguarded_catchall", "duplicate_unreachable", "partial_usefulness", "guard_excluded", "guard_reachability", "guard_opaque", "source_order_diagnostics", "stable_witness", "source_shaped_witness", "prelude_option", "prelude_result", "identity_collision_safety", "poison_suppression", "invalid_arm_suppression", "uninhabited_type", "depth_limit", "product_limit", "row_limit", "witness_limit", "order_metamorphic", "private_analysis", "independent_oracle", "scope_firewall"
+      ],
+      "hard_violations": [],
+      "new_semantic_surface": 0,
+      "new_runtime_layers": 0,
+      "new_dependencies": 0,
+      "migration_cost": 1,
+      "private_state_kinds": ["deconstructed_pattern", "pattern_matrix", "specialization_frame", "witness_stack", "analysis_budget"],
+      "representative_operation_cost": 96,
+      "worst_case_growth": "exponential_but_exact_and_fail_closed",
+      "notes": "One relation answers arm usefulness and final exhaustiveness. Constructor grouping can be added only if representative measurements justify it; explicit limits remain required regardless."
+    },
+    {
+      "id": "recursive_constructor_set_enumeration",
+      "capabilities": [
+        "bare_binding", "qualified_constructor", "wrong_enum_rejection", "unknown_constructor_primary", "exact_variant_shape", "generic_substitution", "tuple_specialization", "record_normalization", "record_shorthand", "contextual_literal", "literal_overlap", "wildcard_binding_coverage", "empty_match", "complete_closed_enum", "nested_witness", "unguarded_catchall", "duplicate_unreachable", "partial_usefulness", "guard_excluded", "guard_reachability", "guard_opaque", "source_order_diagnostics", "stable_witness", "source_shaped_witness", "prelude_option", "prelude_result", "identity_collision_safety", "poison_suppression", "invalid_arm_suppression", "uninhabited_type", "depth_limit", "product_limit", "row_limit", "witness_limit", "order_metamorphic", "private_analysis", "independent_oracle", "scope_firewall"
+      ],
+      "hard_violations": [],
+      "new_semantic_surface": 0,
+      "new_runtime_layers": 0,
+      "new_dependencies": 0,
+      "migration_cost": 2,
+      "private_state_kinds": ["typed_pattern", "constructor_space", "space_difference", "space_intersection", "space_normalizer", "witness_builder", "analysis_budget"],
+      "representative_operation_cost": 384,
+      "worst_case_growth": "exponential_space_fragments_and_normalization",
+      "notes": "A viable first-principles control. It needs separate intersection, subtraction, emptiness, and witness operations whose normalization tends toward matrix specialization while retaining more intermediate space fragments."
+    },
+    {
+      "id": "lower_then_analyze_control_flow",
+      "capabilities": [
+        "bare_binding", "qualified_constructor", "wrong_enum_rejection", "unknown_constructor_primary", "exact_variant_shape", "generic_substitution", "tuple_specialization", "record_normalization", "record_shorthand", "contextual_literal", "literal_overlap", "wildcard_binding_coverage", "empty_match", "complete_closed_enum", "nested_witness", "unguarded_catchall", "duplicate_unreachable", "partial_usefulness", "guard_excluded", "guard_reachability", "guard_opaque", "source_order_diagnostics", "prelude_option", "prelude_result", "identity_collision_safety", "depth_limit", "product_limit", "row_limit", "scope_firewall"
+      ],
+      "hard_violations": [
+        "requires_unavailable_M1D_lowered_pattern_and_control_flow_contract",
+        "couples_source_acceptance_and_diagnostics_to_code_generation_choices",
+        "cannot_publish_stable_source_witnesses_without_reconstructing_pattern_structure",
+        "preempts_guard_effect_ownership_and_access_lowering"
+      ],
+      "new_semantic_surface": 4,
+      "new_runtime_layers": 2,
+      "new_dependencies": 0,
+      "migration_cost": 4,
+      "private_state_kinds": ["typed_pattern", "test_dag", "control_flow_block", "path_condition", "dominance_state", "source_reconstruction_map", "analysis_budget"],
+      "representative_operation_cost": 512,
+      "worst_case_growth": "exponential_paths_plus_source_reconstruction",
+      "notes": "Coverage-specific guard trees are a serious future design for richer patterns, but full runtime lowering is the wrong current boundary and fails the M1B/M1D scope firewall."
+    }
+  ]
+}
