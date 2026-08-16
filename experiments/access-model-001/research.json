@@ -1,0 +1,530 @@
+{
+  "schema": "anvl-access-research/1",
+  "experiment_id": "access-model-001",
+  "researched_on": "2026-08-15",
+  "method": "Broad-and-deep primary-source review under the frozen research protocol. Current language behavior is pinned to proposal status, document revision, publication, or access date; local authority and executable M1B-006 evidence are included as primary project sources.",
+  "strata": [
+    "mutable_value_semantics_and_second_class_access",
+    "production_exclusivity_and_argument_conventions",
+    "formal_borrowing_alias_and_reference_safety",
+    "access_lifetime_cfg_reservation_and_reborrow",
+    "place_projection_index_and_disjointness_analysis",
+    "escape_analysis_patterns_and_temporary_lifetimes",
+    "diagnostics_usability_explanation_and_agent_repair",
+    "optimization_alias_contracts_and_runtime_tradeoffs",
+    "bounded_incremental_portable_and_supply_chain_implementation"
+  ],
+  "sources": [
+    {
+      "id": "A01",
+      "kind": "local_authority",
+      "title": "ANVL Unified Development Guide v0.4.1",
+      "url": "anvl_unified_development_guide_v0_4.md",
+      "pin": "working authority at M1B-006 commit db9edb5",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "escape_analysis_patterns_and_temporary_lifetimes", "diagnostics_usability_explanation_and_agent_repair", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Core-0 deliberately confines read/inout access to parameters and projections, requires call-duration exclusivity, and fixes selected match-binding lifetime without admitting reference values.",
+      "caution": "ACC-001 through ACC-004 leave the conflicts and gaps in audit.json unresolved; prose cannot be silently completed by analogy.",
+      "implication": "Treat the existing rules as hard boundaries and move every missing behavior to owner review."
+    },
+    {
+      "id": "A02",
+      "kind": "local_decision",
+      "title": "Decision 0023: profile-explicit memory architecture",
+      "url": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "pin": "accepted 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "formal_borrowing_alias_and_reference_safety", "optimization_alias_contracts_and_runtime_tradeoffs", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Ordinary values remain affine and access facts may be private; storage families cannot reinterpret Core-0 alias semantics.",
+      "caution": "The decision authorizes no runtime family, public reference spelling, or access representation.",
+      "implication": "Keep M1B-007 function-local and representation-private."
+    },
+    {
+      "id": "A03",
+      "kind": "local_decision",
+      "title": "Decision 0024: bounded root-place affine flow",
+      "url": "spec/decisions/0024-bounded-root-place-affine-flow.md",
+      "pin": "accepted and implemented 2026-08-15",
+      "strata": ["access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "M1B-006 provides stable local-root identity, exact Copy status, initialization, transfer, and private cleanup facts behind unchanged public types.",
+      "caution": "It expressly leaves M1B-007 access semantics unpromoted and forbids partial moves.",
+      "implication": "Compose through a private adapter; do not rewrite ownership flow or publish its maps."
+    },
+    {
+      "id": "A04",
+      "kind": "local_executable_evidence",
+      "title": "affine-flow-001 experiment and production checker",
+      "url": "experiments/affine-flow-001/",
+      "pin": "commit db9edb5; 2026-08-15 Windows and locked/offline Ubuntu/WSL checkpoint",
+      "strata": ["access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "A dependency-free whole-root must analysis passed 32 abstract cases, 16 mutations, bounded exploration, 17 focused Rust tests, five portable cases, and two-platform replay.",
+      "caution": "It models neither alias conflict nor access escape and is one-agent-authored bounded evidence.",
+      "implication": "Reuse its stable root and limit seam while independently testing access behavior."
+    },
+    {
+      "id": "A05",
+      "kind": "peer_reviewed_paper",
+      "title": "Mutable Value Semantics",
+      "url": "https://www.jot.fm/issues/issue_2022_02/article2.pdf",
+      "pin": "Journal of Object Technology 21(2), 2022; accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Strict mutable value semantics makes references second-class at function boundaries while retaining part-wise in-place mutation and enabling native optimization.",
+      "caution": "The implementation strategies include Swift-like and copy-on-write assumptions that do not define ANVL ownership, diagnostics, or allocator behavior.",
+      "implication": "A call/projection access model is principled and need not expose reference types."
+    },
+    {
+      "id": "A06",
+      "kind": "official_specification",
+      "title": "Hylo Language Specification",
+      "url": "https://hylo-lang.org/docs/reference/specification/",
+      "pin": "online specification accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Hylo models projections as objects that can immutably or mutably project source objects, with the source restricted for the projection lifetime.",
+      "caution": "Hylo is evolving, has subscripts/yielded projections and escapability features broader than Core-0, and its own site warns about maturity elsewhere.",
+      "implication": "Projection provenance is a strong candidate, but ANVL should retain only the call/match subset justified by cases."
+    },
+    {
+      "id": "A07",
+      "kind": "official_documentation",
+      "title": "Hylo functions and methods: inout parameters",
+      "url": "https://hylo-lang.org/docs/user/language-tour/functions-and-methods/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Hylo describes inout as observationally move-in/move-out, requires unique mutable actuals, and forbids the borrowed value escaping without copying.",
+      "caution": "Hylo permits temporary deinitialization and restoration that Core-0 explicitly defers for inout take behavior.",
+      "implication": "Use capability restoration as a reasoning model, not permission to consume ANVL inout."
+    },
+    {
+      "id": "A08",
+      "kind": "official_documentation",
+      "title": "Hylo bindings",
+      "url": "https://hylo-lang.org/docs/user/language-tour/bindings/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Hylo centers local reasoning on independent values and exactly one mutable binding to a value at a time.",
+      "caution": "Its syntax, traits, and implicit-copy facilities are not Core-0 authority.",
+      "implication": "Diagnostics should explain conflicting bindings and source places, not implementation loans."
+    },
+    {
+      "id": "A09",
+      "kind": "official_evolution_proposal",
+      "title": "Swift SE-0176: Enforce Exclusive Access to Memory",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md",
+      "pin": "implemented in Swift 4.0; main revision accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Two accesses may overlap only when both are reads; inout and mutating accesses last across calls, and static versus dynamic enforcement depends on place visibility.",
+      "caution": "Swift permits runtime enforcement for globals, captures, and class properties, none of which authorizes runtime-only Core-0 acceptance.",
+      "implication": "Adopt the exclusivity invariant and explicit duration, but fail statically when Core-0 cannot prove safety."
+    },
+    {
+      "id": "A10",
+      "kind": "official_language_documentation",
+      "title": "The Swift Programming Language: Memory Safety",
+      "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Swift distinguishes instantaneous from long-term access and permits disjoint stored properties when the compiler can prove they do not interact.",
+      "caution": "Its rules depend on classes, globals, closures, computed properties, and runtime checks outside Core-0.",
+      "implication": "ANVL should define long-term call/match windows and stored-field disjointness directly."
+    },
+    {
+      "id": "A11",
+      "kind": "official_evolution_proposal",
+      "title": "Swift SE-0377: borrowing and consuming parameter ownership modifiers",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0377-parameter-ownership-modifiers.md",
+      "pin": "implemented proposal; main revision accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Swift explicitly separates shared borrowing, exclusive inout, and consumption for noncopyable parameters.",
+      "caution": "Swift's noncopyable types and ownership surface are broader and evolving; parameter spelling is not transferable authority.",
+      "implication": "Keep ANVL read, inout, and take permissions disjoint and explicit."
+    },
+    {
+      "id": "A12",
+      "kind": "official_compiler_diagnostic",
+      "title": "Swift compiler ExclusivityViolation diagnostic",
+      "url": "https://docs.swift.org/compiler/documentation/diagnostics/exclusivity-violation/",
+      "pin": "diagnostic documentation accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "diagnostics_usability_explanation_and_agent_repair", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Swift reports both the modifying access and the overlapping access and suggests a local copy where that preserves intent.",
+      "caution": "Copy is not generally available for ANVL affine values, so that repair cannot be universal.",
+      "implication": "O4004 should carry both place spans and propose only type-valid disjoint/copy restructuring."
+    },
+    {
+      "id": "A13",
+      "kind": "official_implementation_report",
+      "title": "Swift 5 Exclusivity Enforcement",
+      "url": "https://www.swift.org/blog/swift-5-exclusivity/",
+      "pin": "Swift.org 2019 report; accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "diagnostics_usability_explanation_and_agent_repair", "optimization_alias_contracts_and_runtime_tradeoffs", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Exclusivity supports optimization and runtime diagnostics can identify previous/current access, while unchecked exclusivity is insufficient for a memory-safe optimizer contract.",
+      "caution": "Dynamic checks impose runtime cost and release-mode traps; Core-0 has no approved dynamic access runtime.",
+      "implication": "Reject uncertain source statically and retain two-span causal facts for later diagnostics."
+    },
+    {
+      "id": "A14",
+      "kind": "official_evolution_proposal",
+      "title": "Swift SE-0458: Strict Memory Safety",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0458-strict-memory-safety.md",
+      "pin": "accepted Swift evolution proposal; main revision accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "formal_borrowing_alias_and_reference_safety", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Disabling exclusivity enforcement is classified as unsafe because exclusivity is part of Swift's memory-safety contract.",
+      "caution": "Swift's strict mode includes concurrency, FFI, and unsafe constructs not present in Core-0.",
+      "implication": "Access enforcement must be a build-acceptance rule, not an optional lint."
+    },
+    {
+      "id": "A15",
+      "kind": "official_language_documentation",
+      "title": "Mojo ownership and argument conventions",
+      "url": "https://mojolang.org/docs/manual/values/ownership/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis"],
+      "finding": "Mojo defaults to immutable borrowed arguments, uses mutable-reference arguments for visible mutation, and enforces mutable argument exclusivity.",
+      "caution": "Mojo exempts some register-passable trivial types and now supports first-class ref/origin features; ANVL has neither policy approved.",
+      "implication": "Use it as evidence for ergonomic default reads, while deciding Copy overlap semantically rather than by calling convention."
+    },
+    {
+      "id": "A16",
+      "kind": "official_language_documentation",
+      "title": "Mojo lifetimes, origins, and references",
+      "url": "https://mojolang.org/docs/manual/values/lifetimes/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Origin tracking connects derived references to owners, mutability, lifetime extension, and unioned provenance.",
+      "caution": "Public origins, ref returns, pointer types, and external/wildcard origins are expressly deferred in Core-0.",
+      "implication": "Retain only a private parent-capability edge for non-widening nested reborrows."
+    },
+    {
+      "id": "A17",
+      "kind": "official_language_documentation",
+      "title": "Mojo value lifecycle",
+      "url": "https://mojolang.org/docs/manual/lifecycle/",
+      "pin": "documentation accessed 2026-08-15",
+      "strata": ["mutable_value_semantics_and_second_class_access", "access_lifetime_cfg_reservation_and_reborrow", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Mojo's compiler couples owner/reference liveness with ASAP destruction after subexpressions.",
+      "caution": "ANVL Decision 0024 freezes lexical completion-order cleanup instead; changing destruction is outside M1B-007.",
+      "implication": "Do not let access-liveness precision reinterpret M1B-006 drop order."
+    },
+    {
+      "id": "A18",
+      "kind": "peer_reviewed_paper",
+      "title": "Oxide: The Essence of Rust",
+      "url": "https://arxiv.org/abs/1903.00982",
+      "pin": "arXiv 1903.00982 / 2021 publication artifact; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis"],
+      "finding": "A Rust-like ownership system can be given a source-level type-system account with proven progress and preservation.",
+      "caution": "Oxide includes first-class references, lifetimes, and Rust place behavior deliberately excluded from Core-0.",
+      "implication": "Use its safety obligations to test the smaller access system, not its public calculus as the design."
+    },
+    {
+      "id": "A19",
+      "kind": "official_language_rfc",
+      "title": "Rust RFC 2094: Non-Lexical Lifetimes",
+      "url": "https://rust-lang.github.io/rfcs/2094-nll.html",
+      "pin": "RFC 2094; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "diagnostics_usability_explanation_and_agent_repair", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "CFG-point liveness reduces false conflicts, explains match-arm lifetimes, and formalizes prefix conflict for places.",
+      "caution": "NLL exists to support references stored across statements and returned across calls—capabilities Core-0 forbids.",
+      "implication": "Use NLL as a precision comparator; call/match-bounded windows may not justify its full machinery."
+    },
+    {
+      "id": "A20",
+      "kind": "official_compiler_documentation",
+      "title": "Rust compiler borrow checking",
+      "url": "https://rustc-dev-guide.rust-lang.org/borrow-check.html",
+      "pin": "rustc-dev-guide accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Production borrow checking composes MIR, move data, region inference, loan checks, and diagnostics rather than one syntax-local pass.",
+      "caution": "That phase surface and reference expressiveness are much larger than ANVL's call-bounded subset.",
+      "implication": "Require a frozen case before importing CFG loans or public origin state."
+    },
+    {
+      "id": "A21",
+      "kind": "official_compiler_documentation",
+      "title": "rustc two-phase borrows",
+      "url": "https://rustc-dev-guide.rust-lang.org/borrow-check/two-phase-borrows.html",
+      "pin": "rustc-dev-guide accessed 2026-08-15",
+      "strata": ["access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Separating reservation and activation handles evaluation patterns where a mutable receiver is reserved before other arguments are evaluated.",
+      "caution": "Rust limits two-phase treatment to compiler-generated autoref cases and has different evaluation/call syntax.",
+      "implication": "A two-stage ANVL place protocol is plausible, but its envelope and conflict rules must be independently specified."
+    },
+    {
+      "id": "A22",
+      "kind": "official_compiler_model",
+      "title": "Polonius rules",
+      "url": "https://rust-lang.github.io/polonius/rules.html",
+      "pin": "official Polonius documentation accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Polonius separates initialization, liveness, and loan analysis over explicit facts, enabling independent rule execution.",
+      "caution": "It models origins and loans for Rust and is not a complete production replacement at the pinned date.",
+      "implication": "Separate access safety from M1B-006 state and use executable facts in the comparison, without adopting Datalog."
+    },
+    {
+      "id": "A23",
+      "kind": "official_project_status",
+      "title": "Polonius current status and roadmap",
+      "url": "https://rust-lang.github.io/polonius/current_status.html",
+      "pin": "official status accessed 2026-08-15",
+      "strata": ["bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Polonius is provisionally integrated but not ready for widespread use; completing and optimizing the analysis remain roadmap work.",
+      "caution": "Status can change and applies to Rust's much larger checker.",
+      "implication": "Treat generic loan dataflow as a high-complexity candidate and measure bounds explicitly."
+    },
+    {
+      "id": "A24",
+      "kind": "peer_reviewed_paper",
+      "title": "Sound Borrow-Checking for Rust via Symbolic Semantics",
+      "url": "https://arxiv.org/abs/2404.02680",
+      "pin": "arXiv 2404.02680, long version; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow"],
+      "finding": "A borrow-centric high-level model and symbolic semantics can be related soundly to a lower pointer-based execution model.",
+      "caution": "The proof targets LLBC/Rust features and does not prove ANVL's proposed checker or backend.",
+      "implication": "Require a later independent lowering relation before translating access facts into alias metadata."
+    },
+    {
+      "id": "A25",
+      "kind": "peer_reviewed_mechanization",
+      "title": "RustBelt: Securing the Foundations of Rust",
+      "url": "https://plv.mpi-sws.org/rustbelt/popl18/",
+      "pin": "POPL 2018 paper and Coq artifact; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Library abstractions and unsafe boundaries require semantic contracts beyond surface borrow acceptance.",
+      "caution": "Core-0 has no unsafe code, concurrency, or first-class lifetimes; RustBelt is not a direct implementation recipe.",
+      "implication": "Do not claim backend or library soundness from the M1B-007 source checker alone."
+    },
+    {
+      "id": "A26",
+      "kind": "peer_reviewed_paper",
+      "title": "Stacked Borrows: An Aliasing Model for Rust",
+      "url": "https://plv.mpi-sws.org/rustbelt/stacked-borrows/",
+      "pin": "POPL 2020 paper and artifact; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "place_projection_index_and_disjointness_analysis", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "An operational alias model can validate whether compiler optimizations respect reference provenance and exclusivity assumptions.",
+      "caution": "It targets unsafe Rust runtime aliasing, not static source acceptance, and later work changes parts of the model.",
+      "implication": "Keep source access checking and backend alias/provenance semantics as separate future proof obligations."
+    },
+    {
+      "id": "A27",
+      "kind": "peer_reviewed_paper",
+      "title": "Tree Borrows",
+      "url": "https://pure.mpg.de/rest/items/item_3667401_4/component/file_3667402/content",
+      "pin": "PACMPL/PLDI 2025 paper; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "place_projection_index_and_disjointness_analysis", "optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "Tree-structured provenance addresses limitations of a strict borrow stack for advanced Rust behaviors.",
+      "caution": "It is an operational model with substantially more runtime/reference detail than second-class Core-0 access.",
+      "implication": "A parent-capability tree is useful vocabulary, but production Tree Borrows machinery is not justified."
+    },
+    {
+      "id": "A28",
+      "kind": "peer_reviewed_paper",
+      "title": "The Move Borrow Checker",
+      "url": "https://arxiv.org/abs/2205.05181",
+      "pin": "arXiv 2205.05181 / OOPSLA 2022; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Move demonstrates a modular intraprocedural reference-safety analysis over a value/resource language, including mutable access to global ledger state.",
+      "caution": "Move has first-class ephemeral references, bytecode verification, global storage, and resource abilities unlike ANVL.",
+      "implication": "Intraprocedural modular checking is credible, while the reference type layer should remain excluded."
+    },
+    {
+      "id": "A29",
+      "kind": "official_language_documentation",
+      "title": "The Move Book: References",
+      "url": "https://move-language.github.io/move/references.html",
+      "pin": "official Move Book accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "formal_borrowing_alias_and_reference_safety", "place_projection_index_and_disjointness_analysis", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Move supports immutable/mutable field reference extension but forbids references in stored struct/global values.",
+      "caution": "Move references can be copied and extended under rules different from Rust and ANVL; serialization drives part of its non-storage rule.",
+      "implication": "Non-storage is strong precedent for O4005, but ANVL should avoid constructing reference values at all."
+    },
+    {
+      "id": "A30",
+      "kind": "official_language_specification",
+      "title": "C# ref-safe contexts and scoped ref",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/declarations",
+      "pin": "Microsoft Learn updated 2026-01-20; accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "access_lifetime_cfg_reservation_and_reborrow", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "C# computes safe-to-escape/ref-safe contexts and lets scoped restrict a reference to a method boundary.",
+      "caution": "C# exposes ref locals, ref returns, ref structs, and user-visible scoped syntax that Core-0 defers.",
+      "implication": "Escape checking needs an explicit context table even when ANVL has no reference type."
+    },
+    {
+      "id": "A31",
+      "kind": "official_language_proposal",
+      "title": "C# 11 low-level struct improvements",
+      "url": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/low-level-struct-improvements.md",
+      "pin": "implemented C# 11 proposal; accessed 2026-08-15",
+      "strata": ["access_lifetime_cfg_reservation_and_reborrow", "escape_analysis_patterns_and_temporary_lifetimes", "diagnostics_usability_explanation_and_agent_repair", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Escape scopes and scoped annotations require careful signature, return, field, and generic rules to remain compositional.",
+      "caution": "The proposal's full rule matrix illustrates complexity ANVL avoids by making access second-class.",
+      "implication": "Close ANVL's tiny escape-context list now and reject any accidental generalization."
+    },
+    {
+      "id": "A32",
+      "kind": "official_formal_language_specification",
+      "title": "SPARK Reference Manual: subprogram anti-aliasing",
+      "url": "https://docs.adacore.com/spark2014-docs/html/lrm/subprograms.html",
+      "pin": "SPARK Reference Manual 27.0w; accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "formal_borrowing_alias_and_reference_safety", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "SPARK makes anti-aliasing a checkable call rule using parameter modes and potential aliasing, with conservative restrictions for side effects and globals.",
+      "caution": "SPARK's Ada object model, global contracts, proof tooling, and access types differ substantially.",
+      "implication": "Parameter-mode summaries can keep M1B-007 modular; disputed aliases should be rejected conservatively."
+    },
+    {
+      "id": "A33",
+      "kind": "official_safety_guideline",
+      "title": "AdaCore RPP08: Limit Parameter Aliasing",
+      "url": "https://learn.adacore.com/courses/Guidelines_for_Safe_and_Secure_Ada_SPARK/chapters/guidelines/robust_programming_practice/rpp08_limit_parameter_aliasing.html",
+      "pin": "AdaCore safety guideline accessed 2026-08-15",
+      "strata": ["production_exclusivity_and_argument_conventions", "place_projection_index_and_disjointness_analysis", "diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Alias through multiple formal parameters impairs human reasoning and automated analysis even when a language does not always make it a compile error.",
+      "caution": "Ada may classify some aliasing as a bounded error or leave it hard to detect; that is weaker than Core-0's intended static guarantee.",
+      "implication": "ANVL should make overlapping inout a deterministic compile-time error."
+    },
+    {
+      "id": "A34",
+      "kind": "official_backend_specification",
+      "title": "LLVM Language Reference Manual",
+      "url": "https://llvm.org/docs/LangRef.html",
+      "pin": "LLVM LangRef accessed 2026-08-15",
+      "strata": ["optimization_alias_contracts_and_runtime_tradeoffs"],
+      "finding": "LLVM noalias, alias scopes, pointer provenance, poison, and memory effects are optimizer contracts whose violation can change program behavior.",
+      "caution": "LLVM attributes are not source semantics and target-specific lowering details remain deferred.",
+      "implication": "Never emit strong alias metadata until source access facts and lowering preservation are independently validated."
+    },
+    {
+      "id": "A35",
+      "kind": "official_compiler_documentation",
+      "title": "LLVM Alias Analysis Infrastructure",
+      "url": "https://llvm.org/docs/AliasAnalysis.html",
+      "pin": "LLVM documentation accessed 2026-08-15",
+      "strata": ["place_projection_index_and_disjointness_analysis", "optimization_alias_contracts_and_runtime_tradeoffs", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "Production alias analysis is layered, conservative, and explicitly permits MayAlias when proof is unavailable.",
+      "caution": "Optimizer MayAlias affects optimization opportunity, whereas Core-0 source uncertainty must determine accept/reject under its own rules.",
+      "implication": "Use a conservative overlap result, but keep source diagnostics separate from backend analysis."
+    },
+    {
+      "id": "A36",
+      "kind": "research_paper",
+      "title": "The Usability of Ownership",
+      "url": "https://arxiv.org/abs/2011.06171",
+      "pin": "arXiv 2011.06171; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Users must distinguish genuinely unsafe ownership behavior from conservative analyzer limitations, and workarounds are often undiscoverable.",
+      "caution": "The paper focuses on Rust experience and pedagogy rather than a controlled ANVL user study.",
+      "implication": "Diagnostics and evidence must label conservative unknown-index rejection and show both conflicting places."
+    },
+    {
+      "id": "A37",
+      "kind": "peer_reviewed_human_factors_paper",
+      "title": "A Grounded Conceptual Model for Ownership Types in Rust",
+      "url": "https://arxiv.org/abs/2309.04134",
+      "pin": "arXiv 2309.04134 / OOPSLA 2024; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "place_projection_index_and_disjointness_analysis", "diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Flow-sensitive permissions on paths into memory provide a teachable explanation layer for ownership errors.",
+      "caution": "The model explains Rust and includes permissions/lifetimes beyond ANVL's second-class subset.",
+      "implication": "Expose stable read/write/own permission facts and place paths in explanations, not internal candidate terms."
+    },
+    {
+      "id": "A38",
+      "kind": "peer_reviewed_agent_repair_paper",
+      "title": "RustAssistant: Using LLMs to Fix Compilation Errors in Rust Code",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2024/08/paper.pdf",
+      "pin": "Microsoft Research paper artifact accessed 2026-08-15",
+      "strata": ["diagnostics_usability_explanation_and_agent_repair"],
+      "finding": "Compiler-grounded iterative repair can help language models fix difficult ownership and borrow errors when diagnostics and validation remain in the loop.",
+      "caution": "Results concern Rust tasks, a particular model/tool loop, and do not prove ANVL adoption or repair quality.",
+      "implication": "O4003-O4005 need structured causal spans and bounded, revalidated repair suggestions."
+    },
+    {
+      "id": "A39",
+      "kind": "official_compiler_ir_documentation",
+      "title": "Swift Intermediate Language",
+      "url": "https://github.com/swiftlang/swift/blob/main/docs/SIL/SIL.md",
+      "pin": "Swift main SIL documentation accessed 2026-08-15",
+      "strata": ["access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "optimization_alias_contracts_and_runtime_tradeoffs", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "SIL uses begin_access with jointly post-dominating end scopes, making access duration explicit for verification and optimization.",
+      "caution": "SIL is a large SSA IR and its binary representation is not stable; M1B-007 may not publish or adopt it as source authority.",
+      "implication": "Private begin/release events are a useful validation view, but source checking can remain simpler."
+    },
+    {
+      "id": "A40",
+      "kind": "official_verification_documentation",
+      "title": "Move Prover specification language expressiveness",
+      "url": "https://github.com/move-language/move/blob/main/language/move-prover/doc/user/spec-lang.md",
+      "pin": "Move repository main documentation accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "escape_analysis_patterns_and_temporary_lifetimes"],
+      "finding": "Mutable reference returns create specification challenges even when the implementation understands them.",
+      "caution": "This is a limitation of Move Specification Language, not a proof that all reference returns are unsound.",
+      "implication": "Core-0's no-access-escape rule materially simplifies contracts and later semantic graphs."
+    },
+    {
+      "id": "A41",
+      "kind": "official_formal_language_specification",
+      "title": "SPARK ownership rules for access types",
+      "url": "https://docs.adacore.com/spark2014-docs/html/lrm/declarations-and-types.html",
+      "pin": "SPARK Reference Manual 27.0w; accessed 2026-08-15",
+      "strata": ["formal_borrowing_alias_and_reference_safety", "access_lifetime_cfg_reservation_and_reborrow", "place_projection_index_and_disjointness_analysis", "bounded_incremental_portable_and_supply_chain_implementation"],
+      "finding": "SPARK tracks path markers such as observed, borrowed, moved, and unrestricted to enforce single-writer/multiple-reader properties without runtime metadata.",
+      "caution": "SPARK access types and proof rules cover heap paths and persistence far beyond Core-0.",
+      "implication": "A small private mode/provenance marker set is credible; persistent path markers are unnecessary here."
+    },
+    {
+      "id": "A42",
+      "kind": "official_language_reference",
+      "title": "Rust Reference: array and slice indexing expressions",
+      "url": "https://doc.rust-lang.org/stable/reference/expressions/array-expr.html#array-and-slice-indexing-expressions",
+      "pin": "Rust stable reference accessed 2026-08-15",
+      "strata": [
+        "place_projection_index_and_disjointness_analysis",
+        "bounded_incremental_portable_and_supply_chain_implementation"
+      ],
+      "finding": "Built-in Rust arrays and slices require a usize index, are zero-based, and bounds-check constant or runtime accesses.",
+      "caution": "Rust's references, indexing traits, temporary extension, and platform model are broader than Core-0 and do not determine ANVL access overlap.",
+      "implication": "A usize index is a coherent fixed-array precedent and avoids implicit signed conversion, but still requires an explicit ANVL decision."
+    },
+    {
+      "id": "A43",
+      "kind": "official_language_evolution_proposal",
+      "title": "Swift SE-0453: InlineArray",
+      "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0453-vector.md",
+      "pin": "implemented in Swift 6.2; main revision accessed 2026-08-15",
+      "strata": [
+        "production_exclusivity_and_argument_conventions",
+        "place_projection_index_and_disjointness_analysis"
+      ],
+      "finding": "Swift's fixed-size InlineArray deliberately follows the established collection convention of an Int index and provides checked and explicitly unchecked subscripts.",
+      "caution": "Swift chooses signed Int for consistency with its collection ecosystem; ANVL has no comparable established collection API and Core-0 approves only checked indexing.",
+      "implication": "There is no universal index type. ANVL should choose by internal consistency and reject implicit conversion rather than imitate a popularity majority."
+    }
+  ],
+  "contrary_evidence": [
+    {"id":"K01","source_ids":["A09","A10","A13"],"finding":"Swift sometimes needs dynamic enforcement and permits runtime traps when static proof is unavailable.","implication":"ANVL cannot copy Swift wholesale because no dynamic access runtime is approved; uncertainty must reject statically."},
+    {"id":"K02","source_ids":["A19","A20","A22","A23"],"finding":"General CFG loan analysis improves precision but adds multiple analyses and Polonius still has completeness/performance work.","implication":"NLL/Polonius must beat the simpler call-frame candidate on a frozen Core-0 case."},
+    {"id":"K03","source_ids":["A06","A07"],"finding":"Hylo's projection model includes yielded subscripts, escapability, and temporary deinitialization broader than ANVL.","implication":"Adopt only normalized projection provenance and exact call/match lifetimes."},
+    {"id":"K04","source_ids":["A15","A16"],"finding":"Mojo exposes origins and reference returns and exempts some trivial/register values from argument exclusivity.","implication":"Do not let ABI/register policy change ANVL semantic overlap without explicit owner approval."},
+    {"id":"K05","source_ids":["A28","A29","A40"],"finding":"Move's ephemeral references are still first-class and copyable under a resource/global-storage model, and mutable returns burden specifications.","implication":"Non-storage is useful precedent, but reference construction and returns remain excluded."},
+    {"id":"K06","source_ids":["A30","A31"],"finding":"C# escape safety requires a large public matrix once ref locals, returns, fields, generics, and scoped syntax exist.","implication":"Close the second-class escape table and resist incremental public reference features in M1B-007."},
+    {"id":"K07","source_ids":["A32","A33"],"finding":"Ada may retain hard-to-detect or bounded-error aliasing outside SPARK's stronger subset.","implication":"Language-defined static rejection is preferable for predictable safe optimization."},
+    {"id":"K08","source_ids":["A34","A35"],"finding":"Incorrect no-alias promises are not harmless lost optimizations; they can authorize behavior-changing transformations.","implication":"No backend alias metadata follows automatically from source access acceptance."},
+    {"id":"K09","source_ids":["A05","A17"],"finding":"Mutable-value performance results depend on copy-on-write, representation, and destruction strategies not frozen for ANVL.","implication":"Do not claim runtime or memory superiority from the access design experiment."},
+    {"id":"K10","source_ids":["A26","A27"],"finding":"Operational alias models evolve and distinguish static borrow acceptance from unsafe/runtime semantics.","implication":"Keep M1B-007's source checker separate from future provenance and unsafe models."},
+    {"id":"K11","source_ids":["A36","A37"],"finding":"Conservative checkers create usability costs when users cannot tell unsafety from analysis limits.","implication":"Unknown-index and root-only rejections must be explicit, causal, and measured with humans/agents later."},
+    {"id":"K12","source_ids":["A12","A38"],"finding":"Copy-to-local and automated compiler-repair loops can help, but repairs depend on type capabilities and validation.","implication":"Never suggest copying an affine value; every proposed repair must be rechecked under the same authority."}
+  ],
+  "synthesis": {
+    "shared_consensus": [
+      "Independent shared reads may coexist; mutation needs an exclusive capability over the affected place.",
+      "Access duration and place/projection identity must be explicit enough for diagnostics and later optimization validation.",
+      "Derived accesses require provenance so a callee can narrow a capability without creating an unrelated alias.",
+      "Escape rules are substantially simpler and more compositional when access cannot become a stored or returned value.",
+      "Conservative analysis is safety-preserving only when it rejects rather than silently inserts hidden copies or runtime-only behavior."
+    ],
+    "anvl_specific_hypotheses": [
+      "Because Core-0 accesses exist only for a call or selected match arm, a stack of access frames plus a normalized place trie may match richer candidates without CFG liveness.",
+      "A private parent-capability edge and temporary suspension can express read/inout reborrowing without origin variables or lifetime syntax.",
+      "Copy arguments should be snapshot values at argument evaluation, while affine read arguments remain call-duration accesses; this follows existing Copy ownership meaning and avoids unnecessary conflicts without hidden copying of affine values.",
+      "A fixed-array index should be contextually typed as usize. Unequal canonical in-bounds values produced by the existing bounded const-safe evaluator can be disjoint; unresolved indices should remain overlapping.",
+      "ARR-001's explicit base-then-index evaluation order supports resolving an indexed place before reserving it, while earlier argument reservations remain active and every failure path releases them.",
+      "O4003 should own mutation through read-derived places, O4004 overlap, O4005 affine consume/escape, and O4007 invalid non-access assignment targets."
+    ],
+    "decision_boundary": "These hypotheses guide executable comparison only. The six owner variables, including the post-freeze V06 amendment, and exact authority repair remain unapproved until Decision 0025 is reviewed by repository owner hereswilson."
+  }
+}

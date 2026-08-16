@@ -1,0 +1,47 @@
+{
+  "schema": "anvl-access-execution-notes/1",
+  "experiment_id": "access-model-001",
+  "events": [
+    {
+      "kind": "tdd_red",
+      "observation": "The focused checker failed because research.json was absent after the audit, candidates, cases, and holdouts were frozen.",
+      "resolution": "Completed the 41-source research matrix before producing candidate results."
+    },
+    {
+      "kind": "mutation_red",
+      "observation": "The first executable model detected 17 of 18 mutations because equal unknown-index segments bypassed the injected unknown-index rule.",
+      "resolution": "Made unknown-index equality an explicit conservative-overlap decision; the regenerated model detects 18 of 18 mutations."
+    },
+    {
+      "kind": "bounded_run_adjustment",
+      "observation": "A five-transition/four-node independent exploration was stopped after more than 90 seconds because state permutations were redundant and no result had been produced.",
+      "resolution": "Reduced the declared execution bound to four transitions and three simultaneous nodes, which still covers independent conflicts, split fields, one nested reborrow, restoration, and closure. The larger bound is not claimed."
+    },
+    {
+      "kind": "formal_red",
+      "observation": "The first completed bounded explorer found 57 states where restoring a suspended exclusive ancestor conflicted with an independent access established during its child reborrow.",
+      "resolution": "Independent accesses now respect suspended ancestors; multiple children must derive from the same parent and are checked against one another. The strengthened run reaches 3,489 states, explores 20,912 transitions, rejects 10,210 unsafe or invalid transitions, closes 3,743 states exactly, and finds zero violations."
+    },
+    {
+      "kind": "post_freeze_authority_gap",
+      "observation": "Production-seam inspection found that ARR-001 fixes base-then-index evaluation but neither ARR-001 nor another authority rule assigns the index operand type or the exact static-index key. The existing source checker also ignored non-call postfix suffix typing, so implementation behavior could not be treated as precedent.",
+      "resolution": "Preserved all six frozen input hashes, recorded execution amendment A01, added owner variable V06, and executed nine separately labeled supplemental cases before drafting Decision 0025."
+    },
+    {
+      "kind": "amendment_tdd_red",
+      "observation": "After the amendment changed V02 and V03 recommendations and added V06, the focused checker failed because it still required exactly the five preregistered owner variables.",
+      "resolution": "The checker now requires the preserved five plus V06, executes every supplemental row, checks the selected recommendation, and validates amendment and supplemental hashes."
+    },
+    {
+      "kind": "measurement_tdd_red",
+      "observation": "The strengthened checker rejected the prior measurements because their model hash predated the amended executable semantics.",
+      "resolution": "Regenerated 21 deterministic samples on Windows and Ubuntu/WSL and required exact cross-platform output equality before the owner gate."
+    },
+    {
+      "kind": "owner_tradeoff_review",
+      "observation": "The abstract model represented Copy snapshots as small ordinal tokens and therefore underrepresented hidden physical copying for large structural Copy aggregates; it also weakened generic uniformity and the literal ACC-002/ACC-003 duration rule.",
+      "resolution": "Preserved the frozen model outputs, recorded amendment A02, revised V03 to full-call shared access for Copy and affine places, and obtained repository-owner approval before production behavior changed."
+    }
+  ],
+  "validity_effect": "The stopped larger run contributes no safety evidence. Only the completed four-transition/three-node result is cited, with its finite-state limitation retained in formal-results.json and Decision 0025."
+}

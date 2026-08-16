@@ -719,6 +719,48 @@ or unsafe code. Reproducible details are in `experiments/affine-flow-001/`.
 M1B-007's nonescaping read/inout access and overlap analysis; it may reuse the
 private root facts but may not reinterpret M1B-006 ownership behavior.
 
+### M1B-007 bounded second-class access implementation
+
+M1B-007 implements owner-approved Decision 0025 as a crate-private extension
+of the function-local ownership walk. A compact active-access vector records
+only shared or exclusive mode, a normalized root-plus-projection place, source
+cause, and subordinate capability. It creates no reference value, lifetime
+parameter, runtime access object, public checked-type state, dependency, or
+unsafe code.
+
+Every parameter-mode `read`, including one over a Copy value, establishes a
+shared access for the full call. `inout` establishes an exclusive access and
+requires mutable initialized storage or a valid subordinate exclusive
+capability. Callees and arguments are processed left-to-right; a place and its
+`usize` indices are evaluated and bounds-checked once before reservation,
+earlier reservations remain active during later arguments and nested calls,
+and the complete frame releases on success, rejection, or panic. A shared
+parent can derive only shared children, while an exclusive parent can derive
+shared or exclusive children inside its footprint. O4003 reports mutation or
+exclusive reborrow through `read`, O4004 reports the earliest conflicting
+later access with causal modes and normalized places, O4005 reports affine
+transfer through an access, and O4007 remains the general invalid-target code.
+
+Normalized places distinguish roots, fields, and successful bounded static
+fixed-array indices. Different fields and unequal known indices are disjoint;
+unknown indices conservatively overlap unless a later projection proves
+separation. Optional static-key classification uses the existing checked
+integer operations and operation budget but emits no const-only diagnostic
+when classification is unavailable. Non-consuming match bindings establish
+shared accesses to exact source projections for the attempted guard and
+selected arm, releasing on a failed guard and every arm exit.
+
+Eleven focused Rust tests, four portable 32/64-bit conformance cases, a
+thirteen-case independent standard-library-only model, two metamorphics, nine
+mutation classes, deterministic-limit cases, and a 512-access production
+workload cover the boundary. Thirty-one-sample release measurements on Windows
+and Ubuntu/WSL agree on checking operations, retained-state proxy, and
+diagnostic signatures; host-local timings are characterization only. The
+pre-approval seven-candidate experiment, bounded explorer, amendments, and
+production measurements remain reproducible in `experiments/access-model-001/`.
+`F-M1B-007-ACCESS` is satisfied and implemented. The next roadmap gate is
+M1B-008's closed effect inference, contracts, and resource model.
+
 ### 2.1 What was deliberately rejected for Core-0
 
 - A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
@@ -1040,7 +1082,7 @@ Core-0 adopts a value model with affine ownership and second-class access. This 
 | --- | --- |
 
 
-| OWN-002 | Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior. |
+| OWN-002 | Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior. This ordinary value production does not shorten a parameter-mode `read` access established under ACC-002 and ACC-003. |
 | --- | --- |
 
 
@@ -1078,7 +1120,7 @@ fn example() -> text !{} {
 
 | Mode | Caller syntax | Callee rights | Escape rule |
 | --- | --- | --- | --- |
-| read (default) | f(value) | Read the value and its projections; Copy values may be copied. No mutation or affine take. | Cannot be returned, stored, captured, or embedded as access. |
+| read (default) | f(value) | Read the value and its projections; Copy values may be copied. No mutation or affine take. Shared access lasts for the full call for both Copy and affine places. | Cannot be returned, stored, captured, or embedded as access. |
 | inout | f(inout place) | Read and assign the place and disjoint projections. Cannot take from it in Core-0. | Ends when the call returns or panics. Exclusive for its duration. |
 | take | f(take value) | Own the value; may return, store, destructure, or take it again. | Ownership belongs to the callee. Caller place becomes uninitialized. |
 
@@ -1087,11 +1129,11 @@ fn example() -> text !{} {
 | --- | --- |
 
 
-| ACC-002 | Access overlap. During one call, multiple read accesses may overlap. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields are disjoint, while two dynamic array indices are conservatively overlapping. |
+| ACC-002 | Access overlap. During one call, multiple read accesses may overlap. Every parameter-mode read place, including a Copy place, remains active through the call. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields and unequal known in-bounds fixed-array indices are disjoint. An unknown index does not itself prove separation, but comparison continues so a later unequal field or known index may do so. |
 | --- | --- |
 
 
-| ACC-003 | Argument order. Arguments are evaluated left-to-right. Access reservation occurs immediately before each argument value is evaluated and remains active until the call completes. A failure to establish a later access releases earlier reservations without executing the call. |
+| ACC-003 | Argument order. The callee and arguments are evaluated left-to-right exactly once. For a read or inout place argument, storage designation evaluates its value-producing base and index subexpressions and performs bounds checks before reserving the resolved place; designation itself does not read stored contents. Earlier reservations remain active during later designation. Every established reservation remains active until the call completes, and failure releases it without executing the call. A fixed-array index is contextually `usize`; successful bounded CST-002 evaluation supplies a known canonical key, while an ineligible, runtime-dependent, or failed optional evaluation supplies `unknown` without a const-only diagnostic. Checking-budget exhaustion remains T3007. |
 | --- | --- |
 
 
@@ -1275,7 +1317,7 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | --- | --- |
 
 
-| ARR-001 | Fixed arrays. [T; N] stores exactly N values. Indexing evaluates the array/place and then the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class. |
+| ARR-001 | Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class. |
 | --- | --- |
 
 

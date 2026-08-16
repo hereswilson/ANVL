@@ -79,6 +79,40 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "access_conflict": {
+                "additionalProperties": false,
+                "properties": {
+                  "later_mode": {
+                    "enum": [
+                      "read",
+                      "inout"
+                    ]
+                  },
+                  "later_place": {
+                    "type": "string"
+                  },
+                  "prior_expression": {
+                    "type": "string"
+                  },
+                  "prior_mode": {
+                    "enum": [
+                      "read",
+                      "inout"
+                    ]
+                  },
+                  "prior_place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "prior_mode",
+                  "prior_expression",
+                  "prior_place",
+                  "later_mode",
+                  "later_place"
+                ],
+                "type": "object"
+              },
               "code": {
                 "enum": [
                   "A7001",

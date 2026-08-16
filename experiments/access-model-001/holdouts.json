@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-access-holdouts/1",
+  "experiment_id": "access-model-001",
+  "frozen_on": "2026-08-15",
+  "scenarios": [
+    {"id":"H01-shared-sharing","detects":"shared_shared_conflicts","case":"C01-shared-shared-root"},
+    {"id":"H02-shared-exclusive","detects":"shared_exclusive_allowed","case":"C02-exclusive-shared-root"},
+    {"id":"H03-exclusive-exclusive","detects":"exclusive_exclusive_allowed","case":"C04-exclusive-exclusive-root"},
+    {"id":"H04-ancestor-descendant","detects":"ancestor_descendant_disjoint","case":"C08-field-then-parent"},
+    {"id":"H05-distinct-fields","detects":"distinct_fields_overlap","case":"C06-distinct-fields-exclusive"},
+    {"id":"H06-unknown-index","detects":"unknown_indices_disjoint","case":"C13-two-unknown-indices"},
+    {"id":"H07-evaluation-order","detects":"argument_order_reversed","case":"C22-callee-before-arguments"},
+    {"id":"H08-failure-release","detects":"later_failure_leaks_reservation","case":"C21-later-failure-releases"},
+    {"id":"H09-subordinate-provenance","detects":"subordinate_reborrow_treated_independent","case":"C33-subordinate-inout-from-inout"},
+    {"id":"H10-no-widening","detects":"reborrow_widens_parent","case":"C36-reborrow-cannot-widen"},
+    {"id":"H11-read-permission","detects":"read_mutation_allowed","case":"C27-assign-read-projection"},
+    {"id":"H12-inout-no-take","detects":"inout_take_allowed","case":"C29-take-from-inout"},
+    {"id":"H13-no-escape","detects":"access_escape_allowed","case":"C30-return-affine-read"},
+    {"id":"H14-false-guard-release","detects":"false_guard_keeps_access","case":"C39-false-guard-releases"},
+    {"id":"H15-selected-arm-lifetime","detects":"selected_arm_releases_early","case":"C37-match-root-binding-conflict"},
+    {"id":"H16-copy-semantic-stability","detects":"copy_read_changes_semantic_overlap","case":"C18-copy-read-then-inout"},
+    {"id":"H17-cascade","detects":"primary_failure_cascades_access","case":"C45-primary-error-suppresses"},
+    {"id":"H18-limit","detects":"operation_limit_returns_partial_acceptance","case":"C48-operation-limit"}
+  ]
+}

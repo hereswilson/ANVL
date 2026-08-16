@@ -1,0 +1,83 @@
+{
+  "schema": "anvl-access-audit/1",
+  "experiment_id": "access-model-001",
+  "audited_on": "2026-08-15",
+  "frozen_authority": [
+    "ACC-001 through ACC-004",
+    "OWN-001 through OWN-005, LIFE-001, EXP-002, EXP-004",
+    "GEN-003, DYN-001, DYN-003, DYN-005, TYP-006, TYP-008, TYP-009",
+    "accepted Decisions 0023 and 0024 and frontier F-M1B-007-ACCESS"
+  ],
+  "sufficient": [
+    "Core-0 selects second-class read/inout parameter and projection modes rather than reference values or lifetime syntax.",
+    "Shared reads may overlap, an inout access is exclusive, distinct record fields are disjoint, and uncertain array indices overlap conservatively.",
+    "Call arguments evaluate left-to-right and established reservations last until call completion or failure cleanup.",
+    "Read cannot mutate or take, inout may directly mutate but cannot take, and non-consuming match bindings remain read accesses through the selected guard and body.",
+    "Decisions 0023 and 0024 authorize crate-private place, projection, nonescape, and shared/exclusive facts without public ownership or lifetime state."
+  ],
+  "conflicts": [
+    {
+      "rules": ["EXP-002", "ACC-001", "diagnostics O4003 and O4007"],
+      "problem": "EXP-002 assigns O4007 to assignment through a read parameter, while O4003 is explicitly mutation_through_read_access; without precedence or a split, the same root assignment has two stable codes.",
+      "required_resolution": "Give O4003 priority for a well-typed read-derived place and reserve O4007 for non-mutable owned/take/non-place targets, or explicitly select and document another non-overlapping partition."
+    },
+    {
+      "rules": ["ACC-002", "Core-0 feature table"],
+      "problem": "ACC-002 says two dynamic array indices overlap, but Core-0 has fixed arrays; it does not say whether dynamic means a non-constant index expression or whether unequal compile-time fixed-array indices are disjoint.",
+      "required_resolution": "Define an exact index projection rule independent of host pointer arithmetic and bounds-check optimization."
+    },
+    {
+      "rules": ["ACC-003", "DYN-001"],
+      "problem": "ACC-003 reserves immediately before an argument value is evaluated, but the final place of an indexed inout argument may not be known until its base and index expressions have evaluated.",
+      "required_resolution": "Specify a deterministic two-stage envelope/place protocol or move reservation after place evaluation while preserving conflict safety, failure cleanup, and exact left-to-right effects."
+    },
+    {
+      "rules": ["OWN-002", "parameter mode table", "ACC-002"],
+      "problem": "A Copy read produces a value copy, while a read parameter is described as an access lasting through the call; it is unclear whether overlap acceptance may depend on Copy or register passing.",
+      "required_resolution": "Choose type-independent semantic read access with copy as an unobservable implementation optimization, or explicitly authorize instantiation-dependent conflict behavior and its generic consequences."
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "normalized place identity",
+      "problem": "Root, nested-field, array-index, alias, and ancestor/descendant conflict are not defined as one finite relation; tuple and enum payload applicability is also unstated.",
+      "required_resolution": "Freeze a normalized root-plus-projection vocabulary and symmetric overlap relation, with conservative unknown projections."
+    },
+    {
+      "topic": "subordinate reborrowing",
+      "problem": "A callee must be able to pass its read or inout parameter to nested calls, but ACC-002 does not distinguish a derived capability from an independent conflicting alias.",
+      "required_resolution": "Define provenance-preserving shared/exclusive reborrow, parent suspension or narrowing, and restoration at nested call exit."
+    },
+    {
+      "topic": "access escape contexts",
+      "problem": "O4005 exists although reference values do not. Return, aggregate storage, assignment, take arguments, pattern ownership, and temporary lifetime are not enumerated for read/inout-derived affine values.",
+      "required_resolution": "Close the list of escape/consume contexts, allow ordinary Copy production, and define O4005 precedence without inventing a reference type."
+    },
+    {
+      "topic": "take from inout",
+      "problem": "The parameter table forbids take from inout but no stable code or recovery precedence is assigned.",
+      "required_resolution": "Classify consuming a read/inout-derived affine value as access_escape or add a narrowly scoped diagnostic only if one code cannot explain both cases."
+    },
+    {
+      "topic": "match binding footprint and lifetime",
+      "problem": "The guide says non-consuming bindings are read accesses through the selected guard and body, but does not define nested binding footprints, false-guard release, sibling-field mutation, or root wildcard behavior.",
+      "required_resolution": "Map each by-read binding to its source projection and define attempted-guard and selected-arm access regions exactly."
+    },
+    {
+      "topic": "temporaries and call failure",
+      "problem": "Read arguments may be fresh expressions, and later place establishment may panic or fail, but temporary ownership, reservation release, and call non-execution facts are not operationally fixed.",
+      "required_resolution": "Define private begin/release ordering for temporaries and established accesses without promoting runtime access objects."
+    },
+    {
+      "topic": "diagnostic causality and repair",
+      "problem": "O4003-O4005 names exist, but earliest conflict selection, two-span cause facts, cascade suppression, invalid inout targets, and suggested repairs are not stable.",
+      "required_resolution": "Freeze deterministic primary precedence and minimal source-shaped facts useful to humans and agents while keeping the access map private."
+    },
+    {
+      "topic": "limits and incremental invalidation",
+      "problem": "No access-specific operation accounting or fail-closed point is defined, and signature/body changes may invalidate different scopes.",
+      "required_resolution": "Reuse existing checking-operation limits with explicit charges and function-local invalidation; exhaustion emits T3007 and accepts no partial access result."
+    }
+  ],
+  "audit_conclusion": "Authority is sufficient to freeze and execute a comparison, but not to implement production access behavior. The four conflicts and eight gaps require an evidence-backed repository-owner decision."
+}

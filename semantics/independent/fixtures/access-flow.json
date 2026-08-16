@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-independent-access-cases/1",
+  "decision_hash": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a",
+  "cases": [
+    {
+      "id": "shared-shared",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"read","copy":false,"label":"x","place":{"root":"x","segments":[]}},
+        {"op":"begin","mode":"read","copy":false,"label":"x","place":{"root":"x","segments":[]}}
+      ]
+    },
+    {
+      "id": "copy-read-full-call",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"read","copy":true,"label":"x","place":{"root":"x","segments":[]}},
+        {"op":"begin","mode":"inout","copy":true,"label":"x","place":{"root":"x","segments":[]}}
+      ]
+    },
+    {
+      "id": "exclusive-exclusive",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"x","place":{"root":"x","segments":[]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"x","place":{"root":"x","segments":[]}}
+      ]
+    },
+    {
+      "id": "distinct-fields",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"pair.left","place":{"root":"pair","segments":[{"kind":"field","value":"left"}]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"pair.right","place":{"root":"pair","segments":[{"kind":"field","value":"right"}]}}
+      ]
+    },
+    {
+      "id": "ancestor-descendant",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"read","copy":false,"label":"pair.left","place":{"root":"pair","segments":[{"kind":"field","value":"left"}]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"pair","place":{"root":"pair","segments":[]}}
+      ]
+    },
+    {
+      "id": "known-indices",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"a[1]","place":{"root":"a","segments":[{"kind":"index","value":1}]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"a[2]","place":{"root":"a","segments":[{"kind":"index","value":2}]}}
+      ]
+    },
+    {
+      "id": "unknown-indices",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"a[?]","place":{"root":"a","segments":[{"kind":"index","value":null}]}},
+        {"op":"begin","mode":"read","copy":false,"label":"a[0]","place":{"root":"a","segments":[{"kind":"index","value":0}]}}
+      ]
+    },
+    {
+      "id": "unknown-then-distinct-field",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"a[?].left","place":{"root":"a","segments":[{"kind":"index","value":null},{"kind":"field","value":"left"}]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"a[?].right","place":{"root":"a","segments":[{"kind":"index","value":null},{"kind":"field","value":"right"}]}}
+      ]
+    },
+    {
+      "id": "release-after-call",
+      "max_operations": 8,
+      "operations": [
+        {"op":"begin","mode":"inout","copy":false,"label":"x","place":{"root":"x","segments":[]}},
+        {"op":"release","count":1},
+        {"op":"begin","mode":"inout","copy":false,"label":"x","place":{"root":"x","segments":[]}}
+      ]
+    },
+    {
+      "id": "bounds-before-reservation",
+      "max_operations": 8,
+      "operations": [{"op":"bounds_fail"}]
+    },
+    {
+      "id": "read-mutation",
+      "max_operations": 8,
+      "operations": [{"op":"mutate_read"}]
+    },
+    {
+      "id": "affine-escape",
+      "max_operations": 8,
+      "operations": [{"op":"escape_affine"}]
+    },
+    {
+      "id": "operation-limit",
+      "max_operations": 1,
+      "operations": [
+        {"op":"begin","mode":"read","copy":false,"label":"x","place":{"root":"x","segments":[]}},
+        {"op":"begin","mode":"inout","copy":false,"label":"x","place":{"root":"x","segments":[]}}
+      ]
+    }
+  ]
+}

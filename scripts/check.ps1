@@ -83,6 +83,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "semantics/independent/access-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

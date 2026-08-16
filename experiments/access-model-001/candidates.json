@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-access-candidates/1",
+  "experiment_id": "access-model-001",
+  "candidates": [
+    {
+      "id": "call_frame_place_trie",
+      "summary": "A first-principles stack of ephemeral call/match frames whose normalized root-plus-projection trie holds shared/exclusive reservations and provenance links only for the exact language-defined access window.",
+      "extra_state": ["normalized place segments", "frame stack", "shared/exclusive mode", "parent capability", "release actions"],
+      "expected_strength": "Matches Core-0's call-bounded and arm-bounded accesses directly, composes with M1B-006 roots, is deterministic and easy to erase or lower.",
+      "expected_risk": "Reservation timing for effectful index expressions and future computed projections must be explicit; it is intentionally not a general loan system."
+    },
+    {
+      "id": "swift_begin_end_access",
+      "summary": "Materialize private begin_access/end_access regions with read/modify mode, statically prove local exclusivity, and conservatively reject any case that would otherwise need Swift-style runtime enforcement.",
+      "extra_state": ["access markers", "formal access region", "enforcement class", "projection path", "cleanup edge"],
+      "expected_strength": "Mature exclusivity precedent with explicit access duration and optimizer-facing structure.",
+      "expected_risk": "Swift's dynamic enforcement and broader reference/capture model do not transfer; retaining markers too early could pre-empt M1C/M1D representation."
+    },
+    {
+      "id": "hylo_projection_capabilities",
+      "summary": "Model each binding as an owned object or projection and enforce immutable/mutable projection capabilities with move-in/move-out-equivalent inout behavior.",
+      "extra_state": ["object/projection graph", "projection mutability", "capability provenance", "binding lifetime", "restore obligation"],
+      "expected_strength": "Closest conceptual match to mutable value semantics, nested projections, and second-class access.",
+      "expected_risk": "Hylo's language and specification are evolving and substantially broader; projection capture can add state Core-0 never exposes."
+    },
+    {
+      "id": "nll_loan_dataflow",
+      "summary": "Issue private shared/exclusive loans at CFG points, propagate origin and liveness facts, and reject accesses conflicting with live loans.",
+      "extra_state": ["CFG points", "loans", "origins", "liveness", "subset/provenance facts", "conflict relation"],
+      "expected_strength": "Formal and production precedent for path-sensitive lifetimes and precise reborrowing.",
+      "expected_risk": "General origins and CFG liveness solve deferred first-class behavior, increase compile cost, and can worsen source explanations for call-bounded access."
+    },
+    {
+      "id": "ssa_access_tokens",
+      "summary": "Lower access rights to affine shared/exclusive tokens, split tokens for disjoint projections, suspend parents, and require structured join/release before source acceptance.",
+      "extra_state": ["temporary CFG", "access tokens", "split/join edges", "parent suspension", "source mapping"],
+      "expected_strength": "Makes capability conservation and later verifier lowering explicit.",
+      "expected_risk": "Prematurely binds source checking to M1C/M1D structure and can obscure the earliest source-level conflict."
+    },
+    {
+      "id": "symbolic_separation_footprints",
+      "summary": "Represent each access as a bounded symbolic footprint and use path/index constraints plus separation checks to prove disjointness.",
+      "extra_state": ["symbolic index terms", "path conditions", "footprint formulas", "bounded solver steps", "fallback overlap"],
+      "expected_strength": "Can prove more dynamic-index and path-sensitive cases without first-class references.",
+      "expected_risk": "Solver cost, explanation complexity, and unstable acceptance exceed current Core-0 needs unless a frozen case demonstrates value."
+    },
+    {
+      "id": "root_only_exclusivity",
+      "summary": "Track only shared/exclusive access counts per root and reject every same-root pair containing inout.",
+      "extra_state": ["root", "shared count", "exclusive bit", "frame depth"],
+      "expected_strength": "Smallest possible safe baseline with trivial bounds and diagnostics.",
+      "expected_risk": "Directly rejects distinct struct fields that ACC-002 requires to be disjoint and therefore serves as a falsifiable conservative control."
+    }
+  ]
+}

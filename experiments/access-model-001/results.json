@@ -1,0 +1,3863 @@
+{
+  "schema": "anvl-access-results/1",
+  "experiment_id": "access-model-001",
+  "status": "owner_decision_required",
+  "input_hashes": {
+    "manifest.json": "sha256:220e837dc35f876119f68f78de35436d9e5ed11420d8037cd45165506258e586",
+    "audit.json": "sha256:2adc05165180680b1dc2a0a44f057f025a9ab72875bfa6af2f8e659eec844b4e",
+    "research-protocol.json": "sha256:7e0a74d423be84a3475db313415ab05c63665de4132eb7308488c012c7dbe387",
+    "candidates.json": "sha256:d11389d33ce06fd1b27f3da6eb6cf64b9678152ee2fade51844a8efc2aadbfe1",
+    "cases.json": "sha256:6e461aac875caeb583317bb4bdfadb278268b70edbe3bcabfd9640591e8dc5a9",
+    "holdouts.json": "sha256:f89ad207950d86fbcfffcdc834c7f66d9f3feb463f5dae20028c63ff70be3130",
+    "research.json": "sha256:17a9989c69eda1e6ee88ba4ad1456ff1e60f9159bf54043ad802027ebd6292c2",
+    "execution-amendment.json": "sha256:0e2b8b66bc9b1f1564279463d22f8b60addf685241b7d933a8c52e28fe2b201c",
+    "supplemental-cases.json": "sha256:15bb8a44c062463809d80c3776d49d7af9e24f2fa1bbc2ed2530e96edc575851",
+    "model.ps1": "sha256:3ce4309d047ba8bf9192367624a67c8931802a675afcccd67ebd1b1a5e3962fd"
+  },
+  "execution": {
+    "engine": "normalized_place_access_transition_model/1",
+    "resolved_cases": 38,
+    "owner_variable_cases": 10,
+    "research_sources": 43,
+    "contrary_findings": 12,
+    "supplemental_owner_cases": 9
+  },
+  "candidates": [
+    {
+      "id": "call_frame_place_trie",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:disjoint",
+        "C16-index-evaluation-reservation": "V02:evaluate_place_then_reserve",
+        "C18-copy-read-then-inout": "V03:copy_snapshot_accept",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 241,
+      "state_kinds": 5,
+      "modeled_branches": 14,
+      "maximum_private_state_bytes": 160,
+      "incremental_invalidation": "function_body_or_callee_mode",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:disjoint",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 8,
+          "trace_hash": "sha256:37ba959c2a63f0c00c6bd8600352da721cf40f47be3bb83090aa96c9a41d6664"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:evaluate_place_then_reserve",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 4,
+          "trace_hash": "sha256:cfb9f608ae1d11c415b0568cd5bc3c391600c81d9b6d99fb89edaf099cd5bfb9"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:copy_snapshot_accept",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:4d58341c0ff71899b1a21e30eb857efafd19fc4c6f4804f89b5c9a0e3f9075d7"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:accept_known_unequal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:f89dd3caf7a96b4e77132f4ede0a58d95d3c8116b586901de841dc73ff472a50"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:accept_known_2_and_3",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:69038dd740e0dd4879543aa777bfd29f08a7cc981634a4ca710da2777fa8f66a"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:no_new_reservation_release_earlier_no_call",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:5962af86ad0c411f3b4bfc7bf33b71bcef51240e2048d655cb03b0a7ffc2d51f"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:no_new_reservation_release_earlier_no_call",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:8001dffbc4927b04c14328fda951df3722f31c68c188b1c4853aed60b2118067"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "swift_begin_end_access",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:overlap",
+        "C16-index-evaluation-reservation": "V02:evaluate_place_then_begin_access",
+        "C18-copy-read-then-inout": "V03:semantic_access_reject_O4004",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 239,
+      "state_kinds": 7,
+      "modeled_branches": 19,
+      "maximum_private_state_bytes": 224,
+      "incremental_invalidation": "function_cfg_and_access_markers",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:overlap",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:6383c7bab5093ac7f3cb95621d3e335f290a34d484ac79475eb953c52aaee6fc"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:evaluate_place_then_begin_access",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:semantic_access_reject_O4004",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:accept_checked_integer_conversion",
+          "owner_variable": true,
+          "operations": 2,
+          "trace_hash": "sha256:794727932c6b8395814798ae8ea5e4f464159bf6731b740d9459742a294434fd"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:d672c49fb0bd371701a6ab7c4183a68ab9ab5da1269063fb60a75553c5205ef8"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:e633b50ced053b906aade902bfaf3d78084d42435e01a543ddb3d9d9f77c7e5f"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "hylo_projection_capabilities",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:overlap",
+        "C16-index-evaluation-reservation": "V02:evaluate_projection_then_capability",
+        "C18-copy-read-then-inout": "V03:semantic_access_reject_O4004",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 239,
+      "state_kinds": 8,
+      "modeled_branches": 21,
+      "maximum_private_state_bytes": 256,
+      "incremental_invalidation": "function_projection_graph",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:overlap",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:6383c7bab5093ac7f3cb95621d3e335f290a34d484ac79475eb953c52aaee6fc"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:evaluate_projection_then_capability",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:semantic_access_reject_O4004",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:d672c49fb0bd371701a6ab7c4183a68ab9ab5da1269063fb60a75553c5205ef8"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:e633b50ced053b906aade902bfaf3d78084d42435e01a543ddb3d9d9f77c7e5f"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "nll_loan_dataflow",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:overlap",
+        "C16-index-evaluation-reservation": "V02:evaluate_place_then_issue_loan",
+        "C18-copy-read-then-inout": "V03:copy_snapshot_accept",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 239,
+      "state_kinds": 12,
+      "modeled_branches": 32,
+      "maximum_private_state_bytes": 416,
+      "incremental_invalidation": "function_cfg_liveness_and_signature",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:overlap",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:6383c7bab5093ac7f3cb95621d3e335f290a34d484ac79475eb953c52aaee6fc"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:evaluate_place_then_issue_loan",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:copy_snapshot_accept",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:4d58341c0ff71899b1a21e30eb857efafd19fc4c6f4804f89b5c9a0e3f9075d7"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:d672c49fb0bd371701a6ab7c4183a68ab9ab5da1269063fb60a75553c5205ef8"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:60b1de83b1e23610b86955528892dacc646a77162248c44364aef2fcc70df925"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "ssa_access_tokens",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:disjoint",
+        "C16-index-evaluation-reservation": "V02:root_token_then_narrow",
+        "C18-copy-read-then-inout": "V03:semantic_access_reject_O4004",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 242,
+      "state_kinds": 9,
+      "modeled_branches": 25,
+      "maximum_private_state_bytes": 320,
+      "incremental_invalidation": "temporary_ssa_and_source_map",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:disjoint",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 8,
+          "trace_hash": "sha256:37ba959c2a63f0c00c6bd8600352da721cf40f47be3bb83090aa96c9a41d6664"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:root_token_then_narrow",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:semantic_access_reject_O4004",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:accept_known_unequal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:f89dd3caf7a96b4e77132f4ede0a58d95d3c8116b586901de841dc73ff472a50"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:accept_known_2_and_3",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:69038dd740e0dd4879543aa777bfd29f08a7cc981634a4ca710da2777fa8f66a"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "symbolic_separation_footprints",
+      "hard_constraint_status": "survive",
+      "resolved_cases_passed": 38,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:disjoint",
+        "C16-index-evaluation-reservation": "V02:evaluate_symbolic_place_then_reserve",
+        "C18-copy-read-then-inout": "V03:semantic_access_reject_O4004",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4003",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 242,
+      "state_kinds": 13,
+      "modeled_branches": 38,
+      "maximum_private_state_bytes": 512,
+      "incremental_invalidation": "function_constraints_and_cfg",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:e731d8efbecce8c2f26406a4c71a4cfde802669fc0f9dde730a0d1d025df1798"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:742a0f74d5823f5e3768462e1e0ff50c1cc56e5160355cef4a77b08f84a38b07"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:disjoint",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 8,
+          "trace_hash": "sha256:37ba959c2a63f0c00c6bd8600352da721cf40f47be3bb83090aa96c9a41d6664"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:evaluate_symbolic_place_then_reserve",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:semantic_access_reject_O4004",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3d9c4e33c2846aeeacb58c523cafe2f56633cc07ef8fd973defbaf086c612b4c"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4003",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7923e6dea3b538174bca1f0bc0474e74bd1ec9e16b6872c889de8480bfb515f6"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "accept_split",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4fb1d5dadd894630f1230c4073047759a9e42396f5feb7ff79a7152df58ced28"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:4f9c147bfa9574702b84534a0c9091e05b6a6532f0f7d09727bc74d8e5fb94fd"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:accept_known_unequal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:f89dd3caf7a96b4e77132f4ede0a58d95d3c8116b586901de841dc73ff472a50"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:accept_known_2_and_3",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:69038dd740e0dd4879543aa777bfd29f08a7cc981634a4ca710da2777fa8f66a"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:accept_later_proven_disjoint",
+          "owner_variable": true,
+          "operations": 8,
+          "trace_hash": "sha256:316ee4213408f834e78c212f1437b54f173c47c75245e0d8b80d2b621d31025b"
+        }
+      ]
+    },
+    {
+      "id": "root_only_exclusivity",
+      "hard_constraint_status": "reject",
+      "resolved_cases_passed": 33,
+      "resolved_cases_total": 38,
+      "owner_behavior": {
+        "C12-unequal-constant-index": "V01:overlap",
+        "C16-index-evaluation-reservation": "V02:root_envelope",
+        "C18-copy-read-then-inout": "V03:semantic_access_reject_O4004",
+        "C24-inout-read-parameter": "reject_mutation_through_read_owner_V04",
+        "C26-assign-read-root": "V04:O4007",
+        "C28-take-from-read": "V05:O4005",
+        "C29-take-from-inout": "V05:O4005",
+        "C30-return-affine-read": "V05:O4005",
+        "C43-store-access-derived-affine": "V05:O4005",
+        "C44-pass-access-derived-to-take": "V05:O4005"
+      },
+      "operations": 224,
+      "state_kinds": 4,
+      "modeled_branches": 9,
+      "maximum_private_state_bytes": 96,
+      "incremental_invalidation": "function_body_or_callee_mode",
+      "case_rows": [
+        {
+          "case": "C01-shared-shared-root",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc"
+        },
+        {
+          "case": "C02-exclusive-shared-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C03-shared-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C04-exclusive-exclusive-root",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C05-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 13,
+          "trace_hash": "sha256:ea93bbc0590828187f8ee5a29cc5125f85189e67e72369eb21bd1c5959b1ed52"
+        },
+        {
+          "case": "C06-distinct-fields-exclusive",
+          "expected": "accept",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": false,
+          "operations": 5,
+          "trace_hash": "sha256:deb55830dd8fbe177df0b07496066bcf2dafe9728f2cd3b93c5a39fa4e713be5"
+        },
+        {
+          "case": "C07-distinct-fields-mixed",
+          "expected": "accept",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": false,
+          "operations": 5,
+          "trace_hash": "sha256:deb55830dd8fbe177df0b07496066bcf2dafe9728f2cd3b93c5a39fa4e713be5"
+        },
+        {
+          "case": "C08-field-then-parent",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871"
+        },
+        {
+          "case": "C09-parent-then-field",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:71ff37a93c5b3ba1dd30aa5dad219787c38b543eee8cbeeb6e42896b455575d6"
+        },
+        {
+          "case": "C10-nested-sibling-fields",
+          "expected": "accept",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": false,
+          "operations": 5,
+          "trace_hash": "sha256:ab76a7074781bb32fbb317d8a3ae66deb2d4ad9e85fb196fedaeda5f51888a8d"
+        },
+        {
+          "case": "C11-same-constant-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:68c5cb8c5cb9aff5b4769c7a6dc7e959eff4e07daefcc885d67d710b70d343a2"
+        },
+        {
+          "case": "C12-unequal-constant-index",
+          "expected": "owner_V01",
+          "observed": "V01:overlap",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:6383c7bab5093ac7f3cb95621d3e335f290a34d484ac79475eb953c52aaee6fc"
+        },
+        {
+          "case": "C13-two-unknown-indices",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928"
+        },
+        {
+          "case": "C14-constant-and-unknown-index",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:30bbab7bf765b81e59626a70248a0acf4cd605375366c45a987cd5785f2b6e10"
+        },
+        {
+          "case": "C15-indexes-different-roots",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:933f45488e9fa272491c15ac89451c7783e805f45a0663d35d3b6420063937dc"
+        },
+        {
+          "case": "C16-index-evaluation-reservation",
+          "expected": "owner_V02",
+          "observed": "V02:root_envelope",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 5,
+          "trace_hash": "sha256:9b7f1e7c36918f696ba3d86ad404919de6200ef519f1e0ba4f7564c83266dc85"
+        },
+        {
+          "case": "C17-copy-take-then-inout",
+          "expected": "accept",
+          "observed": "accept",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:686c701bf42d0a6e921693cc52e59ac3fa4a589688ba08831ea9329f676e2391"
+        },
+        {
+          "case": "C18-copy-read-then-inout",
+          "expected": "owner_V03",
+          "observed": "V03:semantic_access_reject_O4004",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 2,
+          "trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0"
+        },
+        {
+          "case": "C19-affine-read-then-inout",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C20-later-nested-call-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d"
+        },
+        {
+          "case": "C21-later-failure-releases",
+          "expected": "no_call_release_x",
+          "observed": "no_call_release_x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3"
+        },
+        {
+          "case": "C22-callee-before-arguments",
+          "expected": "exact_left_to_right_once",
+          "observed": "exact_left_to_right_once",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf"
+        },
+        {
+          "case": "C23-inout-mutable-initialized",
+          "expected": "accept_mutation_visible",
+          "observed": "accept_mutation_visible",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:c7239b884838c34a5a3b76b6d6e7154960b521a3c36299e9ba9678ba94b3d515"
+        },
+        {
+          "case": "C24-inout-read-parameter",
+          "expected": "reject_mutation_through_read_owner_V04",
+          "observed": "reject_mutation_through_read_owner_V04",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:ded4826b947c5f85118b0cdc162cc5e3517b8ca14ac9c219ce21fba157a8a88f"
+        },
+        {
+          "case": "C25-inout-let",
+          "expected": "reject_O4007",
+          "observed": "reject_O4007",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:f68aa9373e47bdca28d9ec50c100e47140764922b32d3602eaf0f70e688e8761"
+        },
+        {
+          "case": "C26-assign-read-root",
+          "expected": "owner_V04",
+          "observed": "V04:O4007",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:9c91ebf4c8f4f0ffc6091f7f81fb98069f75e61ae96edadcf72a240b659360b7"
+        },
+        {
+          "case": "C27-assign-read-projection",
+          "expected": "reject_O4003",
+          "observed": "reject_O4003",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670"
+        },
+        {
+          "case": "C28-take-from-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:7d26c7f801b25766401bfa41be0b88adcab10a6cecab2eae0ac9a0042c4487de"
+        },
+        {
+          "case": "C29-take-from-inout",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30"
+        },
+        {
+          "case": "C30-return-affine-read",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476"
+        },
+        {
+          "case": "C31-return-copy-read",
+          "expected": "accept_copy",
+          "observed": "accept_copy",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:145a92cf5e19c5718b410d08d4f20051e9e1a4aa649d490ac1c27f28bd117270"
+        },
+        {
+          "case": "C32-subordinate-read-from-inout",
+          "expected": "accept_narrowed_reborrow",
+          "observed": "accept_narrowed_reborrow",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:edea4b0745574de0d71d423eeb03c51642dde843d6c24c90753b87fa977e20f2"
+        },
+        {
+          "case": "C33-subordinate-inout-from-inout",
+          "expected": "accept_suspend_restore",
+          "observed": "accept_suspend_restore",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e"
+        },
+        {
+          "case": "C34-split-inout-fields",
+          "expected": "accept_split",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": false,
+          "operations": 5,
+          "trace_hash": "sha256:6097fc1bc2fefd9e57fb5ae630f4d465eec1f0d56f64b894b6a0e3d06b122ebf"
+        },
+        {
+          "case": "C35-conflicting-child-reborrows",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:fff3ec8e02dbc7f4d344f8e36d6fd0088db75f6c1b9adb6105e6372dc76fa419"
+        },
+        {
+          "case": "C36-reborrow-cannot-widen",
+          "expected": "reject_O4005",
+          "observed": "reject_O4005",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b"
+        },
+        {
+          "case": "C37-match-root-binding-conflict",
+          "expected": "reject_O4004",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037"
+        },
+        {
+          "case": "C38-match-field-binding-sibling",
+          "expected": "accept",
+          "observed": "reject_O4004",
+          "owner_variable": false,
+          "passed": false,
+          "operations": 5,
+          "trace_hash": "sha256:a65f446b241e2d4bcc2a9ca72e7c8fa5c3fd95cb194569ba7699f0d036630c00"
+        },
+        {
+          "case": "C39-false-guard-releases",
+          "expected": "accept_after_release",
+          "observed": "accept_after_release",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 5,
+          "trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02"
+        },
+        {
+          "case": "C40-unselected-arm-inactive",
+          "expected": "accept_no_later_access",
+          "observed": "accept_no_later_access",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:3f79da8bc5108ecff4e99a99a413ff61ab7a52c652c9a46f89b2ff4664eeb2c2"
+        },
+        {
+          "case": "C41-temporary-scrutinee",
+          "expected": "accept_temporary_lifetime_through_arm",
+          "observed": "accept_temporary_lifetime_through_arm",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 6,
+          "trace_hash": "sha256:adccb45375ef9b09dd3b0900eb27e1fdb527a21284f3d73e312696794c237c8e"
+        },
+        {
+          "case": "C42-consuming-match-is-ownership",
+          "expected": "M1B006_transfer_no_access_reinterpretation",
+          "observed": "M1B006_transfer_no_access_reinterpretation",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:6519e002140d27af5442f8f0110a8c3712212c8a24e1c72d1683e818a52e7e44"
+        },
+        {
+          "case": "C43-store-access-derived-affine",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:3a30d821687204afb052fd0eaed77f919386819ea240a8f98232f0747676973c"
+        },
+        {
+          "case": "C44-pass-access-derived-to-take",
+          "expected": "owner_V05",
+          "observed": "V05:O4005",
+          "owner_variable": true,
+          "passed": null,
+          "operations": 3,
+          "trace_hash": "sha256:02b509b2c673b15080525a362e3bb873270cfca9de60df3bccb9cefe3eedf654"
+        },
+        {
+          "case": "C45-primary-error-suppresses",
+          "expected": "primary_only_no_dependent_O400x",
+          "observed": "primary_only_no_dependent_O400x",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 3,
+          "trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38"
+        },
+        {
+          "case": "C46-earliest-conflict",
+          "expected": "one_leftmost_later_argument_O4004_with_prior_span",
+          "observed": "one_leftmost_later_argument_O4004_with_prior_span",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 8,
+          "trace_hash": "sha256:1f1639764e6581968f24495c8198f7ba3c3cc71ad72a3fb2cb320eda2febc737"
+        },
+        {
+          "case": "C47-irrelevant-root-permutation",
+          "expected": "same_acceptance_and_relevant_diagnostic",
+          "observed": "same_acceptance_and_relevant_diagnostic",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 2,
+          "trace_hash": "sha256:84486e1aec6456aeeeeb702b4dcfa0f51775bc7600b6e5888b5124275e9c94c7"
+        },
+        {
+          "case": "C48-operation-limit",
+          "expected": "T3007_no_partial_acceptance",
+          "observed": "T3007_no_partial_acceptance",
+          "owner_variable": false,
+          "passed": true,
+          "operations": 4,
+          "trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c"
+        }
+      ],
+      "supplemental_rows": [
+        {
+          "case": "S01-contextual-usize-literal",
+          "expected": "V06:accept_usize_known_0",
+          "observed": "V06:accept_usize_known_0",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:8e728a5b91dc62725d6b7e4f0960c55aff23ce734300542a4f397175f31a037f"
+        },
+        {
+          "case": "S02-explicit-i32-index",
+          "expected": "V06:reject_T3001_expected_usize",
+          "observed": "V06:reject_T3001_expected_usize",
+          "owner_variable": true,
+          "operations": 3,
+          "trace_hash": "sha256:2aef5f482771b944f7aa70e2c4dadd2409206859ccba2baa05ff974294f57fcf"
+        },
+        {
+          "case": "S03-const-safe-known-values",
+          "expected": "V06:accept_known_unequal",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:d672c49fb0bd371701a6ab7c4183a68ab9ab5da1269063fb60a75553c5205ef8"
+        },
+        {
+          "case": "S04-equivalent-const-safe-values",
+          "expected": "V06:reject_O4004_known_equal",
+          "observed": "V06:reject_O4004_known_equal",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:be06d4aca7282698719d03acf9fad3b3af0d0469f30f4a025d00ce275093346d"
+        },
+        {
+          "case": "S05-inline-const-safe-expression",
+          "expected": "V06:accept_known_2_and_3",
+          "observed": "V06:reject_O4004_conservative_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:e633b50ced053b906aade902bfaf3d78084d42435e01a543ddb3d9d9f77c7e5f"
+        },
+        {
+          "case": "S06-runtime-usize-index",
+          "expected": "V06:reject_O4004_unknown_overlap",
+          "observed": "V06:reject_O4004_unknown_overlap",
+          "owner_variable": true,
+          "operations": 4,
+          "trace_hash": "sha256:3ddc09175b78c4013bcb0b511e70f1da4210ac58a1edcd95b545deaed15d6602"
+        },
+        {
+          "case": "S07-bounds-panic-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 7,
+          "trace_hash": "sha256:c5ecbe4d06de10f715e4a0d640628354c921459ee4293c968e7913b1d9e93b2a"
+        },
+        {
+          "case": "S08-index-failure-unwinds",
+          "expected": "V02:no_new_reservation_release_earlier_no_call",
+          "observed": "V02:root_envelope_requires_unwind",
+          "owner_variable": true,
+          "operations": 6,
+          "trace_hash": "sha256:aecd767a29af48bd09d45b9be09d33de3aff7b86dfe62445a1e69d4fa9aa8ac6"
+        },
+        {
+          "case": "S09-unknown-outer-index-distinct-field",
+          "expected": "V01:accept_later_proven_disjoint",
+          "observed": "V01:reject_root_or_unknown_overlap",
+          "owner_variable": true,
+          "operations": 5,
+          "trace_hash": "sha256:c24113b52935ca09bc5c251d2ca4e9163acd3ac11e7363ef525f7a144107feb2"
+        }
+      ]
+    }
+  ],
+  "hard_constraint_survivors": [
+    "call_frame_place_trie",
+    "swift_begin_end_access",
+    "hylo_projection_capabilities",
+    "nll_loan_dataflow",
+    "ssa_access_tokens",
+    "symbolic_separation_footprints"
+  ],
+  "owner_variables": [
+    {
+      "id": "V01-fixed-index",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V01:disjoint",
+        "swift_begin_end_access": "V01:overlap",
+        "hylo_projection_capabilities": "V01:overlap",
+        "nll_loan_dataflow": "V01:overlap",
+        "ssa_access_tokens": "V01:disjoint",
+        "symbolic_separation_footprints": "V01:disjoint",
+        "root_only_exclusivity": "V01:overlap"
+      },
+      "recommendation": "disjoint_when_both_canonical_in_bounds_static_indices_are_unequal",
+      "evidence": "Array elements are distinct places. Exact values can be compared without pointer arithmetic; unresolved values still overlap conservatively."
+    },
+    {
+      "id": "V02-index-reservation",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V02:evaluate_place_then_reserve",
+        "swift_begin_end_access": "V02:evaluate_place_then_begin_access",
+        "hylo_projection_capabilities": "V02:evaluate_projection_then_capability",
+        "nll_loan_dataflow": "V02:evaluate_place_then_issue_loan",
+        "ssa_access_tokens": "V02:root_token_then_narrow",
+        "symbolic_separation_footprints": "V02:evaluate_symbolic_place_then_reserve",
+        "root_only_exclusivity": "V02:root_envelope"
+      },
+      "recommendation": "evaluate_place_and_index_then_reserve_resolved_place",
+      "evidence": "ARR-001 explicitly orders base/place evaluation before index evaluation and bounds checking. Reserving only after successful designation avoids a speculative root access while earlier argument reservations still protect left-to-right conflicts."
+    },
+    {
+      "id": "V03-copy-read",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V03:copy_snapshot_accept",
+        "swift_begin_end_access": "V03:semantic_access_reject_O4004",
+        "hylo_projection_capabilities": "V03:semantic_access_reject_O4004",
+        "nll_loan_dataflow": "V03:copy_snapshot_accept",
+        "ssa_access_tokens": "V03:semantic_access_reject_O4004",
+        "symbolic_separation_footprints": "V03:semantic_access_reject_O4004",
+        "root_only_exclusivity": "V03:semantic_access_reject_O4004"
+      },
+      "recommendation": "copy_read_is_snapshot_at_argument_evaluation",
+      "evidence": "OWN-002 already defines a read of Copy as producing a copy. Ending that read after the snapshot avoids unnecessary conflicts and preserves affine read access for the call duration."
+    },
+    {
+      "id": "V04-read-mutation-code",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V04:O4003",
+        "swift_begin_end_access": "V04:O4003",
+        "hylo_projection_capabilities": "V04:O4003",
+        "nll_loan_dataflow": "V04:O4003",
+        "ssa_access_tokens": "V04:O4003",
+        "symbolic_separation_footprints": "V04:O4003",
+        "root_only_exclusivity": "V04:O4007"
+      },
+      "recommendation": "O4003_for_read_derived_mutation_O4007_for_other_invalid_targets",
+      "evidence": "This makes both existing stable codes reachable with a causal, non-overlapping partition."
+    },
+    {
+      "id": "V05-consume-access-code",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V05:O4005",
+        "swift_begin_end_access": "V05:O4005",
+        "hylo_projection_capabilities": "V05:O4005",
+        "nll_loan_dataflow": "V05:O4005",
+        "ssa_access_tokens": "V05:O4005",
+        "symbolic_separation_footprints": "V05:O4005",
+        "root_only_exclusivity": "V05:O4005"
+      },
+      "recommendation": "O4005_for_affine_take_return_store_or_take_argument_from_read_or_inout",
+      "evidence": "All are attempts to make a second-class access outlive or transfer beyond its authorized boundary; a new code adds no distinct repair."
+    },
+    {
+      "id": "V06-index-typing-and-static-key",
+      "candidate_behaviors": {
+        "call_frame_place_trie": "V06:usize_const_safe_constant_disjoint=True",
+        "swift_begin_end_access": "V06:implicit_any_integer_literal_or_const_constant_disjoint=False",
+        "hylo_projection_capabilities": "V06:usize_literal_or_const_constant_disjoint=False",
+        "nll_loan_dataflow": "V06:usize_const_safe_constant_disjoint=False",
+        "ssa_access_tokens": "V06:usize_const_safe_constant_disjoint=True",
+        "symbolic_separation_footprints": "V06:usize_const_safe_constant_disjoint=True",
+        "root_only_exclusivity": "V06:usize_literal_or_const_constant_disjoint=False"
+      },
+      "recommendation": "usize_with_existing_bounded_const_safe_evaluator_for_known_keys",
+      "evidence": "A usize requirement avoids negative and lossy implicit conversion. Reusing the existing target-aware const-safe evaluator avoids a second folding language; failed or non-constant evaluation yields an unknown overlapping key."
+    }
+  ],
+  "mutations": {
+    "detected": 18,
+    "total": 18,
+    "artifact_hash": "sha256:9172a05f4c9dc3ed96b4fd037eb1dc5ed0ac835e47d640d163a5663794a12e40"
+  },
+  "metamorphics": {
+    "candidate_order_stable": true,
+    "case_order_stable": true,
+    "irrelevant_disjoint_access_stable": true,
+    "place_renaming_stable": true,
+    "forward_fingerprint": "sha256:52fbbba59433f6b4bcc20b064aba5ae2af9e65f188c08f591b85f2dbed92f0c7"
+  },
+  "selection": {
+    "candidate": "call_frame_place_trie",
+    "rationale": "It ties every richer survivor on the 38 frozen resolved cases, reports all six owner variables and nine post-freeze supplemental cases explicitly, uses the fewest state kinds, branches, and private bytes among survivors, composes directly with M1B-006 roots, and introduces no CFG origin, symbolic solver, runtime enforcement, or public format.",
+    "production_authorized": false,
+    "owner_gate": "repository_owner"
+  },
+  "validity_limits": [
+    "Abstract cases and ordinal costs are not production ANVL execution, optimized compiler measurements, mechanized soundness, or proof of unbounded programs.",
+    "The independent explorer covers finite place trees and nested access frames, not heap aliases, first-class references, unsafe code, concurrency, FFI, async, or backend provenance.",
+    "Visible holdouts and one-agent construction can overfit; production Rust tests, portable conformance, M1F independence, and later human/multi-agent evaluation remain required.",
+    "Source findings do not automatically transfer across different copy, pattern, dynamic-check, closure, destructor, exception, or ABI assumptions.",
+    "Model operation, state, byte, wall-time, and process-memory counts characterize only these scripts."
+  ]
+}

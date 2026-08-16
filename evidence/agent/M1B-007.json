@@ -1,0 +1,126 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-007",
+  "base_revision": "db9edb5c0f6b1d9a4412c621b0c0473f4d3d2c13",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, frozen broad-and-deep primary-source comparison, explicit post-freeze amendments, bounded independent exploration, executable mutations and metamorphics, repository-owner promotion, portable conformance, measured dependency-free implementation, and locked/offline two-platform replay"
+  },
+  "inputs": {
+    "spec_rules": [
+      "ACC-001", "ACC-002", "ACC-003", "ACC-004",
+      "OWN-001", "OWN-002", "OWN-003", "OWN-004", "OWN-005",
+      "LIFE-001", "EXP-002", "EXP-004", "ARR-001",
+      "GEN-003", "DYN-001", "DYN-003", "DYN-005", "TYP-006", "TYP-008", "TYP-009",
+      "MEM-ROADMAP-001", "BACKEND-001", "BACKEND-002",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "DIA-001", "DIA-002", "DIA-003",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014",
+      "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:58a0972534f6f363b195afaf141a34321f8253db5db1c824c5080c42b8840e70"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/type/access-*.json",
+      "conformance/implementations/stage0.json", "crates/anvl-spec/src/generated.rs",
+      "crates/anvl-type/src/lib.rs", "crates/anvl-type/src/ownership.rs",
+      "crates/anvl-type/src/bin/anvl-access-measure.rs", "crates/anvl-type/src/bin/anvl-type-inspect.rs",
+      "crates/anvl-type/tests/access_checking.rs", "crates/anvl-type/tests/type_checking.rs",
+      "evidence/agent/M1B-007.json", "experiments/access-model-001/**",
+      "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**",
+      "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+      "semantics/independent/access-model.ps1", "semantics/independent/fixtures/access-flow*.json",
+      "semantics/independent/fixtures/checked-i8-add*.json", "spec/**",
+      "tasks/M1B-007.json", "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "access_checking"],
+      "exit_code": 0,
+      "output_hash": "sha256:a0c250c7b8b0fecb91e870f0209f9d3bd04d8cb7ecff67f922d11cd87dd82917"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/access-model-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:15ac411f2919c3b4aaaacc846aa99411f6a15229845b483f3691081c124bb5b8"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/access-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:ab4d75c879c5bd51dd331612d2bec95a773149848c2e630d21e72af726312e15"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:36ef88bb9451ab416bfacaf89082b22fca8e0f57b498ed50972cbf441ad224a2"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:b2c0096e9832d37cb3d02700497a476eac9d06e5d579a71f30fa2ed106665522"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:f3498017d10c9fd3c95baf802d530db5ff147cdbef1481eddbe7de31da1e2319"
+    },
+    {
+      "argv": ["cargo", "run", "--release", "-q", "-p", "anvl-type", "--bin", "anvl-access-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:c2f642fd6b1247f6ba809afcd930df6e1dab5d20d6a48ff04cba753ee6986205"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cargo/bin/cargo run --release -q -p anvl-type --bin anvl-access-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:c0b4f00563f3fa211c6a3895b1c4c3d67f7a4d0b130957a645c242331b759ab1"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3b42ceeeab2bcaa5d6a92ac595be4e64477b6cdd05e5edaec1f9e2bdc68119cf"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:2353245bb44151fde18f5bb28b781e5aeb6908e4b007d67046ac3769da7b619d"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "access_checking"],
+      "exit_code": 101,
+      "output_hash": "sha256:8774961fbed85c995d5491f5384155c637f14794df219b765f67ed430941759c",
+      "expected_failure": "The normalized production red record in experiments/access-model-001/production-tdd.json preserves the initial 7/7 focused failures before access analysis existed. Four audit cases were added before the final 11-test green. The research checker separately failed first on absent frozen outputs and later on the post-freeze V06 amendment."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "access_checking"],
+      "exit_code": 0,
+      "output_hash": "sha256:a0c250c7b8b0fecb91e870f0209f9d3bd04d8cb7ecff67f922d11cd87dd82917"
+    }
+  },
+  "results": {
+    "tests_passed": 143,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The seven candidates are executable abstract capability models over one shared corpus, not seven optimized compiler implementations or measured performance ratios.",
+    "The independent explorer is bounded to four transitions and three simultaneous nodes. It checks modeled access, suspension, restoration, release, and closure, not unbounded programs or the Rust implementation itself.",
+    "The production implementation deliberately keeps access second-class and function-local. First-class references, lifetime syntax, partial moves, closures, concurrency, unsafe code, FFI, and runtime fallback remain gated.",
+    "Unknown indices conservatively overlap unless a later projection proves separation; no symbolic arithmetic solver or retained view exists.",
+    "The optional static-key evaluator reuses the existing const-safe integer semantics and budget but is a small private adapter rather than a public constant-evaluator API.",
+    "The visible corpus, research synthesis, and implementation were produced by one agent. Primary sources, a separately written oracle, mutations, metamorphics, portable cases, and two-platform replay reduce but do not remove correlated error.",
+    "The 31-sample Windows and Ubuntu/WSL medians are host-local characterization. The stable cross-host facts are checking operations, retained-state proxy, and diagnostic signatures; no runtime-program or hardware-independent performance claim follows.",
+    "Decision 0025 was approved in revised form by repository owner hereswilson on 2026-08-15; public access state, runtime access enforcement, M1B-008 effects, M1C execution, and backend alias guarantees remain unpromoted."
+  ],
+  "review": {
+    "reviewer": "hereswilson; Codex implementation and reconciliation review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

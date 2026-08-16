@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-independent-access-results/1",
+  "decision_hash": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a",
+  "results": [
+    {"id":"shared-shared","build_accepted":true,"diagnostics":[],"active_count":2,"operations":2},
+    {"id":"copy-read-full-call","build_accepted":false,"diagnostics":[{"code":"O4004","prior_mode":"read","prior_place":"x","later_mode":"inout","later_place":"x"}],"active_count":1,"operations":2},
+    {"id":"exclusive-exclusive","build_accepted":false,"diagnostics":[{"code":"O4004","prior_mode":"inout","prior_place":"x","later_mode":"inout","later_place":"x"}],"active_count":1,"operations":2},
+    {"id":"distinct-fields","build_accepted":true,"diagnostics":[],"active_count":2,"operations":2},
+    {"id":"ancestor-descendant","build_accepted":false,"diagnostics":[{"code":"O4004","prior_mode":"read","prior_place":"pair.left","later_mode":"inout","later_place":"pair"}],"active_count":1,"operations":2},
+    {"id":"known-indices","build_accepted":true,"diagnostics":[],"active_count":2,"operations":2},
+    {"id":"unknown-indices","build_accepted":false,"diagnostics":[{"code":"O4004","prior_mode":"inout","prior_place":"a[?]","later_mode":"read","later_place":"a[0]"}],"active_count":1,"operations":2},
+    {"id":"unknown-then-distinct-field","build_accepted":true,"diagnostics":[],"active_count":2,"operations":2},
+    {"id":"release-after-call","build_accepted":true,"diagnostics":[],"active_count":1,"operations":3},
+    {"id":"bounds-before-reservation","build_accepted":true,"diagnostics":[],"active_count":0,"operations":1},
+    {"id":"read-mutation","build_accepted":false,"diagnostics":[{"code":"O4003"}],"active_count":0,"operations":1},
+    {"id":"affine-escape","build_accepted":false,"diagnostics":[{"code":"O4005"}],"active_count":0,"operations":1},
+    {"id":"operation-limit","build_accepted":false,"diagnostics":[{"code":"T3007"}],"active_count":0,"operations":1}
+  ]
+}

@@ -6,9 +6,9 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:5d63a57b4c56b255bcb3c54c40ad1708f347d0de76303bf80c21b219b520a3c0",
+    "source_rendering_hash": "sha256:4d4874cc36b498cf2c9b94db59d50883778868de192595efe040fcd1cb94b19f",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:29206ac9195148e2ac9417d952a216597b0fed294fb24afdcdbe9ab462c0cbf4"
+    "tool_hash": "sha256:5b8e087a8764a055a08a54b99105a573b55031920e0ae2a6b87ed7395fa86a98"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -155,6 +155,11 @@
       "sha256": "sha256:f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0025-bounded-second-class-access.md",
+      "sha256": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:f8e52d2b9af92d4f973936258eb2a508b2e7446cd5aca5095b4da71d736f0651"
@@ -197,17 +202,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:5529037e1640d99d84826a1f1b3413ad668718ff5df5c2dfce510d1ca690c032"
+      "sha256": "sha256:59c273063e7c52cec87f4ee121864a3e58ce9bebbcd6a29ea0a12e3801db8970"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:78e0b0125eb58f7462972516c9a112a7a929cbebd3b1749d9e5a4a6d25846c04"
+      "sha256": "sha256:7a8b98210333529aa8df100a97fde3f12f3fe614c6a16ee43b7398f8dbdf85f2"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b"
+      "sha256": "sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50"
     },
     {
       "kind": "schema",
@@ -382,7 +387,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/type-conformance-case.schema.json",
-      "sha256": "sha256:5a7010a1a1a3e455ab1a524e9b479f0d7634cb801381eeac868d47ce442adf87"
+      "sha256": "sha256:f2e3a816b9b6d5d5b8f4b60d82838a09d41a60203379136155521a90f05c1f5b"
     },
     {
       "kind": "registry",
@@ -413,7 +418,7 @@
   "obligation_count": 289,
   "release_date": "2026-07-27",
   "rule_count": 289,
-  "rule_set_hash": "sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b",
+  "rule_set_hash": "sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

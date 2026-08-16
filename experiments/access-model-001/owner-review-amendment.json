@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-access-owner-review-amendment/1",
+  "experiment_id": "access-model-001",
+  "amendment_id": "A02-copy-read-duration",
+  "date": "2026-08-15",
+  "timing": "Recorded after proposed Decision 0025 and its frozen experiment outputs, before repository-owner approval or production access behavior.",
+  "trigger": "An adversarial tradeoff review found that the abstract ordinal model represented Copy reads as small tokens and therefore did not model the potentially large physical cost of snapshotting structural Copy arrays and records.",
+  "authority_reconciliation": [
+    "OWN-002 governs ordinary value production from a Copy place; it does not require parameter-mode read access to end during argument evaluation.",
+    "ACC-002 and ACC-003 describe active read access lasting through the call without a Copy exception.",
+    "Uniform call-duration read access preserves the same overlap behavior across generic instantiations."
+  ],
+  "revised_v03": "Every parameter-mode read place, Copy or affine, remains a shared access for the full call. A callee may make an ordinary owned Copy value under OWN-002, and a caller may create an explicit disjoint snapshot before a read/inout call.",
+  "tradeoff": "The revision rejects some semantically safe implicit-snapshot aliases, but avoids hidden aggregate-copy requirements, preserves cost visibility, and removes a Copy-dependent generic access special case.",
+  "frozen_evidence_effect": "The six preregistration hashes and existing candidate/model results remain unchanged and are treated as historical comparison evidence. Decision 0025 explicitly overrides the model's original V03 recommendation; no favorable result is retroactively manufactured.",
+  "owner": "hereswilson",
+  "owner_outcome": "approved_revised_decision_0025"
+}

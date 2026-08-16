@@ -387,7 +387,7 @@ fn generated_types_are_deterministic_and_single_mutations_change_identity() {
 #[test]
 fn real_syntax_and_resolver_symbols_feed_the_checker() {
     let source = SourceText::new(
-        b"module app; struct Byte { value: u8, } fn identity<T>(value: T) -> T !{} { take value } fn choose(flag: bool, left: u8, right: u8) -> u8 !{} { if flag { left } else { right } }".to_vec(),
+        b"module app; struct Byte { value: u8, } fn identity<T>(take value: T) -> T !{} { take value } fn choose(flag: bool, left: u8, right: u8) -> u8 !{} { if flag { left } else { right } }".to_vec(),
     );
     let tree_limits = TreeLimits::new(1 << 20, 1 << 20, 512);
     let lexical = lex(&source, LexLimits::new(1 << 20)).unwrap();
@@ -415,7 +415,11 @@ fn real_syntax_and_resolver_symbols_feed_the_checker() {
         anvl_type::PatternConfig::core0(),
     )
     .unwrap();
-    assert!(checked.is_build_accepted());
+    assert!(
+        checked.is_build_accepted(),
+        "diagnostics: {:?}",
+        checked.diagnostics()
+    );
     assert!(
         checked
             .declarations()
@@ -479,7 +483,11 @@ fn source_signatures_and_bodies_use_the_same_canonical_types() {
         "module test; fn identity<T>(take value: T) -> T !{} { take value } fn use_identity() -> u8 !{} { identity(255) } fn products(take pair: (u8, bool,), take values: [u8; 2]) -> (u8, bool,) !{} { pair }",
         CheckMode::Build,
     );
-    assert!(checked.is_build_accepted());
+    assert!(
+        checked.is_build_accepted(),
+        "diagnostics: {:?}",
+        checked.diagnostics()
+    );
     let identity = checked
         .declarations()
         .iter()
@@ -621,7 +629,11 @@ fn imported_generic_functions_retain_their_resolver_identity() {
         anvl_type::PatternConfig::core0(),
     )
     .unwrap();
-    assert!(checked.is_build_accepted());
+    assert!(
+        checked.is_build_accepted(),
+        "diagnostics: {:?}",
+        checked.diagnostics()
+    );
 }
 
 #[test]

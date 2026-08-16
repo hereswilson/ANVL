@@ -1,0 +1,206 @@
+{
+  "schema": "anvl-access-mutations/1",
+  "experiment_id": "access-model-001",
+  "rows": [
+    {
+      "id": "shared_shared_conflicts",
+      "holdout": "H01-shared-sharing",
+      "case": "C01-shared-shared-root",
+      "rule_change": "activate:shared_shared_conflicts",
+      "baseline_observed": "accept",
+      "mutated_observed": "reject_O4004",
+      "baseline_trace_hash": "sha256:41992cacf0e5c5f631f583e717a20a227f3070c52234f88572b15d0fb9c337fc",
+      "mutated_trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037",
+      "detected": true
+    },
+    {
+      "id": "shared_exclusive_allowed",
+      "holdout": "H02-shared-exclusive",
+      "case": "C02-exclusive-shared-root",
+      "rule_change": "activate:shared_exclusive_allowed",
+      "baseline_observed": "reject_O4004",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d",
+      "mutated_trace_hash": "sha256:0cc8f2d1159a9b506bd53d6500d6d5a66d15ae5e9839dc8434977a89ce5960d4",
+      "detected": true
+    },
+    {
+      "id": "exclusive_exclusive_allowed",
+      "holdout": "H03-exclusive-exclusive",
+      "case": "C04-exclusive-exclusive-root",
+      "rule_change": "activate:exclusive_exclusive_allowed",
+      "baseline_observed": "reject_O4004",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:59553c6875b4cd65d055a503e74ef959bb6cb133eaa94d658b108671d9fc454d",
+      "mutated_trace_hash": "sha256:54b707996b98235540ef97b5af030134e00cfef50f44a16233ddc336046bdf1e",
+      "detected": true
+    },
+    {
+      "id": "ancestor_descendant_disjoint",
+      "holdout": "H04-ancestor-descendant",
+      "case": "C08-field-then-parent",
+      "rule_change": "activate:ancestor_descendant_disjoint",
+      "baseline_observed": "reject_O4004",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:75e48f68382ecc2ee570c1f716c06c14de4cbee0b37da3bdb91ce8e648c83871",
+      "mutated_trace_hash": "sha256:e7f21e072800dbdc8f3f5681e800fd64b3f20934927a3d5cffc21dfb6b02c7f1",
+      "detected": true
+    },
+    {
+      "id": "distinct_fields_overlap",
+      "holdout": "H05-distinct-fields",
+      "case": "C06-distinct-fields-exclusive",
+      "rule_change": "activate:distinct_fields_overlap",
+      "baseline_observed": "accept",
+      "mutated_observed": "reject_O4004",
+      "baseline_trace_hash": "sha256:fe7a51c247bcf6bcac45277977d45b3c7e6f2915377c10ef5064663386fd4dcf",
+      "mutated_trace_hash": "sha256:deb55830dd8fbe177df0b07496066bcf2dafe9728f2cd3b93c5a39fa4e713be5",
+      "detected": true
+    },
+    {
+      "id": "unknown_indices_disjoint",
+      "holdout": "H06-unknown-index",
+      "case": "C13-two-unknown-indices",
+      "rule_change": "activate:unknown_indices_disjoint",
+      "baseline_observed": "reject_O4004",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:d1fca93817c613a6b4fff29d533b2212fe213e8774240850f20ab47db288e928",
+      "mutated_trace_hash": "sha256:2f877dcd4db275cf241fa141242a918667eb2952c26d70d986b1a305390150f6",
+      "detected": true
+    },
+    {
+      "id": "argument_order_reversed",
+      "holdout": "H07-evaluation-order",
+      "case": "C22-callee-before-arguments",
+      "rule_change": "activate:argument_order_reversed",
+      "baseline_observed": "exact_left_to_right_once",
+      "mutated_observed": "wrong_order",
+      "baseline_trace_hash": "sha256:1e8193ad9213ab9f40d26f1854fa2146469afce91cfbb79b9bed679ef997e9cf",
+      "mutated_trace_hash": "sha256:937119f1446757f480c59b5e851ed33e82af32e72c99008b9bb13fad7ff175bd",
+      "detected": true
+    },
+    {
+      "id": "later_failure_leaks_reservation",
+      "holdout": "H08-failure-release",
+      "case": "C21-later-failure-releases",
+      "rule_change": "activate:later_failure_leaks_reservation",
+      "baseline_observed": "no_call_release_x",
+      "mutated_observed": "reject_leaked_access",
+      "baseline_trace_hash": "sha256:4fe004a594c3efa42329baa50058b6dedaf155e6f3db8c6ebbae94b1faf71fc3",
+      "mutated_trace_hash": "sha256:94fef8ec6e07c69fd365f21ff8c092dc0b4bc68b6659471e6828a9be5d2844f8",
+      "detected": true
+    },
+    {
+      "id": "subordinate_reborrow_treated_independent",
+      "holdout": "H09-subordinate-provenance",
+      "case": "C33-subordinate-inout-from-inout",
+      "rule_change": "activate:subordinate_reborrow_treated_independent",
+      "baseline_observed": "accept_suspend_restore",
+      "mutated_observed": "reject_O4004",
+      "baseline_trace_hash": "sha256:8a575ac5394b494345e35bca9cfcf637e34d35993a6b1b19479fe935a8d6f65e",
+      "mutated_trace_hash": "sha256:eb9fcb01473c3ede83d0a84e07ec7840d076dfa926267bcaabc8fd4c0a150c77",
+      "detected": true
+    },
+    {
+      "id": "reborrow_widens_parent",
+      "holdout": "H10-no-widening",
+      "case": "C36-reborrow-cannot-widen",
+      "rule_change": "activate:reborrow_widens_parent",
+      "baseline_observed": "reject_O4005",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:5b1094c922fe206fcf1bd56c80a5c32a815890aa54eb584ec92a5bbb61ea0e1b",
+      "mutated_trace_hash": "sha256:4c91e0ce91d035e3d3a9948d69ba252678ad41d291f39b25b22b9f4e4cbf3b65",
+      "detected": true
+    },
+    {
+      "id": "read_mutation_allowed",
+      "holdout": "H11-read-permission",
+      "case": "C27-assign-read-projection",
+      "rule_change": "activate:read_mutation_allowed",
+      "baseline_observed": "reject_O4003",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:c8e1ca30ad27f8c5a23de987a5486938f2fd2711bc9d992eccef51489ada2670",
+      "mutated_trace_hash": "sha256:9933342fc898a5199b90e8df024f26b8cad13bdd1233c7d1aaf052955e3d4e33",
+      "detected": true
+    },
+    {
+      "id": "inout_take_allowed",
+      "holdout": "H12-inout-no-take",
+      "case": "C29-take-from-inout",
+      "rule_change": "activate:inout_take_allowed",
+      "baseline_observed": "V05:O4005",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:4a9a4b2ef5685aaf841bd67e39a01e3cfe4ed4b0dc7add99e4a5ef6a4bc71b30",
+      "mutated_trace_hash": "sha256:4d6ad0fce8c513507685d2604c6fccb3cd8b75bd7a47c32a50498aaee3a5d4e1",
+      "detected": true
+    },
+    {
+      "id": "access_escape_allowed",
+      "holdout": "H13-no-escape",
+      "case": "C30-return-affine-read",
+      "rule_change": "activate:access_escape_allowed",
+      "baseline_observed": "V05:O4005",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:be3d52444bd62701d816efc09d6aa49d912ddc7577643b2dce69b19c235ad476",
+      "mutated_trace_hash": "sha256:ea80ee70515fe921a9570e4d6c449fd85ec9a09c71f386079604ac2bc861cd4a",
+      "detected": true
+    },
+    {
+      "id": "false_guard_keeps_access",
+      "holdout": "H14-false-guard-release",
+      "case": "C39-false-guard-releases",
+      "rule_change": "activate:false_guard_keeps_access",
+      "baseline_observed": "accept_after_release",
+      "mutated_observed": "reject_O4004",
+      "baseline_trace_hash": "sha256:7fd636696046cfaf5015bf1effe4e1f807659ac75eb60ae765a9ec6cea72fd02",
+      "mutated_trace_hash": "sha256:0ac992f264402d59d2479311e4080e07a2810ff90a024bec0c4ec730add34836",
+      "detected": true
+    },
+    {
+      "id": "selected_arm_releases_early",
+      "holdout": "H15-selected-arm-lifetime",
+      "case": "C37-match-root-binding-conflict",
+      "rule_change": "activate:selected_arm_releases_early",
+      "baseline_observed": "reject_O4004",
+      "mutated_observed": "accept",
+      "baseline_trace_hash": "sha256:a99843379b0861c9cebe5d4993fc76036f1e69a0ce0c3aa163441427ab1a7037",
+      "mutated_trace_hash": "sha256:ca14d4a0e7da23cda207eeb0750077e73c71ee74ffe58a00b6c36630e5342c0f",
+      "detected": true
+    },
+    {
+      "id": "copy_read_changes_semantic_overlap",
+      "holdout": "H16-copy-semantic-stability",
+      "case": "C18-copy-read-then-inout",
+      "rule_change": "activate:copy_read_changes_semantic_overlap",
+      "baseline_observed": "V03:copy_snapshot_accept",
+      "mutated_observed": "V03:semantic_access_reject_O4004",
+      "baseline_trace_hash": "sha256:4d58341c0ff71899b1a21e30eb857efafd19fc4c6f4804f89b5c9a0e3f9075d7",
+      "mutated_trace_hash": "sha256:0a73a956240d3d3b7c1d13210d06bbad8638720ea7872da3f4b1e47fe0e5d9b0",
+      "detected": true
+    },
+    {
+      "id": "primary_failure_cascades_access",
+      "holdout": "H17-cascade",
+      "case": "C45-primary-error-suppresses",
+      "rule_change": "activate:primary_failure_cascades_access",
+      "baseline_observed": "primary_only_no_dependent_O400x",
+      "mutated_observed": "primary_and_O4004",
+      "baseline_trace_hash": "sha256:9327e0e6baa05e48bb4895c94a5615aee0ee6f270c11bfd375f942695b343f38",
+      "mutated_trace_hash": "sha256:6f569f8519b52acca3a976ef8631f36e61fa54e439a74c24a2f6c50762bea740",
+      "detected": true
+    },
+    {
+      "id": "operation_limit_returns_partial_acceptance",
+      "holdout": "H18-limit",
+      "case": "C48-operation-limit",
+      "rule_change": "activate:operation_limit_returns_partial_acceptance",
+      "baseline_observed": "T3007_no_partial_acceptance",
+      "mutated_observed": "accept_partial",
+      "baseline_trace_hash": "sha256:b5b80c72b4f10d821a006a00cb3aec1504bc838683b612ae3590bbf9e20bfe3c",
+      "mutated_trace_hash": "sha256:18707badb7943dd11d036535ea12c453ceb7c83257feb43352422ededf97c7a5",
+      "detected": true
+    }
+  ],
+  "detected": 18,
+  "total": 18
+}

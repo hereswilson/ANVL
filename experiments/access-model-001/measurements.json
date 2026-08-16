@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-access-measurements/1",
+  "experiment_id": "access-model-001",
+  "model_hash": "sha256:3ce4309d047ba8bf9192367624a67c8931802a675afcccd67ebd1b1a5e3962fd",
+  "formal_model_hash": "sha256:a15bfc187a3dff17df0a88b3b5f1c6292c2e03aa5191b25624cbbaba79fd9bf3",
+  "platform": {
+    "os": "Win32NT",
+    "architecture": "X64",
+    "powershell": "7.6.4"
+  },
+  "samples": 21,
+  "wall_time_ms": {
+    "minimum": 269.218,
+    "median": 373.3998,
+    "maximum": 814.0791
+  },
+  "process_working_set_bytes": {
+    "minimum": 129142784,
+    "median": 149913600,
+    "maximum": 155357184
+  },
+  "deterministic_output_hash": "sha256:ab392c0d62771f803abb0c7c69d7b8e0f5acb526240cfe5d399c59111646e369",
+  "all_output_hashes_equal": true,
+  "candidate_count": 7,
+  "case_count": 48,
+  "candidate_case_rows": 336,
+  "selected_candidate": "call_frame_place_trie",
+  "selected_state_kinds": 5,
+  "selected_modeled_branches": 14,
+  "selected_maximum_private_state_bytes": 160,
+  "formal": {
+    "one_run_wall_time_ms": 18418.9202,
+    "deterministic_output_hash": "sha256:60fecb1736558cb576ecf7f32ca61e5ca313d6946a810102725203b9e6abb931",
+    "states": 3489,
+    "transitions": 20912,
+    "safety_violations": 0
+  },
+  "ubuntu_wsl_model": {
+    "platform": "Ubuntu/WSL x86_64",
+    "samples": 21,
+    "wall_time_ms": {
+      "minimum": 2040.0,
+      "median": 2130.0,
+      "maximum": 2400.0
+    },
+    "peak_rss_kib": {
+      "minimum": 209668,
+      "median": 217816,
+      "maximum": 227476
+    },
+    "deterministic_output_hash": "sha256:ab392c0d62771f803abb0c7c69d7b8e0f5acb526240cfe5d399c59111646e369",
+    "all_output_hashes_equal": true
+  },
+  "production": null,
+  "interpretation": "These timings and process working-set samples characterize only the dependency-free candidate script and one bounded formal-explorer run. Production access checking does not exist before owner approval and is intentionally unmeasured here; no runtime-program or hardware-independent performance claim follows."
+}

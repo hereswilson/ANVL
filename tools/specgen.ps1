@@ -1224,6 +1224,13 @@ function Build-Bundle([string]$OutputRoot) {
         limit = [ordered]@{ type = "integer"; minimum = 1 }
         attempted = [ordered]@{ type = "integer"; minimum = 1 }
     } }
+    $accessConflictFact = [ordered]@{ type = "object"; additionalProperties = $false; required = @("prior_mode", "prior_expression", "prior_place", "later_mode", "later_place"); properties = [ordered]@{
+        prior_mode = [ordered]@{ enum = @("read", "inout") }
+        prior_expression = $string
+        prior_place = $string
+        later_mode = [ordered]@{ enum = @("read", "inout") }
+        later_place = $string
+    } }
     $typeDiagnostic = [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "complete", "expression"); properties = [ordered]@{
         code = [ordered]@{ enum = $typeDiagnosticCodes }
         complete = [ordered]@{ type = "boolean" }
@@ -1231,6 +1238,7 @@ function Build-Bundle([string]$OutputRoot) {
         pattern_witness = $string
         pattern_arm = $string
         pattern_limit = $patternLimitFact
+        access_conflict = $accessConflictFact
     } }
     $typeHole = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "expected"); properties = [ordered]@{
         name = $string

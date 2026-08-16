@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-access-formal-results/1",
+  "experiment_id": "access-model-001",
+  "maximum_depth": 4,
+  "maximum_nodes": 3,
+  "places": 9,
+  "modes": 2,
+  "states_reached": 3489,
+  "transitions_explored": 20912,
+  "rejected_unsafe_or_invalid_transitions": 10210,
+  "safety_violations": 0,
+  "violation_examples": [],
+  "closure_checks": 3743,
+  "closure_violations": 0,
+  "replay_hash_a": "sha256:51fcdaa9acce95427e7ae7e19c34ab15033261e86d7eefbe85ab8d2767e79258",
+  "replay_hash_b": "sha256:51fcdaa9acce95427e7ae7e19c34ab15033261e86d7eefbe85ab8d2767e79258",
+  "model_hash": "sha256:a15bfc187a3dff17df0a88b3b5f1c6292c2e03aa5191b25624cbbaba79fd9bf3",
+  "invariants": [
+    {
+      "id": "I01-no-conflicting-active-independent-access",
+      "holds": true
+    },
+    {
+      "id": "I02-derived-access-never-widens-parent-place-or-mode",
+      "holds": true
+    },
+    {
+      "id": "I03-suspension-has-derived-children-and-restores-after-the-last-release",
+      "holds": true
+    },
+    {
+      "id": "I04-every-reachable-state-closes-to-empty-exactly-once",
+      "holds": true
+    },
+    {
+      "id": "I05-exploration-order-does-not-change-reachable-state-set",
+      "holds": true
+    }
+  ],
+  "validity_limit": "Finite access trees over two roots and nine representative places to the declared depth/node bounds; not a proof of production code, unbounded nesting, heap aliasing, first-class references, unsafe code, FFI, or concurrency."
+}

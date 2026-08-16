@@ -1,0 +1,82 @@
+{
+  "schema": "anvl-access-research-protocol/1",
+  "experiment_id": "access-model-001",
+  "frozen_on": "2026-08-15",
+  "scope": "M1B-007 second-class read/inout call and match access only; no first-class references, lifetime syntax, closures, concurrency, runtime fallback, public access graph, M1B-008 effects, or backend alias metadata.",
+  "questions": [
+    "Which finite place and access vocabulary enforces shared/exclusive overlap without turning accesses into language values?",
+    "When do argument-place evaluation, reservation, activation, call, failure, panic, and release occur under strict left-to-right evaluation?",
+    "How should root, nested field, known fixed index, unknown index, ancestor, and descendant places overlap?",
+    "How can a callee safely narrow or reborrow an existing read/inout capability for nested calls without a general lifetime system?",
+    "Which uses of read/inout-derived affine values are mutation, ownership transfer, or escape, and which diagnostic has stable precedence?",
+    "How do non-consuming nested match bindings create and release read footprints across failed guards and the selected body?",
+    "Can a call-frame place trie satisfy all Core-0 cases, or does a frozen observation justify CFG loans, projection graphs, SSA tokens, symbolic footprints, or runtime enforcement?",
+    "What deterministic bounds, incremental behavior, optimization contracts, security, portability, and supply-chain constraints apply?"
+  ],
+  "coverage_strata": [
+    "mutable_value_semantics_and_second_class_access",
+    "production_exclusivity_and_argument_conventions",
+    "formal_borrowing_alias_and_reference_safety",
+    "access_lifetime_cfg_reservation_and_reborrow",
+    "place_projection_index_and_disjointness_analysis",
+    "escape_analysis_patterns_and_temporary_lifetimes",
+    "diagnostics_usability_explanation_and_agent_repair",
+    "optimization_alias_contracts_and_runtime_tradeoffs",
+    "bounded_incremental_portable_and_supply_chain_implementation"
+  ],
+  "source_policy": {
+    "minimum_sources": 30,
+    "minimum_sources_per_stratum": 3,
+    "minimum_contrary_findings": 10,
+    "allowed": [
+      "peer-reviewed, archival, or original research paper and artifact",
+      "official language or compiler specification",
+      "official compiler implementation, evolution, safety, or reference documentation",
+      "first-party diagnostic, verification, benchmark, or usability evidence",
+      "local ANVL authority and executable evidence"
+    ],
+    "excluded_as_decision_authority": [
+      "popularity rankings, brand preference, or language fandom",
+      "unsourced tutorials, secondary borrowing summaries, or benchmark marketing",
+      "agent intuition, familiarity, generated prose, or candidate score alone",
+      "performance, safety, or usability claims without disclosed method and limits"
+    ],
+    "moving_facts": "Active compiler and language behavior is pinned by release, proposal status, revision, publication date, or 2026-08-15 access date and rechecked before public access formats or backend alias promises activate."
+  },
+  "method": [
+    "Freeze audit, owner variables, candidates, cases, holdouts, mutations, metrics, hard constraints, and selection rules before expanded synthesis or executable candidate results.",
+    "Search each stratum for formal foundations, at least four production or actively implemented language approaches overall, implementation detail, contrary evidence, and applicability limits.",
+    "Record stable locator, pin, primary status, strata, transferable finding, caution, and ANVL implication for every source.",
+    "Install the focused checker and capture failure for absent research and results before implementing models.",
+    "Evaluate every candidate against identical resolved cases and report rather than score owner-variable cases; reject hidden copies, dynamic-only safety, implicit feature additions, public-state leakage, or candidate-specific exceptions.",
+    "Replay a separately written bounded active-access explorer, seeded mutations, place-renaming/call-order/disjoint-field metamorphics, and deterministic measurements on Windows and locked/offline Ubuntu/WSL.",
+    "Move the exact authority repair and private implementation seam to repository-owner review; production code begins only after approval."
+  ],
+  "mutations": [
+    "shared_shared_conflicts",
+    "shared_exclusive_allowed",
+    "exclusive_exclusive_allowed",
+    "ancestor_descendant_disjoint",
+    "distinct_fields_overlap",
+    "unknown_indices_disjoint",
+    "argument_order_reversed",
+    "later_failure_leaks_reservation",
+    "subordinate_reborrow_treated_independent",
+    "reborrow_widens_parent",
+    "read_mutation_allowed",
+    "inout_take_allowed",
+    "access_escape_allowed",
+    "false_guard_keeps_access",
+    "selected_arm_releases_early",
+    "copy_read_changes_semantic_overlap",
+    "primary_failure_cascades_access",
+    "operation_limit_returns_partial_acceptance"
+  ],
+  "validity_limits": [
+    "Abstract cases and ordinal costs are not production ANVL execution, optimized compiler measurements, mechanized soundness, or proof of unbounded programs.",
+    "The independent explorer covers finite place trees and nested access frames, not heap aliases, first-class references, unsafe code, concurrency, FFI, async, or backend provenance.",
+    "Visible holdouts and one-agent construction can overfit; production Rust tests, portable conformance, M1F independence, and later human/multi-agent evaluation remain required.",
+    "Source findings do not automatically transfer across different copy, pattern, dynamic-check, closure, destructor, exception, or ABI assumptions.",
+    "Model operation, state, byte, wall-time, and process-memory counts characterize only these scripts."
+  ]
+}

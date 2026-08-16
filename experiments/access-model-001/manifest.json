@@ -1,0 +1,61 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "access-model-001",
+  "question": "Which bounded private access analysis most directly implements Core-0 nonescaping read/inout calls and match bindings with projection-aware exclusivity, deterministic evaluation and diagnostics, while keeping references and lifetimes out of the language?",
+  "baseline": "call_frame_place_trie",
+  "hard_constraints": [
+    "Access remains second-class: no candidate may construct, store, return, serialize, capture, or expose a reference/lifetime/access token as a Core-0 value or public checked type.",
+    "Multiple shared reads may overlap; an exclusive inout access conflicts with every independent shared or exclusive access whose normalized places overlap.",
+    "Place conflict is structural and root-aware: ancestor/descendant places overlap, distinct record fields are disjoint, and uncertain index equality is conservatively overlapping.",
+    "Arguments and all place subexpressions evaluate left-to-right exactly once; access reservation, activation, call, failure, panic, and release preserve DYN-001 and ACC-003 observations.",
+    "A read parameter cannot mutate or transfer its referent; an inout parameter may read and assign its authorized place and disjoint projections but cannot transfer ownership in Core-0.",
+    "An access derived inside a callee from one of its parameters is a subordinate reborrow of that capability, not an unrelated alias; it cannot outlive the nested operation or widen the authorized footprint.",
+    "Non-consuming match bindings are read accesses through each attempted guard and the selected arm body; failed guards and unselected arms leave no active binding access.",
+    "Every conflict, mutation-through-read, or escape is rejected statically with one stable causal diagnostic; no runtime-only fallback, undefined behavior, hidden copy, or candidate-specific exception may make invalid Core-0 source acceptable.",
+    "Primary syntax, name, type, pattern, ownership, or resource failures suppress dependent access diagnostics; error order is deterministic and does not expose candidate-private graphs.",
+    "The analysis is bounded by existing checking-operation, type-depth, diagnostic, explanation, and response limits and produces no partial build-accepted result on exhaustion.",
+    "Ordinary owned-value meaning and M1B-006 transfer/initialization behavior are unchanged; access facts stay crate-private and function-local until later owner-approved TSG/lowering work.",
+    "Research, scores, models, or agent preference cannot repair authority or promote production behavior without repository-owner approval."
+  ],
+  "candidates": [
+    "call_frame_place_trie",
+    "swift_begin_end_access",
+    "hylo_projection_capabilities",
+    "nll_loan_dataflow",
+    "ssa_access_tokens",
+    "symbolic_separation_footprints",
+    "root_only_exclusivity"
+  ],
+  "common_subset": "One frozen abstract Core-0 corpus covering root/field/index places, shared/exclusive conflicts, read and inout permissions, left-to-right argument evaluation, nested calls and subordinate reborrows, match guard/arm lifetimes, escape contexts, ownership interaction, diagnostic precedence, cleanup on failure/panic, and deterministic resource failure. Owner-variable cases are measured but cannot be treated as normative before approval.",
+  "metrics": [
+    "hard_constraint_pass_rate",
+    "resolved_case_and_holdout_pass_rate",
+    "owner_variable_behavior_matrix",
+    "bounded_safety_invariant_pass_rate",
+    "seeded_mutation_detection_rate",
+    "metamorphic_stability",
+    "place_state_and_maximum_live_access_facts",
+    "reservation_conflict_release_and_join_operations",
+    "diagnostic_count_order_and_explanation_bytes",
+    "candidate_model_lines_branches_and_private_state_bytes",
+    "incremental_invalidation_scope",
+    "production_integration_rollback_and_future_lowering_cost"
+  ],
+  "holdouts": "experiments/access-model-001/cases.json and holdouts.json frozen before expanded research synthesis, candidate scoring, executable results, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Core-0 source, canonical checked types, and M1B-006 private root facts",
+    "M1B-007 crate-private place/access analysis with no public lifetime representation",
+    "future M1C typed-semantic and M1D access-token lowering seam without format promotion",
+    "Windows and locked/offline Ubuntu/WSL deterministic replay",
+    "32-bit and 64-bit semantic equality with no host-layout or address dependence"
+  ],
+  "models_or_agents": [
+    "seven dependency-free candidate capability and cost models over identical frozen cases",
+    "separately implemented bounded active-access and release explorer",
+    "seeded overlap, lifetime, escape, diagnostic, and limit mutations",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Follow research-protocol.json. Use original papers, official specifications, compiler implementation documentation, evolution proposals, and local authority across mutable value semantics, production exclusivity, formal borrowing, place conflict, escape analysis, patterns, diagnostics/usability, optimization, and bounded implementation. Record contrary findings and non-transferable assumptions; popularity and agent familiarity are not decision evidence.",
+  "selection": "Reject every hard-constraint failure first. Resolve owner variables only through evidence plus repository-owner approval. Among hard-passing candidates, select the least public and least complex private representation that preserves every approved observation, deterministic bound, compact causal diagnostic, rollback seam, and future token lowering. Extra CFG, symbolic, runtime, or public lifetime machinery must win a preregistered case that the call-frame control cannot satisfy.",
+  "human_gate": "required"
+}

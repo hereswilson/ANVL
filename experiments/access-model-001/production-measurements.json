@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-access-production-measurements/1",
+  "experiment_id": "access-model-001",
+  "workload": {
+    "scope": "parse_resolve_type_and_private_access_analysis",
+    "functions": 128,
+    "access_arguments": 512,
+    "samples_per_host": 31,
+    "diagnostic_permutations": 64
+  },
+  "windows": {
+    "platform": "Windows x86_64",
+    "median_ns": 85640200,
+    "checking_operations": 46921,
+    "retained_state_proxy_bytes": 18042,
+    "distinct_diagnostic_signatures": 1,
+    "dependencies_added": 0
+  },
+  "ubuntu_wsl": {
+    "platform": "Ubuntu/WSL x86_64",
+    "median_ns": 67536790,
+    "checking_operations": 46921,
+    "retained_state_proxy_bytes": 18042,
+    "distinct_diagnostic_signatures": 1,
+    "dependencies_added": 0
+  },
+  "cross_host_determinism": {
+    "checking_operations_equal": true,
+    "retained_state_proxy_bytes_equal": true,
+    "diagnostic_signatures_equal": true
+  },
+  "interpretation": "The release measurement drives the real parser, resolver, type checker, affine checker, and private access analysis. Host-local medians are characterization data, not runtime-program, generated-code, hardware-independent, or comparative performance claims. The retained-state number is a deterministic proxy over checker facts rather than process RSS."
+}

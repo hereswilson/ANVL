@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-production-tdd-record/1",
+  "task_id": "M1B-007",
+  "command": ["cargo", "test", "-p", "anvl-type", "--test", "access_checking"],
+  "red": {
+    "exit_code": 101,
+    "tests_run": 7,
+    "tests_failed": 7,
+    "failing_tests": [
+      "shared_accesses_overlap_but_every_copy_read_conflicts_with_inout",
+      "normalized_places_distinguish_fields_and_known_fixed_indices",
+      "inout_requires_mutable_storage_and_respects_parent_capabilities",
+      "affine_values_cannot_leave_read_or_inout_accesses",
+      "argument_reservations_cover_later_nested_calls_and_release_after_failure",
+      "nonconsuming_match_bindings_hold_exact_source_projections_for_the_arm",
+      "index_typing_optional_static_evaluation_and_bounds_order_are_explicit"
+    ],
+    "observation": "The production checker had no access analysis, so every authority-derived access scenario failed before implementation. This is a normalized execution record; the originating command output remains in the task execution trace rather than being reconstructed after green."
+  },
+  "green": {
+    "exit_code": 0,
+    "tests_run": 11,
+    "tests_failed": 0,
+    "observation": "Four audit tests were added during implementation for match-binding permissions, explicit inout markers, later-field disjointness after unknown indices, and deterministic operation exhaustion."
+  }
+}

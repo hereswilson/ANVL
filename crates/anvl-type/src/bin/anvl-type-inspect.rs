@@ -166,6 +166,19 @@ fn run() -> Result<String, String> {
             output.push_str(&fact.attempted().to_string());
             output.push('}');
         }
+        if let Some(fact) = diagnostic.access_conflict() {
+            output.push_str(",\"access_conflict\":{\"prior_mode\":");
+            json_string(&mut output, fact.prior_mode());
+            output.push_str(",\"prior_expression\":");
+            json_string(&mut output, fact.prior_expression());
+            output.push_str(",\"prior_place\":");
+            json_string(&mut output, fact.prior_place());
+            output.push_str(",\"later_mode\":");
+            json_string(&mut output, fact.later_mode());
+            output.push_str(",\"later_place\":");
+            json_string(&mut output, fact.later_place());
+            output.push('}');
+        }
         output.push('}');
     }
     output.push_str("],\"holes\":[");

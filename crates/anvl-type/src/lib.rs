@@ -648,6 +648,37 @@ enum PatternDiagnosticDetail {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AccessConflictFact {
+    prior_mode: &'static str,
+    prior_expression: Box<str>,
+    prior_place: Box<str>,
+    later_mode: &'static str,
+    later_place: Box<str>,
+}
+
+impl AccessConflictFact {
+    pub const fn prior_mode(&self) -> &'static str {
+        self.prior_mode
+    }
+
+    pub fn prior_expression(&self) -> &str {
+        &self.prior_expression
+    }
+
+    pub fn prior_place(&self) -> &str {
+        &self.prior_place
+    }
+
+    pub const fn later_mode(&self) -> &'static str {
+        self.later_mode
+    }
+
+    pub fn later_place(&self) -> &str {
+        &self.later_place
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TypeDiagnostic {
     code: &'static str,
     expression: Box<str>,
@@ -660,6 +691,7 @@ pub struct TypeDiagnostic {
     poison: Option<ErrorType>,
     constant_detail: Option<ConstantDiagnosticDetail>,
     pattern_detail: Option<PatternDiagnosticDetail>,
+    access_conflict: Option<AccessConflictFact>,
 }
 
 impl TypeDiagnostic {
@@ -749,6 +781,10 @@ impl TypeDiagnostic {
             Some(PatternDiagnosticDetail::Limit(fact)) => Some(*fact),
             _ => None,
         }
+    }
+
+    pub const fn access_conflict(&self) -> Option<&AccessConflictFact> {
+        self.access_conflict.as_ref()
     }
 }
 
@@ -1728,7 +1764,38 @@ impl TypeChecker {
             poison,
             constant_detail: None,
             pattern_detail: None,
+            access_conflict: None,
         });
+    }
+
+    fn emit_access_conflict(
+        &mut self,
+        expression: &str,
+        prior_mode: &'static str,
+        prior_expression: &str,
+        prior_place: &str,
+        later_mode: &'static str,
+        later_place: &str,
+    ) {
+        let detail_bytes = prior_mode.len()
+            + prior_expression.len()
+            + prior_place.len()
+            + later_mode.len()
+            + later_place.len();
+        if !self.charge_response_bytes(detail_bytes) {
+            return;
+        }
+        let before = self.diagnostics.len();
+        self.emit("O4004", expression, None, None, true);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().access_conflict = Some(AccessConflictFact {
+                prior_mode,
+                prior_expression: prior_expression.into(),
+                prior_place: prior_place.into(),
+                later_mode,
+                later_place: later_place.into(),
+            });
+        }
     }
 
     fn emit_constant(
@@ -1856,6 +1923,7 @@ impl TypeChecker {
             poison: Some(token),
             constant_detail: None,
             pattern_detail: None,
+            access_conflict: None,
         });
     }
 }
@@ -2416,6 +2484,7 @@ struct SourceFunction {
 #[derive(Clone, Default)]
 struct SourceEnvironment {
     values: BTreeMap<Box<str>, CanonicalType>,
+    constant_values: BTreeMap<Box<str>, Arc<ConstValue>>,
     functions: BTreeMap<Box<str>, SourceFunction>,
     equality_definitions: Box<[EqualityDefinition]>,
     copy_definitions: Arc<[ownership::CopyDefinition]>,
@@ -2423,6 +2492,7 @@ struct SourceEnvironment {
     pattern_definitions: Arc<[pattern::Definition]>,
     pattern_names: BTreeMap<Box<str>, Box<str>>,
     return_type: Option<CanonicalType>,
+    pointer_width: u16,
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -2872,6 +2942,50 @@ fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
     Some((name, projection))
 }
 
+fn check_source_place_type(
+    place: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let mut elements = place.children();
+    let root = elements.next()?;
+    let name = token_text(&root, TokenKind::Identifier)?;
+    let mut ty = environment.values.get(&name)?.clone();
+    for element in elements {
+        match syntax_kind(&element)? {
+            SyntaxKind::Identifier => {
+                let field = token_text(&element, TokenKind::Identifier)?;
+                ty = pattern::field_type(&environment.pattern_definitions, &ty, &field)?;
+            }
+            SyntaxKind::Expression => {
+                let diagnostics_before = checker.diagnostics.len();
+                let index_type = check_source_expression(
+                    &element,
+                    Some(&CanonicalType::Primitive(PrimitiveType::Usize)),
+                    module,
+                    generics,
+                    environment,
+                    checker,
+                );
+                for diagnostic in &mut checker.diagnostics[diagnostics_before..] {
+                    if diagnostic.code == "T3003" {
+                        diagnostic.code = "T3001";
+                    }
+                }
+                index_type?;
+                ty = match ty {
+                    CanonicalType::Array { element, .. } => *element,
+                    _ => return None,
+                };
+            }
+            _ => return None,
+        }
+    }
+    Some(ty)
+}
+
 fn check_source_assignment(
     assignment: &SyntaxNode,
     module: &ResolvedModule,
@@ -2885,11 +2999,7 @@ fn check_source_assignment(
     let Some(expression) = child(assignment, SyntaxKind::Expression) else {
         return;
     };
-    let expected = place_root(&place).and_then(|(name, projection)| {
-        (!projection)
-            .then(|| environment.values.get(&name).cloned())
-            .flatten()
-    });
+    let expected = check_source_place_type(&place, module, generics, environment, checker);
     let _ = check_source_expression(
         &expression,
         expected.as_ref(),
@@ -3200,31 +3310,103 @@ fn check_source_postfix(
     checker: &mut TypeChecker,
 ) -> Option<CanonicalType> {
     let primary = child(node, SyntaxKind::Primary)?;
-    let calls = children(node, SyntaxKind::CallSuffix);
-    if calls.is_empty() {
+    let suffixes = node.children().skip(1).collect::<Vec<_>>();
+    if suffixes.is_empty() {
         return check_source_expression(&primary, expected, module, generics, environment, checker);
     }
-    if calls.len() != 1 {
-        return None;
+    let mut current = None;
+    for (index, suffix) in suffixes.iter().enumerate() {
+        let diagnostics_before = checker.diagnostics.len();
+        current = match syntax_kind(suffix)? {
+            SyntaxKind::CallSuffix if index == 0 => {
+                let mut paths = Vec::new();
+                descendants(&primary, SyntaxKind::Path, &mut paths);
+                let path = paths.first()?;
+                let name = path.text().replace(char::is_whitespace, "");
+                let local_name = name.rsplit("::").next().unwrap_or(&name);
+                let function = environment.functions.get(local_name)?.clone();
+                let arguments = child(suffix, SyntaxKind::ArgumentList)
+                    .map(|list| children(&list, SyntaxKind::Argument))
+                    .unwrap_or_default();
+                check_source_call(
+                    &function,
+                    &arguments,
+                    (index + 1 == suffixes.len()).then_some(expected).flatten(),
+                    module,
+                    generics,
+                    environment,
+                    checker,
+                    &expression_id(module.module_path(), node),
+                )
+            }
+            SyntaxKind::FieldSuffix => {
+                let base = match current.take() {
+                    Some(base) => base,
+                    None => check_source_expression(
+                        &primary,
+                        None,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    )?,
+                };
+                let field = token_text(suffix, TokenKind::Identifier)?;
+                pattern::field_type(&environment.pattern_definitions, &base, &field)
+            }
+            SyntaxKind::IndexSuffix => {
+                let base = match current.take() {
+                    Some(base) => base,
+                    None => check_source_expression(
+                        &primary,
+                        None,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    )?,
+                };
+                let index_expression = child(suffix, SyntaxKind::Expression)?;
+                let diagnostics_before = checker.diagnostics.len();
+                let index_type = check_source_expression(
+                    &index_expression,
+                    Some(&CanonicalType::Primitive(PrimitiveType::Usize)),
+                    module,
+                    generics,
+                    environment,
+                    checker,
+                );
+                for diagnostic in &mut checker.diagnostics[diagnostics_before..] {
+                    if diagnostic.code == "T3003" {
+                        diagnostic.code = "T3001";
+                    }
+                }
+                index_type?;
+                match base {
+                    CanonicalType::Array { element, .. } => Some(*element),
+                    _ => None,
+                }
+            }
+            _ => None,
+        };
+        if current.is_none() {
+            if checker.diagnostics.len() == diagnostics_before {
+                checker.emit(
+                    "T3001",
+                    &expression_id(module.module_path(), suffix),
+                    None,
+                    None,
+                    true,
+                );
+            }
+            return None;
+        }
     }
-    let mut paths = Vec::new();
-    descendants(&primary, SyntaxKind::Path, &mut paths);
-    let path = paths.first()?;
-    let name = path.text().replace(char::is_whitespace, "");
-    let local_name = name.rsplit("::").next().unwrap_or(&name);
-    let function = environment.functions.get(local_name)?.clone();
-    let arguments = child(&calls[0], SyntaxKind::ArgumentList)
-        .map(|list| children(&list, SyntaxKind::Argument))
-        .unwrap_or_default();
-    check_source_call(
-        &function,
-        &arguments,
+    check_synthesized(
+        current?,
         expected,
-        module,
-        generics,
-        environment,
-        checker,
         &expression_id(module.module_path(), node),
+        checker,
     )
 }
 
@@ -3283,7 +3465,27 @@ fn check_source_call_inner(
     {
         return None;
     }
-    for (template, argument) in function.generic.parameters.iter().zip(arguments) {
+    for ((template, mode), argument) in function
+        .generic
+        .parameters
+        .iter()
+        .zip(function.generic.parameter_modes.iter())
+        .zip(arguments)
+    {
+        let marked_inout = argument
+            .tokens()
+            .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+            .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
+        if marked_inout != (*mode == ParameterMode::Write) {
+            checker.emit(
+                "T3001",
+                &expression_id(module.module_path(), argument),
+                None,
+                None,
+                true,
+            );
+            return None;
+        }
         let argument_expression = child(argument, SyntaxKind::Expression)?;
         let contextual = template.instantiate(&substitutions);
         let actual = check_source_expression(
@@ -3971,6 +4173,7 @@ pub fn check_modules(
             copy_definitions: copy_definitions.clone(),
             aliases: Arc::new(aliases.clone()),
             pattern_definitions: pattern_definitions.clone(),
+            pointer_width: const_config.pointer_width(),
             ..SourceEnvironment::default()
         };
         for nominal in PRELUDE_NOMINAL_TYPES {
@@ -3988,6 +4191,14 @@ pub fn check_modules(
                 environment
                     .values
                     .insert(symbol.name().into(), value.clone());
+            }
+            if let Some(constant) = constants
+                .iter()
+                .find(|constant| constant.symbol.as_ref() == symbol.id())
+            {
+                environment
+                    .constant_values
+                    .insert(symbol.name().into(), constant.value.clone());
             }
             if matches!(
                 symbol.kind(),
@@ -4008,6 +4219,14 @@ pub fn check_modules(
                 environment
                     .values
                     .insert(binding.name().into(), value.clone());
+            }
+            if let Some(constant) = constants
+                .iter()
+                .find(|constant| constant.symbol.as_ref() == binding.target_id())
+            {
+                environment
+                    .constant_values
+                    .insert(binding.name().into(), constant.value.clone());
             }
             if pattern_definitions
                 .iter()

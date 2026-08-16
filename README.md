@@ -13,15 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:8eb9c3179b724a9b7ab070ce0b67168b648ca34a4976498792c4302f272172d8` |
-| Rule set | `sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b` |
+| Specification graph | `sha256:58a0972534f6f363b195afaf141a34321f8253db5db1c824c5080c42b8840e70` |
+| Rule set | `sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50` |
 | Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 289/289 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 70/289
-obligations. The conformance runners cover 80 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 74/289
+obligations. The conformance runners cover 84 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, and type cases.
 
 ## Local foundation check
@@ -196,8 +196,15 @@ and cleanup rules. M1B-006 is implemented by a private dependency-free
 whole-root checker with seventeen focused Rust tests, five portable cases, a
 twelve-case independent model, mutation/metamorphic checks, deterministic
 limits, and production-source measurements. Public checked types remain
-unchanged. The next guide task is M1B-007's nonescaping read/inout access and
-overlap analysis.
+unchanged. Accepted Decision 0025 is backed by 43 primary/local sources, seven
+executable candidate models, 48 frozen plus nine amended cases, 18 detected
+mutations, and a 20,912-transition independent explorer reproduced exactly on
+Windows and Ubuntu/WSL. M1B-007 implements its revised Copy-safe,
+call-bounded `read`/`inout` rules in private dependency-free state with eleven
+focused Rust tests, four portable cases, an independent thirteen-case oracle,
+mutation/metamorphic and deterministic-limit checks, and two-host production
+measurements. Public checked types and runtime behavior remain unchanged. The
+next guide task is M1B-008.
 
 ## Governance
 

@@ -15,14 +15,14 @@
       "rule_id": "ACC-001"
     },
     {
-      "expectation": "Access overlap. During one call, multiple read accesses may overlap. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields are disjoint, while two dynamic array indices are conservatively overlapping.",
+      "expectation": "Access overlap. During one call, multiple read accesses may overlap. Every parameter-mode read place, including a Copy place, remains active through the call. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields and unequal known in-bounds fixed-array indices are disjoint. An unknown index does not itself prove separation, but comparison continues so a later unequal field or known index may do so.",
       "id": "OBL-ACC-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "ACC-002"
     },
     {
-      "expectation": "Argument order. Arguments are evaluated left-to-right. Access reservation occurs immediately before each argument value is evaluated and remains active until the call completes. A failure to establish a later access releases earlier reservations without executing the call.",
+      "expectation": "Argument order. The callee and arguments are evaluated left-to-right exactly once. For a read or inout place argument, storage designation evaluates its value-producing base and index subexpressions and performs bounds checks before reserving the resolved place; designation itself does not read stored contents. Earlier reservations remain active during later designation. Every established reservation remains active until the call completes, and failure releases it without executing the call. A fixed-array index is contextually `usize`; successful bounded CST-002 evaluation supplies a known canonical key, while an ineligible, runtime-dependent, or failed optional evaluation supplies `unknown` without a const-only diagnostic. Checking-budget exhaustion remains T3007.",
       "id": "OBL-ACC-003",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -295,7 +295,7 @@
       "rule_id": "ALC-003"
     },
     {
-      "expectation": "Fixed arrays. [T; N] stores exactly N values. Indexing evaluates the array/place and then the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class.",
+      "expectation": "Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class.",
       "id": "OBL-ARR-001",
       "kind": "execution",
       "milestone": "M1C",
@@ -1443,7 +1443,7 @@
       "rule_id": "OWN-001"
     },
     {
-      "expectation": "Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior.",
+      "expectation": "Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior. This ordinary value production does not shorten a parameter-mode `read` access established under ACC-002 and ACC-003.",
       "id": "OBL-OWN-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",

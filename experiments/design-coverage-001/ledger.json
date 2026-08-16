@@ -749,6 +749,16 @@
       "accessed_on": "2026-08-15",
       "supports": ["0024", "F-M1B-006-AFFINE"],
       "caution": "The matrix records 28 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, bounded explorer, ordinal costs, and script measurements are not production proof or optimized compiler benchmarks."
+    },
+    {
+      "id": "S075",
+      "kind": "local_evidence",
+      "title": "M1B-007 second-class access research matrix and executable comparison",
+      "url": "experiments/access-model-001/research.json",
+      "pin": "sha256:17a9989c69eda1e6ee88ba4ad1456ff1e60f9159bf54043ad802027ebd6292c2",
+      "accessed_on": "2026-08-15",
+      "supports": ["0025", "F-M1B-007-ACCESS"],
+      "caution": "The matrix records 43 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, abstract candidates, bounded explorer, and script measurements are not production proof, mechanized soundness, usability evidence, or optimized compiler benchmarks."
     }
   ],
   "decisions": [
@@ -1135,6 +1145,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved revised Decision 0024 on 2026-08-15 after the frozen 28-source, six-candidate, 32-case, 16-holdout, 16-mutation comparison, executable-transition amendment, and bounded exact-once explorer. It authorizes only the private whole-root Core-0 analysis and exact recorded authority repairs; public ownership state, partial moves, and M1B-007 access semantics remain unpromoted."
+    },
+    {
+      "id": "0025",
+      "path": "spec/decisions/0025-bounded-second-class-access.md",
+      "content_hash": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S012", "S013", "S014", "S075"],
+      "alternatives_reviewed": ["first-principles: call-frame normalized place set", "Swift begin/end access", "Hylo projection capabilities", "Rust NLL loan dataflow", "SSA access tokens", "symbolic separation footprints", "root-only exclusivity"],
+      "executable_evidence": ["experiments/access-model-001/check.ps1", "experiments/access-model-001/results.json", "experiments/access-model-001/formal-results.json", "experiments/access-model-001/mutations.json", "experiments/access-model-001/measurements.json", "experiments/access-model-001/execution-amendment.json", "experiments/access-model-001/owner-review-amendment.json", "experiments/access-model-001/production-measurements.json", "experiments/access-model-001/research.json", "crates/anvl-type/tests/access_checking.rs", "semantics/independent/access-model.ps1"],
+      "migration_and_rollback": "Keep access frames and normalized places private and function-local; replace them only behind identical source acceptance, diagnostics, limits, full-call read-access duration, release behavior, and stable semantic observations, or roll back M1B-007 promotion to the M1B-006 ownership-only checker without a serialized access-format migration.",
+      "revisit_triggers": ["Representative programs require retained views, callbacks, self-reference, or zero-copy FFI.", "Runtime indices need material arithmetic disjointness beyond conservative overlap.", "Independent semantics, mechanization, fuzzing, backend validation, or production tests find an access or release counterexample.", "Measurements, human or multi-agent evaluation, or a simpler hard-passing design reverses the recommendation.", "Public access state, first-class borrowing, partial moves, closures, concurrency, unsafe code, or FFI is proposed."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved revised Decision 0025 on 2026-08-15 after the frozen 43-source, seven-candidate, 48-case, 18-holdout, 18-mutation comparison, nine-case indexing amendment, 20,912-transition independent explorer, and explicit Copy-cost review. M1B-007 then passed focused Rust, portable conformance, independent semantics, mutation/metamorphic, deterministic-limit, production-measurement, and two-platform gates while keeping access state private."
     }
   ],
   "frontiers": [
@@ -1250,19 +1276,19 @@
       "id": "F-M1B-007-ACCESS",
       "scope": "read and inout overlap, exclusivity, projections, match-arm lifetimes, escape rules, and diagnostics",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After affine state is executable",
       "latest_safe_point": "Before M1B-007 fixes access lifetime and overlap rules",
       "activation_tasks": ["M1B-007"],
       "evidence_trigger": "Move state and place/projection identity are available for access analysis.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "No optimizer, interpreter, or backend may assume exclusivity until the source access model is explicit and tested.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0025 and M1B-007's private access checker; interpreters and backends must still validate their own access and alias observations rather than depending on checker container shape.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S012", "S013", "S014"],
-      "alternatives_to_compare": ["lexical borrow regions", "non-lexical dataflow lifetimes", "Hylo-style mutable value access and projections"],
+      "source_ids": ["S012", "S013", "S014", "S075"],
+      "alternatives_to_compare": ["first-principles: call-frame normalized place set", "Swift begin/end access", "Hylo projection capabilities", "Rust NLL loan dataflow", "SSA access tokens", "symbolic separation footprints", "root-only exclusivity"],
       "experiment_required": true,
-      "migration_and_rollback": "Represent accesses explicitly in checked IR and retain conservative rejection as the safe fallback for disputed overlap cases.",
-      "notes": "Hylo is an interesting candidate, not production authority; formal and adversarial overlap evidence remains mandatory."
+      "migration_and_rollback": "Keep access frames private and function-local, preserve conservative unknown-index overlap as the safe fallback, and permit representation replacement or rollback to the M1B-006 ownership-only checker without a public format migration.",
+      "notes": "Decision 0025 was approved in revised form on 2026-08-15. M1B-007 implements full-call Copy and affine read access, projection-aware overlap, subordinate capabilities, and exact match-arm lifetimes with private bounded state; focused, portable, independent, mutation, limit, measurement, and Windows/locked-WSL evidence reproduce."
     },
     {
       "id": "F-M1B-008-EFFECTS",

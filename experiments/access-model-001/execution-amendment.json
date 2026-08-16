@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-experiment-execution-amendment/1",
+  "experiment_id": "access-model-001",
+  "amendment_id": "A01-index-designation",
+  "recorded_on": "2026-08-15",
+  "timing": "Discovered after the six preregistration inputs were frozen, while inspecting the production type-checking seam, and before Decision 0025 or production access behavior was promoted.",
+  "frozen_inputs_preserved": {
+    "manifest.json": "sha256:220e837dc35f876119f68f78de35436d9e5ed11420d8037cd45165506258e586",
+    "audit.json": "sha256:2adc05165180680b1dc2a0a44f057f025a9ab72875bfa6af2f8e659eec844b4e",
+    "research-protocol.json": "sha256:7e0a74d423be84a3475db313415ab05c63665de4132eb7308488c012c7dbe387",
+    "candidates.json": "sha256:d11389d33ce06fd1b27f3da6eb6cf64b9678152ee2fade51844a8efc2aadbfe1",
+    "cases.json": "sha256:6e461aac875caeb583317bb4bdfadb278268b70edbe3bcabfd9640591e8dc5a9",
+    "holdouts.json": "sha256:f89ad207950d86fbcfffcdc834c7f66d9f3feb463f5dae20028c63ff70be3130"
+  },
+  "observations": [
+    {
+      "kind": "authority_clarification",
+      "evidence": "ARR-001 fixes indexing order as array/place evaluation followed by index evaluation, bounds check, and result production. That order is stronger evidence for reserving the resolved place after designation than for the preregistered root-envelope recommendation under V02.",
+      "effect": "V02 remains an owner variable, but the recommendation changes to evaluate the base and index exactly once, then reserve the successfully resolved place. Earlier argument reservations remain active during designation. Failed designation establishes no new reservation and unwinds earlier reservations."
+    },
+    {
+      "kind": "authority_gap",
+      "evidence": "ARR-001 and the Core-0 feature table define fixed-array indexing and bounds behavior but do not assign a required type to the index expression or define which compile-time expressions form known index projections. The current source type checker returns the primary type for non-call postfix expressions and therefore supplies no accidental authority for either question.",
+      "effect": "Add owner variable V06 and the supplemental cases in supplemental-cases.json. No production array-index or access behavior may be implemented until the repository owner approves the rule."
+    }
+  ],
+  "added_owner_variable": {
+    "id": "V06-index-typing-and-static-key",
+    "question": "What types may index a fixed array, and when may two index projections be treated as statically distinct?",
+    "options": [
+      "Require a contextually checked usize expression; use a known projection key only when the existing bounded const-safe evaluator produces a canonical in-bounds usize value; otherwise use an unknown key that overlaps every index.",
+      "Require usize but recognize only literals and direct const paths as known keys.",
+      "Accept any integer type through an implicit checked conversion and treat only converted compile-time values as known keys."
+    ],
+    "recommendation": "Require usize and reuse the existing bounded const-safe evaluator. It is explicit, matches the array-length/index precedent of Rust, avoids a second constant-folding rule, rejects negative and lossy conversions at type checking, and remains target-aware through the accepted usize model."
+  },
+  "validity_effect": "The amendment prevents a post-freeze discovery from being hidden or retroactively folded into the original audit. Supplemental cases are reported separately from the 48 frozen cases and 18 frozen mutation holdouts. They also verify that an unknown earlier index does not erase a later structural proof of disjoint fields. Candidate ranking on the frozen resolved corpus is unchanged; owner recommendations V02, V03, and V06 remain non-normative until Decision 0025 is approved."
+}

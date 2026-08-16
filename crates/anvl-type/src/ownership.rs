@@ -98,6 +98,88 @@ enum UseContext {
     Take,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum AccessMode {
+    Shared,
+    Exclusive,
+}
+
+impl AccessMode {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Shared => "read",
+            Self::Exclusive => "inout",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum PlaceSegment {
+    Field(Box<str>),
+    Index(Option<u128>),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct NormalizedPlace {
+    root: Box<str>,
+    segments: Vec<PlaceSegment>,
+}
+
+impl NormalizedPlace {
+    fn root(name: impl Into<Box<str>>) -> Self {
+        Self {
+            root: name.into(),
+            segments: Vec::new(),
+        }
+    }
+
+    fn field(mut self, name: impl Into<Box<str>>) -> Self {
+        self.segments.push(PlaceSegment::Field(name.into()));
+        self
+    }
+
+    fn display(&self) -> String {
+        let mut output = self.root.to_string();
+        for segment in &self.segments {
+            match segment {
+                PlaceSegment::Field(field) => {
+                    output.push('.');
+                    output.push_str(field);
+                }
+                PlaceSegment::Index(Some(index)) => {
+                    output.push('[');
+                    output.push_str(&index.to_string());
+                    output.push(']');
+                }
+                PlaceSegment::Index(None) => output.push_str("[?]"),
+            }
+        }
+        output
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Capability {
+    mode: AccessMode,
+    place: NormalizedPlace,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ActiveAccess {
+    mode: AccessMode,
+    place: NormalizedPlace,
+    source: Box<str>,
+}
+
+enum PlaceDesignation {
+    Place {
+        local_root: Box<str>,
+        normalized: NormalizedPlace,
+    },
+    Panics,
+    NotPlace,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Root {
     initialized: bool,
@@ -105,6 +187,7 @@ struct Root {
     copy: bool,
     owned: bool,
     poisoned: bool,
+    capability: Option<Capability>,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -126,7 +209,14 @@ impl Flow {
         self.scopes.push(Vec::new());
     }
 
-    fn declare(&mut self, name: Box<str>, mutable: bool, copy: bool, owned: bool) {
+    fn declare(
+        &mut self,
+        name: Box<str>,
+        mutable: bool,
+        copy: bool,
+        owned: bool,
+        capability: Option<Capability>,
+    ) {
         self.roots.insert(
             name.clone(),
             Root {
@@ -135,6 +225,7 @@ impl Flow {
                 copy,
                 owned,
                 poisoned: false,
+                capability,
             },
         );
         self.scopes.last_mut().unwrap().push(name);
@@ -215,6 +306,7 @@ struct Walker<'a> {
     checker: &'a mut TypeChecker,
     cleanup: Vec<CleanupFact>,
     loops: Vec<LoopFrame>,
+    active: Vec<ActiveAccess>,
     record_cleanup: bool,
 }
 
@@ -245,11 +337,23 @@ pub(super) fn check_function(
         if checker.exhausted {
             return;
         }
+        let capability = match mode {
+            ParameterMode::Read => Some(Capability {
+                mode: AccessMode::Shared,
+                place: NormalizedPlace::root(name.clone()),
+            }),
+            ParameterMode::Write => Some(Capability {
+                mode: AccessMode::Exclusive,
+                place: NormalizedPlace::root(name.clone()),
+            }),
+            ParameterMode::Take => None,
+        };
         flow.declare(
             name.clone(),
             *mode == ParameterMode::Write,
             copy,
             *mode == ParameterMode::Take,
+            capability,
         );
     }
     let Some(block) = child(&function.node, SyntaxKind::Block) else {
@@ -261,6 +365,7 @@ pub(super) fn check_function(
         checker,
         cleanup: Vec::new(),
         loops: Vec::new(),
+        active: Vec::new(),
         record_cleanup: true,
     };
     walker.walk_block(&block, UseContext::Own, &mut flow);
@@ -310,7 +415,11 @@ impl Walker<'_> {
             return false;
         }
         if !root.owned && context != UseContext::Read {
-            return true;
+            if root.copy {
+                return true;
+            }
+            self.emit("O4005", node);
+            return false;
         }
         match context {
             UseContext::Read => true,
@@ -448,6 +557,7 @@ impl Walker<'_> {
             syntax_kind(binding) == Some(SyntaxKind::VarStatement),
             copy,
             true,
+            None,
         );
         true
     }
@@ -470,6 +580,14 @@ impl Walker<'_> {
             self.emit("O4007", &place);
             return false;
         };
+        if root
+            .capability
+            .as_ref()
+            .is_some_and(|capability| capability.mode == AccessMode::Shared)
+        {
+            self.emit("O4003", &place);
+            return false;
+        }
         if !root.mutable {
             self.emit("O4007", &place);
             return false;
@@ -482,10 +600,8 @@ impl Walker<'_> {
             return false;
         }
         if projection {
-            for index in children(&place, SyntaxKind::IndexSuffix) {
-                if let Some(expression) = child(&index, SyntaxKind::Expression) {
-                    self.walk_expression(&expression, UseContext::Read, flow);
-                }
+            for index in children(&place, SyntaxKind::Expression) {
+                self.walk_expression(&index, UseContext::Read, flow);
             }
         }
         let root = flow.roots.get_mut(&name).unwrap();
@@ -621,10 +737,19 @@ impl Walker<'_> {
                     return false;
                 }
                 if !projection_copy
-                    && root.is_some_and(|name| flow.roots.contains_key(name.as_ref()))
+                    && root
+                        .as_ref()
+                        .is_some_and(|name| flow.roots.contains_key(name.as_ref()))
                 {
+                    let borrowed = root.as_ref().is_some_and(|name| {
+                        flow.roots
+                            .get(name.as_ref())
+                            .is_some_and(|root| root.capability.is_some())
+                    });
                     self.emit(
-                        if context == UseContext::Take {
+                        if borrowed {
+                            "O4005"
+                        } else if context == UseContext::Take {
                             "O4006"
                         } else {
                             "O4002"
@@ -661,24 +786,348 @@ impl Walker<'_> {
         Some(ty)
     }
 
+    fn designate_place(&mut self, node: &SyntaxNode, flow: &Flow) -> PlaceDesignation {
+        let Some(kind) = syntax_kind(node) else {
+            return PlaceDesignation::NotPlace;
+        };
+        match kind {
+            SyntaxKind::Expression | SyntaxKind::Primary => node
+                .children()
+                .next()
+                .map_or(PlaceDesignation::NotPlace, |nested| {
+                    self.designate_place(&nested, flow)
+                }),
+            SyntaxKind::LogicalOr
+            | SyntaxKind::LogicalAnd
+            | SyntaxKind::Equality
+            | SyntaxKind::Comparison
+            | SyntaxKind::BitOr
+            | SyntaxKind::BitXor
+            | SyntaxKind::BitAnd
+            | SyntaxKind::Shift
+            | SyntaxKind::Additive
+            | SyntaxKind::Multiplicative => {
+                let mut operands = node.children();
+                let Some(operand) = operands.next() else {
+                    return PlaceDesignation::NotPlace;
+                };
+                if operands.next().is_some() {
+                    PlaceDesignation::NotPlace
+                } else {
+                    self.designate_place(&operand, flow)
+                }
+            }
+            SyntaxKind::Unary => {
+                let symbols = direct_operator_symbols(node, 1);
+                if token_text(node, TokenKind::KwTake).is_some() || !symbols.is_empty() {
+                    PlaceDesignation::NotPlace
+                } else {
+                    node.children()
+                        .last()
+                        .map_or(PlaceDesignation::NotPlace, |operand| {
+                            self.designate_place(&operand, flow)
+                        })
+                }
+            }
+            SyntaxKind::PathPrimary => {
+                let Some(path) = child(node, SyntaxKind::Path) else {
+                    return PlaceDesignation::NotPlace;
+                };
+                let name = path.text().replace(char::is_whitespace, "");
+                let name: Box<str> = name.rsplit("::").next().unwrap_or(&name).into();
+                let Some(root) = flow.roots.get(name.as_ref()) else {
+                    return PlaceDesignation::NotPlace;
+                };
+                let normalized = root.capability.as_ref().map_or_else(
+                    || NormalizedPlace::root(name.clone()),
+                    |capability| capability.place.clone(),
+                );
+                PlaceDesignation::Place {
+                    local_root: name,
+                    normalized,
+                }
+            }
+            SyntaxKind::Postfix => {
+                let Some(primary) = child(node, SyntaxKind::Primary) else {
+                    return PlaceDesignation::NotPlace;
+                };
+                let PlaceDesignation::Place {
+                    local_root,
+                    mut normalized,
+                } = self.designate_place(&primary, flow)
+                else {
+                    return PlaceDesignation::NotPlace;
+                };
+                let mut ty = self.expression_type(&primary);
+                for suffix in node.children().skip(1) {
+                    match syntax_kind(&suffix) {
+                        Some(SyntaxKind::FieldSuffix) => {
+                            let Some(field) = token_text(&suffix, TokenKind::Identifier) else {
+                                return PlaceDesignation::NotPlace;
+                            };
+                            let Some(current) = ty.take() else {
+                                return PlaceDesignation::NotPlace;
+                            };
+                            ty = pattern::field_type(
+                                &self.environment.pattern_definitions,
+                                &current,
+                                &field,
+                            );
+                            normalized.segments.push(PlaceSegment::Field(
+                                normalize_identifier(&field).into_boxed_str(),
+                            ));
+                        }
+                        Some(SyntaxKind::IndexSuffix) => {
+                            let Some(index) = child(&suffix, SyntaxKind::Expression) else {
+                                return PlaceDesignation::NotPlace;
+                            };
+                            let Some(CanonicalType::Array { element, length }) = ty.take() else {
+                                return PlaceDesignation::NotPlace;
+                            };
+                            let key = self.known_usize(&index, flow);
+                            if key.is_some_and(|key| key >= u128::from(length)) {
+                                return PlaceDesignation::Panics;
+                            }
+                            normalized.segments.push(PlaceSegment::Index(key));
+                            ty = Some(*element);
+                        }
+                        _ => return PlaceDesignation::NotPlace,
+                    }
+                }
+                PlaceDesignation::Place {
+                    local_root,
+                    normalized,
+                }
+            }
+            _ => PlaceDesignation::NotPlace,
+        }
+    }
+
+    fn known_usize(&mut self, node: &SyntaxNode, flow: &Flow) -> Option<u128> {
+        if !self.charge() {
+            return None;
+        }
+        match syntax_kind(node)? {
+            SyntaxKind::Expression | SyntaxKind::Primary | SyntaxKind::Literal => {
+                self.known_usize(&node.children().next()?, flow)
+            }
+            SyntaxKind::IntegerLiteral => {
+                let literal = token_text(node, TokenKind::IntegerLiteral)?;
+                parse_integer(&literal).filter(|value| *value <= self.usize_mask())
+            }
+            SyntaxKind::PathPrimary => {
+                let name = root_name(node)?;
+                if flow.roots.contains_key(name.as_ref()) {
+                    return None;
+                }
+                match self
+                    .environment
+                    .constant_values
+                    .get(name.as_ref())?
+                    .as_ref()
+                {
+                    ConstValue::Unsigned(value) => Some(*value),
+                    _ => None,
+                }
+            }
+            SyntaxKind::Postfix => {
+                let mut children = node.children();
+                let primary = children.next()?;
+                children
+                    .next()
+                    .is_none()
+                    .then(|| self.known_usize(&primary, flow))?
+            }
+            SyntaxKind::Additive
+            | SyntaxKind::Multiplicative
+            | SyntaxKind::Shift
+            | SyntaxKind::BitAnd
+            | SyntaxKind::BitOr
+            | SyntaxKind::BitXor
+            | SyntaxKind::LogicalOr
+            | SyntaxKind::LogicalAnd
+            | SyntaxKind::Equality
+            | SyntaxKind::Comparison => {
+                let operands = node.children().collect::<Vec<_>>();
+                let symbols = direct_operator_symbols(node, 2);
+                if symbols.is_empty() {
+                    return self.known_usize(operands.first()?, flow);
+                }
+                if operands.len() != symbols.len() + 1 {
+                    return None;
+                }
+                let mut value = self.known_usize(&operands[0], flow)?;
+                for (symbol, operand) in symbols.iter().zip(&operands[1..]) {
+                    let right = self.known_usize(operand, flow)?;
+                    value = self.apply_usize_binary(symbol, value, right)?;
+                }
+                Some(value)
+            }
+            SyntaxKind::Unary => {
+                let operand = node.children().last()?;
+                let symbols = direct_operator_symbols(node, 1);
+                let mut value = self.known_usize(&operand, flow)?;
+                for symbol in symbols.iter().rev() {
+                    if symbol.as_ref() != "~" {
+                        return None;
+                    }
+                    value = !value & self.usize_mask();
+                }
+                Some(value)
+            }
+            _ => None,
+        }
+    }
+
+    fn apply_usize_binary(&self, symbol: &str, left: u128, right: u128) -> Option<u128> {
+        let mask = self.usize_mask();
+        let value = match symbol {
+            "+" => left.checked_add(right)?,
+            "-" => left.checked_sub(right)?,
+            "*" => left.checked_mul(right)?,
+            "/" => left.checked_div(right)?,
+            "%" => left.checked_rem(right)?,
+            "&" => left & right,
+            "|" => left | right,
+            "^" => left ^ right,
+            "<<" => (right < u128::from(self.environment.pointer_width))
+                .then(|| left.wrapping_shl(right as u32) & mask)?,
+            ">>" => (right < u128::from(self.environment.pointer_width))
+                .then(|| left >> right as u32)?,
+            _ => return None,
+        };
+        (value <= mask).then_some(value)
+    }
+
+    fn usize_mask(&self) -> u128 {
+        match self.environment.pointer_width {
+            32 => u128::from(u32::MAX),
+            64 => u128::from(u64::MAX),
+            _ => 0,
+        }
+    }
+
+    fn access_allowed(
+        &mut self,
+        local_root: &str,
+        mode: AccessMode,
+        node: &SyntaxNode,
+        flow: &Flow,
+    ) -> bool {
+        let Some(root) = flow.roots.get(local_root) else {
+            self.emit("O4007", node);
+            return false;
+        };
+        if mode == AccessMode::Shared {
+            return true;
+        }
+        match root.capability.as_ref().map(|capability| capability.mode) {
+            Some(AccessMode::Shared) => {
+                self.emit("O4003", node);
+                false
+            }
+            Some(AccessMode::Exclusive) => true,
+            None if root.mutable => true,
+            None => {
+                self.emit("O4007", node);
+                false
+            }
+        }
+    }
+
+    fn reserve(
+        &mut self,
+        mode: AccessMode,
+        place: NormalizedPlace,
+        node: &SyntaxNode,
+        report_conflict: bool,
+    ) -> bool {
+        let conflict = self.active.iter().find(|active| {
+            places_overlap(&active.place, &place)
+                && (active.mode == AccessMode::Exclusive || mode == AccessMode::Exclusive)
+        });
+        if let Some(prior) = conflict {
+            if report_conflict {
+                self.checker.emit_access_conflict(
+                    &expression_id(self.module.module_path(), node),
+                    prior.mode.as_str(),
+                    &prior.source,
+                    &prior.place.display(),
+                    mode.as_str(),
+                    &place.display(),
+                );
+            }
+            return false;
+        }
+        self.active.push(ActiveAccess {
+            mode,
+            place,
+            source: expression_id(self.module.module_path(), node).into(),
+        });
+        true
+    }
+
     fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
         let function =
             root_name(node).and_then(|name| self.environment.functions.get(name.as_ref()));
         let arguments = child(call, SyntaxKind::ArgumentList)
             .map(|list| children(&list, SyntaxKind::Argument))
             .unwrap_or_default();
+        let access_start = self.active.len();
         let mut valid = true;
+        let mut conflict_reported = false;
         for (index, argument) in arguments.iter().enumerate() {
-            let context = function
+            let mode = function
                 .and_then(|function| function.generic.parameter_modes.get(index))
-                .map_or(UseContext::Own, |mode| match mode {
-                    ParameterMode::Take => UseContext::Own,
-                    ParameterMode::Read | ParameterMode::Write => UseContext::Read,
-                });
+                .copied();
             if let Some(expression) = child(argument, SyntaxKind::Expression) {
-                valid &= self.walk_expression(&expression, context, flow);
+                match mode {
+                    Some(ParameterMode::Read | ParameterMode::Write) => {
+                        let evaluated = self.walk_expression(&expression, UseContext::Read, flow);
+                        valid &= evaluated;
+                        if !evaluated {
+                            continue;
+                        }
+                        match self.designate_place(&expression, flow) {
+                            PlaceDesignation::Place {
+                                local_root,
+                                normalized,
+                            } => {
+                                let access_mode = if mode == Some(ParameterMode::Write) {
+                                    AccessMode::Exclusive
+                                } else {
+                                    AccessMode::Shared
+                                };
+                                if !self.access_allowed(&local_root, access_mode, argument, flow) {
+                                    valid = false;
+                                    continue;
+                                }
+                                let reserved = self.reserve(
+                                    access_mode,
+                                    normalized,
+                                    argument,
+                                    !conflict_reported,
+                                );
+                                if !reserved {
+                                    conflict_reported = true;
+                                    valid = false;
+                                }
+                            }
+                            PlaceDesignation::Panics => flow.reachable = false,
+                            PlaceDesignation::NotPlace if mode == Some(ParameterMode::Write) => {
+                                self.emit("O4007", argument);
+                                valid = false;
+                            }
+                            PlaceDesignation::NotPlace => {}
+                        }
+                    }
+                    Some(ParameterMode::Take) | None => {
+                        valid &= self.walk_expression(&expression, UseContext::Own, flow);
+                    }
+                }
             }
         }
+        self.active.truncate(access_start);
         if valid
             && self.expression_type(node) == Some(CanonicalType::Primitive(PrimitiveType::Never))
         {
@@ -754,6 +1203,10 @@ impl Walker<'_> {
             return true;
         };
         let arms = children(node, SyntaxKind::MatchArm);
+        let scrutinee_place = match self.designate_place(&scrutinee, flow) {
+            PlaceDesignation::Place { normalized, .. } => Some(normalized),
+            PlaceDesignation::Panics | PlaceDesignation::NotPlace => None,
+        };
         let bindings = arms
             .iter()
             .map(|arm| {
@@ -787,6 +1240,11 @@ impl Walker<'_> {
         let entry = flow.clone();
         let mut exits = Vec::new();
         for (arm, bindings) in arms.into_iter().zip(bindings) {
+            let access_start = self.active.len();
+            let binding_places = child(&arm, SyntaxKind::Pattern)
+                .zip(scrutinee_place.as_ref())
+                .map(|(pattern, source)| pattern_binding_places(&pattern, source))
+                .unwrap_or_default();
             let mut arm_flow = entry.clone();
             arm_flow.begin_scope();
             for (name, ty) in bindings {
@@ -797,7 +1255,21 @@ impl Walker<'_> {
                     &mut BTreeSet::new(),
                     1,
                 );
-                arm_flow.declare(name, false, copy, true);
+                let capability = (!consuming)
+                    .then(|| binding_places.get(name.as_ref()).cloned())
+                    .flatten()
+                    .map(|place| Capability {
+                        mode: AccessMode::Shared,
+                        place,
+                    });
+                if let Some(capability) = &capability {
+                    self.active.push(ActiveAccess {
+                        mode: AccessMode::Shared,
+                        place: capability.place.clone(),
+                        source: expression_id(self.module.module_path(), &arm).into(),
+                    });
+                }
+                arm_flow.declare(name, false, copy, consuming, capability);
             }
             let expressions = children(&arm, SyntaxKind::Expression);
             let guarded = arm
@@ -815,6 +1287,7 @@ impl Walker<'_> {
                 valid &= self.walk_expression(body, context, &mut arm_flow);
             }
             self.close_scope(&mut arm_flow, &arm);
+            self.active.truncate(access_start);
             exits.push(arm_flow);
         }
         if !exits.is_empty() {
@@ -978,6 +1451,84 @@ fn needs_replacement_drop(root: &Root) -> bool {
     root.initialized && !root.copy
 }
 
+fn places_overlap(left: &NormalizedPlace, right: &NormalizedPlace) -> bool {
+    if left.root != right.root {
+        return false;
+    }
+    for (left, right) in left.segments.iter().zip(&right.segments) {
+        match (left, right) {
+            (PlaceSegment::Field(left), PlaceSegment::Field(right)) if left != right => {
+                return false;
+            }
+            (PlaceSegment::Index(Some(left)), PlaceSegment::Index(Some(right)))
+                if left != right =>
+            {
+                return false;
+            }
+            _ => {}
+        }
+    }
+    true
+}
+
+fn pattern_binding_places(
+    pattern: &SyntaxNode,
+    source: &NormalizedPlace,
+) -> BTreeMap<Box<str>, NormalizedPlace> {
+    let mut output = BTreeMap::new();
+    collect_pattern_binding_places(pattern, source, &mut output);
+    output
+}
+
+fn collect_pattern_binding_places(
+    pattern: &SyntaxNode,
+    source: &NormalizedPlace,
+    output: &mut BTreeMap<Box<str>, NormalizedPlace>,
+) {
+    match syntax_kind(pattern) {
+        Some(SyntaxKind::Pattern) => {
+            if let Some(nested) = pattern.children().next() {
+                collect_pattern_binding_places(&nested, source, output);
+            }
+        }
+        Some(SyntaxKind::Identifier) => {
+            if let Some(name) = token_text(pattern, TokenKind::Identifier) {
+                output.insert(name, source.clone());
+            }
+        }
+        Some(SyntaxKind::RecordPattern) => {
+            for field in children(pattern, SyntaxKind::FieldPattern) {
+                let Some(name) = child(&field, SyntaxKind::Identifier)
+                    .and_then(|identifier| token_text(&identifier, TokenKind::Identifier))
+                else {
+                    continue;
+                };
+                let projected = source
+                    .clone()
+                    .field(normalize_identifier(&name).into_boxed_str());
+                if let Some(nested) = child(&field, SyntaxKind::Pattern) {
+                    collect_pattern_binding_places(&nested, &projected, output);
+                } else {
+                    output.insert(name, projected);
+                }
+            }
+        }
+        Some(SyntaxKind::TuplePattern | SyntaxKind::VariantPattern) => {
+            for (index, nested) in children(pattern, SyntaxKind::Pattern)
+                .into_iter()
+                .enumerate()
+            {
+                collect_pattern_binding_places(
+                    &nested,
+                    &source.clone().field(format!("#{index}")),
+                    output,
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
 fn needs_scope_cleanup(root: &Root) -> bool {
     root.initialized && root.owned && !root.copy
 }
@@ -1009,8 +1560,8 @@ mod tests {
     fn must_join_and_copy_take_are_minimal() {
         let mut entry = Flow::entry();
         entry.begin_scope();
-        entry.declare("affine".into(), true, false, true);
-        entry.declare("copy".into(), false, true, true);
+        entry.declare("affine".into(), true, false, true, None);
+        entry.declare("copy".into(), false, true, true, None);
         let mut moved = entry.clone();
         moved.roots.get_mut("affine").unwrap().initialized = false;
         moved.roots.get_mut("copy").unwrap().initialized = true;
@@ -1023,11 +1574,11 @@ mod tests {
     fn cleanup_is_reverse_declaration_order_and_omits_copy_and_moved_roots() {
         let mut flow = Flow::entry();
         flow.begin_scope();
-        flow.declare("first".into(), false, false, true);
-        flow.declare("copy".into(), false, true, true);
-        flow.declare("borrowed".into(), false, false, false);
-        flow.declare("moved".into(), false, false, true);
-        flow.declare("last".into(), false, false, true);
+        flow.declare("first".into(), false, false, true, None);
+        flow.declare("copy".into(), false, true, true, None);
+        flow.declare("borrowed".into(), false, false, false, None);
+        flow.declare("moved".into(), false, false, true, None);
+        flow.declare("last".into(), false, false, true, None);
         flow.roots.get_mut("moved").unwrap().initialized = false;
         assert_eq!(
             flow.cleanup_roots(&flow.scopes[0]),
@@ -1039,7 +1590,7 @@ mod tests {
         assert!(!needs_scope_cleanup(&flow.roots["borrowed"]));
 
         flow.begin_scope();
-        flow.declare("inner".into(), false, false, true);
+        flow.declare("inner".into(), false, false, true, None);
         assert_eq!(exit_cleanup_roots(&flow, 1), [Box::<str>::from("inner")]);
     }
 }

@@ -1,0 +1,53 @@
+{
+  "schema": "anvl-access-supplemental-cases/1",
+  "experiment_id": "access-model-001",
+  "amendment_id": "A01-index-designation",
+  "owner_variable": "V06-index-typing-and-static-key",
+  "cases": [
+    {
+      "id": "S01-contextual-usize-literal",
+      "program": ["let a: [u8; 2] = [1, 2]", "read a[0]"],
+      "expected": "V06:accept_usize_known_0"
+    },
+    {
+      "id": "S02-explicit-i32-index",
+      "program": ["let a: [u8; 2] = [1, 2]", "let i: i32 = 0", "read a[i]"],
+      "expected": "V06:reject_T3001_expected_usize"
+    },
+    {
+      "id": "S03-const-safe-known-values",
+      "program": ["const LEFT: usize = 0", "const RIGHT: usize = 1", "call(inout a[LEFT], inout a[RIGHT])"],
+      "expected": "V06:accept_known_unequal"
+    },
+    {
+      "id": "S04-equivalent-const-safe-values",
+      "program": ["const ONE: usize = 1", "call(inout a[1], read a[ONE])"],
+      "expected": "V06:reject_O4004_known_equal"
+    },
+    {
+      "id": "S05-inline-const-safe-expression",
+      "program": ["call(inout a[1 + 1], inout a[3])"],
+      "expected": "V06:accept_known_2_and_3"
+    },
+    {
+      "id": "S06-runtime-usize-index",
+      "program": ["let i: usize = input", "call(inout a[i], read a[0])"],
+      "expected": "V06:reject_O4004_unknown_overlap"
+    },
+    {
+      "id": "S07-bounds-panic-unwinds",
+      "program": ["reserve earlier inout x", "designate inout a[4] where len(a) == 4", "bounds panic"],
+      "expected": "V02:no_new_reservation_release_earlier_no_call"
+    },
+    {
+      "id": "S08-index-failure-unwinds",
+      "program": ["reserve earlier read x", "evaluate later index expression", "index evaluation fails"],
+      "expected": "V02:no_new_reservation_release_earlier_no_call"
+    },
+    {
+      "id": "S09-unknown-outer-index-distinct-field",
+      "program": ["call(inout a[i].left, inout a[j].right)"],
+      "expected": "V01:accept_later_proven_disjoint"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.access-conflict-64",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206d69782876616c75653a2075382c20696e6f757420736c6f743a20753829202d3e20756e697420217b7d207b202829207d20666e206261642874616b6520736f757263653a20753829202d3e20756e697420217b7d207b207661722078203d2074616b6520736f757263653b206d697828782c20696e6f75742078293b207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:3af9120b736e7d68b5ac83993644a37f6f35cdb1896bf311e508e121ddbc5b31", "type": ["function", [["read", ["primitive", "u8"]], ["write", ["primitive", "u8"]]], ["primitive", "unit"], []] },
+      { "symbol": "s:sha256:f4998bac14848dbf612743e80bc843af8a1c76a65d1cdd2f6c671872da56aaa6", "type": ["function", [["take", ["primitive", "u8"]]], ["primitive", "unit"], []] }
+    ],
+    "diagnostics": [
+      { "code": "O4004", "complete": true, "expression": "test:00000000000000000131:00000000000000000139", "access_conflict": { "prior_mode": "read", "prior_expression": "test:00000000000000000129:00000000000000000130", "prior_place": "x", "later_mode": "inout", "later_place": "x" } }
+    ],
+    "holes": []
+  }
+}
