@@ -1,0 +1,185 @@
+{
+  "schema": "anvl-affine-mutations/1",
+  "experiment_id": "affine-flow-001",
+  "execution": "root_transition_model/1",
+  "rows": [
+    {
+      "id": "copy_take_deinitializes",
+      "rule_change": "Set a Copy root uninitialized after explicit take.",
+      "detected_by": "H01-copy-take",
+      "case": "C02-copy-take-preserves",
+      "baseline_outcome": "accept_initialized_no_drop",
+      "mutated_outcome": "reject_O4001",
+      "baseline_trace_hash": "sha256:22cbeae5febcae757ba84bcd94cb8f051accc8dacd7f114088ead66316cccb78",
+      "mutated_trace_hash": "sha256:425f0ac0566fbe6cdf0538ca43ea2fffbad7f94d45da7b23fec402bfbc9bfa40",
+      "detected": true
+    },
+    {
+      "id": "affine_own_without_marker",
+      "rule_change": "Permit a named affine root in an owning position without take.",
+      "detected_by": "H02-explicit-marker",
+      "case": "C04-affine-text-derived",
+      "baseline_outcome": "reject_O4002",
+      "mutated_outcome": "accept_uninitialized",
+      "baseline_trace_hash": "sha256:5a4476ec029f3c297faab3a5fb2190a20beca2527cd49f4264839503be7d9bbb",
+      "mutated_trace_hash": "sha256:fabcbaf7daaa70ce4dc675539250d11831b4e609131037a3ff313e649e7ba2fe",
+      "detected": true
+    },
+    {
+      "id": "take_does_not_deinitialize",
+      "rule_change": "Leave an affine root initialized after take.",
+      "detected_by": "H03-transfer-state",
+      "case": "C07-take-then-read",
+      "baseline_outcome": "reject_O4001",
+      "mutated_outcome": "accept_initialized",
+      "baseline_trace_hash": "sha256:78106fa23d99e619ec88a869b605346544e434b065b2efe043157b55971a74a3",
+      "mutated_trace_hash": "sha256:c3efd3c4afd7f41b0b18f3c890f87c73281409886b4b1b3ea21a8914efbe1452",
+      "detected": true
+    },
+    {
+      "id": "second_take_allowed",
+      "rule_change": "Permit an owning use of an uninitialized root.",
+      "detected_by": "H04-double-transfer",
+      "case": "C08-double-take",
+      "baseline_outcome": "reject_O4001",
+      "mutated_outcome": "accept_second_owner",
+      "baseline_trace_hash": "sha256:fdd0456e19d162f78f70af930c4fea823aa4c3f106df59dd4d6004d493f1cf87",
+      "mutated_trace_hash": "sha256:65bee994b1155010910c24f3197d262fa4490f52661b59940c9aabec56adeae9",
+      "detected": true
+    },
+    {
+      "id": "partial_field_move_allowed",
+      "rule_change": "Permit a projection move instead of rejecting O4006.",
+      "detected_by": "H05-field-boundary",
+      "case": "C10-field-partial-move",
+      "baseline_outcome": "reject_O4006_root_unchanged",
+      "mutated_outcome": "accept_partial",
+      "baseline_trace_hash": "sha256:5a50255a57a7c00165a11f23a4661c69b697a5e5684d0e683c07db806e1a4bf7",
+      "mutated_trace_hash": "sha256:c938e5a86008dbe39b828285240fddbf76b67a9adefd9bd6b6b0dc4b5d22bf60",
+      "detected": true
+    },
+    {
+      "id": "one_branch_move_joined_initialized",
+      "rule_change": "Use may-initialized rather than must-initialized at a reachable join.",
+      "detected_by": "H06-branch-must-join",
+      "case": "C16-if-one-branch-takes",
+      "baseline_outcome": "reject_O4001_after_join",
+      "mutated_outcome": "accept_initialized",
+      "baseline_trace_hash": "sha256:e7f0dd1395753014ec540cad2a0251c8e4844ba783649a768c33abf74f9b82f9",
+      "mutated_trace_hash": "sha256:deaeac854b90e27da196b61e69c5243b3b0b26bd454e6828a5044e1efbe9427c",
+      "detected": true
+    },
+    {
+      "id": "diverging_branch_included_in_join",
+      "rule_change": "Include a terminated predecessor as uninitialized in a join.",
+      "detected_by": "H07-reachability",
+      "case": "C18-diverging-branch-excluded",
+      "baseline_outcome": "accept_initialized",
+      "mutated_outcome": "reject_O4001",
+      "baseline_trace_hash": "sha256:ef0db7fc1be98e48acecd43e27b81f23de20064df43df58e2ac09d22f93cc577",
+      "mutated_trace_hash": "sha256:3108a6b9e62e71c09db8c87367e397eaf2b7ef57d31145459664f42d9f0e3330",
+      "detected": true
+    },
+    {
+      "id": "short_circuit_rhs_assumed_always_run",
+      "rule_change": "Discard the skipped short-circuit path.",
+      "detected_by": "H08-short-circuit",
+      "case": "C20-short-circuit-optional-take",
+      "baseline_outcome": "reject_O4001_after_join",
+      "mutated_outcome": "reject_O4001",
+      "baseline_trace_hash": "sha256:d135ed4b089485c3eb38eb9916ae3e7482e868bf7d8e2140d9dc8798069fcec6",
+      "mutated_trace_hash": "sha256:78106fa23d99e619ec88a869b605346544e434b065b2efe043157b55971a74a3",
+      "detected": true
+    },
+    {
+      "id": "loop_body_assumed_never_run",
+      "rule_change": "Discard the loop-body exit path.",
+      "detected_by": "H09-loop-zero-trip",
+      "case": "C21-while-may-take",
+      "baseline_outcome": "reject_O4001_after_join",
+      "mutated_outcome": "accept_initialized",
+      "baseline_trace_hash": "sha256:08818a0137d235993838ca55e6f159f9aae66fbf4262d77a71fb530a276eac39",
+      "mutated_trace_hash": "sha256:d3caf3e607678f5aef1b0357a7bc48262e24e6efa2a9df8e34fd02bae206e7c7",
+      "detected": true
+    },
+    {
+      "id": "moved_var_cannot_reinitialize",
+      "rule_change": "Reject assignment to an uninitialized mutable root.",
+      "detected_by": "H10-reinitialization",
+      "case": "C12-reinitialize-moved-var",
+      "baseline_outcome": "accept_initialized_one_final_drop",
+      "mutated_outcome": "reject_invalid_assignment",
+      "baseline_trace_hash": "sha256:cee50a6986550921ce1a54bd410b115d7978cae855ae2850e8d4e84de18ccc4a",
+      "mutated_trace_hash": "sha256:6993f64d94f6aeadae15a1d5d1068b5f032b034673ab4b5161515d204258cc07",
+      "detected": true
+    },
+    {
+      "id": "replacement_skips_old_drop",
+      "rule_change": "Store over a live affine root without its replacement drop.",
+      "detected_by": "H11-replacement-drop",
+      "case": "C13-replace-live-var",
+      "baseline_outcome": "accept_replacement_drop_before_store_then_final_drop",
+      "mutated_outcome": "accept_final_drop_only",
+      "baseline_trace_hash": "sha256:36e3ee8cecce881e9889638f2f7ac3eaee8450046c13178a01a0c9d439280cf8",
+      "mutated_trace_hash": "sha256:d42a516e829559faf20f192171bf0ed198eb6ff757e40cb28ca516cbf4493b0f",
+      "detected": true
+    },
+    {
+      "id": "moved_root_is_dropped",
+      "rule_change": "Emit cleanup for an uninitialized transferred root.",
+      "detected_by": "H12-moved-drop",
+      "case": "C30-moved-root-not-dropped",
+      "baseline_outcome": "drop_b_only",
+      "mutated_outcome": "drop_b_then_a",
+      "baseline_trace_hash": "sha256:c28fb8151b1432b978629b40a29daad1565f836aac1cd8151cc4a6687daf99ae",
+      "mutated_trace_hash": "sha256:6f1f209fd569a41dd321de5a2712a629dfb7dbb2dc663a8adf331fff223bf9a4",
+      "detected": true
+    },
+    {
+      "id": "cleanup_uses_source_not_completion_order",
+      "rule_change": "Sort cleanup by source completion rather than reverse completion.",
+      "detected_by": "H13-drop-order",
+      "case": "C29-reverse-completion-drop",
+      "baseline_outcome": "drop_b_then_a",
+      "mutated_outcome": "drop_a_then_b",
+      "baseline_trace_hash": "sha256:7fe549c89338ed24daf169656ff23bb6b73bfa349d6ecf51e7d95ef707ae8dd1",
+      "mutated_trace_hash": "sha256:1141e0045ad4b52e689c28b17f831b3c4bd2e599eb2520145d2b61d27b4b8eab",
+      "detected": true
+    },
+    {
+      "id": "unconstrained_generic_assumed_copy",
+      "rule_change": "Treat an unconstrained generic root as Copy.",
+      "detected_by": "H14-generic-copy",
+      "case": "C06-generic-conservative",
+      "baseline_outcome": "reject_O4002",
+      "mutated_outcome": "accept_without_marker",
+      "baseline_trace_hash": "sha256:5a4476ec029f3c297faab3a5fb2190a20beca2527cd49f4264839503be7d9bbb",
+      "mutated_trace_hash": "sha256:b45049738bd0078b15d26e2fd01b2fc696b7d9985d90cf593468ec15bec3dcfa",
+      "detected": true
+    },
+    {
+      "id": "primary_failure_cascades_ownership",
+      "rule_change": "Emit ownership diagnostics after a primary error.",
+      "detected_by": "H15-cascade",
+      "case": "C31-primary-error-suppresses",
+      "baseline_outcome": "primary_only_no_O400x",
+      "mutated_outcome": "primary_plus_O4002",
+      "baseline_trace_hash": "sha256:42f2438e612e52bbaaa380500f6a491bf25d991786d2f71dc1aa2bf0bceff927",
+      "mutated_trace_hash": "sha256:53904ed0f4abe76eea538549260dc53921f0142adbdd640f1bcf00fa8466c150",
+      "detected": true
+    },
+    {
+      "id": "operation_limit_returns_partial_acceptance",
+      "rule_change": "Retain a partially accepted state after T3007 exhaustion.",
+      "detected_by": "H16-limit",
+      "case": "C32-resource-limit",
+      "baseline_outcome": "T3007_no_partial_acceptance",
+      "mutated_outcome": "T3007_partial_acceptance",
+      "baseline_trace_hash": "sha256:087295dca7e8ea2d81c18e3d030d053ea68d97ac527cd9e76f19ce10c2938f78",
+      "mutated_trace_hash": "sha256:0dfabf89b9024e5f9cc6a90d03b25fc87ba71ccbd3466cd88b01278b1f519b3f",
+      "detected": true
+    }
+  ],
+  "replay_hash_a": "sha256:af4ddab9727a9ea1891b2453b94ecb8b9b9b9d521744c8a9866822d2d18b2731",
+  "replay_hash_b": "sha256:af4ddab9727a9ea1891b2453b94ecb8b9b9b9d521744c8a9866822d2d18b2731"
+}

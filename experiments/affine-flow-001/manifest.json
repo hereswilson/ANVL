@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "affine-flow-001",
+  "question": "Which bounded private flow analysis most directly implements Core-0 whole-place affine ownership, explicit take, definite initialization, and cleanup facts across structured control flow while preserving stable diagnostics and future M1B-007 composition?",
+  "baseline": "root_place_forward_must_analysis",
+  "hard_constraints": [
+    "A readable or droppable affine root is initialized on every reachable incoming path; no accepted trace has use-after-take, a second owner, double drop, or drop of an uninitialized root.",
+    "Copy status follows OWN-001 exactly; take on Copy produces a copy and does not deinitialize the source, while unconstrained generic parameters are treated conservatively unless instantiated caller facts establish Copy behavior.",
+    "Every named affine root in an owning position has an explicit take marker; fresh temporaries require none, and no last-use optimization changes source acceptance.",
+    "Core-0 rejects field and index moves before mutating root state; no candidate may admit partial moves, infer hidden clone/copy, or introduce first-class lifetime syntax.",
+    "Moved mutable roots may be reinitialized, live affine assignment records replacement drop before store, and immutable or otherwise invalid targets fail with one stable approved diagnostic.",
+    "Only reachable paths participate in joins; evaluation is left-to-right, short-circuit and loop paths remain conservative, and never/return/break/continue terminate or redirect their path exactly.",
+    "Cleanup facts are deterministic, reverse declaration-completion order, omit transferred roots, execute at most once per live affine value, and remain compiler-private until M1C defines runtime semantics.",
+    "Primary name, type, pattern, or resource failures suppress dependent ownership diagnostics; ownership errors carry stable causal expression and root identities without exposing candidate-private graphs.",
+    "The analysis is bounded by existing checked type operations, diagnostics, depth, and response limits, performs no network or nondeterministic iteration, and publishes no partial build-accepted graph on exhaustion.",
+    "Research, scores, models, or agent preference cannot repair authority or promote production behavior without repository-owner approval."
+  ],
+  "candidates": [
+    "root_place_forward_must_analysis",
+    "rust_style_projection_move_paths",
+    "ssa_ownership_token_validation",
+    "path_sensitive_symbolic_ownership",
+    "syntax_local_last_use_checking",
+    "event_sourced_root_flow"
+  ],
+  "common_subset": "One frozen abstract structured-flow corpus covering exact Copy derivation, whole-root read/take/own uses, reinitialization, replacement drop, branches, divergence, short circuit, loops, matches, calls, generic instantiation, cleanup, diagnostic precedence, and deterministic resource failure. Candidates may reject unsupported cases but cannot change Core-0 observations.",
+  "metrics": [
+    "hard_constraint_pass_rate",
+    "frozen_case_and_holdout_pass_rate",
+    "bounded_invariant_trace_pass_rate",
+    "seeded_mutation_detection_rate",
+    "metamorphic_stability",
+    "state_kinds_and_maximum_live_root_facts",
+    "transfer_join_and_fixed_point_operations",
+    "diagnostic_count_order_and_explanation_bytes",
+    "cleanup_fact_count_and_order",
+    "candidate_model_lines_branches_and_private_state_bytes",
+    "incremental_invalidation_scope",
+    "production_integration_and_rollback_cost"
+  ],
+  "holdouts": "experiments/affine-flow-001/cases.json and holdouts.json frozen before expanded research synthesis, candidate scoring, executable model results, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Core-0 source and canonical checked types",
+    "M1B-006 crate-private ownership analysis",
+    "M1B-007-compatible root and projection identity seam without access implementation",
+    "Windows and locked/offline Ubuntu/WSL deterministic replay",
+    "32-bit and 64-bit semantic equality with no host-layout dependence"
+  ],
+  "models_or_agents": [
+    "six dependency-free candidate capability and cost models over identical frozen cases",
+    "separately implemented bounded root-state and cleanup explorer",
+    "seeded transfer, join, Copy, partial-move, diagnostic, cleanup, and limit mutations",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Follow research-protocol.json. Use original papers, official language specifications, compiler implementation documentation, evolution proposals, and local authority across affine formalism, move checking, definite assignment, Copy/generics, patterns, destruction, diagnostics/usability, and bounded/incremental dataflow. Record contrary findings and non-transferable assumptions; popularity and agent familiarity are not decision evidence.",
+  "selection": "Reject every hard-constraint failure first. Among survivors, select the least public and least complex private representation that preserves every frozen observation, deterministic bounds, compact causal diagnostics, cleanup facts, rollback, and the Decision 0023 seam. Lower operation counts cannot excuse semantic loss; extra projection, lifetime, path, SSA, or symbolic machinery must win a preregistered case that the root-place control cannot satisfy.",
+  "human_gate": "required"
+}

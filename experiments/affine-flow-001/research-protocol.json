@@ -1,0 +1,79 @@
+{
+  "schema": "anvl-affine-research-protocol/1",
+  "experiment_id": "affine-flow-001",
+  "frozen_on": "2026-08-15",
+  "scope": "M1B-006 whole-root affine move, definite-initialization, and private cleanup analysis only; no M1B-007 access lifetimes, public ownership IR, runtime destruction, partial moves, FFI, or concurrency.",
+  "questions": [
+    "Which finite state lattice and join rules capture initialized, transferred, and unreachable roots without hiding path uncertainty?",
+    "Which expression contexts own, read, or merely designate a place, and where must explicit take appear?",
+    "How should Copy be derived through aliases, nominal fields, arrays, tuples, Box, text, and unconstrained generics?",
+    "How do if, match, guards, never, short circuit, loops, break, continue, return, and reassignment update reachable ownership state?",
+    "What private cleanup facts are sufficient for exactly-once drop and later interpreter/SSA validation without becoming public format authority?",
+    "Which diagnostic identity, causal facts, precedence, and repair suggestions are stable and useful to humans and agents?",
+    "Can root-only analysis satisfy Core-0, or does a frozen case justify projection move paths, SSA tokens, symbolic paths, or another larger representation?",
+    "What deterministic bounds, incremental invalidation, security, portability, and supply-chain constraints apply?"
+  ],
+  "coverage_strata": [
+    "formal_affine_ownership_and_soundness",
+    "production_move_and_initialization_checkers",
+    "definite_assignment_cfg_joins_and_fixed_points",
+    "copyability_generics_and_implicit_copy_control",
+    "patterns_destructuring_and_partial_move_boundaries",
+    "destruction_unwinding_replacement_and_cleanup",
+    "diagnostics_usability_explanation_and_agent_repair",
+    "bounded_incremental_portable_and_supply_chain_implementation"
+  ],
+  "source_policy": {
+    "minimum_sources": 24,
+    "minimum_sources_per_stratum": 3,
+    "minimum_contrary_findings": 8,
+    "allowed": [
+      "peer-reviewed, archival, or original research paper and artifact",
+      "official language or compiler specification",
+      "official compiler implementation or evolution documentation",
+      "first-party diagnostic, verification, benchmark, or usability evidence",
+      "local ANVL authority and executable evidence"
+    ],
+    "excluded_as_decision_authority": [
+      "popularity rankings or language preference",
+      "unsourced tutorials and secondary ownership summaries",
+      "agent intuition, familiarity, generated prose, or score alone",
+      "performance or usability claims without disclosed method and limits"
+    ],
+    "moving_facts": "Active compiler and language behavior is pinned by release, proposal status, revision, publication date, or 2026-08-15 access date and rechecked when M1B-007 or public ownership formats activate."
+  },
+  "method": [
+    "Freeze audit, candidates, cases, holdouts, mutations, metrics, hard constraints, and selection rules before expanded research synthesis or executable candidate results.",
+    "Search each stratum for formal foundations, at least two production-language approaches overall, implementation detail, contrary evidence, and applicability limits.",
+    "Record stable locator, pin, primary status, strata, transferable finding, caution, and ANVL implication for every source.",
+    "Install the focused checker and capture failure for absent research and results before implementing models.",
+    "Evaluate every candidate against identical cases and reject hidden copies, implicit feature additions, public-state leakage, or candidate-specific exceptions.",
+    "Replay a separately written bounded invariant explorer, seeded mutations, input-order and irrelevant-Copy metamorphics, and deterministic measurements on Windows and locked/offline Ubuntu/WSL.",
+    "Move the exact authority repair and private implementation seam to repository-owner review; production code begins only after approval."
+  ],
+  "mutations": [
+    "copy_take_deinitializes",
+    "affine_own_without_marker",
+    "take_does_not_deinitialize",
+    "second_take_allowed",
+    "partial_field_move_allowed",
+    "one_branch_move_joined_initialized",
+    "diverging_branch_included_in_join",
+    "short_circuit_rhs_assumed_always_run",
+    "loop_body_assumed_never_run",
+    "moved_var_cannot_reinitialize",
+    "replacement_skips_old_drop",
+    "moved_root_is_dropped",
+    "cleanup_uses_source_not_completion_order",
+    "unconstrained_generic_assumed_copy",
+    "primary_failure_cascades_ownership",
+    "operation_limit_returns_partial_acceptance"
+  ],
+  "validity_limits": [
+    "Abstract cases and ordinal costs are not production ANVL execution, optimized compiler measurements, or proof of unbounded programs.",
+    "The independent explorer covers finite root states and cleanup events, not M1B-007 access, heap aliasing, unsafe code, concurrency, FFI, or runtime allocator behavior.",
+    "Visible holdouts and one-agent construction can overfit; production Rust tests, portable conformance, M1F independence, and later human/multi-agent evaluation remain required.",
+    "Source findings do not automatically transfer across different pattern, destructor, generic, or ABI assumptions.",
+    "Model operation, state, byte, wall-time, and process-memory counts characterize only these scripts."
+  ]
+}

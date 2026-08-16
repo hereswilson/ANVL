@@ -1,0 +1,59 @@
+{
+  "schema": "anvl-affine-audit/1",
+  "experiment_id": "affine-flow-001",
+  "audited_on": "2026-08-15",
+  "frozen_authority": [
+    "OWN-001 through OWN-005",
+    "LIFE-001 through LIFE-003",
+    "EXP-001 through EXP-006",
+    "GEN-003, DYN-001, DYN-005, TYP-006, TYP-008, TYP-009",
+    "accepted Decision 0023 and frontier F-M1B-006-AFFINE"
+  ],
+  "sufficient": [
+    "Core-0 selects affine whole-root ownership with explicit take and no partial moves.",
+    "Copy derivation and take-on-Copy observations are normative.",
+    "Readable places require definite initialization on every reachable path.",
+    "Normal and panic cleanup are exactly once, with normal local order defined.",
+    "Decision 0023 authorizes crate-private place, initialization, transfer, and cleanup facts only."
+  ],
+  "conflicts": [
+    {
+      "rules": ["EXP-002", "LIFE-001"],
+      "problem": "EXP-002 says an assignment target must be initialized, while LIFE-001 says a moved var may be reassigned before later use.",
+      "required_resolution": "Permit whole-root assignment to a mutable local whether initialized or moved; drop an old value only when initialized. Require an initialized root for projection assignment."
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "invalid assignment target diagnostic",
+      "problem": "No stable diagnostic distinguishes assignment to let, a read/take parameter, a non-place, or another non-mutable target.",
+      "required_resolution": "Add one narrowly scoped stable ownership diagnostic rather than overloading type mismatch or unresolved name."
+    },
+    {
+      "topic": "owning positions",
+      "problem": "Return names one owning position, but aggregate construction, binding initialization, assignment, take arguments, consuming matches, break values, and propagation payloads are not enumerated as a closed ownership-context table.",
+      "required_resolution": "Record exact contexts and distinguish named roots/projections from fresh temporaries."
+    },
+    {
+      "topic": "flow joins",
+      "problem": "Definite initialization is required on all paths, but reachability, never, short circuit, loop fixed points, break, continue, return, and match-arm joins are not operationally fixed.",
+      "required_resolution": "Define a finite conservative must-analysis over reachable structured-flow exits."
+    },
+    {
+      "topic": "generic Copy state",
+      "problem": "OWN-001 defines aggregate Copy derivation but does not state the private checker treatment of an unconstrained type parameter inside its generic body.",
+      "required_resolution": "Treat an unconstrained parameter as potentially affine in its body while using the concrete caller type for caller-side take effects."
+    },
+    {
+      "topic": "pattern consumption",
+      "problem": "OWN-004 describes a consuming match, but does not say when a match is consuming or how failed patterns and guards affect transfer.",
+      "required_resolution": "Keep pattern testing non-consuming; require an explicit whole-root take only when by-value affine bindings transfer components, and commit the transfer only for the selected arm."
+    },
+    {
+      "topic": "private cleanup evidence",
+      "problem": "Drop order is normative but M1B-006 has no approved private fact shape or explicit statement about branch-local completion and replacement drops.",
+      "required_resolution": "Authorize unstable crate-private cleanup events, ordered by declaration completion and control-flow path, without publishing a TSG or runtime format."
+    }
+  ],
+  "audit_conclusion": "Authority is sufficient to preregister and run the comparison, but not to implement production behavior. A repository-owner-approved decision must resolve the conflict and gaps first."
+}

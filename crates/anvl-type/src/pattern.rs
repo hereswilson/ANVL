@@ -156,6 +156,29 @@ pub(super) fn definitions(
     Ok(output.into())
 }
 
+pub(super) fn field_type(
+    definitions: &[Definition],
+    ty: &CanonicalType,
+    field_name: &str,
+) -> Option<CanonicalType> {
+    let CanonicalType::Nominal { symbol, arguments } = ty else {
+        return None;
+    };
+    let definition = definitions
+        .binary_search_by(|definition| definition.symbol.cmp(symbol))
+        .ok()
+        .map(|index| &definitions[index])?;
+    let DefinitionKind::Struct(fields) = &definition.kind else {
+        return None;
+    };
+    let normalized = normalize_identifier(field_name);
+    let field = fields
+        .iter()
+        .find(|field| field.normalized_name.as_ref() == normalized)?;
+    let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+    field.ty.instantiate(&substitutions)
+}
+
 fn fields(
     node: &SyntaxNode,
     module: &ResolvedModule,
@@ -468,6 +491,9 @@ fn bind(
     }
     bindings.insert(normalized);
     environment.values.insert(name.into(), ty.clone());
+    checker
+        .source_pattern_bindings
+        .insert(expression_id(module.module_path(), node).into(), ty.clone());
     Some(())
 }
 

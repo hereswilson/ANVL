@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:bc80af93ccdd90abb5701bdddf4f7ecd4986de99d19089f55db4af1d5debcc89",
-    "rule_set_hash": "sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908",
+    "specification_graph_hash": "sha256:8eb9c3179b724a9b7ab070ce0b67168b648ca34a4976498792c4302f272172d8",
+    "rule_set_hash": "sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b",
     "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383"
   },
   "cases": [
@@ -210,6 +210,31 @@
       "id": "parser.record-rest",
       "path": "conformance/cases/parser/record-rest.json",
       "rules": ["PAR-001", "MAT-004"]
+    },
+    {
+      "id": "type.affine-assignment-64",
+      "path": "conformance/cases/type/affine-assignment-64.json",
+      "rules": ["EXP-002"]
+    },
+    {
+      "id": "type.affine-join-32",
+      "path": "conformance/cases/type/affine-join-32.json",
+      "rules": ["LIFE-001"]
+    },
+    {
+      "id": "type.affine-marker-64",
+      "path": "conformance/cases/type/affine-marker-64.json",
+      "rules": ["OWN-003"]
+    },
+    {
+      "id": "type.affine-partial-32",
+      "path": "conformance/cases/type/affine-partial-32.json",
+      "rules": ["OWN-004"]
+    },
+    {
+      "id": "type.affine-positive-64",
+      "path": "conformance/cases/type/affine-positive-64.json",
+      "rules": ["OWN-001", "OWN-002", "OWN-003", "OWN-005", "LIFE-001", "LIFE-002", "EXP-002"]
     },
     {
       "id": "type.const-checked",

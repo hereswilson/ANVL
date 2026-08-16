@@ -1,0 +1,104 @@
+{
+  "schema": "anvl-affine-formal-results/1",
+  "experiment_id": "affine-flow-001",
+  "model_hash": "sha256:2768aa5a6b53524b0c09306fa56b6531e607641ab1056f27a109c7391ad15c32",
+  "model_scope": {
+    "bounded": true,
+    "roots": 2,
+    "depth": 6,
+    "operations": [
+      "read",
+      "take",
+      "assign",
+      "drop",
+      "scope close"
+    ],
+    "exclusions": [
+      "access aliases",
+      "heap identity",
+      "partial moves",
+      "FFI",
+      "concurrency",
+      "runtime panics",
+      "user destructors"
+    ]
+  },
+  "invariants": [
+    "A successful read, take, or drop starts from an initialized affine root.",
+    "Each affine generation has at most one terminal move or drop event.",
+    "Closing a state gives every generated affine value exactly one terminal move or drop event.",
+    "Assignment drops an initialized old generation before storing one new initialized generation.",
+    "A must-join is initialized only when every reachable predecessor is initialized."
+  ],
+  "transitions_explored": 13416,
+  "reachable_state_count": 6121,
+  "safety_violations": 0,
+  "closure_checks": 1677,
+  "closure_violations": 0,
+  "join_checks": [
+    {
+      "left": "initialized",
+      "right": "initialized",
+      "reachable": "both",
+      "result": "initialized",
+      "computed": true
+    },
+    {
+      "left": "initialized",
+      "right": "uninitialized",
+      "reachable": "both",
+      "result": "uninitialized",
+      "computed": true
+    },
+    {
+      "left": "uninitialized",
+      "right": "uninitialized",
+      "reachable": "both",
+      "result": "uninitialized",
+      "computed": true
+    },
+    {
+      "left": "initialized",
+      "right": "uninitialized",
+      "reachable": "left_only",
+      "result": "initialized",
+      "computed": true
+    },
+    {
+      "left": "uninitialized",
+      "right": "initialized",
+      "reachable": "right_only",
+      "result": "initialized",
+      "computed": true
+    }
+  ],
+  "copy_checks": [
+    {
+      "operation": "read",
+      "before": "initialized",
+      "after": "initialized",
+      "computed": true
+    },
+    {
+      "operation": "take",
+      "before": "initialized",
+      "after": "initialized",
+      "computed": true
+    }
+  ],
+  "replacement_check": {
+    "events": [
+      "drop:x:0",
+      "store:x:1"
+    ],
+    "drop_before_store": true,
+    "computed": true
+  },
+  "replay_hash_a": "sha256:c9cb1bc2f6b0009720e14d979793c2538b38a4583bebd89d843e057833d6bc16",
+  "replay_hash_b": "sha256:c9cb1bc2f6b0009720e14d979793c2538b38a4583bebd89d843e057833d6bc16",
+  "limitations": [
+    "Finite exhaustive state exploration is not a proof of the production checker or unbounded source programs.",
+    "Copy roots are checked through executed observation transitions because their take operation never enters affine terminal state.",
+    "Control constructs are represented by an executed must-join function rather than a source parser or CFG."
+  ]
+}

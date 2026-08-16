@@ -23,6 +23,7 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod const_eval;
+mod ownership;
 mod pattern;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -926,7 +927,7 @@ impl GenericFunction {
         Ok(Self {
             symbol,
             generic_names,
-            parameter_modes: vec![ParameterMode::Take; parameters.len()].into_boxed_slice(),
+            parameter_modes: vec![ParameterMode::Read; parameters.len()].into_boxed_slice(),
             parameters,
             result,
             effects,
@@ -1057,6 +1058,8 @@ pub struct TypeChecker {
     live_inference_variables: usize,
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
+    source_types: BTreeMap<Box<str>, CanonicalType>,
+    source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
 }
 
 impl TypeChecker {
@@ -1076,6 +1079,8 @@ impl TypeChecker {
             live_inference_variables: 0,
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
+            source_types: BTreeMap::new(),
+            source_pattern_bindings: BTreeMap::new(),
         })
     }
 
@@ -2413,8 +2418,11 @@ struct SourceEnvironment {
     values: BTreeMap<Box<str>, CanonicalType>,
     functions: BTreeMap<Box<str>, SourceFunction>,
     equality_definitions: Box<[EqualityDefinition]>,
+    copy_definitions: Arc<[ownership::CopyDefinition]>,
+    aliases: Arc<BTreeMap<Box<str>, AliasDefinition>>,
     pattern_definitions: Arc<[pattern::Definition]>,
     pattern_names: BTreeMap<Box<str>, Box<str>>,
+    return_type: Option<CanonicalType>,
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -2592,7 +2600,7 @@ fn source_parameter_mode(node: &SyntaxNode) -> ParameterMode {
                 None
             }
         })
-        .unwrap_or(ParameterMode::Take)
+        .unwrap_or(ParameterMode::Read)
 }
 
 fn source_effects(node: &SyntaxNode) -> Box<[Effect]> {
@@ -2698,6 +2706,8 @@ fn check_source_function_body(
         .result
         .canonical_parameterized()
         .unwrap_or(CanonicalType::Primitive(PrimitiveType::Unit));
+    environment.return_type = Some(expected.clone());
+    let diagnostics_before = checker.diagnostics.len();
     let _ = check_source_block(
         &block,
         Some(&expected),
@@ -2706,6 +2716,9 @@ fn check_source_function_body(
         &mut environment,
         checker,
     );
+    if !checker.exhausted && checker.diagnostics.len() == diagnostics_before {
+        ownership::check_function(function, module, module_environment, checker);
+    }
     checker.current_declaration = previous_declaration;
 }
 
@@ -2721,7 +2734,11 @@ fn check_source_block(
         return None;
     }
     let mut tail = None;
+    let mut terminated = false;
     for node in block.children() {
+        if terminated {
+            break;
+        }
         match syntax_kind(&node) {
             Some(SyntaxKind::Statement) => {
                 if let Some(binding) = node.children().next().filter(|binding| {
@@ -2732,22 +2749,52 @@ fn check_source_block(
                 }) {
                     check_source_binding(&binding, module, generics, environment, checker);
                 } else if let Some(return_statement) = child(&node, SyntaxKind::ReturnStatement) {
+                    let return_type = environment.return_type.clone();
                     if let Some(expression) = child(&return_statement, SyntaxKind::Expression) {
                         let _ = check_source_expression(
                             &expression,
-                            expected,
+                            return_type.as_ref(),
                             module,
                             generics,
                             environment,
                             checker,
                         );
-                    } else if let Some(expected) = expected {
+                    } else if let Some(expected) = return_type.as_ref() {
                         let _ = checker.check_value(
                             &CanonicalType::Primitive(PrimitiveType::Unit),
                             expected,
                             &expression_id(module.module_path(), &return_statement),
                         );
                     }
+                    terminated = true;
+                } else if let Some(break_statement) = child(&node, SyntaxKind::BreakStatement) {
+                    if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
+                        let _ = check_source_expression(
+                            &expression,
+                            None,
+                            module,
+                            generics,
+                            environment,
+                            checker,
+                        );
+                    }
+                    terminated = true;
+                } else if child(&node, SyntaxKind::ContinueStatement).is_some() {
+                    terminated = true;
+                } else if let Some(expression_statement) =
+                    child(&node, SyntaxKind::ExpressionStatement)
+                    && let Some(expression) = child(&expression_statement, SyntaxKind::Expression)
+                {
+                    let _ = check_source_expression(
+                        &expression,
+                        None,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    );
+                } else if let Some(assignment) = child(&node, SyntaxKind::AssignmentStatement) {
+                    check_source_assignment(&assignment, module, generics, environment, checker);
                 }
             }
             Some(SyntaxKind::Expression) => tail = Some(node),
@@ -2756,6 +2803,13 @@ fn check_source_block(
     }
     if let Some(tail) = tail {
         check_source_expression(&tail, expected, module, generics, environment, checker)
+    } else if terminated {
+        check_synthesized(
+            CanonicalType::Primitive(PrimitiveType::Never),
+            expected,
+            &expression_id(module.module_path(), block),
+            checker,
+        )
     } else {
         let unit = CanonicalType::Primitive(PrimitiveType::Unit);
         if let Some(expected) = expected {
@@ -2783,7 +2837,17 @@ fn check_source_binding(
     };
     let annotation = child(binding, SyntaxKind::Type)
         .and_then(|ty| parse_source_type(&ty, module, generics).ok())
-        .and_then(|ty| ty.canonical_parameterized().ok());
+        .and_then(|ty| ty.canonical_parameterized().ok())
+        .and_then(|ty| {
+            expand_alias_type(
+                &ty,
+                &environment.aliases,
+                &mut BTreeSet::new(),
+                1,
+                checker.limits.max_type_depth,
+            )
+            .ok()
+        });
     let value = child(binding, SyntaxKind::Expression).and_then(|expression| {
         check_source_expression(
             &expression,
@@ -2799,7 +2863,62 @@ fn check_source_binding(
     }
 }
 
+fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
+    let identifiers = children(place, SyntaxKind::Identifier);
+    let name = identifiers
+        .first()
+        .and_then(|identifier| token_text(identifier, TokenKind::Identifier))?;
+    let projection = identifiers.len() > 1 || child(place, SyntaxKind::Expression).is_some();
+    Some((name, projection))
+}
+
+fn check_source_assignment(
+    assignment: &SyntaxNode,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) {
+    let Some(place) = child(assignment, SyntaxKind::Place) else {
+        return;
+    };
+    let Some(expression) = child(assignment, SyntaxKind::Expression) else {
+        return;
+    };
+    let expected = place_root(&place).and_then(|(name, projection)| {
+        (!projection)
+            .then(|| environment.values.get(&name).cloned())
+            .flatten()
+    });
+    let _ = check_source_expression(
+        &expression,
+        expected.as_ref(),
+        module,
+        generics,
+        environment,
+        checker,
+    );
+}
+
 fn check_source_expression(
+    node: &SyntaxNode,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+) -> Option<CanonicalType> {
+    let result =
+        check_source_expression_inner(node, expected, module, generics, environment, checker);
+    if let Some(ty) = &result {
+        checker
+            .source_types
+            .insert(expression_id(module.module_path(), node).into(), ty.clone());
+    }
+    result
+}
+
+fn check_source_expression_inner(
     node: &SyntaxNode,
     expected: Option<&CanonicalType>,
     module: &ResolvedModule,
@@ -2888,12 +3007,33 @@ fn check_source_expression(
         SyntaxKind::MatchExpression => {
             pattern::check_match(node, expected, module, generics, environment, checker)
         }
-        SyntaxKind::LoopExpression => check_synthesized(
-            CanonicalType::Primitive(PrimitiveType::Never),
-            expected,
-            &id,
-            checker,
-        ),
+        SyntaxKind::LoopExpression => {
+            if let Some(block) = child(node, SyntaxKind::Block) {
+                let _ = check_source_block(&block, None, module, generics, environment, checker);
+            }
+            check_synthesized(
+                CanonicalType::Primitive(PrimitiveType::Never),
+                expected,
+                &id,
+                checker,
+            )
+        }
+        SyntaxKind::WhileExpression => {
+            let condition = child(node, SyntaxKind::Expression)?;
+            check_source_expression(
+                &condition,
+                Some(&CanonicalType::Primitive(PrimitiveType::Bool)),
+                module,
+                generics,
+                environment,
+                checker,
+            )?;
+            let block = child(node, SyntaxKind::Block)?;
+            let unit = CanonicalType::Primitive(PrimitiveType::Unit);
+            let _ =
+                check_source_block(&block, Some(&unit), module, generics, environment, checker)?;
+            check_synthesized(unit, expected, &id, checker)
+        }
         SyntaxKind::Block => {
             check_source_block(node, expected, module, generics, environment, checker)
         }
@@ -3746,6 +3886,7 @@ pub fn check_modules(
         &aliases,
         limits.max_type_depth,
     )?;
+    let copy_definitions = ownership::copy_definitions(&equality_definitions)?;
     for module in resolved.modules() {
         let declarations_for_module = declaration_nodes
             .get(&(module.package_id().into(), module.module_path().into()))
@@ -3827,6 +3968,8 @@ pub fn check_modules(
     for module in resolved.modules() {
         let mut environment = SourceEnvironment {
             equality_definitions: equality_definitions.clone().into_boxed_slice(),
+            copy_definitions: copy_definitions.clone(),
+            aliases: Arc::new(aliases.clone()),
             pattern_definitions: pattern_definitions.clone(),
             ..SourceEnvironment::default()
         };

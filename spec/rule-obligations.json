@@ -715,7 +715,7 @@
       "rule_id": "EXP-001"
     },
     {
-      "expectation": "Assignment. The left side must be an initialized mutable local, an `inout` parameter, or a mutable projection thereof. Assignment evaluates the right side first, drops the old affine value if any, then stores the new value.",
+      "expectation": "Assignment. A whole mutable local is a valid assignment target whether initialized or moved; an `inout` parameter or mutable projection requires an initialized root. Assignment to `let`, a `read` or `take` parameter, or another non-mutable target is O4007. Assignment evaluates the right side first; it then drops an initialized old affine value, if any, before storing the new value.",
       "id": "OBL-EXP-002",
       "kind": "execution",
       "milestone": "M1C",
@@ -1107,14 +1107,14 @@
       "rule_id": "LIB-002"
     },
     {
-      "expectation": "Definite initialization. Every readable place must be definitely initialized on all control-flow paths. var declarations require an initializer in Core-0. A moved var may be reassigned before later use.",
+      "expectation": "Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` may be reassigned before later use.",
       "id": "OBL-LIFE-001",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "LIFE-001"
     },
     {
-      "expectation": "Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations. On assignment to a live affine var, the old value is dropped before the new value becomes stored.",
+      "expectation": "Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations; transferred roots are omitted. On assignment to a live affine `var`, the right-hand side is evaluated successfully first, then the old value is dropped before the new value becomes stored. Reinitializing a moved `var` performs no old-value drop. These cleanup facts remain crate-private until runtime execution is specified.",
       "id": "OBL-LIFE-002",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -1436,7 +1436,7 @@
       "rule_id": "ORACLE-001"
     },
     {
-      "expectation": "Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine.",
+      "expectation": "Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine. Type aliases do not change Copy status. An unconstrained generic type is potentially affine in its generic body; the concrete instantiation decides Copy status at the call site. Recursive classification fails closed within the declared type-depth and checking-operation limits.",
       "id": "OBL-OWN-001",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
@@ -1450,14 +1450,14 @@
       "rule_id": "OWN-002"
     },
     {
-      "expectation": "Taking affine values. Reading an affine place in an owning position requires take. After take, the place is uninitialized until reassigned if it is a var. Reading, taking, or dropping an uninitialized place is O4001.",
+      "expectation": "Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002.",
       "id": "OBL-OWN-003",
       "kind": "acceptance_rejection",
       "milestone": "M1B",
       "rule_id": "OWN-003"
     },
     {
-      "expectation": "No partial moves. take may name an entire local, parameter owned by take, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0. A consuming match transfers the aggregate as a whole and then binds all moved components.",
+      "expectation": "No partial moves. `take` may name an entire local, parameter owned by `take`, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0; that is O4006 and leaves the root unchanged. A consuming match transfers the aggregate as a whole into a private match temporary before pattern tests. Failed patterns and guards consume no components; only the selected arm receives by-value bindings, and the temporary retains any unbound remainder for cleanup.",
       "id": "OBL-OWN-004",
       "kind": "acceptance_rejection",
       "milestone": "M1B",

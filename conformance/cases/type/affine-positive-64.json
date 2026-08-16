@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.affine-positive-64",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206578706c696369742874616b652076616c75653a207465787429202d3e207465787420217b7d207b2076617220736c6f74203d2074616b652076616c75653b206c6574206d6f766564203d2074616b6520736c6f743b20736c6f74203d20226e6577223b2074616b6520736c6f74207d20666e20636f70792874616b652076616c75653a20753829202d3e20753820217b7d207b206c6574206669727374203d2074616b652076616c75653b2076616c7565207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": true,
+    "declarations": [
+      { "symbol": "s:sha256:15b7c92e857a73b5c9a441a049f91dd1db26253ed0971494f2519044adadc114", "type": ["function", [["take", ["primitive", "text"]]], ["primitive", "text"], []] },
+      { "symbol": "s:sha256:26061665fdcef317467af41293fe3d39c2da570f54c0ad00bd22b0f83ea1c5e3", "type": ["function", [["take", ["primitive", "u8"]]], ["primitive", "u8"], []] }
+    ],
+    "diagnostics": [],
+    "holes": []
+  }
+}

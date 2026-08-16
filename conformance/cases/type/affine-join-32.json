@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.affine-join-32",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206272616e63682874616b652076616c75653a20746578742c2074616b6520666c61673a20626f6f6c29202d3e207465787420217b7d207b206c65742073656c6563746564203d20696620666c6167207b2074616b652076616c7565207d20656c7365207b202266616c6c6261636b22207d3b2074616b652076616c7565207d",
+  "target_pointer_width": 32,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:06f7b8999bdbbc94b8b80e0bf1cc34daadb9839793835142af32a21fd9fcba4e", "type": ["function", [["take", ["primitive", "text"]], ["take", ["primitive", "bool"]]], ["primitive", "text"], []] }
+    ],
+    "diagnostics": [
+      { "code": "O4001", "complete": true, "expression": "test:00000000000000000135:00000000000000000141" }
+    ],
+    "holes": []
+  }
+}

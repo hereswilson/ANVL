@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.affine-marker-64",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e206d697373696e672874616b652076616c75653a207465787429202d3e207465787420217b7d207b2076616c7565207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:6648b8f9d45ab75ea55b25368db6ae09eb7e93b017438480d78ec0089bf71adc", "type": ["function", [["take", ["primitive", "text"]]], ["primitive", "text"], []] }
+    ],
+    "diagnostics": [
+      { "code": "O4002", "complete": true, "expression": "test:00000000000000000055:00000000000000000061" }
+    ],
+    "holes": []
+  }
+}

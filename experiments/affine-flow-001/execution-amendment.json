@@ -1,0 +1,24 @@
+{
+  "schema": "anvl-affine-execution-amendment/1",
+  "experiment_id": "affine-flow-001",
+  "amended_on": "2026-08-15",
+  "reason": "replace_declared_outcomes_with_executable_transitions",
+  "finding": "Pre-owner-gate adversarial review found that the first candidate table and mutation report replayed declared outcome constants. The bounded state explorer was executable, but those two evidence layers could not falsify their own semantic claims.",
+  "repair": [
+    "Preserve the originally frozen manifest, protocol, cases, and holdouts byte for byte.",
+    "Encode each frozen case as calls to shared root-state transition, join, cleanup, diagnostic, and limit operations rather than as an expected-result lookup.",
+    "Execute each mutation by changing one named rule and replaying its independently mapped holdout case.",
+    "Require every candidate/case and mutation baseline/mutant to publish a deterministic trace hash and operation count.",
+    "Compute join and Copy tables through the separately written bounded explorer and check exact-once closure of every generated affine value."
+  ],
+  "preserves_frozen_inputs": {
+    "cases": "sha256:73b0805993e95e1a677049eaac48b8c92fc35be797c6de138705648fc1de8589",
+    "holdouts": "sha256:ef86ae269c294ce29456c7228abd1b2feeb8d37e846efbff65815b95881007ca",
+    "protocol": "sha256:702f4928f6dc9f81d1ddf4edcfd9b873b87ccad022066d3d34c5e875b8f7a381"
+  },
+  "promotion_effect": "The earlier owner-readiness conclusion is withdrawn until the strengthened checker passes on Windows and locked/offline Ubuntu/WSL. The amendment grants no language authority and changes no production code.",
+  "limitations": [
+    "The alternative candidates remain executable capability models over the common Core-0 transition semantics, not six production compiler implementations.",
+    "Trace execution reduces tautology but cannot make a visible one-agent corpus independent or prove unbounded source programs."
+  ]
+}

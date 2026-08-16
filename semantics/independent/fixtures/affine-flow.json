@@ -1,0 +1,90 @@
+{
+  "schema": "anvl-independent-affine-cases/1",
+  "decision_hash": "sha256:f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502",
+  "cases": [
+    {
+      "id": "copy-take-preserves",
+      "max_operations": 32,
+      "roots": [{ "name": "value", "mutable": false, "copy": true, "initialized": true }],
+      "operations": [{ "op": "take", "root": "value" }, { "op": "read", "root": "value" }, { "op": "close" }]
+    },
+    {
+      "id": "affine-marker-required",
+      "max_operations": 32,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "own", "root": "value" }, { "op": "close" }]
+    },
+    {
+      "id": "take-twice",
+      "max_operations": 32,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "take", "root": "value" }, { "op": "take", "root": "value" }, { "op": "close" }]
+    },
+    {
+      "id": "must-join",
+      "max_operations": 64,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [
+        { "op": "branch", "paths": [[{ "op": "take", "root": "value" }], []] },
+        { "op": "read", "root": "value" },
+        { "op": "close" }
+      ]
+    },
+    {
+      "id": "terminated-path-ignored",
+      "max_operations": 64,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [
+        { "op": "branch", "paths": [[{ "op": "take", "root": "value" }, { "op": "terminate" }], []] },
+        { "op": "take", "root": "value" },
+        { "op": "close" }
+      ]
+    },
+    {
+      "id": "optional-path",
+      "max_operations": 64,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "optional", "body": [{ "op": "take", "root": "value" }] }, { "op": "read", "root": "value" }]
+    },
+    {
+      "id": "moved-var-reinitialization",
+      "max_operations": 32,
+      "roots": [{ "name": "slot", "mutable": true, "copy": false, "initialized": true }],
+      "operations": [{ "op": "take", "root": "slot" }, { "op": "assign", "root": "slot" }, { "op": "take", "root": "slot" }, { "op": "close" }]
+    },
+    {
+      "id": "replacement-drop-before-store",
+      "max_operations": 32,
+      "roots": [{ "name": "slot", "mutable": true, "copy": false, "initialized": true }],
+      "operations": [{ "op": "assign", "root": "slot" }, { "op": "close" }]
+    },
+    {
+      "id": "invalid-assignment-target",
+      "max_operations": 32,
+      "roots": [{ "name": "fixed", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "assign", "root": "fixed" }, { "op": "close" }]
+    },
+    {
+      "id": "partial-take-leaves-root",
+      "max_operations": 32,
+      "roots": [{ "name": "pair", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "partial_take", "root": "pair" }, { "op": "take", "root": "pair" }, { "op": "close" }]
+    },
+    {
+      "id": "reverse-cleanup-order",
+      "max_operations": 32,
+      "roots": [
+        { "name": "first", "mutable": false, "copy": false, "initialized": true },
+        { "name": "copy", "mutable": false, "copy": true, "initialized": true },
+        { "name": "last", "mutable": false, "copy": false, "initialized": true }
+      ],
+      "operations": [{ "op": "close" }]
+    },
+    {
+      "id": "operation-limit",
+      "max_operations": 1,
+      "roots": [{ "name": "value", "mutable": false, "copy": false, "initialized": true }],
+      "operations": [{ "op": "read", "root": "value" }, { "op": "take", "root": "value" }]
+    }
+  ]
+}

@@ -682,6 +682,43 @@ partial moves, runtime APIs, or public representation state. Each remains
 behind its recorded activation, proof, measurement, target-closure, and owner
 gate. Reproducible evidence is in `experiments/memory-model-001/`.
 
+### M1B-006 bounded affine-flow implementation
+
+M1B-006 implements owner-approved Decision 0024 as a crate-private,
+function-local forward must-analysis over whole local roots. Exact checked
+types classify primitives, tuples, arrays, aliases, user records, generated
+prelude records, and concrete generic instantiations as `Copy` or affine;
+`text`, `Box`, opaque values, functions, and unconstrained parameters fail
+closed as affine. Classification reuses the existing deterministic type depth
+and operation limits rather than adding a second unbounded mechanism.
+
+Reads are non-consuming. An affine value in an owning position requires an
+explicit `take`; omission emits O4002, use after transfer emits O4001, and an
+unsupported projection transfer emits O4006 without changing its root. A
+`Copy` take preserves initialization. Assignment evaluates its right-hand side
+first, then drops an initialized affine destination before storing; assignment
+may reinitialize a moved mutable root, while an immutable or otherwise invalid
+destination emits O4007. Poisoned roots suppress dependent ownership cascades.
+
+Reachable predecessors join by intersection. Return, break, continue, and
+`never` remove terminated paths; short-circuit expressions retain the skipped
+path; zero-trip loops retain their entry state; and loop state reaches a
+deterministically bounded fixed point. A consuming match transfers its whole
+scrutinee once into an arm-local temporary, so arm bindings do not consume the
+source again. Private cleanup facts use reverse declaration-completion order,
+omit moved and `Copy` roots, and distinguish replacement drop from lexical
+cleanup. Runtime destruction remains M1C work, and the public checked type
+representation is unchanged.
+
+Seventeen focused Rust tests, five portable target-explicit conformance cases,
+a twelve-case independent PowerShell model, two metamorphics, six mutation
+classes, bounded exploration, and representative production-source timing and
+working-set samples cover the boundary. The implementation adds no dependency
+or unsafe code. Reproducible details are in `experiments/affine-flow-001/`.
+`F-M1B-006-AFFINE` is satisfied and implemented. The next roadmap gate is
+M1B-007's nonescaping read/inout access and overlap analysis; it may reuse the
+private root facts but may not reinterpret M1B-006 ownership behavior.
+
 ### 2.1 What was deliberately rejected for Core-0
 
 - A Rust-complete borrow checker. It would dominate the first implementation and make AI diagnostics harder before the value/access model is validated.
@@ -999,7 +1036,7 @@ Core-0 adopts a value model with affine ownership and second-class access. This 
 
 ### 7.1 Copy and affine values
 
-| OWN-001 | Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine. |
+| OWN-001 | Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine. Type aliases do not change Copy status. An unconstrained generic type is potentially affine in its generic body; the concrete instantiation decides Copy status at the call site. Recursive classification fails closed within the declared type-depth and checking-operation limits. |
 | --- | --- |
 
 
@@ -1007,11 +1044,11 @@ Core-0 adopts a value model with affine ownership and second-class access. This 
 | --- | --- |
 
 
-| OWN-003 | Taking affine values. Reading an affine place in an owning position requires take. After take, the place is uninitialized until reassigned if it is a var. Reading, taking, or dropping an uninitialized place is O4001. |
+| OWN-003 | Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002. |
 | --- | --- |
 
 
-| OWN-004 | No partial moves. take may name an entire local, parameter owned by take, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0. A consuming match transfers the aggregate as a whole and then binds all moved components. |
+| OWN-004 | No partial moves. `take` may name an entire local, parameter owned by `take`, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0; that is O4006 and leaves the root unchanged. A consuming match transfers the aggregate as a whole into a private match temporary before pattern tests. Failed patterns and guards consume no components; only the selected arm receives by-value bindings, and the temporary retains any unbound remainder for cleanup. |
 | --- | --- |
 
 
@@ -1064,11 +1101,11 @@ fn example() -> text !{} {
 
 ### 7.3 Initialization and destruction
 
-| LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all control-flow paths. var declarations require an initializer in Core-0. A moved var may be reassigned before later use. |
+| LIFE-001 | Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` may be reassigned before later use. |
 | --- | --- |
 
 
-| LIFE-002 | Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations. On assignment to a live affine var, the old value is dropped before the new value becomes stored. |
+| LIFE-002 | Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations; transferred roots are omitted. On assignment to a live affine `var`, the right-hand side is evaluated successfully first, then the old value is dropped before the new value becomes stored. Reinitializing a moved `var` performs no old-value drop. These cleanup facts remain crate-private until runtime execution is specified. |
 | --- | --- |
 
 
@@ -1082,7 +1119,7 @@ fn example() -> text !{} {
 | Rule | Requirement |
 | --- | --- |
 | EXP-001 | Expression-oriented blocks. A block’s value is its final expression when that expression has no semicolon. A block ending in a statement has type `unit`. |
-| EXP-002 | Assignment. The left side must be an initialized mutable local, an `inout` parameter, or a mutable projection thereof. Assignment evaluates the right side first, drops the old affine value if any, then stores the new value. |
+| EXP-002 | Assignment. A whole mutable local is a valid assignment target whether initialized or moved; an `inout` parameter or mutable projection requires an initialized root. Assignment to `let`, a `read` or `take` parameter, or another non-mutable target is O4007. Assignment evaluates the right side first; it then drops an initialized old affine value, if any, before storing the new value. |
 | EXP-003 | If. `if` requires `bool`. An `else` branch is required when a non-unit value is expected. Branches follow bidirectional checking rules. |
 | EXP-004 | Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021. |
 | EXP-005 | Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred. |
@@ -1944,6 +1981,7 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | O4004 | overlapping_inout_access | `inout` overlaps another active read or `inout`. |
 | O4005 | access_escape | `read`/`inout` access would escape its boundary. |
 | O4006 | partial_move_not_supported | Core-0 cannot move one field from an aggregate. |
+| O4007 | invalid_assignment_target | Assignment target is not a mutable local or valid mutable access. |
 | E5001 | undeclared_effect | Inferred effects exceed declared upper bound. |
 | E5002 | effectful_call_in_contract | Contract contains a non-pure operation. |
 | C6001 | contract_may_panic_without_effect | Contract-bearing function lacks `panic`. |

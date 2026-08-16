@@ -1,0 +1,327 @@
+use anvl_resolve::{ModuleInput, ResolveLimits, resolve_graph};
+use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
+use anvl_type::{CheckMode, CheckedGraph, ConstConfig, PatternConfig, TypeLimits, check_modules};
+
+fn check(source_text: &str, max_operations: usize) -> CheckedGraph {
+    let source = SourceText::new(source_text.as_bytes().to_vec());
+    let tree_limits = TreeLimits::new(1 << 20, 1 << 20, 512);
+    let lexical = lex(&source, LexLimits::new(1 << 20)).unwrap();
+    let parsed = parse(
+        &source,
+        &lexical,
+        ParseLimits::new(1 << 20, 1 << 20, 512, tree_limits),
+    )
+    .unwrap();
+    assert!(
+        parsed.is_build_accepted(),
+        "parser diagnostics: {:?}",
+        parsed.diagnostics()
+    );
+    let inputs = [ModuleInput::new("pkg:test", "test", &parsed)];
+    let resolved = resolve_graph(
+        &inputs,
+        ResolveLimits::new(16, 256, 256, 10_000, 64, 1 << 20),
+    )
+    .unwrap();
+    check_modules(
+        &inputs,
+        &resolved,
+        TypeLimits::new(64, max_operations, 64, 256, 128, 2_000, 16_384).unwrap(),
+        CheckMode::Build,
+        ConstConfig::core0(64).unwrap(),
+        PatternConfig::core0(),
+    )
+    .unwrap()
+}
+
+fn codes(source: &str) -> Vec<&'static str> {
+    check(source, 100_000).diagnostic_codes()
+}
+
+#[test]
+fn affine_named_owning_positions_require_take_and_reject_reuse() {
+    assert_eq!(
+        codes("module test; fn missing(take value: text) -> text !{} { value }"),
+        ["O4002"]
+    );
+    assert!(
+        check(
+            "module test; fn explicit(take value: text) -> text !{} { take value }",
+            100_000
+        )
+        .is_build_accepted()
+    );
+    assert_eq!(
+        codes(
+            "module test; fn twice(take value: text) -> text !{} { let first = take value; take value }"
+        ),
+        ["O4001"]
+    );
+    assert_eq!(
+        codes(
+            "module test; fn consume(take value: text) -> unit !{} { () } fn statements(take value: text) -> unit !{} { consume(take value); consume(take value); }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn copy_take_preserves_initialization() {
+    let checked = check(
+        "module test; fn copy(take value: u8) -> u8 !{} { let first = take value; value }",
+        100_000,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+}
+
+#[test]
+fn copy_derivation_is_structural_and_alias_transparent() {
+    let copy = check(
+        "module test; type Byte = u8; struct Pair { first: Byte, second: (bool, [u8; 2],), } fn keep(take pair: Pair) -> Pair !{} { let duplicate = take pair; pair }",
+        100_000,
+    );
+    assert!(copy.is_build_accepted(), "{:?}", copy.diagnostics());
+
+    assert_eq!(
+        codes(
+            "module test; type Words = text; struct Message { words: Words, } fn move_once(take message: Message) -> Message !{} { let first = take message; take message }"
+        ),
+        ["O4001"]
+    );
+
+    let generic_copy = check(
+        "module test; fn keep(take value: Option<u8>) -> Option<u8> !{} { let duplicate = take value; value }",
+        100_000,
+    );
+    assert!(
+        generic_copy.is_build_accepted(),
+        "{:?}",
+        generic_copy.diagnostics()
+    );
+    assert_eq!(
+        codes(
+            "module test; fn move_option(take value: Option<text>) -> Option<text> !{} { let first = take value; take value }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn moved_var_can_be_reinitialized_but_let_cannot_be_assigned() {
+    let replaced = check(
+        "module test; fn replace(take value: text) -> text !{} { var slot = take value; let moved = take slot; slot = \"new\"; take slot }",
+        100_000,
+    );
+    assert!(replaced.is_build_accepted(), "{:?}", replaced.diagnostics());
+
+    assert_eq!(
+        codes("module test; fn bad() -> unit !{} { let slot = \"old\"; slot = \"new\"; }"),
+        ["O4007"]
+    );
+}
+
+#[test]
+fn branch_join_requires_initialization_on_every_reachable_path() {
+    assert_eq!(
+        codes(
+            "module test; fn branch(take value: text, take flag: bool) -> text !{} { let selected = if flag { take value } else { \"fallback\" }; take value }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn terminated_paths_do_not_participate_in_joins() {
+    let checked = check(
+        "module test; fn choose(take value: text, take flag: bool) -> text !{} { let selected = if flag { return take value; } else { \"fallback\" }; take value }",
+        100_000,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+}
+
+#[test]
+fn never_returning_calls_terminate_their_control_flow_path() {
+    let checked = check(
+        "module test; fn stop() -> never !{} { loop {} } fn choose(take value: text, take flag: bool) -> text !{} { let selected = if flag { let moved = take value; stop() } else { \"fallback\" }; take value }",
+        100_000,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+}
+
+#[test]
+fn short_circuit_and_zero_trip_loop_are_optional_paths() {
+    assert_eq!(
+        codes(
+            "module test; fn consume(take value: text) -> bool !{} { true } fn short(take value: text, take flag: bool) -> text !{} { let used = flag && consume(take value); take value }"
+        ),
+        ["O4001"]
+    );
+    assert_eq!(
+        codes(
+            "module test; fn consume(take value: text) -> unit !{} { () } fn repeat(take value: text, take flag: bool) -> text !{} { let used = while flag { let consumed = consume(take value); }; take value }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn loop_fixed_points_and_value_breaks_preserve_affine_state() {
+    let repeating = check(
+        "module test; fn consume(take value: text) -> unit !{} { () } fn repeat(take initial: text) -> never !{} { var value = take initial; loop { let consumed = consume(take value); value = \"again\"; } }",
+        100_000,
+    );
+    assert!(
+        repeating.is_build_accepted(),
+        "{:?}",
+        repeating.diagnostics()
+    );
+
+    assert_eq!(
+        codes(
+            "module test; fn consume(take value: text) -> unit !{} { () } fn repeat(take initial: text) -> never !{} { var value = take initial; loop { let consumed = consume(take value); } }"
+        ),
+        ["O4001"]
+    );
+
+    let broken = check(
+        "module test; fn once(take value: text) -> text !{} { loop { break take value; } }",
+        100_000,
+    );
+    assert!(broken.is_build_accepted(), "{:?}", broken.diagnostics());
+    assert_eq!(
+        codes("module test; fn once(take value: text) -> text !{} { loop { break value; } }"),
+        ["O4002"]
+    );
+}
+
+#[test]
+fn take_parameter_uses_concrete_copy_status() {
+    let copy = check(
+        "module test; fn identity<T>(take value: T) -> T !{} { take value } fn copy() -> u8 !{} { let value = 1_u8; let result = identity(take value); value }",
+        100_000,
+    );
+    assert!(copy.is_build_accepted(), "{:?}", copy.diagnostics());
+
+    assert_eq!(
+        codes(
+            "module test; fn identity<T>(take value: T) -> T !{} { take value } fn affine() -> text !{} { let value = \"x\"; identity(value) }"
+        ),
+        ["O4002"]
+    );
+}
+
+#[test]
+fn match_transfer_is_whole_root_and_arm_local() {
+    let moved = check(
+        "module test; fn select(take value: text) -> text !{} { match take value { item => take item, } }",
+        100_000,
+    );
+    assert!(moved.is_build_accepted(), "{:?}", moved.diagnostics());
+
+    let read = check(
+        "module test; fn inspect(take value: text) -> text !{} { let unit = match value { _ => (), }; take value }",
+        100_000,
+    );
+    assert!(read.is_build_accepted(), "{:?}", read.diagnostics());
+
+    assert_eq!(
+        codes(
+            "module test; fn missing(take value: text) -> text !{} { match value { item => take item, } }"
+        ),
+        ["O4002"]
+    );
+}
+
+#[test]
+fn nested_affine_pattern_bindings_have_arm_local_move_state() {
+    assert_eq!(
+        codes(
+            "module test; enum Wrapped { Text(text), } fn twice(take value: Wrapped) -> text !{} { match take value { Wrapped::Text(item) => { let first = take item; take item }, } }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn an_empty_exhaustive_match_terminates_ownership_flow() {
+    let checked = check(
+        "module test; enum Void {} fn unreachable(take impossible: Void, take value: text) -> text !{} { let first = take value; let unreachable = match impossible {}; take value }",
+        100_000,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+}
+
+#[test]
+fn assignment_evaluates_rhs_before_reinitializing_the_target() {
+    assert!(
+        codes(
+            "module test; fn self_move(take value: text) -> text !{} { var slot = take value; slot = take slot; take slot }"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        codes(
+            "module test; struct Pair { first: text, second: text, } fn projection_after_move(take pair: Pair) -> unit !{} { var slot = take pair; let moved = take slot; slot.first = \"new\"; }"
+        ),
+        ["O4001"]
+    );
+}
+
+#[test]
+fn partial_take_is_rejected_without_moving_the_root() {
+    assert_eq!(
+        codes(
+            "module test; struct Pair { first: text, second: text, } fn partial(take pair: Pair) -> Pair !{} { let field = take pair.first; take pair }"
+        ),
+        ["O4006"]
+    );
+    assert_eq!(
+        codes(
+            "module test; struct Pair { first: text, second: text, } fn moved_root(take pair: Pair) -> unit !{} { let moved = take pair; let field = take pair.first; }"
+        ),
+        ["O4001"]
+    );
+
+    assert_eq!(
+        codes(
+            "module test; struct Pair { first: text, second: text, } fn missing_marker(take pair: Pair) -> Pair !{} { let field = pair.first; take pair }"
+        ),
+        ["O4002"]
+    );
+
+    let copied_projection = check(
+        "module test; struct Pair { label: text, code: u8, } fn inspect(take pair: Pair) -> Pair !{} { let code = pair.code; take pair }",
+        100_000,
+    );
+    assert!(
+        copied_projection.is_build_accepted(),
+        "{:?}",
+        copied_projection.diagnostics()
+    );
+}
+
+#[test]
+fn ownership_work_is_bounded_by_the_existing_operation_limit() {
+    let checked = check(
+        "module test; fn limited(take value: text) -> text !{} { let first = take value; take value }",
+        12,
+    );
+    assert_eq!(checked.diagnostic_codes(), ["T3007"]);
+    assert!(!checked.is_build_accepted());
+}
+
+#[test]
+fn branch_order_and_irrelevant_copy_roots_do_not_change_outcomes() {
+    let left = codes(
+        "module test; fn branch(take value: text, take flag: bool) -> text !{} { let selected = if flag { take value } else { \"fallback\" }; take value }",
+    );
+    let reversed = codes(
+        "module test; fn branch(take value: text, take flag: bool) -> text !{} { let selected = if flag { \"fallback\" } else { take value }; take value }",
+    );
+    let noisy = codes(
+        "module test; fn branch(take value: text, take flag: bool) -> text !{} { let irrelevant = take flag; let selected = if flag { take value } else { \"fallback\" }; take value }",
+    );
+    assert_eq!(left, ["O4001"]);
+    assert_eq!(reversed, left);
+    assert_eq!(noisy, left);
+}

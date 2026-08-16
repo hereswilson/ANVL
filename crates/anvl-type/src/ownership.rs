@@ -1,0 +1,1045 @@
+use super::*;
+
+#[derive(Clone, Debug)]
+pub(super) struct CopyDefinition {
+    symbol: Box<str>,
+    generic_arity: usize,
+    fields: Box<[TypeTemplate]>,
+    excluded: bool,
+}
+
+pub(super) fn copy_definitions(
+    structural: &[EqualityDefinition],
+) -> Result<Arc<[CopyDefinition]>, TypeError> {
+    let mut definitions = PRELUDE_NOMINAL_TYPES
+        .iter()
+        .map(|nominal| CopyDefinition {
+            symbol: nominal.symbol.into(),
+            generic_arity: nominal.generic_arity,
+            fields: match nominal.kind {
+                PreludeNominalKind::Opaque => Box::new([]),
+                PreludeNominalKind::Enum => nominal
+                    .variants
+                    .iter()
+                    .flat_map(|variant| variant.parameter_ordinals.iter().copied())
+                    .map(TypeTemplate::Parameter)
+                    .collect(),
+            },
+            excluded: nominal.kind == PreludeNominalKind::Opaque,
+        })
+        .collect::<Vec<_>>();
+    definitions.extend(structural.iter().map(|definition| CopyDefinition {
+        symbol: definition.symbol.clone(),
+        generic_arity: definition.generic_arity,
+        fields: definition.fields.clone(),
+        excluded: definition.excluded,
+    }));
+    definitions.sort_by(|left, right| left.symbol.cmp(&right.symbol));
+    if definitions
+        .windows(2)
+        .any(|pair| pair[0].symbol == pair[1].symbol)
+    {
+        return Err(TypeError::InvalidCanonicalType);
+    }
+    Ok(definitions.into())
+}
+
+fn is_copy(
+    ty: &CanonicalType,
+    definitions: &[CopyDefinition],
+    checker: &mut TypeChecker,
+    visiting: &mut BTreeSet<Box<str>>,
+    depth: usize,
+) -> bool {
+    if depth > checker.limits.max_type_depth {
+        checker.exhaust(TypeLimit::TypeDepth);
+        return false;
+    }
+    if !checker.charge_operations(1) {
+        return false;
+    }
+    match ty {
+        CanonicalType::Primitive(PrimitiveType::Text) => false,
+        CanonicalType::Primitive(_) => true,
+        CanonicalType::Tuple(elements) => elements
+            .iter()
+            .all(|element| is_copy(element, definitions, checker, visiting, depth + 1)),
+        CanonicalType::Array { element, .. } => {
+            is_copy(element, definitions, checker, visiting, depth + 1)
+        }
+        CanonicalType::Nominal { symbol, arguments } => {
+            let Ok(index) = definitions.binary_search_by(|item| item.symbol.cmp(symbol)) else {
+                return false;
+            };
+            let definition = &definitions[index];
+            if definition.excluded || definition.generic_arity != arguments.len() {
+                return false;
+            }
+            if !visiting.insert(symbol.clone()) {
+                return false;
+            }
+            let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+            let result = definition.fields.iter().all(|field| {
+                field
+                    .instantiate(&substitutions)
+                    .is_some_and(|field| is_copy(&field, definitions, checker, visiting, depth + 1))
+            });
+            visiting.remove(symbol);
+            result
+        }
+        CanonicalType::Function { .. } | CanonicalType::Parameter { .. } => false,
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum UseContext {
+    Read,
+    Own,
+    Take,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Root {
+    initialized: bool,
+    mutable: bool,
+    copy: bool,
+    owned: bool,
+    poisoned: bool,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+struct Flow {
+    roots: BTreeMap<Box<str>, Root>,
+    scopes: Vec<Vec<Box<str>>>,
+    reachable: bool,
+}
+
+impl Flow {
+    fn entry() -> Self {
+        Self {
+            reachable: true,
+            ..Self::default()
+        }
+    }
+
+    fn begin_scope(&mut self) {
+        self.scopes.push(Vec::new());
+    }
+
+    fn declare(&mut self, name: Box<str>, mutable: bool, copy: bool, owned: bool) {
+        self.roots.insert(
+            name.clone(),
+            Root {
+                initialized: true,
+                mutable,
+                copy,
+                owned,
+                poisoned: false,
+            },
+        );
+        self.scopes.last_mut().unwrap().push(name);
+    }
+
+    fn same_root_states(&self, other: &Self) -> bool {
+        self.reachable == other.reachable && self.roots == other.roots
+    }
+
+    fn cleanup_roots(&self, names: &[Box<str>]) -> Vec<Box<str>> {
+        names
+            .iter()
+            .rev()
+            .filter(|name| self.roots.get(*name).is_some_and(needs_scope_cleanup))
+            .cloned()
+            .collect()
+    }
+
+    fn join_from(&mut self, alternatives: &[Self]) {
+        let reachable = alternatives
+            .iter()
+            .filter(|alternative| alternative.reachable)
+            .collect::<Vec<_>>();
+        if reachable.is_empty() {
+            self.reachable = false;
+            return;
+        }
+        self.reachable = true;
+        for (name, root) in &mut self.roots {
+            root.initialized = reachable.iter().all(|alternative| {
+                alternative
+                    .roots
+                    .get(name)
+                    .is_some_and(|candidate| candidate.initialized)
+            });
+            root.poisoned = reachable.iter().any(|alternative| {
+                alternative
+                    .roots
+                    .get(name)
+                    .is_some_and(|candidate| candidate.poisoned)
+            });
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum CleanupKind {
+    Drop,
+    ReplacementDrop,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct CleanupFact {
+    root: Box<str>,
+    kind: CleanupKind,
+    site: Box<str>,
+}
+
+struct LoopFrame {
+    retained_scopes: usize,
+    breaks: Vec<Flow>,
+    continues: Vec<Flow>,
+}
+
+impl LoopFrame {
+    fn new(retained_scopes: usize) -> Self {
+        Self {
+            retained_scopes,
+            breaks: Vec::new(),
+            continues: Vec::new(),
+        }
+    }
+}
+
+struct Walker<'a> {
+    module: &'a ResolvedModule,
+    environment: &'a SourceEnvironment,
+    checker: &'a mut TypeChecker,
+    cleanup: Vec<CleanupFact>,
+    loops: Vec<LoopFrame>,
+    record_cleanup: bool,
+}
+
+pub(super) fn check_function(
+    function: &SourceFunction,
+    module: &ResolvedModule,
+    environment: &SourceEnvironment,
+    checker: &mut TypeChecker,
+) {
+    let mut flow = Flow::entry();
+    flow.begin_scope();
+    for ((name, template), mode) in function
+        .parameter_names
+        .iter()
+        .zip(function.generic.parameters.iter())
+        .zip(function.generic.parameter_modes.iter())
+    {
+        let Ok(ty) = template.canonical_parameterized() else {
+            return;
+        };
+        let copy = is_copy(
+            &ty,
+            &environment.copy_definitions,
+            checker,
+            &mut BTreeSet::new(),
+            1,
+        );
+        if checker.exhausted {
+            return;
+        }
+        flow.declare(
+            name.clone(),
+            *mode == ParameterMode::Write,
+            copy,
+            *mode == ParameterMode::Take,
+        );
+    }
+    let Some(block) = child(&function.node, SyntaxKind::Block) else {
+        return;
+    };
+    let mut walker = Walker {
+        module,
+        environment,
+        checker,
+        cleanup: Vec::new(),
+        loops: Vec::new(),
+        record_cleanup: true,
+    };
+    walker.walk_block(&block, UseContext::Own, &mut flow);
+    walker.close_scope(&mut flow, &block);
+    debug_assert!(flow.scopes.is_empty());
+    let _ = walker.cleanup;
+}
+
+impl Walker<'_> {
+    fn charge(&mut self) -> bool {
+        self.checker.charge_operations(1)
+    }
+
+    fn expression_type(&self, node: &SyntaxNode) -> Option<CanonicalType> {
+        self.checker
+            .source_types
+            .get(expression_id(self.module.module_path(), node).as_str())
+            .cloned()
+    }
+
+    fn emit(&mut self, code: &'static str, node: &SyntaxNode) {
+        self.checker.emit(
+            code,
+            &expression_id(self.module.module_path(), node),
+            None,
+            None,
+            true,
+        );
+    }
+
+    fn use_root(
+        &mut self,
+        name: &str,
+        context: UseContext,
+        node: &SyntaxNode,
+        flow: &mut Flow,
+    ) -> bool {
+        let Some(root) = flow.roots.get_mut(name) else {
+            return true;
+        };
+        if root.poisoned {
+            return false;
+        }
+        if !root.initialized {
+            root.poisoned = true;
+            self.emit("O4001", node);
+            return false;
+        }
+        if !root.owned && context != UseContext::Read {
+            return true;
+        }
+        match context {
+            UseContext::Read => true,
+            UseContext::Own if !root.copy => {
+                self.emit("O4002", node);
+                false
+            }
+            UseContext::Own => true,
+            UseContext::Take => {
+                if !root.copy {
+                    root.initialized = false;
+                }
+                true
+            }
+        }
+    }
+
+    fn walk_block(&mut self, block: &SyntaxNode, tail: UseContext, flow: &mut Flow) -> bool {
+        if !self.charge() {
+            return false;
+        }
+        flow.begin_scope();
+        let expression_children = children(block, SyntaxKind::Expression);
+        let tail_id = expression_children
+            .last()
+            .map(|node| expression_id(self.module.module_path(), node));
+        let mut valid = true;
+        for node in block.children() {
+            if !flow.reachable || self.checker.exhausted {
+                break;
+            }
+            match syntax_kind(&node) {
+                Some(SyntaxKind::Statement) => {
+                    valid &= self.walk_statement(&node, flow);
+                }
+                Some(SyntaxKind::Expression) => {
+                    let context = if tail_id.as_deref()
+                        == Some(expression_id(self.module.module_path(), &node).as_str())
+                    {
+                        tail
+                    } else {
+                        UseContext::Read
+                    };
+                    valid &= self.walk_expression(&node, context, flow);
+                }
+                _ => {}
+            }
+        }
+        self.close_scope(flow, block);
+        valid
+    }
+
+    fn walk_statement(&mut self, statement: &SyntaxNode, flow: &mut Flow) -> bool {
+        let Some(node) = statement.children().next() else {
+            return true;
+        };
+        match syntax_kind(&node) {
+            Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement) => {
+                self.walk_binding(&node, flow)
+            }
+            Some(SyntaxKind::AssignmentStatement) => self.walk_assignment(&node, flow),
+            Some(SyntaxKind::ReturnStatement) => {
+                let valid = child(&node, SyntaxKind::Expression)
+                    .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow));
+                if valid {
+                    self.record_exit_drops(flow, &node, 0);
+                    flow.reachable = false;
+                }
+                valid
+            }
+            Some(SyntaxKind::BreakStatement) => {
+                let valid = child(&node, SyntaxKind::Expression)
+                    .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow));
+                if valid {
+                    let retained_scopes = self
+                        .loops
+                        .last()
+                        .map_or(flow.scopes.len(), |frame| frame.retained_scopes);
+                    self.record_exit_drops(flow, &node, retained_scopes);
+                    if let Some(frame) = self.loops.last_mut() {
+                        frame.breaks.push(flow.clone());
+                    }
+                    flow.reachable = false;
+                }
+                valid
+            }
+            Some(SyntaxKind::ContinueStatement) => {
+                let retained_scopes = self
+                    .loops
+                    .last()
+                    .map_or(flow.scopes.len(), |frame| frame.retained_scopes);
+                self.record_exit_drops(flow, &node, retained_scopes);
+                if let Some(frame) = self.loops.last_mut() {
+                    frame.continues.push(flow.clone());
+                }
+                flow.reachable = false;
+                true
+            }
+            Some(SyntaxKind::ExpressionStatement) => child(&node, SyntaxKind::Expression)
+                .is_none_or(|expression| self.walk_expression(&expression, UseContext::Read, flow)),
+            _ => true,
+        }
+    }
+
+    fn walk_binding(&mut self, binding: &SyntaxNode, flow: &mut Flow) -> bool {
+        let Some(value) = child(binding, SyntaxKind::Expression) else {
+            return true;
+        };
+        if !self.walk_expression(&value, UseContext::Own, flow) {
+            return false;
+        }
+        let Some(pattern) = child(binding, SyntaxKind::Pattern) else {
+            return true;
+        };
+        let Some(name) = child(&pattern, SyntaxKind::Identifier)
+            .and_then(|name| token_text(&name, TokenKind::Identifier))
+        else {
+            return true;
+        };
+        let Some(ty) = self.expression_type(&value) else {
+            return true;
+        };
+        let copy = is_copy(
+            &ty,
+            &self.environment.copy_definitions,
+            self.checker,
+            &mut BTreeSet::new(),
+            1,
+        );
+        if self.checker.exhausted {
+            return false;
+        }
+        flow.declare(
+            name,
+            syntax_kind(binding) == Some(SyntaxKind::VarStatement),
+            copy,
+            true,
+        );
+        true
+    }
+
+    fn walk_assignment(&mut self, assignment: &SyntaxNode, flow: &mut Flow) -> bool {
+        let Some(value) = child(assignment, SyntaxKind::Expression) else {
+            return true;
+        };
+        if !self.walk_expression(&value, UseContext::Own, flow) {
+            return false;
+        }
+        let Some(place) = child(assignment, SyntaxKind::Place) else {
+            return true;
+        };
+        let Some((name, projection)) = place_root(&place) else {
+            self.emit("O4007", &place);
+            return false;
+        };
+        let Some(root) = flow.roots.get(&name) else {
+            self.emit("O4007", &place);
+            return false;
+        };
+        if !root.mutable {
+            self.emit("O4007", &place);
+            return false;
+        }
+        if projection && !root.initialized {
+            if !root.poisoned {
+                flow.roots.get_mut(&name).unwrap().poisoned = true;
+                self.emit("O4001", &place);
+            }
+            return false;
+        }
+        if projection {
+            for index in children(&place, SyntaxKind::IndexSuffix) {
+                if let Some(expression) = child(&index, SyntaxKind::Expression) {
+                    self.walk_expression(&expression, UseContext::Read, flow);
+                }
+            }
+        }
+        let root = flow.roots.get_mut(&name).unwrap();
+        if needs_replacement_drop(root) && self.record_cleanup {
+            self.cleanup.push(CleanupFact {
+                root: name.clone(),
+                kind: CleanupKind::ReplacementDrop,
+                site: expression_id(self.module.module_path(), assignment).into(),
+            });
+        }
+        root.initialized = true;
+        root.poisoned = false;
+        true
+    }
+
+    fn walk_expression(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        if !flow.reachable {
+            return true;
+        }
+        if !self.charge() {
+            return false;
+        }
+        match syntax_kind(node) {
+            Some(SyntaxKind::Expression | SyntaxKind::Primary | SyntaxKind::Literal) => node
+                .children()
+                .next()
+                .is_none_or(|nested| self.walk_expression(&nested, context, flow)),
+            Some(SyntaxKind::PathPrimary) => self.walk_path(node, context, flow),
+            Some(SyntaxKind::Postfix) => self.walk_postfix(node, context, flow),
+            Some(SyntaxKind::Unary) => {
+                let operand = node.children().last();
+                let take = token_text(node, TokenKind::KwTake).is_some();
+                let operator = [TokenKind::Bang, TokenKind::Minus, TokenKind::Tilde]
+                    .into_iter()
+                    .any(|kind| token_text(node, kind).is_some());
+                operand.is_none_or(|operand| {
+                    self.walk_expression(
+                        &operand,
+                        if take {
+                            UseContext::Take
+                        } else if operator {
+                            UseContext::Read
+                        } else {
+                            context
+                        },
+                        flow,
+                    )
+                })
+            }
+            Some(
+                SyntaxKind::LogicalOr
+                | SyntaxKind::LogicalAnd
+                | SyntaxKind::Equality
+                | SyntaxKind::Comparison
+                | SyntaxKind::BitOr
+                | SyntaxKind::BitXor
+                | SyntaxKind::BitAnd
+                | SyntaxKind::Shift
+                | SyntaxKind::Additive
+                | SyntaxKind::Multiplicative,
+            ) => self.walk_binary(node, context, flow),
+            Some(SyntaxKind::TupleOrGroup) => self.walk_tuple(node, context, flow),
+            Some(SyntaxKind::ArrayExpression) => children(node, SyntaxKind::Expression)
+                .iter()
+                .all(|element| self.walk_expression(element, UseContext::Own, flow)),
+            Some(SyntaxKind::IfExpression) => self.walk_if(node, context, flow),
+            Some(SyntaxKind::MatchExpression) => self.walk_match(node, context, flow),
+            Some(SyntaxKind::WhileExpression) => self.walk_while(node, flow),
+            Some(SyntaxKind::LoopExpression) => self.walk_loop(node, flow),
+            Some(SyntaxKind::Block) => self.walk_block(node, context, flow),
+            _ => true,
+        }
+    }
+
+    fn walk_path(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        if let Some(initializer) = child(node, SyntaxKind::RecordInitializer) {
+            return children(&initializer, SyntaxKind::FieldInit)
+                .iter()
+                .all(|field| {
+                    child(field, SyntaxKind::Expression)
+                        .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow))
+                });
+        }
+        let Some(path) = child(node, SyntaxKind::Path) else {
+            return true;
+        };
+        let name = path.text().replace(char::is_whitespace, "");
+        let name = name.rsplit("::").next().unwrap_or(&name);
+        self.use_root(name, context, node, flow)
+    }
+
+    fn walk_postfix(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let calls = children(node, SyntaxKind::CallSuffix);
+        if !calls.is_empty() {
+            return self.walk_call(node, &calls[0], flow);
+        }
+        let projected = node.children().any(|child| {
+            matches!(
+                syntax_kind(&child),
+                Some(SyntaxKind::FieldSuffix | SyntaxKind::IndexSuffix)
+            )
+        });
+        if projected {
+            let root = root_name(node);
+            let mut valid = if let Some(name) = root
+                .as_ref()
+                .filter(|name| flow.roots.contains_key(name.as_ref()))
+            {
+                self.use_root(name, UseContext::Read, node, flow)
+            } else {
+                child(node, SyntaxKind::Primary)
+                    .is_none_or(|primary| self.walk_expression(&primary, UseContext::Read, flow))
+            };
+            for index in children(node, SyntaxKind::IndexSuffix) {
+                if let Some(expression) = child(&index, SyntaxKind::Expression) {
+                    valid &= self.walk_expression(&expression, UseContext::Read, flow);
+                }
+            }
+            if !valid {
+                return false;
+            }
+            if matches!(context, UseContext::Own | UseContext::Take) {
+                let projection_copy = self.projected_type(node).is_some_and(|ty| {
+                    is_copy(
+                        &ty,
+                        &self.environment.copy_definitions,
+                        self.checker,
+                        &mut BTreeSet::new(),
+                        1,
+                    )
+                });
+                if self.checker.exhausted {
+                    return false;
+                }
+                if !projection_copy
+                    && root.is_some_and(|name| flow.roots.contains_key(name.as_ref()))
+                {
+                    self.emit(
+                        if context == UseContext::Take {
+                            "O4006"
+                        } else {
+                            "O4002"
+                        },
+                        node,
+                    );
+                    return false;
+                }
+            }
+            return true;
+        }
+        child(node, SyntaxKind::Primary)
+            .is_none_or(|primary| self.walk_expression(&primary, context, flow))
+    }
+
+    fn projected_type(&self, node: &SyntaxNode) -> Option<CanonicalType> {
+        let primary = child(node, SyntaxKind::Primary)?;
+        let mut ty = self.expression_type(&primary)?;
+        for suffix in node.children() {
+            match syntax_kind(&suffix) {
+                Some(SyntaxKind::FieldSuffix) => {
+                    let name = token_text(&suffix, TokenKind::Identifier)?;
+                    ty = pattern::field_type(&self.environment.pattern_definitions, &ty, &name)?;
+                }
+                Some(SyntaxKind::IndexSuffix) => {
+                    ty = match ty {
+                        CanonicalType::Array { element, .. } => *element,
+                        _ => return None,
+                    };
+                }
+                _ => {}
+            }
+        }
+        Some(ty)
+    }
+
+    fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
+        let function =
+            root_name(node).and_then(|name| self.environment.functions.get(name.as_ref()));
+        let arguments = child(call, SyntaxKind::ArgumentList)
+            .map(|list| children(&list, SyntaxKind::Argument))
+            .unwrap_or_default();
+        let mut valid = true;
+        for (index, argument) in arguments.iter().enumerate() {
+            let context = function
+                .and_then(|function| function.generic.parameter_modes.get(index))
+                .map_or(UseContext::Own, |mode| match mode {
+                    ParameterMode::Take => UseContext::Own,
+                    ParameterMode::Read | ParameterMode::Write => UseContext::Read,
+                });
+            if let Some(expression) = child(argument, SyntaxKind::Expression) {
+                valid &= self.walk_expression(&expression, context, flow);
+            }
+        }
+        if valid
+            && self.expression_type(node) == Some(CanonicalType::Primitive(PrimitiveType::Never))
+        {
+            flow.reachable = false;
+        }
+        valid
+    }
+
+    fn walk_binary(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let operands = node.children().collect::<Vec<_>>();
+        let short_circuit = matches!(
+            syntax_kind(node),
+            Some(SyntaxKind::LogicalAnd | SyntaxKind::LogicalOr)
+        );
+        let Some(first) = operands.first() else {
+            return true;
+        };
+        if operands.len() == 1 {
+            return self.walk_expression(first, context, flow);
+        }
+        let mut valid = self.walk_expression(first, UseContext::Read, flow);
+        for operand in &operands[1..] {
+            if short_circuit {
+                let skipped = flow.clone();
+                let mut evaluated = flow.clone();
+                valid &= self.walk_expression(operand, UseContext::Read, &mut evaluated);
+                flow.join_from(&[skipped, evaluated]);
+            } else {
+                valid &= self.walk_expression(operand, UseContext::Read, flow);
+            }
+        }
+        valid
+    }
+
+    fn walk_tuple(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let expressions = children(node, SyntaxKind::Expression);
+        let has_comma = node
+            .tokens()
+            .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
+        if expressions.len() == 1 && !has_comma {
+            self.walk_expression(&expressions[0], context, flow)
+        } else {
+            expressions
+                .iter()
+                .all(|element| self.walk_expression(element, UseContext::Own, flow))
+        }
+    }
+
+    fn walk_if(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let Some(condition) = child(node, SyntaxKind::Expression) else {
+            return true;
+        };
+        let mut valid = self.walk_expression(&condition, UseContext::Read, flow);
+        let entry = flow.clone();
+        let blocks = children(node, SyntaxKind::Block);
+        let Some(then_block) = blocks.first() else {
+            return valid;
+        };
+        let mut then_flow = entry.clone();
+        valid &= self.walk_block(then_block, context, &mut then_flow);
+        let mut else_flow = entry.clone();
+        if let Some(else_block) = blocks.get(1) {
+            valid &= self.walk_block(else_block, context, &mut else_flow);
+        } else if let Some(else_if) = child(node, SyntaxKind::IfExpression) {
+            valid &= self.walk_if(&else_if, context, &mut else_flow);
+        }
+        flow.join_from(&[then_flow, else_flow]);
+        valid
+    }
+
+    fn walk_match(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let Some(scrutinee) = child(node, SyntaxKind::Expression) else {
+            return true;
+        };
+        let arms = children(node, SyntaxKind::MatchArm);
+        let bindings = arms
+            .iter()
+            .map(|arm| {
+                child(arm, SyntaxKind::Pattern)
+                    .map(|pattern| self.pattern_bindings(&pattern))
+                    .unwrap_or_default()
+            })
+            .collect::<Vec<_>>();
+        let mut consuming = false;
+        for (_, ty) in bindings.iter().flatten() {
+            consuming |= !is_copy(
+                ty,
+                &self.environment.copy_definitions,
+                self.checker,
+                &mut BTreeSet::new(),
+                1,
+            );
+        }
+        if self.checker.exhausted {
+            return false;
+        }
+        let mut valid = self.walk_expression(
+            &scrutinee,
+            if consuming {
+                UseContext::Own
+            } else {
+                UseContext::Read
+            },
+            flow,
+        );
+        let entry = flow.clone();
+        let mut exits = Vec::new();
+        for (arm, bindings) in arms.into_iter().zip(bindings) {
+            let mut arm_flow = entry.clone();
+            arm_flow.begin_scope();
+            for (name, ty) in bindings {
+                let copy = is_copy(
+                    &ty,
+                    &self.environment.copy_definitions,
+                    self.checker,
+                    &mut BTreeSet::new(),
+                    1,
+                );
+                arm_flow.declare(name, false, copy, true);
+            }
+            let expressions = children(&arm, SyntaxKind::Expression);
+            let guarded = arm
+                .tokens()
+                .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwIf));
+            let body = if guarded {
+                if let Some(guard) = expressions.first() {
+                    valid &= self.walk_expression(guard, UseContext::Read, &mut arm_flow);
+                }
+                expressions.get(1)
+            } else {
+                expressions.first()
+            };
+            if let Some(body) = body {
+                valid &= self.walk_expression(body, context, &mut arm_flow);
+            }
+            self.close_scope(&mut arm_flow, &arm);
+            exits.push(arm_flow);
+        }
+        if !exits.is_empty() {
+            flow.join_from(&exits);
+        } else {
+            flow.reachable = false;
+        }
+        valid
+    }
+
+    fn pattern_bindings(&self, pattern: &SyntaxNode) -> Vec<(Box<str>, CanonicalType)> {
+        let mut identifiers = Vec::new();
+        descendants(pattern, SyntaxKind::Identifier, &mut identifiers);
+        identifiers
+            .into_iter()
+            .filter_map(|identifier| {
+                let id = expression_id(self.module.module_path(), &identifier);
+                let ty = self.checker.source_pattern_bindings.get(id.as_str())?;
+                let name = token_text(&identifier, TokenKind::Identifier)?;
+                Some((name, ty.clone()))
+            })
+            .collect()
+    }
+
+    fn walk_while(&mut self, node: &SyntaxNode, flow: &mut Flow) -> bool {
+        let Some(condition) = child(node, SyntaxKind::Expression) else {
+            return true;
+        };
+        let Some(block) = child(node, SyntaxKind::Block) else {
+            return true;
+        };
+        let preheader = flow.clone();
+        let mut header = preheader.clone();
+        let mut break_exits = Vec::new();
+        let mut valid = true;
+        let maximum = header.roots.len().saturating_add(2);
+        let original_recording = self.record_cleanup;
+        let mut converged = false;
+        for iteration in 0..maximum {
+            self.record_cleanup = original_recording && iteration == 0;
+            let mut condition_flow = header.clone();
+            valid &= self.walk_expression(&condition, UseContext::Read, &mut condition_flow);
+            let mut body_flow = condition_flow.clone();
+            self.loops.push(LoopFrame::new(body_flow.scopes.len()));
+            valid &= self.walk_block(&block, UseContext::Read, &mut body_flow);
+            let frame = self.loops.pop().unwrap();
+            break_exits.extend(frame.breaks);
+            let mut backedges = frame.continues;
+            if body_flow.reachable {
+                backedges.push(body_flow);
+            }
+            let mut next = preheader.clone();
+            if !backedges.is_empty() {
+                let mut alternatives = vec![preheader.clone()];
+                alternatives.extend(backedges);
+                next.join_from(&alternatives);
+            }
+            if next.same_root_states(&header) {
+                header = next;
+                converged = true;
+                break;
+            }
+            header = next;
+        }
+        self.record_cleanup = original_recording;
+        if !converged && !self.checker.exhausted {
+            self.checker.exhaust(TypeLimit::Operations);
+            return false;
+        }
+        let mut condition_exit = header.clone();
+        valid &= self.walk_expression(&condition, UseContext::Read, &mut condition_exit);
+        break_exits.push(condition_exit);
+        flow.join_from(&break_exits);
+        valid
+    }
+
+    fn walk_loop(&mut self, node: &SyntaxNode, flow: &mut Flow) -> bool {
+        let Some(block) = child(node, SyntaxKind::Block) else {
+            flow.reachable = false;
+            return true;
+        };
+        let preheader = flow.clone();
+        let mut header = preheader.clone();
+        let mut break_exits = Vec::new();
+        let mut valid = true;
+        let maximum = header.roots.len().saturating_add(2);
+        let original_recording = self.record_cleanup;
+        let mut converged = false;
+        for iteration in 0..maximum {
+            self.record_cleanup = original_recording && iteration == 0;
+            let mut body_flow = header.clone();
+            self.loops.push(LoopFrame::new(body_flow.scopes.len()));
+            valid &= self.walk_block(&block, UseContext::Read, &mut body_flow);
+            let frame = self.loops.pop().unwrap();
+            break_exits.extend(frame.breaks);
+            let mut backedges = frame.continues;
+            if body_flow.reachable {
+                backedges.push(body_flow);
+            }
+            let mut next = preheader.clone();
+            if !backedges.is_empty() {
+                let mut alternatives = vec![preheader.clone()];
+                alternatives.extend(backedges);
+                next.join_from(&alternatives);
+            } else {
+                next.reachable = false;
+            }
+            if next.same_root_states(&header) {
+                converged = true;
+                break;
+            }
+            header = next;
+        }
+        self.record_cleanup = original_recording;
+        if !converged && !self.checker.exhausted {
+            self.checker.exhaust(TypeLimit::Operations);
+            return false;
+        }
+        if break_exits.is_empty() {
+            flow.reachable = false;
+        } else {
+            flow.join_from(&break_exits);
+        }
+        valid
+    }
+
+    fn close_scope(&mut self, flow: &mut Flow, site: &SyntaxNode) {
+        let Some(names) = flow.scopes.pop() else {
+            return;
+        };
+        let cleanup = flow.cleanup_roots(&names);
+        for name in names.into_iter().rev() {
+            flow.roots.remove(&name);
+        }
+        if flow.reachable && self.record_cleanup {
+            for name in cleanup {
+                self.cleanup.push(CleanupFact {
+                    root: name,
+                    kind: CleanupKind::Drop,
+                    site: expression_id(self.module.module_path(), site).into(),
+                });
+            }
+        }
+    }
+
+    fn record_exit_drops(&mut self, flow: &Flow, site: &SyntaxNode, retained_scopes: usize) {
+        if !self.record_cleanup {
+            return;
+        }
+        for name in exit_cleanup_roots(flow, retained_scopes) {
+            self.cleanup.push(CleanupFact {
+                root: name,
+                kind: CleanupKind::Drop,
+                site: expression_id(self.module.module_path(), site).into(),
+            });
+        }
+    }
+}
+
+fn needs_replacement_drop(root: &Root) -> bool {
+    root.initialized && !root.copy
+}
+
+fn needs_scope_cleanup(root: &Root) -> bool {
+    root.initialized && root.owned && !root.copy
+}
+
+fn exit_cleanup_roots(flow: &Flow, retained_scopes: usize) -> Vec<Box<str>> {
+    flow.scopes
+        .iter()
+        .skip(retained_scopes)
+        .rev()
+        .flat_map(|scope| scope.iter().rev())
+        .filter(|name| flow.roots.get(*name).is_some_and(needs_scope_cleanup))
+        .cloned()
+        .collect()
+}
+
+fn root_name(node: &SyntaxNode) -> Option<Box<str>> {
+    let mut paths = Vec::new();
+    descendants(node, SyntaxKind::Path, &mut paths);
+    let path = paths.first()?;
+    let name = path.text().replace(char::is_whitespace, "");
+    name.rsplit("::").next().map(Into::into)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn must_join_and_copy_take_are_minimal() {
+        let mut entry = Flow::entry();
+        entry.begin_scope();
+        entry.declare("affine".into(), true, false, true);
+        entry.declare("copy".into(), false, true, true);
+        let mut moved = entry.clone();
+        moved.roots.get_mut("affine").unwrap().initialized = false;
+        moved.roots.get_mut("copy").unwrap().initialized = true;
+        entry.join_from(&[entry.clone(), moved]);
+        assert!(!entry.roots["affine"].initialized);
+        assert!(entry.roots["copy"].initialized);
+    }
+
+    #[test]
+    fn cleanup_is_reverse_declaration_order_and_omits_copy_and_moved_roots() {
+        let mut flow = Flow::entry();
+        flow.begin_scope();
+        flow.declare("first".into(), false, false, true);
+        flow.declare("copy".into(), false, true, true);
+        flow.declare("borrowed".into(), false, false, false);
+        flow.declare("moved".into(), false, false, true);
+        flow.declare("last".into(), false, false, true);
+        flow.roots.get_mut("moved").unwrap().initialized = false;
+        assert_eq!(
+            flow.cleanup_roots(&flow.scopes[0]),
+            [Box::<str>::from("last"), Box::<str>::from("first")]
+        );
+        assert!(needs_replacement_drop(&flow.roots["first"]));
+        assert!(!needs_replacement_drop(&flow.roots["copy"]));
+        assert!(!needs_replacement_drop(&flow.roots["moved"]));
+        assert!(!needs_scope_cleanup(&flow.roots["borrowed"]));
+
+        flow.begin_scope();
+        flow.declare("inner".into(), false, false, true);
+        assert_eq!(exit_cleanup_roots(&flow, 1), [Box::<str>::from("inner")]);
+    }
+}

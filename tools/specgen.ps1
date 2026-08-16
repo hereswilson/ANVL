@@ -1218,7 +1218,7 @@ function Build-Bundle([string]$OutputRoot) {
         symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
         type = [ordered]@{ type = @("array", "null") }
     } }
-    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|N|T)' } | ForEach-Object { $_.code })
+    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|N|O|T)' } | ForEach-Object { $_.code })
     $patternLimitFact = [ordered]@{ type = "object"; additionalProperties = $false; required = @("resource", "limit", "attempted"); properties = [ordered]@{
         resource = [ordered]@{ enum = @("pattern_depth", "specialization_steps", "live_matrix_cells", "witness_nodes") }
         limit = [ordered]@{ type = "integer"; minimum = 1 }

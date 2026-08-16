@@ -1,0 +1,62 @@
+{
+  "schema": "anvl-affine-measurements/1",
+  "experiment_id": "affine-flow-001",
+  "model_hash": "sha256:de7c6b5dc72b5e8ff8597ae57faaf454afcb67404a4764c07d199ebcd14fc1fa",
+  "platform": {
+    "os": "Win32NT",
+    "architecture": "X64",
+    "powershell": "7.6.4"
+  },
+  "samples": 21,
+  "wall_time_ms": {
+    "minimum": 172.5955,
+    "median": 273.7469,
+    "maximum": 703.8147
+  },
+  "process_working_set_bytes": 152252416,
+  "candidate_count": 6,
+  "case_count": 32,
+  "candidate_case_rows": 192,
+  "selected_transfer_join_operation_proxy": 0,
+  "selected_state_kinds": 4,
+  "selected_maximum_live_root_fact_proxy": null,
+  "selected_model_lines_proxy": 118,
+  "deterministic_output_hash": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
+  "all_output_hashes_equal": true,
+  "replay_hash_a": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
+  "replay_hash_b": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
+  "production": {
+    "binary": "anvl-type-inspect release",
+    "source_bytes": 196,
+    "samples": 21,
+    "wall_time_ms": {
+      "minimum": 21.703,
+      "median": 30.8466,
+      "maximum": 153.9446
+    },
+    "peak_working_set_bytes": {
+      "minimum": 3395584,
+      "median": 3768320,
+      "maximum": 8388608
+    },
+    "deterministic_output_hash": "sha256:a5dbc9312916c7c373b24b224c6a1184a156c1d6b4078df95716bf4ccdbf6fb1",
+    "all_output_hashes_equal": true
+  },
+  "ubuntu_wsl_production": {
+    "platform": "Ubuntu/WSL x86_64",
+    "samples": 21,
+    "wall_time_ms": {
+      "minimum": 20.0,
+      "median": 20.0,
+      "maximum": 20.0
+    },
+    "peak_rss_kib": {
+      "minimum": 5284,
+      "median": 5408,
+      "maximum": 5472
+    },
+    "deterministic_output_hash": "sha256:a5dbc9312916c7c373b24b224c6a1184a156c1d6b4078df95716bf4ccdbf6fb1",
+    "all_output_hashes_equal": true
+  },
+  "interpretation": "PowerShell timings characterize the executable capability model; production timings and peak working set characterize one release inspector process over a representative affine source. They are local observations, not runtime-program performance or hardware-independent guarantees."
+}

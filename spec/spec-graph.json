@@ -1,14 +1,14 @@
 {
   "core_source_semantics": "0.3.2",
-  "diagnostic_count": 52,
+  "diagnostic_count": 53,
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:31377ebb8f9bdf8908c208f4c78f5647b76647017826176c954cc481748d4cee",
+    "source_rendering_hash": "sha256:5d63a57b4c56b255bcb3c54c40ad1708f347d0de76303bf80c21b219b520a3c0",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:ac93514a9007639029e2a87ceb5216b9affbedd68097f0d77c741ed156882fb7"
+    "tool_hash": "sha256:29206ac9195148e2ac9417d952a216597b0fed294fb24afdcdbe9ab462c0cbf4"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -150,9 +150,14 @@
       "sha256": "sha256:40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0024-bounded-root-place-affine-flow.md",
+      "sha256": "sha256:f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
-      "sha256": "sha256:d7a04a6356e1935e2d2a37b7282ff16eb07fae7d0c41fbcd7037cc704229f19b"
+      "sha256": "sha256:f8e52d2b9af92d4f973936258eb2a508b2e7446cd5aca5095b4da71d736f0651"
     },
     {
       "kind": "grammar",
@@ -192,17 +197,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:04a1f2833abb84423b3eb442601e449a091d79d7d001b608822adef19b6d4907"
+      "sha256": "sha256:5529037e1640d99d84826a1f1b3413ad668718ff5df5c2dfce510d1ca690c032"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:fc9677494affbfdab0cdb4353a1bd27f927fc0a89850090b22dbbce4f3873151"
+      "sha256": "sha256:78e0b0125eb58f7462972516c9a112a7a929cbebd3b1749d9e5a4a6d25846c04"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908"
+      "sha256": "sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b"
     },
     {
       "kind": "schema",
@@ -377,7 +382,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/type-conformance-case.schema.json",
-      "sha256": "sha256:436f85140015f722a24eb4e7e98b1660b7262ff04f180c211c30a12f5302fc17"
+      "sha256": "sha256:5a7010a1a1a3e455ab1a524e9b479f0d7634cb801381eeac868d47ce442adf87"
     },
     {
       "kind": "registry",
@@ -408,7 +413,7 @@
   "obligation_count": 289,
   "release_date": "2026-07-27",
   "rule_count": 289,
-  "rule_set_hash": "sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908",
+  "rule_set_hash": "sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

@@ -1,0 +1,114 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-006",
+  "base_revision": "56adc3396ba3a4fea379caa4a8b8181b5f93e1a3",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, frozen broad-and-deep primary-source comparison, bounded independent exploration, executable mutations and metamorphics, repository-owner promotion, portable conformance, measured dependency-free implementation, and locked/offline two-platform replay"
+  },
+  "inputs": {
+    "spec_rules": [
+      "OWN-001", "OWN-002", "OWN-003", "OWN-004", "OWN-005",
+      "LIFE-001", "LIFE-002", "LIFE-003", "EXP-001", "EXP-002", "EXP-003", "EXP-004", "EXP-005", "EXP-006",
+      "GEN-003", "DYN-001", "DYN-005", "TYP-006", "TYP-008", "TYP-009",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "DIA-001", "DIA-002", "DIA-003",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014",
+      "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:8eb9c3179b724a9b7ab070ce0b67168b648ca34a4976498792c4302f272172d8"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/type/affine-*.json",
+      "conformance/cases/type/generic-context.json", "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs", "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/ownership.rs", "crates/anvl-type/tests/affine_flow.rs",
+      "crates/anvl-type/tests/type_checking.rs", "evidence/agent/M1B-006.json",
+      "experiments/affine-flow-001/**", "experiments/constant-engine-001/results.json",
+      "experiments/design-coverage-001/ledger.json", "experiments/design-coverage-001/results.json",
+      "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+      "semantics/independent/affine-model.ps1", "semantics/independent/fixtures/affine-flow*.json",
+      "semantics/independent/fixtures/checked-i8-add*.json", "spec/**",
+      "tasks/M1B-006.json", "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "affine_flow"],
+      "exit_code": 0,
+      "output_hash": "sha256:3be5d8f66dc0a74b4a8017369a7b49a52da11648ec52d25c0daf2aa42cd0ea8d"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/affine-flow-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:2a2b76285efd5c0781789eebae25604f2c20bc5aff5327524c3d707eb5c077e0"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/affine-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:0068462299de7f6fa280f7a475c3650c835a070a34a08350418ce0e4d11efd61"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:0fab598eeabfb95f7612c42ebc966c0cd63b192f7a66d817e28d8b62f8231c9a"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/specgen.ps1", "-Verify"],
+      "exit_code": 0,
+      "output_hash": "sha256:43e1c952dd6a066e4adf4daeb9bff5667f20dbaa1be9e31d614189f61cc47180"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true bash experiments/affine-flow-001/measure-linux.sh"],
+      "exit_code": 0,
+      "output_hash": "sha256:13421848342f85a371c0905e35c97770837a9344aa595846c776017ae2e86711"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:d19f33ff601bb119ba9486ddea3d5f057eaf2ba2377eed3202e26c8855503707"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:88c73331cb226ef6ae5389ccad60710b9f6737dc3250ce737c9021665240d4cd"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "affine_flow"],
+      "exit_code": 101,
+      "output_hash": "sha256:f1278441d215f2ccf992d2ed5893991a4598c41bc3cc5435abfa1a77bc143dfa",
+      "expected_failure": "The initial production red had 8 focused cases with 6 ownership failures. Fail-first audit extensions then caught nested affine pattern state, empty and never-returning paths, projection Copy/diagnostic precedence, and ignored expression statements before each repair. The pinned normalized red hash is the 16-case, 2-failure audit run; the research checker had separately failed first on its absent frozen results."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "affine_flow"],
+      "exit_code": 0,
+      "output_hash": "sha256:3be5d8f66dc0a74b4a8017369a7b49a52da11648ec52d25c0daf2aa42cd0ea8d"
+    }
+  },
+  "results": {
+    "tests_passed": 132,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The six-candidate comparison executes one shared Core-0 corpus, but its ordinal representation costs are not six optimized compiler implementations or measured ratios.",
+    "The bounded explorer checks 13,416 transitions and 1,677 exact-once closures over two roots to depth six; it is independent evidence, not a proof of the production checker or unbounded programs.",
+    "The accepted implementation deliberately tracks whole roots only. Projection takes fail with O4006; partial moves and public move-path representation remain gated.",
+    "Read/inout escape and overlap enforcement belongs to M1B-007. M1B-006 retains only private ownership facts and does not claim first-class borrowing or lifetime semantics.",
+    "Cleanup and replacement-drop facts are compiler-private observations; runtime destruction and unwinding execution remain M1C work.",
+    "The visible corpus, research synthesis, and implementation were produced by one agent. Independent source-level replay and mutations reduce correlated error, while fuzzing, external review, and later human/multi-agent usability evaluation remain open.",
+    "Windows process working set and Ubuntu/WSL peak RSS include process startup and are local observations. Both 21-sample release runs produced the same exact output hash, but they are not hardware-independent performance guarantees.",
+    "Revised Decision 0024 was approved by repository owner hereswilson on 2026-08-15; public ownership state, partial moves, M1B-007 access semantics, and runtime destruction remain unpromoted."
+  ],
+  "review": {
+    "reviewer": "hereswilson; Codex implementation and reconciliation review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

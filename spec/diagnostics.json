@@ -181,6 +181,11 @@
       "summary": "Core-0 cannot move one field from an aggregate."
     },
     {
+      "category": "invalid_assignment_target",
+      "code": "O4007",
+      "summary": "Assignment target is not a mutable local or valid mutable access."
+    },
+    {
       "category": "expected_token",
       "code": "P1101",
       "summary": "Parser expected a required token."

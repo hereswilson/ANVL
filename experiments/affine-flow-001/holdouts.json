@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-affine-holdouts/1",
+  "experiment_id": "affine-flow-001",
+  "frozen_on": "2026-08-15",
+  "scenarios": [
+    {"id":"H01-copy-take","detects":"copy_take_deinitializes","case":"C02-copy-take-preserves"},
+    {"id":"H02-explicit-marker","detects":"affine_own_without_marker","case":"C04-affine-text-derived"},
+    {"id":"H03-transfer-state","detects":"take_does_not_deinitialize","case":"C07-take-then-read"},
+    {"id":"H04-double-transfer","detects":"second_take_allowed","case":"C08-double-take"},
+    {"id":"H05-field-boundary","detects":"partial_field_move_allowed","case":"C10-field-partial-move"},
+    {"id":"H06-branch-must-join","detects":"one_branch_move_joined_initialized","case":"C16-if-one-branch-takes"},
+    {"id":"H07-reachability","detects":"diverging_branch_included_in_join","case":"C18-diverging-branch-excluded"},
+    {"id":"H08-short-circuit","detects":"short_circuit_rhs_assumed_always_run","case":"C20-short-circuit-optional-take"},
+    {"id":"H09-loop-zero-trip","detects":"loop_body_assumed_never_run","case":"C21-while-may-take"},
+    {"id":"H10-reinitialization","detects":"moved_var_cannot_reinitialize","case":"C12-reinitialize-moved-var"},
+    {"id":"H11-replacement-drop","detects":"replacement_skips_old_drop","case":"C13-replace-live-var"},
+    {"id":"H12-moved-drop","detects":"moved_root_is_dropped","case":"C30-moved-root-not-dropped"},
+    {"id":"H13-drop-order","detects":"cleanup_uses_source_not_completion_order","case":"C29-reverse-completion-drop"},
+    {"id":"H14-generic-copy","detects":"unconstrained_generic_assumed_copy","case":"C06-generic-conservative"},
+    {"id":"H15-cascade","detects":"primary_failure_cascades_ownership","case":"C31-primary-error-suppresses"},
+    {"id":"H16-limit","detects":"operation_limit_returns_partial_acceptance","case":"C32-resource-limit"}
+  ]
+}

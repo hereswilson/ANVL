@@ -387,7 +387,7 @@ fn generated_types_are_deterministic_and_single_mutations_change_identity() {
 #[test]
 fn real_syntax_and_resolver_symbols_feed_the_checker() {
     let source = SourceText::new(
-        b"module app; struct Byte { value: u8, } fn identity<T>(value: T) -> T !{} { value } fn choose(flag: bool, left: u8, right: u8) -> u8 !{} { if flag { left } else { right } }".to_vec(),
+        b"module app; struct Byte { value: u8, } fn identity<T>(value: T) -> T !{} { take value } fn choose(flag: bool, left: u8, right: u8) -> u8 !{} { if flag { left } else { right } }".to_vec(),
     );
     let tree_limits = TreeLimits::new(1 << 20, 1 << 20, 512);
     let lexical = lex(&source, LexLimits::new(1 << 20)).unwrap();
@@ -476,7 +476,7 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
 #[test]
 fn source_signatures_and_bodies_use_the_same_canonical_types() {
     let checked = check_source(
-        "module test; fn identity<T>(take value: T) -> T !{} { value } fn use_identity() -> u8 !{} { identity(255) } fn products(take pair: (u8, bool,), take values: [u8; 2]) -> (u8, bool,) !{} { pair }",
+        "module test; fn identity<T>(take value: T) -> T !{} { take value } fn use_identity() -> u8 !{} { identity(255) } fn products(take pair: (u8, bool,), take values: [u8; 2]) -> (u8, bool,) !{} { pair }",
         CheckMode::Build,
     );
     assert!(checked.is_build_accepted());
@@ -571,8 +571,9 @@ fn source_aliases_expand_before_canonical_checking() {
 
 #[test]
 fn imported_generic_functions_retain_their_resolver_identity() {
-    let source_a =
-        SourceText::new(b"module a; pub fn identity<T>(take value: T) -> T !{} { value }".to_vec());
+    let source_a = SourceText::new(
+        b"module a; pub fn identity<T>(take value: T) -> T !{} { take value }".to_vec(),
+    );
     let source_b = SourceText::new(
         b"module b; use a::identity as imported; fn run() -> u8 !{} { imported(7) }".to_vec(),
     );

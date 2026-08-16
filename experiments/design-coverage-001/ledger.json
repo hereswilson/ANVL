@@ -739,6 +739,16 @@
       "accessed_on": "2026-08-15",
       "supports": ["0023", "F-M1B-MEMORY-ARCH", "F-MODE-PROFILE-RUNTIME"],
       "caution": "The matrix records 50 pinned primary, official, first-party, or local sources and contrary evidence, but its ordinal synthesis, visible holdouts, bounded models, and script measurements are not production implementation or usability proof."
+    },
+    {
+      "id": "S074",
+      "kind": "local_evidence",
+      "title": "M1B-006 affine flow research matrix and executable comparison",
+      "url": "experiments/affine-flow-001/research.json",
+      "pin": "sha256:a0cd09f95849e21be8ff36f6033ee0564848bfbbd3a231482cba8440e3f69ae0",
+      "accessed_on": "2026-08-15",
+      "supports": ["0024", "F-M1B-006-AFFINE"],
+      "caution": "The matrix records 28 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, bounded explorer, ordinal costs, and script measurements are not production proof or optimized compiler benchmarks."
     }
   ],
   "decisions": [
@@ -1109,6 +1119,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0023 as proposed on 2026-08-15. It selects a stable affine/value core with explicit pay-for-use Region, Shared, Graph, and Raw families, defers first-class borrowing, and authorizes no production runtime or public format."
+    },
+    {
+      "id": "0024",
+      "path": "spec/decisions/0024-bounded-root-place-affine-flow.md",
+      "content_hash": "sha256:f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S012", "S013", "S014", "S074"],
+      "alternatives_reviewed": ["first-principles: whole-root forward must-analysis", "Rust-style projection move paths", "SSA ownership-token validation", "path-sensitive symbolic ownership", "event-sourced root flow", "syntax-local last-use inference"],
+      "executable_evidence": ["experiments/affine-flow-001/check.ps1", "experiments/affine-flow-001/results.json", "experiments/affine-flow-001/formal-results.json", "experiments/affine-flow-001/mutations.json", "experiments/affine-flow-001/measurements.json", "experiments/affine-flow-001/research.json"],
+      "migration_and_rollback": "Keep the root-state representation private and function-local; replace it only behind identical source acceptance, diagnostics, limits, Copy classification, and cleanup observations, or roll back M1B-006 promotion to the prior type-only implementation without a serialized ownership-format migration.",
+      "revisit_triggers": ["A representative Core-0 program cannot be expressed or diagnosed with whole-root state.", "M1B-007 needs projection identity that cannot remain a private adapter over roots.", "Independent semantics, mechanization, fuzzing, or production tests find a flow or cleanup counterexample.", "Measurements, human or multi-agent evaluation, or a simpler hard-passing design reverses the recommendation.", "Partial moves or first-class references are proposed."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved revised Decision 0024 on 2026-08-15 after the frozen 28-source, six-candidate, 32-case, 16-holdout, 16-mutation comparison, executable-transition amendment, and bounded exact-once explorer. It authorizes only the private whole-root Core-0 analysis and exact recorded authority repairs; public ownership state, partial moves, and M1B-007 access semantics remain unpromoted."
     }
   ],
   "frontiers": [
@@ -1206,19 +1232,19 @@
       "id": "F-M1B-006-AFFINE",
       "scope": "Affine move state, definite initialization, copyability, partial moves, control-flow joins, and diagnostics",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After checked types and variants stabilize",
       "latest_safe_point": "Before M1B-006 encodes ownership state into public checked nodes",
       "activation_tasks": ["M1B-006"],
       "evidence_trigger": "Canonical types can distinguish copyable and affine values across control flow.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "Move acceptance, initialization joins, and drop behavior require executable rules and an owner-approved dossier.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0024; M1B-006 may implement only the recorded private whole-root analysis behind unchanged public checked types.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S012", "S013"],
-      "alternatives_to_compare": ["Rust-like place and move analysis", "Swift-like borrowing and consuming modifiers", "uniform garbage-collected copyable values"],
+      "source_ids": ["S012", "S013", "S014", "S074"],
+      "alternatives_to_compare": ["first-principles: whole-root forward must-analysis", "Rust-like projection move-path analysis", "SSA ownership tokens, path-sensitive facts, and event-sourced state"],
       "experiment_required": true,
       "migration_and_rollback": "Prototype the state lattice independently of syntax and lower only accepted Core-0 forms; retain copy-only fallback until promotion.",
-      "notes": "Oxide provides formal precedent while Swift broadens the value-semantics design space."
+      "notes": "Decision 0024 was approved in revised form on 2026-08-15. M1B-006 then passed fail-first Rust, portable conformance, independent semantics, mutation, limit, measurement, and two-platform gates with a private whole-root implementation; public ownership state, partial moves, and M1B-007 access semantics remain unpromoted."
     },
     {
       "id": "F-M1B-007-ACCESS",

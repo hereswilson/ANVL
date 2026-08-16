@@ -1,0 +1,48 @@
+{
+  "schema": "anvl-affine-candidates/1",
+  "experiment_id": "affine-flow-001",
+  "candidates": [
+    {
+      "id": "root_place_forward_must_analysis",
+      "summary": "A finite forward map from whole local roots to initialized/uninitialized, joined by must-initialization over reachable structured-flow exits.",
+      "extra_state": ["root state", "reachability", "scope completion order", "cleanup events"],
+      "expected_strength": "Directly matches Core-0's no-partial-move boundary and is easy to bound and explain.",
+      "expected_risk": "May need replacement if M1B-007 or later partial-move evidence requires persistent projection state."
+    },
+    {
+      "id": "rust_style_projection_move_paths",
+      "summary": "Build root and projection move paths and run initialization dataflow over the path tree.",
+      "extra_state": ["move-path forest", "projection lookup", "per-path state", "flow results", "cleanup flags"],
+      "expected_strength": "Production precedent and natural extension to partial moves.",
+      "expected_risk": "Solves deferred behavior, increases state and diagnostic complexity, and can accidentally freeze M1B-007/public projection assumptions."
+    },
+    {
+      "id": "ssa_ownership_token_validation",
+      "summary": "Lower each owner to a token and validate single consumption plus phi-like joins before source ownership acceptance.",
+      "extra_state": ["temporary CFG", "owner tokens", "join tokens", "source mapping", "cleanup insertion"],
+      "expected_strength": "Makes transfer and exactly-once consumption explicit and resembles later SSA verification.",
+      "expected_risk": "Premature lowering can obscure source diagnostics and violates the current phase boundary if made authoritative."
+    },
+    {
+      "id": "path_sensitive_symbolic_ownership",
+      "summary": "Retain predicates and separate ownership environments for feasible paths until a bounded merge.",
+      "extra_state": ["path predicates", "environment set", "subsumption", "bounded merge", "cleanup per path"],
+      "expected_strength": "Can accept programs rejected by conservative joins.",
+      "expected_risk": "State explosion, more difficult deterministic limits, and precision beyond the Core-0 requirement."
+    },
+    {
+      "id": "syntax_local_last_use_checking",
+      "summary": "Classify the final textual use as an implicit move and reject later uses without building a full flow lattice.",
+      "extra_state": ["use counts", "last textual use"],
+      "expected_strength": "Small implementation and low analysis state.",
+      "expected_risk": "Conflicts with explicit take, control-flow joins, source-order independence, and stable repair intent."
+    },
+    {
+      "id": "event_sourced_root_flow",
+      "summary": "First-principles root-only must-analysis whose transfer, reinitialize, and cleanup changes are also retained as a compact private event sequence for explanation and later validation.",
+      "extra_state": ["root state", "reachability", "bounded causal event sequence", "cleanup events"],
+      "expected_strength": "Preserves the minimal root lattice while making explanations and independent replay direct.",
+      "expected_risk": "The event sequence duplicates derivable state unless downstream explanation or validation demonstrates value."
+    }
+  ]
+}

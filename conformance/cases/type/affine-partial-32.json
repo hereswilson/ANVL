@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.affine-partial-32",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b207374727563742050616972207b2066697273743a20746578742c207365636f6e643a20746578742c207d20666e207061727469616c2874616b6520706169723a205061697229202d3e205061697220217b7d207b206c6574206669656c64203d2074616b6520706169722e66697273743b2074616b652070616972207d",
+  "target_pointer_width": 32,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 256, "max_diagnostics": 128, "max_explanation_operations": 2000, "max_response_bytes": 16384 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:7a46f0c5e7307b3ab48934f3fb1a760ce6826c00db65ecde895148ff7a737571", "type": ["nominal", "s:sha256:7a46f0c5e7307b3ab48934f3fb1a760ce6826c00db65ecde895148ff7a737571", []] },
+      { "symbol": "s:sha256:de29c5161ea1e3dd7595be3ccc92d98cbaffe60a1ace4c4192a81601ff244b29", "type": ["function", [["take", ["nominal", "s:sha256:7a46f0c5e7307b3ab48934f3fb1a760ce6826c00db65ecde895148ff7a737571", []]]], ["nominal", "s:sha256:7a46f0c5e7307b3ab48934f3fb1a760ce6826c00db65ecde895148ff7a737571", []], []] }
+    ],
+    "diagnostics": [
+      { "code": "O4006", "complete": true, "expression": "test:00000000000000000114:00000000000000000125" }
+    ],
+    "holes": []
+  }
+}

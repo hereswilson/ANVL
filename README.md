@@ -8,21 +8,21 @@ M0 (spec authority) is complete: M0-000 through M0-006 pass the repository's
 executable exit gate. The repository contains a generated v0.4.1
 authority-bootstrap bundle, dependency-free Rust bindings and command runner,
 and a separately executable independent-semantics skeleton. It preserves
-Core-0 source semantics v0.3.1 while replacing the unavailable v0.4
+Core-0 source semantics v0.3.2 while replacing the unavailable v0.4
 implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:bc80af93ccdd90abb5701bdddf4f7ecd4986de99d19089f55db4af1d5debcc89` |
-| Rule set | `sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908` |
+| Specification graph | `sha256:8eb9c3179b724a9b7ab070ce0b67168b648ca34a4976498792c4302f272172d8` |
+| Rule set | `sha256:2abd2f947bb3c8e5b4a189699361778b7513089a547efd1534804f043d3ef05b` |
 | Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 289/289 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 62/289
-obligations through 75 executable source, lexer, tree, parser, formatter,
-incremental-reparse, resolver, and type cases.
+`conformance/implementations/stage0.json`; Stage-0 currently claims 70/289
+obligations. The conformance runners cover 80 executable source, lexer, tree,
+parser, formatter, incremental-reparse, resolver, and type cases.
 
 ## Local foundation check
 
@@ -184,7 +184,20 @@ over 50 primary/local sources, 18 workloads, 40 adversarial holdouts, 16
 executable guard mutations, an input-order metamorphic, and 877 bounded independent transitions. Accepted
 Decision 0023 keeps affine Core-0 as the stable control and selects explicit,
 pay-for-use `Region`, `Shared`, `Graph`, and `Raw` storage/authority families;
-it implements no runtime or public ownership/access state. The next guide task is M1B-006.
+it implements no runtime or public ownership/access state. Revised Decision
+0024 is owner-approved after a pre-registered six-candidate comparison over 28 sources, 32
+shared cases, 16 holdouts, 16 executable mutations, and 13,416 bounded
+transitions selects private whole-root forward must-analysis. A pre-approval
+self-audit replaced declared candidate/mutation outcomes with executable
+transition traces while preserving the frozen inputs. The accepted decision
+resolves the EXP-002/LIFE-001 reassignment contradiction, adds O4007 for
+invalid assignment targets, and freezes Copy, owning-position, flow, pattern,
+and cleanup rules. M1B-006 is implemented by a private dependency-free
+whole-root checker with seventeen focused Rust tests, five portable cases, a
+twelve-case independent model, mutation/metamorphic checks, deterministic
+limits, and production-source measurements. Public checked types remain
+unchanged. The next guide task is M1B-007's nonescaping read/inout access and
+overlap analysis.
 
 ## Governance
 
