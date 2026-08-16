@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-effect-contract-resource-holdouts/1",
+  "experiment_id": "effect-contract-resource-001",
+  "frozen_before": "candidate or research results",
+  "scenarios": [
+    {"id":"H01-transitive-drop","case":"E05-transitive-union","detects":"drop-transitive-effect"},
+    {"id":"H02-recursive-late","case":"E08-mutual-late-effect","detects":"single-pass-recursion"},
+    {"id":"H03-short-circuit-static","case":"E10-short-circuit","detects":"ignore-short-circuit-right"},
+    {"id":"H04-contract-panic","case":"C14-contract-missing-panic","detects":"erase-contract-panic"},
+    {"id":"H05-contract-call","case":"C05-contract-call","detects":"allow-effectful-contract-call"},
+    {"id":"H06-contract-divide","case":"C10-contract-divide","detects":"allow-partial-operator-contract"},
+    {"id":"H07-effect-widen","case":"E17-fewer-to-more","detects":"effect-equality-only"},
+    {"id":"H08-unknown-name","case":"E22-unknown-effect","detects":"unknown-effect-drop"},
+    {"id":"H09-duplicate-name","case":"E23-duplicate-effect","detects":"duplicate-effect-preserve"},
+    {"id":"H10-oom-boundary","case":"R01-box","detects":"oom-as-panic"},
+    {"id":"H11-fallible-observation","case":"R07-fallible-elimination","detects":"erase-fallible-observation"},
+    {"id":"H12-limit-partial","case":"D05-operation-limit","detects":"publish-partial-limit-state"},
+    {"id":"H13-result-scope","case":"C02-requires-result","detects":"result-in-requires"},
+    {"id":"H14-contract-order","case":"C13-contract-order","detects":"reorder-contracts"},
+    {"id":"H15-invalidation","case":"D03-callee-edit","detects":"whole-repo-invalidation-only"},
+    {"id":"H16-io-origin","case":"E04-direct-io","detects":"io-without-origin"}
+  ]
+}

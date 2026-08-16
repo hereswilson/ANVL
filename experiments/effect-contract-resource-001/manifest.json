@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "effect-contract-resource-001",
+  "human_gate": "required",
+  "question": "Which bounded private analysis best implements Core-0 closed effects, executable total contracts, and explicit allocation/resource boundaries across direct, recursive, and higher-order calls without introducing open rows, handlers, hidden recovery, or a public runtime format?",
+  "baseline": "finite_summary_worklist + runtime_checked_total_subset + alloc_effect_plus_explicit_fallibility",
+  "hard_constraints": [
+    "Only the closed Core-0 effects alloc, io, and panic may appear; effects are canonical sorted sets.",
+    "A public function has an explicit upper bound, including !{}; a private omitted clause receives deterministic inference.",
+    "Inferred effects never underapproximate a possible checked failure, contract failure, primitive, or call under the approved rules.",
+    "Recursive and mutually recursive private functions terminate under declared deterministic limits and publish no partial accepted summaries.",
+    "Function-effect inclusion remains separate from general value subtyping and cannot change parameter/result/ownership identity.",
+    "Contracts cannot call, allocate, mutate, access host state, propagate, loop, contain build holes, or introduce an unreported failure.",
+    "Contract falsehood contributes panic and becomes ContractViolation at M1C; static proof cannot erase panic from public typing.",
+    "Infallible allocation contributes alloc but not panic; host ResourceAbort is not PanicInfo and has no unwinding guarantee.",
+    "Explicit fallible allocation contributes alloc and preserves AllocError as ordinary observable behavior.",
+    "Local mutation, inout use, copies, moves, and drops introduce no external effect label.",
+    "Evaluation remains left-to-right and short-circuited operands contribute statically as possible effects.",
+    "Implementation state is private and cannot freeze a public TSG, interface, cache, ABI, package, or protocol format.",
+    "Primary failures suppress dependent effect and contract cascades and include bounded causal facts.",
+    "The implementation adds no dependency or unsafe code unless measured evidence and owner approval separately justify it.",
+    "No candidate, experiment, research synthesis, or agent may promote semantics without repository-owner approval."
+  ],
+  "candidates": [
+    "finite_summary_worklist", "recursive_memoized_dfs", "scc_condensation", "constraint_bitset_solver", "row_unification", "explicit_only", "first_principles_observation_lattice",
+    "runtime_checked_total_subset", "bounded_static_discharge_plus_runtime", "smt_discharge", "pure_call_contracts", "unchecked_documentation",
+    "alloc_effect_plus_explicit_fallibility", "oom_is_panic", "all_allocation_fallible", "budget_capability_only", "implicit_runtime_recovery"
+  ],
+  "common_subset": "The 52 cases in cases.json and the 16 one-to-one holdouts in holdouts.json, frozen before expanded research or results, cover direct, transitive, recursive, higher-order, short-circuit, panic, contract, allocation, diagnostic-precedence, permutation, incremental, and deterministic-limit behavior. Owner-variable cases remain non-normative until approval.",
+  "metrics": [
+    "hard_constraint_survival", "resolved_case_and_holdout_pass_rate", "owner_variable_behavior_matrix", "least_fixed_point_and_bound_soundness", "seeded_mutation_detection", "metamorphic_stability", "summary_states_and_graph_operations", "diagnostic_count_order_and_explanation_bytes", "private_state_and_agent_context_bytes", "incremental_invalidation_fanout", "implementation_and_rollback_cost"
+  ],
+  "holdouts": "experiments/effect-contract-resource-001/cases.json and holdouts.json were frozen before expanded research synthesis, candidate execution, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Core-0 source and canonical checked types", "crate-private M1B-008 summaries, contract facts, and resource facts", "future M1C typed-semantic and interpreter seams without public format promotion", "Windows and locked/offline Ubuntu/WSL replay", "32-bit and 64-bit semantic equality without host-resource equivalence"
+  ],
+  "models_or_agents": [
+    "dependency-free candidate models over identical frozen cases", "separately implemented bounded least-fixed-point and contract/resource oracle", "seeded semantic, diagnostic, invalidation, and limit mutations", "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Follow research-protocol.json. Compare original papers, official specifications, compiler documentation, standards, and local authority across formal and production effects, recursive summaries, higher-order variance, contracts, checked failures, resource exhaustion, capabilities, incremental analysis, diagnostics, and bounded implementation. Record contrary evidence and non-transferable assumptions; popularity and agent familiarity are not decision evidence.",
+  "selection": "Reject every hard-constraint failure first. Resolve V01 through V09 only through recorded evidence and repository-owner approval. Among hard-passing combinations, select the smallest private deterministic representation that preserves exact approved closed summaries, total executable contracts, explicit fallibility, ResourceAbort separation, compact causal diagnostics, bounded replay, incremental rollback, and a future M1C seam. Extra solver, row, handler, capability, runtime, or public-format machinery must win a frozen case the baseline cannot satisfy."
+}

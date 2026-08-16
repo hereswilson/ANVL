@@ -1,0 +1,73 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1B-008",
+  "status": "complete",
+  "objective": "Select, obtain owner approval for, and implement the smallest bounded Core-0 effect, contract, and allocation-resource analysis that infers exact closed effects, validates executable contracts, preserves explicit failure/resource boundaries, and materializes stable private facts for M1C without introducing open effect rows, handlers, or public runtime formats.",
+  "non_goals": [
+    "No open effect variables, algebraic handlers, exceptions, catch, async, concurrency, FFI, unsafe code, first-class capabilities, allocator/budget source syntax, public TSG/SSA/ABI/package/protocol format, or profile runtime implementation.",
+    "No M1C contract execution, PanicInfo unwinding, allocator response execution, host I/O implementation, effect trace, or interpreter behavior.",
+    "No production behavior or authority repair before frozen alternatives, current primary-source research, independent replay, and repository-owner approval.",
+    "No claim that finite static analysis proves runtime implementation, contract truth, resource availability, or whole-program behavior."
+  ],
+  "rules": [
+    "EFF-001", "EFF-002", "EFF-003", "CON-001", "CON-002", "CON-003",
+    "ALC-001", "ALC-002", "ALC-003", "ERR-004", "EXP-003", "EXP-006",
+    "TYP-003", "TYP-005", "TYP-006", "TYP-007", "TYP-008", "TYP-009",
+    "DYN-001", "DYN-002", "DYN-003", "DYN-005", "PRE-001", "TSG-001",
+    "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "DIA-001", "DIA-002", "DIA-003",
+    "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014",
+    "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1B-002", "M1B-003", "M1B-004", "M1B-006", "M1B-007", "PROCESS-007", "PROCESS-008"],
+  "allowed_paths": [
+    "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**",
+    "crates/anvl-resolve/**", "crates/anvl-spec/**", "crates/anvl-type/**",
+    "evidence/agent/M1B-008.json", "experiments/effect-contract-resource-001/**",
+    "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**",
+    "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+    "semantics/independent/**", "spec/**", "tasks/M1B-008.json", "tools/**"
+  ],
+  "acceptance": [
+    "An authority and production-seam audit identifies conflicts and gaps in recursive private inference, public explicitness, unknown/duplicate effects, function-effect inclusion, checked contract operators, contract scope/order/status, prelude allocation signatures, resource observations, diagnostics, invalidation, and deterministic limits without silently selecting behavior.",
+    "Before expanded research or results, the repository freezes hard constraints, at least five serious effect-analysis candidates including a first-principles alternative, contract and resource alternatives, one common corpus, owner variables, adversarial holdouts, mutations, metrics, validity limits, and owner-only promotion.",
+    "Current primary, official, archival, or local sources cover production and formal effect systems, recursive summary analysis, function-effect variance, design by contract, proof versus runtime checking, checked failure, allocation failure, capabilities, diagnostics/usability, incremental analysis, and bounded implementation with contrary evidence and applicability cautions.",
+    "Every serious candidate receives the same direct, transitive, recursive, higher-order, short-circuit, panic, contract, allocation, fallible-allocation, diagnostic-precedence, permutation, incremental, and deterministic-limit cases.",
+    "A fail-first dependency-free model reports hard-constraint survivors and transparent state/operation/diagnostic costs; a separately written bounded explorer or independent oracle checks least-fixed-point closure, declared-bound soundness, contract purity, and deterministic observations; mutations and metamorphics prove material rules are observed.",
+    "The repository owner approves the exact authority repair and private implementation seam before production semantics change; no open rows, handlers, source assumptions, runtime format, or M1C behavior is promoted.",
+    "Private omitted effect clauses infer the approved finite closed set across calls and recursion; explicit bounds and public explicitness use stable causal diagnostics, and function-effect inclusion occurs only at approved contextual sites.",
+    "Contracts are bool-typed, scope-restricted, effect-free under the approved totality rule, ordered deterministically, represented with an approved proof/check status, and force the public panic effect without cascades.",
+    "Prelude and checked operations contribute exact generated effects and failure/resource facts; infallible ResourceAbort remains outside ordinary PanicInfo equivalence while explicit fallible allocation remains observable.",
+    "Fail-first Rust tests, portable conformance, an independent standard-library-only oracle, mutation/metamorphic checks, deterministic limits, and representative measurements pass on Windows and locked/offline Ubuntu/WSL without an unjustified dependency.",
+    "Task, evidence, guide, decision, frontier, experiment, generated authority/bindings, status, hashes, obligation claims, and aggregate gates reconcile before commit."
+  ],
+  "required_outputs": [
+    "experiments/effect-contract-resource-001/manifest.json",
+    "experiments/effect-contract-resource-001/audit.json",
+    "experiments/effect-contract-resource-001/research-protocol.json",
+    "experiments/effect-contract-resource-001/candidates.json",
+    "experiments/effect-contract-resource-001/cases.json",
+    "experiments/effect-contract-resource-001/holdouts.json",
+    "experiments/effect-contract-resource-001/research.json",
+    "experiments/effect-contract-resource-001/model.ps1",
+    "experiments/effect-contract-resource-001/formal-model.ps1",
+    "experiments/effect-contract-resource-001/check.ps1",
+    "experiments/effect-contract-resource-001/results.json",
+    "experiments/effect-contract-resource-001/formal-results.json",
+    "experiments/effect-contract-resource-001/mutations.json",
+    "experiments/effect-contract-resource-001/production-measurements.json",
+    "experiments/effect-contract-resource-001/production-tdd.json",
+    "spec/decisions/0026-bounded-closed-effects-contracts-resources.md",
+    "crates/anvl-type/src/bin/anvl-effect-measure.rs",
+    "crates/anvl-type/tests/effect_contract_resource.rs",
+    "semantics/independent/effect-model.ps1",
+    "semantics/independent/fixtures/effect-contract-resource.json",
+    "semantics/independent/fixtures/effect-contract-resource.expected.json",
+    "evidence/agent/M1B-008.json"
+  ],
+  "constraints": {"semantic_change": true, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Effect acceptance and identity, contract validity/status, allocation failure classification, diagnostics, and inferred public facts are observable. Frozen authority-derived tests must fail before model conclusions or production behavior exist."
+  }
+}

@@ -356,7 +356,11 @@ pub(super) fn check_function(
             capability,
         );
     }
-    let Some(block) = child(&function.node, SyntaxKind::Block) else {
+    let Some(block) = function
+        .node
+        .as_ref()
+        .and_then(|node| child(node, SyntaxKind::Block))
+    else {
         return;
     };
     let mut walker = Walker {
@@ -1068,8 +1072,16 @@ impl Walker<'_> {
     }
 
     fn walk_call(&mut self, node: &SyntaxNode, call: &SyntaxNode, flow: &mut Flow) -> bool {
-        let function =
-            root_name(node).and_then(|name| self.environment.functions.get(name.as_ref()));
+        let mut paths = Vec::new();
+        descendants(node, SyntaxKind::Path, &mut paths);
+        let function = paths.first().and_then(|path| {
+            let name = path.text().replace(char::is_whitespace, "");
+            self.environment.functions.get(name.as_str()).or_else(|| {
+                name.rsplit("::")
+                    .next()
+                    .and_then(|local| self.environment.functions.get(local))
+            })
+        });
         let arguments = child(call, SyntaxKind::ArgumentList)
             .map(|list| children(&list, SyntaxKind::Argument))
             .unwrap_or_default();

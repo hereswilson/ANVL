@@ -1,0 +1,119 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-008",
+  "base_revision": "4b73cafccb1d8b33bc1f219b5a316e664356a0b1",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, frozen broad-and-deep primary-source comparison, bounded independent exploration, executable mutations and metamorphics, repository-owner promotion, portable conformance, measured dependency-free implementation, and locked/offline two-platform replay"
+  },
+  "inputs": {
+    "spec_rules": [
+      "EFF-001", "EFF-002", "EFF-003", "CON-001", "CON-002", "CON-003",
+      "ALC-001", "ALC-002", "ALC-003", "ERR-004", "EXP-003", "EXP-006",
+      "TYP-003", "TYP-005", "TYP-006", "TYP-007", "TYP-008", "TYP-009",
+      "DYN-001", "DYN-002", "DYN-003", "DYN-005", "PRE-001", "TSG-001",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003", "DIA-001", "DIA-002", "DIA-003",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001", "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014",
+      "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:4f8531cec3210c82df5e19de9f23293aa9497c680bca4119fd4b02458994317e"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/type/effect-*.json", "conformance/cases/type/operator-positive.json",
+      "conformance/implementations/stage0.json", "crates/anvl-spec/src/generated.rs",
+      "crates/anvl-type/src/effects.rs", "crates/anvl-type/src/lib.rs", "crates/anvl-type/src/ownership.rs",
+      "crates/anvl-type/src/bin/anvl-effect-measure.rs", "crates/anvl-type/src/bin/anvl-type-inspect.rs",
+      "crates/anvl-type/tests/access_checking.rs", "crates/anvl-type/tests/effect_contract_resource.rs", "crates/anvl-type/tests/operator_typing.rs",
+      "evidence/agent/M1B-008.json", "experiments/effect-contract-resource-001/**", "experiments/design-coverage-001/**",
+      "scripts/check.ps1", "semantics/independent/effect-model.ps1", "semantics/independent/fixtures/effect-contract-resource*.json",
+      "spec/**", "tasks/M1B-008.json", "tools/bindgen.ps1", "tools/specgen.ps1", "tools/status-check.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "effect_contract_resource"],
+      "exit_code": 0,
+      "output_hash": "sha256:a98b3fbf8383dc58ff9a7d9b9fd97030ae8f8f5ed82d1e13badce6db2a75e443"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/effect-contract-resource-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3ddd92934d38bbc1818fa39ab8bdd9a00a31bdf27fd2ddcdeda75ebee0d180e9"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/effect-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a21c868f5f3b8f66c6e673388ea16ceca71b9bb6d80d679f8421abb6288c4afc"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/type-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:0bb9554b0ab94a480f08375ee25c014d49a3145441f8c8cbf51e7e4407ceaa70"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5c406fe887744f0b1dabd37663276c686ec5618b223231eb2896349412fc02f6"
+    },
+    {
+      "argv": ["cargo", "run", "--release", "-q", "-p", "anvl-type", "--bin", "anvl-effect-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:70e64f87c0b9d98cccfb955ba15316612e67ef4811b70152d15c531212602445"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cargo/bin/cargo run --release -q -p anvl-type --bin anvl-effect-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:b20e90fabee0d1be81f18ba3a3ad0536ab9b0e2c411a9e5e387e868e7be56ff4"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:c2cd51d2b139756e605e1d9e911747554dba58896c0089ab070f44589f348029"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3e9f64d48063ff64e3f1c14d103e3e5b15fd1b8097f3626f9e2a2c4f481c3f54"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "effect_contract_resource"],
+      "exit_code": 101,
+      "output_hash": "sha256:8c92ab015646c9b2e0e15e9ebe6d1a3233ecd94dabe06ffa7e998adb8c52ebb7",
+      "expected_failure": "The normalized production red record preserves the initial compile failure before TypeDiagnostic exposed stable reasons or effect/contract/resource analysis existed; eight tests formed the first green and the audit expanded the final suite to sixteen."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-type", "--test", "effect_contract_resource"],
+      "exit_code": 0,
+      "output_hash": "sha256:a98b3fbf8383dc58ff9a7d9b9fd97030ae8f8f5ed82d1e13badce6db2a75e443"
+    }
+  },
+  "results": {
+    "tests_passed": 161,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The 17 components are executable abstract alternatives over one frozen corpus, not 17 optimized compiler implementations or measured speed ratios.",
+    "The exhaustive independent explorer is bounded to every three-node graph over the modeled three-effect domain; it is not a proof over arbitrary programs or the Rust implementation.",
+    "Contracts record proved or checked status during M1B but do not execute until M1C. Calls, mutation, loops, propagation, allocation, host state, panic, and build holes remain forbidden in Core-0 contract expressions.",
+    "Exact checked-operation discharge handles only concrete values and target width; it is deliberately conservative and is not a range solver, SMT proof, or source assumption system.",
+    "The closed effect domain has exactly alloc, io, and panic. Open rows, handlers, effect variables, general subtyping, exceptions, async, concurrency, unsafe code, and FFI remain unpromoted.",
+    "Allocation facts distinguish infallible ResourceAbort from explicit AllocError results but define no allocator, byte estimate, budget syntax, runtime response, unwinding behavior, ABI, or public format.",
+    "Summaries, call edges, contract/resource facts, worklists, and metrics remain private and reconstructible. M1C cannot depend on their container representation.",
+    "The visible corpus, research synthesis, and production implementation were produced by one agent. Primary sources, an independently written oracle, mutations, metamorphics, portable cases, and two-platform replay reduce but do not eliminate correlated error.",
+    "The 31-sample Windows and Ubuntu/WSL medians are host-local characterization. Stable cross-host observations are checking operations, effect metrics, retained-state proxy, and diagnostic signature; no runtime-program or comparative performance claim follows.",
+    "Decision 0026 was approved by repository owner hereswilson on 2026-08-16. Runtime contracts, PanicInfo, ResourceAbort execution, effect traces, public TSG/interface hashes, and allocator/profile policy remain separately gated."
+  ],
+  "review": {
+    "reviewer": "hereswilson; Codex implementation and reconciliation review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

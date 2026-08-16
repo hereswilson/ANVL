@@ -108,23 +108,23 @@
   },
   "implementation_validation": {
     "authority": {
-      "specification_graph_hash": "sha256:58a0972534f6f363b195afaf141a34321f8253db5db1c824c5080c42b8840e70",
-      "rule_set_hash": "sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50",
+      "specification_graph_hash": "sha256:4f8531cec3210c82df5e19de9f23293aa9497c680bca4119fd4b02458994317e",
+      "rule_set_hash": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697",
       "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383",
       "const_authority_hash": "sha256:d94bf540e25675d3cd6034a317b927eeb47dbb20f2da736a89f2156ce5923780"
     },
     "artifact_hashes": {
-      "library": "sha256:f5ce3cbcf18fe11bffe1676dd3025518af7c0e93db7f9e57f1e483b70fa4aed2",
+      "library": "sha256:0ea421f877104962af5f4a40e8aa78aadbdb0ed5be1cfa33bf1e61ade29879cf",
       "engine": "sha256:b645406bf35bffdec400376bf4a329d00d7f70a5f1e8942c250be2c6cf9034a9",
       "tests": "sha256:dc24c7891fa449eb7103ca39af3fb08a0e2a3073f588e052d808b3ef028f5209",
       "measurement_binary": "sha256:1928941aef49dfecbf58ddde204abac358f706bf9b4e289fc8e097aa3de21d01",
       "independent_model": "sha256:cf06ddb9dc779c72065e8640a051320f380b6160e407dc5a2f0c4d0bc6d0f3d2",
       "independent_fixtures": "sha256:73d5fa62620ce2016fec3291e058d5a01e98c3ac587962d423ccf8e025ca9111",
       "independent_expected": "sha256:13558a0382553fd5b2db188ecc3b5c774cf4cd0f8c40e048c4371267b2fae9db",
-      "conformance_index": "sha256:71840a2be6729499eab1a409b79335242f28d1e5f4acb6cd0124d3cd90f65663",
-      "implementation_claims": "sha256:edf7e42ebbaba5bf83f2b0e2af4f9c58df7efaff7ca14c3990a989920024b6cd",
-      "prelude_authority": "sha256:eb78f6f1222b35dd05d9a06cfdb4f614582f8eabeda67e47d86b9410704b6e6b",
-      "diagnostic_authority": "sha256:f8e52d2b9af92d4f973936258eb2a508b2e7446cd5aca5095b4da71d736f0651"
+      "conformance_index": "sha256:be9217a9631d3b1b54d78ebdbefdf29b1caf090f44e990512d6e3cd454bcf3d1",
+      "implementation_claims": "sha256:4b6d9ad19c85c824246051c37ea8e6017a71c8be8a070875aa869896986cd56d",
+      "prelude_authority": "sha256:46e9f989bc1e8da28577b40cbfc70cd46b6d725463b2c8a5282c3e601d8c7cbc",
+      "diagnostic_authority": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
     },
     "tdd": {
       "strategy": "fail_first",
@@ -140,7 +140,7 @@
       "new_dependencies": 0
     },
     "portable_conformance": {
-      "type_cases": 33,
+      "type_cases": 39,
       "new_constant_cases": 6,
       "target_widths": [32, 64],
       "windows_exact_deterministic_json": true,

@@ -1,21 +1,21 @@
 {
   "core_source_semantics": "0.3.2",
-  "diagnostic_count": 53,
+  "diagnostic_count": 55,
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:4d4874cc36b498cf2c9b94db59d50883778868de192595efe040fcd1cb94b19f",
+    "source_rendering_hash": "sha256:65c3459ffc456efbf27f99727e1c3ed4d9b2791000088ffa98593b4ceb77463f",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:5b8e087a8764a055a08a54b99105a573b55031920e0ae2a6b87ed7395fa86a98"
+    "tool_hash": "sha256:80eb490a42e7d4c28f66abbc2563c447167e758e8ec2ff96227938530d6bd9d3"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
     "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
     "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
     "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
-    "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
+    "AllocError source constructors and the PanicInfo record schema require governed specification patches before their implementing milestones; M1B-008 fixes only their private semantic bindings and failure categories."
   ],
   "migration": {
     "decision": "spec/decisions/0001-authority-bootstrap.md",
@@ -160,9 +160,14 @@
       "sha256": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0026-bounded-closed-effects-contracts-resources.md",
+      "sha256": "sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
-      "sha256": "sha256:f8e52d2b9af92d4f973936258eb2a508b2e7446cd5aca5095b4da71d736f0651"
+      "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
     },
     {
       "kind": "grammar",
@@ -187,7 +192,7 @@
     {
       "kind": "registry",
       "path": "spec/prelude.json",
-      "sha256": "sha256:eb78f6f1222b35dd05d9a06cfdb4f614582f8eabeda67e47d86b9410704b6e6b"
+      "sha256": "sha256:46e9f989bc1e8da28577b40cbfc70cd46b6d725463b2c8a5282c3e601d8c7cbc"
     },
     {
       "kind": "registry",
@@ -202,17 +207,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:59c273063e7c52cec87f4ee121864a3e58ce9bebbcd6a29ea0a12e3801db8970"
+      "sha256": "sha256:43711aaa19c52120ea7ea1ed0bcdee8dbdc55ed7ba718810eb38ee62ba30f58f"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:7a8b98210333529aa8df100a97fde3f12f3fe614c6a16ee43b7398f8dbdf85f2"
+      "sha256": "sha256:d2bdd1a2167950b387846a399b06d13ce85e60f57fc09fa966fa5a4b0e9fb705"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50"
+      "sha256": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697"
     },
     {
       "kind": "schema",
@@ -387,7 +392,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/type-conformance-case.schema.json",
-      "sha256": "sha256:f2e3a816b9b6d5d5b8f4b60d82838a09d41a60203379136155521a90f05c1f5b"
+      "sha256": "sha256:29ea8d50d8f28433f8a70244ce6bedc44ea6790854d261ffbb0bf9c1d0b3197b"
     },
     {
       "kind": "registry",
@@ -418,7 +423,7 @@
   "obligation_count": 289,
   "release_date": "2026-07-27",
   "rule_count": 289,
-  "rule_set_hash": "sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50",
+  "rule_set_hash": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

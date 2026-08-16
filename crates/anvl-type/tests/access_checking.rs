@@ -176,7 +176,7 @@ fn nonconsuming_match_bindings_hold_exact_source_projections_for_the_arm() {
 #[test]
 fn an_unknown_outer_index_does_not_erase_later_field_disjointness() {
     let checked = check(
-        "module test; struct Pair { left: u8, right: u8, } fn split(inout a: u8, inout b: u8) -> unit !{} { () } fn ok(take source: [Pair; 4], i: usize, j: usize) -> unit !{} { var values = take source; split(inout values[i].left, inout values[j].right); }",
+        "module test; struct Pair { left: u8, right: u8, } fn split(inout a: u8, inout b: u8) -> unit !{} { () } fn ok(take source: [Pair; 4], i: usize, j: usize) -> unit !{panic} { var values = take source; split(inout values[i].left, inout values[j].right); }",
         100_000,
     );
     assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
@@ -205,7 +205,7 @@ fn index_typing_optional_static_evaluation_and_bounds_order_are_explicit() {
     );
 
     let panics_before_reservation = check(
-        "module test; fn split(inout a: u8, inout b: u8) -> unit !{} { () } fn bounded(take source: [u8; 2]) -> unit !{} { var values = take source; split(inout values[2], inout values[2]); }",
+        "module test; fn split(inout a: u8, inout b: u8) -> unit !{} { () } fn bounded(take source: [u8; 2]) -> unit !{panic} { var values = take source; split(inout values[2], inout values[2]); }",
         100_000,
     );
     assert!(

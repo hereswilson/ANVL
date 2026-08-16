@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-independent-effect-contract-resource-cases/1",
+  "decision_hash": "sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6",
+  "cases": [
+    {
+      "id": "recursive-closure",
+      "max_operations": 64,
+      "functions": [
+        {"name":"a","public":false,"clause":"omitted","declared":[],"direct":[],"calls":["b"],"contracts":[],"resources":[]},
+        {"name":"b","public":false,"clause":"omitted","declared":[],"direct":["alloc"],"calls":["c"],"contracts":[],"resources":[]},
+        {"name":"c","public":false,"clause":"omitted","declared":[],"direct":["panic"],"calls":["a"],"contracts":[],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "explicit-callee-summary",
+      "max_operations": 32,
+      "functions": [
+        {"name":"host","public":true,"clause":"valid","declared":["io"],"direct":[],"calls":[],"contracts":[],"resources":[]},
+        {"name":"caller","public":false,"clause":"omitted","declared":[],"direct":[],"calls":["host"],"contracts":[],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "declared-underbound",
+      "max_operations": 16,
+      "functions": [
+        {"name":"f","public":false,"clause":"valid","declared":[],"direct":["panic"],"calls":[],"contracts":[],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "contract-precedence",
+      "max_operations": 24,
+      "functions": [
+        {"name":"f","public":false,"clause":"valid","declared":[],"direct":[],"calls":[],"contracts":[{"phase":"requires","result_reference":false,"partial":false,"proof_safe":true,"call":false,"truth":true}],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "contract-scope-order-totality",
+      "max_operations": 48,
+      "functions": [
+        {"name":"order","public":false,"clause":"valid","declared":["panic"],"direct":[],"calls":[],"contracts":[{"phase":"ensures","result_reference":true,"partial":false,"proof_safe":false,"call":false,"truth":null},{"phase":"requires","result_reference":false,"partial":false,"proof_safe":false,"call":false,"truth":null}],"resources":[]},
+        {"name":"scope","public":false,"clause":"valid","declared":["panic"],"direct":[],"calls":[],"contracts":[{"phase":"requires","result_reference":true,"partial":false,"proof_safe":false,"call":false,"truth":null}],"resources":[]},
+        {"name":"partial","public":false,"clause":"valid","declared":["panic"],"direct":[],"calls":[],"contracts":[{"phase":"requires","result_reference":false,"partial":true,"proof_safe":false,"call":false,"truth":null}],"resources":[]},
+        {"name":"call","public":false,"clause":"valid","declared":["panic"],"direct":[],"calls":[],"contracts":[{"phase":"requires","result_reference":false,"partial":false,"proof_safe":false,"call":true,"truth":null}],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "contract-status",
+      "max_operations": 32,
+      "functions": [
+        {"name":"f","public":false,"clause":"omitted","declared":[],"direct":[],"calls":[],"contracts":[{"phase":"requires","result_reference":false,"partial":false,"proof_safe":true,"call":false,"truth":true},{"phase":"ensures","result_reference":true,"partial":false,"proof_safe":false,"call":false,"truth":null}],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "resource-separation",
+      "max_operations": 32,
+      "functions": [
+        {"name":"allocate","public":false,"clause":"omitted","declared":[],"direct":["alloc"],"calls":[],"contracts":[],"resources":[{"origin":"box","fallibility":"resource_abort"}]},
+        {"name":"recover","public":false,"clause":"omitted","declared":[],"direct":["alloc"],"calls":[],"contracts":[],"resources":[{"origin":"try_box","fallibility":"alloc_error_result"}]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "contextual-inclusion",
+      "max_operations": 32,
+      "functions": [
+        {"name":"pure","public":false,"clause":"valid","declared":[],"direct":[],"calls":[],"contracts":[],"resources":[]},
+        {"name":"risky","public":false,"clause":"valid","declared":["panic"],"direct":["panic"],"calls":[],"contracts":[],"resources":[]}
+      ],
+      "inclusions": [
+        {"function":"pure","allowed":["panic"]},
+        {"function":"risky","allowed":[]}
+      ]
+    },
+    {
+      "id": "invalid-clauses",
+      "max_operations": 32,
+      "functions": [
+        {"name":"missing","public":true,"clause":"omitted","declared":[],"direct":[],"calls":[],"contracts":[],"resources":[]},
+        {"name":"unknown","public":false,"clause":"unknown","declared":[],"direct":[],"calls":[],"contracts":[],"resources":[]},
+        {"name":"duplicate","public":false,"clause":"duplicate","declared":["alloc"],"direct":[],"calls":[],"contracts":[],"resources":[]}
+      ],
+      "inclusions": []
+    },
+    {
+      "id": "operation-limit",
+      "max_operations": 1,
+      "functions": [
+        {"name":"a","public":false,"clause":"omitted","declared":[],"direct":[],"calls":["b"],"contracts":[],"resources":[]},
+        {"name":"b","public":false,"clause":"omitted","declared":[],"direct":["panic"],"calls":[],"contracts":[],"resources":[]}
+      ],
+      "inclusions": []
+    }
+  ]
+}

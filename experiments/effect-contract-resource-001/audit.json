@@ -1,0 +1,36 @@
+{
+  "schema": "anvl-authority-audit/1",
+  "experiment_id": "effect-contract-resource-001",
+  "audited_on": "2026-08-16",
+  "authority_rules": ["EFF-001", "EFF-002", "EFF-003", "CON-001", "CON-002", "CON-003", "ALC-001", "ALC-002", "ALC-003", "ERR-004", "TYP-003", "TYP-005", "TYP-007", "TYP-008", "DYN-001", "DYN-003", "PRE-001"],
+  "conflicts": [
+    {"id":"A01-contract-checked-failure","authority":"CON-001 admits pure operators but also forbids contracts from panicking; checked arithmetic, division, shifts, and bounds may panic under EFF-001.","risk":"A syntactically pure contract can acquire an undeclared non-ContractViolation panic path.","owner_variable":"V04-contract-totality"},
+    {"id":"A02-contract-panic-precedence","authority":"CON-003 requires panic in public typing whenever contracts exist, EFF-002 diagnoses excess inferred effects, and C6001 separately diagnoses a contract-bearing function without panic.","risk":"One omission may produce C6001 plus E5001 or unstable precedence.","owner_variable":"V05-contract-status-and-order"},
+    {"id":"A03-private-empty-versus-omitted","authority":"TYP-005 distinguishes omitted private inference from explicit !{}, while the current signature parser maps both to the same empty set.","risk":"Explicit purity bounds and inferred purity are indistinguishable.","owner_variable":"V01-recursive-inference"},
+    {"id":"A04-alloc-effect-observation","authority":"EFF-001 treats alloc as an effect while ALC-001 permits elimination of infallible allocation and DYN-003 excludes it from ordinary observations.","risk":"Effect labels may be misread as runtime trace events or optimization barriers.","owner_variable":"V07-resource-fact-boundary"}
+  ],
+  "gaps": [
+    {"id":"G01-recursive-private-effects","question":"What least-fixed-point, SCC, initialization, and failure rule governs omitted clauses across direct and mutual recursion?","owner_variable":"V01-recursive-inference"},
+    {"id":"G02-effect-name-validation","question":"Which stable diagnostic handles unknown, duplicate, malformed, or missing-public effect names and what is its precedence?","owner_variable":"V02-effect-name-diagnostics"},
+    {"id":"G03-effect-inclusion-context","question":"At exactly which checking sites may fewer effects satisfy a function type with a superset, and is inclusion recursive inside aggregates or generics?","owner_variable":"V03-effect-inclusion-sites"},
+    {"id":"G04-panic-precision","question":"May proven in-bounds indexing or safe checked arithmetic omit panic, and which proof statuses or invalidation inputs control that choice?","owner_variable":"V08-panic-effect-precision"},
+    {"id":"G05-contract-scope","question":"How are requires-only parameters, ensures result, constants, field projections, affine values, shadowing, and invalid names represented and diagnosed?","owner_variable":"V05-contract-status-and-order"},
+    {"id":"G06-contract-order","question":"Are interleaved requires/ensures legal, how are clauses partitioned and ordered, and what happens after an earlier failure?","owner_variable":"V05-contract-status-and-order"},
+    {"id":"G07-proof-status","question":"What distinguishes proved, checked, assumed, and unknown in M1B when Core-0 has no assumptions and execution is M1C?","owner_variable":"V05-contract-status-and-order"},
+    {"id":"G08-text-prelude","question":"Exact ownership modes, types, effects, failure/resource facts, and target behavior for six text functions are explicitly unresolved in spec/prelude.json.","owner_variable":"V06-prelude-allocation-signatures"},
+    {"id":"G09-prelude-resolution","question":"How do box, try_box, unbox, assert, panic, and text functions enter resolution and type checking without user-shadowing or unstable symbol identity?","owner_variable":"V06-prelude-allocation-signatures"},
+    {"id":"G10-resource-accounting-scope","question":"Which private allocation and fallibility facts must M1B materialize for M1C, versus assurance-profile or runtime budget work that must remain deferred?","owner_variable":"V07-resource-fact-boundary"},
+    {"id":"G11-higher-order-calls","question":"How are parameter-held function values called and how do their closed effects propagate when direct-name calls are currently the only supported source path?","owner_variable":"V03-effect-inclusion-sites"},
+    {"id":"G12-incremental-invalidation","question":"Which body, signature, primitive-registry, contract, and callee changes invalidate summaries without whole-repository mutable global state?","owner_variable":"V09-invalidation-and-limits"},
+    {"id":"G13-deterministic-budgets","question":"Which existing counters charge graph edges, SCC iterations, contract nodes, causal explanations, and stored facts, and how is partial state discarded?","owner_variable":"V09-invalidation-and-limits"},
+    {"id":"G14-io-origin","question":"Core-0 names io but has no exact prelude host-I/O functions; must M1B infer io only through declared/imported/higher-order callees until M1C host boundaries exist?","owner_variable":"V06-prelude-allocation-signatures"}
+  ],
+  "production_seam_findings": [
+    "Canonical function types already store sorted Effect values, but source_effects silently drops unknown names.",
+    "SourceFunction currently loses whether an effect clause was omitted and publishes the declared set before body analysis.",
+    "Calls are direct-name-only; parameter-held function values and panic/assert primary forms are not yet typed as calls.",
+    "ContractClause CST exists and is lossless, but type, scope, purity, status, and ordering are not checked.",
+    "Generated prelude nominal types exist; prelude function bindings and exact unresolved text signatures do not.",
+    "Existing checked-operator metadata, constant values, operation budgets, causal diagnostics, and private function walks are reusable seams."
+  ]
+}

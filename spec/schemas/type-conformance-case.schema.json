@@ -118,6 +118,11 @@
                   "A7001",
                   "A7002",
                   "A7003",
+                  "C6001",
+                  "C6002",
+                  "E5001",
+                  "E5002",
+                  "E5003",
                   "K6101",
                   "K6102",
                   "K6103",
@@ -153,6 +158,26 @@
               "complete": {
                 "type": "boolean"
               },
+              "declaration": {
+                "pattern": "^s:sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "effect_causal_path": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "effect_excess": {
+                "items": {
+                  "enum": [
+                    "alloc",
+                    "io",
+                    "panic"
+                  ]
+                },
+                "type": "array"
+              },
               "expression": {
                 "type": "string"
               },
@@ -187,6 +212,9 @@
                 "type": "object"
               },
               "pattern_witness": {
+                "type": "string"
+              },
+              "reason": {
                 "type": "string"
               }
             },

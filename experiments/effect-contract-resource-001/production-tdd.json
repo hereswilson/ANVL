@@ -1,0 +1,35 @@
+{
+  "schema": "anvl-effect-contract-resource-production-tdd/1",
+  "experiment_id": "effect-contract-resource-001",
+  "strategy": "fail_first_then_minimal_green_then_audit_expansion",
+  "red": {
+    "command": "cargo test -p anvl-type --test effect_contract_resource",
+    "exit_code": 101,
+    "output_hash": "sha256:8c92ab015646c9b2e0e15e9ebe6d1a3233ecd94dabe06ffa7e998adb8c52ebb7",
+    "normalized_observation": "The authority-derived integration test could not compile because TypeDiagnostic had no stable reason accessor; no effect, contract, or allocation analysis existed."
+  },
+  "first_green": {
+    "tests": 8,
+    "exit_code": 0
+  },
+  "audit_expansion": {
+    "tests": 16,
+    "added_boundaries": [
+      "contract call purity",
+      "short-circuit and terminated suffix effects",
+      "explicit imported summaries",
+      "real cross-module propagation",
+      "exact checked-operation proof",
+      "32-bit versus 64-bit usize proof",
+      "contract proof and check status",
+      "generated prelude binding drift",
+      "explanation and response limits"
+    ]
+  },
+  "final_green": {
+    "command": "cargo test -p anvl-type --test effect_contract_resource",
+    "tests": 16,
+    "exit_code": 0,
+    "output_hash": "sha256:a98b3fbf8383dc58ff9a7d9b9fd97030ae8f8f5ed82d1e13badce6db2a75e443"
+  }
+}

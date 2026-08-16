@@ -58,6 +58,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/effect-contract-resource-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -84,6 +89,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "semantics/independent/access-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "semantics/independent/effect-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

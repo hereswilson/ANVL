@@ -21,6 +21,11 @@
       "summary": "Contract-bearing function lacks `panic`."
     },
     {
+      "category": "invalid_contract_clause",
+      "code": "C6002",
+      "summary": "Contract refers to `result` outside `ensures` or places `requires` after `ensures`."
+    },
+    {
       "category": "undeclared_effect",
       "code": "E5001",
       "summary": "Inferred effects exceed declared upper bound."
@@ -29,6 +34,11 @@
       "category": "effectful_call_in_contract",
       "code": "E5002",
       "summary": "Contract contains a non-pure operation."
+    },
+    {
+      "category": "invalid_effect_clause",
+      "code": "E5003",
+      "summary": "Effect clause is missing where required or contains an unknown or duplicate effect."
     },
     {
       "category": "internal_compiler_error",

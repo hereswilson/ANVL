@@ -149,6 +149,36 @@ fn run() -> Result<String, String> {
         });
         output.push_str(",\"expression\":");
         json_string(&mut output, diagnostic.expression());
+        if matches!(diagnostic.code().as_bytes().first(), Some(b'C' | b'E'))
+            && let Some(declaration) = diagnostic.declaration()
+        {
+            output.push_str(",\"declaration\":");
+            json_string(&mut output, declaration);
+        }
+        if let Some(reason) = diagnostic.reason() {
+            output.push_str(",\"reason\":");
+            json_string(&mut output, reason);
+        }
+        if let Some(excess) = diagnostic.effect_excess() {
+            output.push_str(",\"effect_excess\":[");
+            for (index, effect) in excess.iter().enumerate() {
+                if index != 0 {
+                    output.push(',');
+                }
+                json_string(&mut output, effect.as_str());
+            }
+            output.push(']');
+        }
+        if let Some(path) = diagnostic.effect_causal_path() {
+            output.push_str(",\"effect_causal_path\":[");
+            for (index, entry) in path.iter().enumerate() {
+                if index != 0 {
+                    output.push(',');
+                }
+                json_string(&mut output, entry);
+            }
+            output.push(']');
+        }
         if let Some(witness) = diagnostic.pattern_witness() {
             output.push_str(",\"pattern_witness\":");
             json_string(&mut output, witness);

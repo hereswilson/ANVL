@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.effect-diagnostics-64",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b2070756220666e206d697373696e672829202d3e20756e6974207b202829207d20666e206578636573732829202d3e20756e697420217b7d207b2070616e69632822626f647922293b207d20666e20677561726465642829202d3e20756e697420217b7d20726571756972657320747275653b207b202829207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 512, "max_diagnostics": 128, "max_explanation_operations": 4000, "max_response_bytes": 32768 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:3c0d055d61714b4cc0a49c35f2ac1b5f5b84047e1a4fa73e7bcebf6cc700ba14", "type": ["function", [], ["primitive", "unit"], []] },
+      { "symbol": "s:sha256:6648b8f9d45ab75ea55b25368db6ae09eb7e93b017438480d78ec0089bf71adc", "type": ["function", [], ["primitive", "unit"], []] },
+      { "symbol": "s:sha256:fb3c013a0b3f31257e6c7b4e4b44824a4fd2381c34e2a805ee3cc74e30d289d9", "type": ["function", [], ["primitive", "unit"], []] }
+    ],
+    "diagnostics": [
+      { "code": "E5003", "complete": true, "expression": "test:00000000000000000016:00000000000000000044", "declaration": "s:sha256:6648b8f9d45ab75ea55b25368db6ae09eb7e93b017438480d78ec0089bf71adc", "reason": "missing_public_clause" },
+      { "code": "E5001", "complete": true, "expression": "test:00000000000000000070:00000000000000000084", "declaration": "s:sha256:3c0d055d61714b4cc0a49c35f2ac1b5f5b84047e1a4fa73e7bcebf6cc700ba14", "reason": "declared_upper_bound", "effect_excess": ["panic"], "effect_causal_path": ["s:sha256:3c0d055d61714b4cc0a49c35f2ac1b5f5b84047e1a4fa73e7bcebf6cc700ba14", "test:00000000000000000070:00000000000000000084"] },
+      { "code": "C6001", "complete": true, "expression": "test:00000000000000000112:00000000000000000127", "declaration": "s:sha256:fb3c013a0b3f31257e6c7b4e4b44824a4fd2381c34e2a805ee3cc74e30d289d9" }
+    ],
+    "holes": []
+  }
+}

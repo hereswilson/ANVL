@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-experiment-execution-notes/1",
+  "experiment_id": "effect-contract-resource-001",
+  "events": [
+    {"id":"X01-schema-red","phase":"red","command":"tools/schema-check.ps1","exit_code":1,"observation":"The initial manifest omitted required standard experiment fields."},
+    {"id":"X02-strict-schema-red","phase":"red","command":"tools/schema-check.ps1","exit_code":1,"observation":"The corrected manifest retained non-schema metadata rejected by additionalProperties=false."},
+    {"id":"X03-frontier-red","phase":"red","command":"tools/schema-check.ps1","exit_code":1,"observation":"The active effects frontier lacked an explicit first-principles alternative, then exposed a second M1B-008 activation frontier."},
+    {"id":"X04-schema-green","phase":"green","command":"tools/schema-check.ps1","exit_code":0,"observation":"Strict experiment schema, first-principles frontier, effects activation, and partial capability-lineage activation reconcile."},
+    {"id":"X05-model-red","phase":"red","command":"experiments/effect-contract-resource-001/check.ps1","exit_code":1,"observation":"The fail-first experiment check rejected the missing model before any candidate result existed."},
+    {"id":"X06-formal-red","phase":"red","command":"experiments/effect-contract-resource-001/formal-model.ps1","exit_code":1,"observation":"The first independent explorer run exposed an array/operator precedence error before results could be accepted."},
+    {"id":"X07-experiment-green","phase":"green","command":"experiments/effect-contract-resource-001/check.ps1","exit_code":0,"observation":"Seventeen components in fifteen configurations replay across 52 cases; all 16 mutations are detected; 48-source minima pass; 32,768 independent graphs, 256 contract states, and 32 resource states preserve every invariant."},
+    {"id":"X08-owner-approval","phase":"promotion","command":"repository owner review","exit_code":0,"observation":"hereswilson approved Decision 0026 on 2026-08-16 before production semantics changed."},
+    {"id":"X09-production-red","phase":"red","command":"cargo test -p anvl-type --test effect_contract_resource","exit_code":101,"observation":"The fail-first integration test could not compile because stable effect diagnostic reasons and the production analysis did not exist."},
+    {"id":"X10-production-green","phase":"green","command":"cargo test -p anvl-type --test effect_contract_resource","exit_code":0,"observation":"Sixteen focused tests pass after the minimal implementation and portability/limit audit expansion."}
+  ],
+  "next_required_event": "M1C-001 must perform its own semantic-identity experiment and owner gate before publishing a TSG format."
+}

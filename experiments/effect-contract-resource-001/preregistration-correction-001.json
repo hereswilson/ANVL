@@ -1,0 +1,14 @@
+{
+  "schema": "anvl-preregistration-correction/1",
+  "experiment_id": "effect-contract-resource-001",
+  "recorded_on": "2026-08-16",
+  "timing": "after source discovery began but before research synthesis, candidate execution, results, authority repair, or production implementation",
+  "original_manifest_hash": "sha256:c1b30bc7eee1ec91b6261abdc463b30af0898cc1c8990c3d83a2b9198d594aae",
+  "reason": "The first repository schema replay found that the manifest encoded the frozen substance under hard_constraints, candidate_axes, owner_variables, frozen_inputs, and validity_limits but omitted the required standard experiment fields.",
+  "correction": "Add the required question, baseline, flattened candidates, common_subset, metrics, holdouts, targets, models_or_agents, search_method, and selection fields by restating already-frozen candidates, cases, protocol rules, and acceptance criteria. Move non-schema freeze metadata verbatim to preregistration-metadata.json after the second schema replay identified strict additional-properties rejection.",
+  "unchanged": [
+    "hard constraints", "candidate membership and candidate descriptions", "52 common cases", "16 holdouts", "16 declared mutations", "12 research strata and source minima", "nine owner variables", "human owner gate", "validity limits"
+  ],
+  "effect_on_selection": "none; no candidate, case, metric, result, score, source conclusion, or owner choice was added, removed, or reclassified",
+  "review_rule": "The original manifest hash remains recorded here; the corrected manifest and metadata hashes must be included in results and evidence."
+}

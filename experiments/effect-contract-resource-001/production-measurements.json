@@ -1,0 +1,51 @@
+{
+  "schema": "anvl-effect-contract-resource-production-measurements/1",
+  "experiment_id": "effect-contract-resource-001",
+  "workload": {
+    "scope": "parse_resolve_type_and_private_effect_contract_resource_analysis",
+    "functions": 129,
+    "call_edges": 129,
+    "contracts": 128,
+    "samples_per_host": 31,
+    "diagnostic_permutations": 64
+  },
+  "windows": {
+    "platform": "Windows x86_64",
+    "median_ns": 36090800,
+    "checking_operations": 6779,
+    "effect_functions": 129,
+    "call_edges": 129,
+    "effect_insertions": 130,
+    "worklist_visits": 254,
+    "contracts_proved": 128,
+    "contracts_checked": 0,
+    "infallible_allocations": 0,
+    "fallible_allocations": 1,
+    "retained_state_proxy_bytes": 17969,
+    "distinct_diagnostic_signatures": 1,
+    "dependencies_added": 0
+  },
+  "ubuntu_wsl": {
+    "platform": "Ubuntu/WSL x86_64",
+    "median_ns": 29159373,
+    "checking_operations": 6779,
+    "effect_functions": 129,
+    "call_edges": 129,
+    "effect_insertions": 130,
+    "worklist_visits": 254,
+    "contracts_proved": 128,
+    "contracts_checked": 0,
+    "infallible_allocations": 0,
+    "fallible_allocations": 1,
+    "retained_state_proxy_bytes": 17969,
+    "distinct_diagnostic_signatures": 1,
+    "dependencies_added": 0
+  },
+  "cross_host_determinism": {
+    "checking_operations_equal": true,
+    "effect_metrics_equal": true,
+    "retained_state_proxy_bytes_equal": true,
+    "diagnostic_signatures_equal": true
+  },
+  "interpretation": "The release workload drives the real parser, resolver, type checker, recursive effect worklist, contract analysis, and allocation classification. Host-local medians are characterization data, not runtime-program, generated-code, hardware-independent, or comparative performance claims. The retained-state number is a deterministic proxy over published checked-graph data rather than allocator instrumentation."
+}

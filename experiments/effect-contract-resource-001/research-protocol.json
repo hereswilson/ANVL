@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-research-protocol/1",
+  "experiment_id": "effect-contract-resource-001",
+  "frozen_on": "2026-08-16",
+  "source_policy": {"minimum_sources":40,"minimum_sources_per_stratum":3,"minimum_primary_official_archival_or_local":34,"minimum_contrary_findings":12,"technical_claims_require_primary_or_official_sources":true},
+  "coverage_strata": [
+    "formal closed and row-polymorphic effect systems",
+    "production effect or checked-failure systems",
+    "recursive call-graph and SCC summary analysis",
+    "function effect variance and higher-order typing",
+    "design by contract standards and production languages",
+    "static discharge versus runtime contract checking",
+    "checked arithmetic and total contract subsets",
+    "allocation failure and resource-abort semantics",
+    "capabilities, budgets, and assurance profiles",
+    "incremental invalidation and bounded analysis",
+    "effect and contract diagnostics/usability",
+    "local ANVL authority and production seams"
+  ],
+  "queries": [
+    "What is the smallest sound deterministic analysis for a finite three-effect language with omitted private summaries and recursion?",
+    "Which production and formal systems show the costs of rows, handlers, checked exceptions, capabilities, and closed sets?",
+    "How do contract systems restrict expressions, order checks, distinguish proof from runtime enforcement, and report failure?",
+    "How do language and runtime specifications separate ordinary allocation failure, panic/exception, abort, and optimizer observability?",
+    "Which diagnostics and causal records best help humans and agents repair underdeclared effects and invalid contracts?"
+  ],
+  "comparison_rules": [
+    "Apply every candidate to the same frozen cases before adding post-freeze findings.",
+    "Reject any design that underapproximates effects, admits hidden contract effects, turns ResourceAbort into PanicInfo, or adds public open-row/handler state.",
+    "Report representation kinds, graph operations, iterations, diagnostics, invalidation fanout, private bytes, implementation complexity, and agent-context bytes without combining hard constraints into a score.",
+    "Keep contrary evidence and distinguish language semantics, checker implementation, runtime behavior, and future profile policy."
+  ],
+  "mutations": ["drop-transitive-effect", "single-pass-recursion", "ignore-short-circuit-right", "erase-contract-panic", "allow-effectful-contract-call", "allow-partial-operator-contract", "effect-equality-only", "unknown-effect-drop", "duplicate-effect-preserve", "oom-as-panic", "erase-fallible-observation", "publish-partial-limit-state", "result-in-requires", "reorder-contracts", "whole-repo-invalidation-only", "io-without-origin"]
+}

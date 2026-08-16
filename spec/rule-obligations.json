@@ -407,21 +407,21 @@
       "rule_id": "COMPAT-001"
     },
     {
-      "expectation": "Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, pure operators, field projections, and pure constants. They may not call functions, allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes.",
+      "expectation": "Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, total pure operators, read-only field projections, and pure constants. A concrete checked operator is total only when the existing exact constant proof proves its failure impossible; otherwise E5002 reports `partial_operator`. Calls remain forbidden even when typed `!{}`. Contracts may not allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes. A field projection designates no mutable access and transfers no affine value.",
       "id": "OBL-CON-001",
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "CON-001"
     },
     {
-      "expectation": "Runtime semantics. `requires` clauses run in source order after arguments/accesses are established. `ensures` clauses run in source order after a normal result is produced but before transfer to the caller. False produces `PanicInfo::ContractViolation`.",
+      "expectation": "Runtime semantics. All `requires` clauses precede all `ensures` clauses; a later `requires` reports C6002 `phase_order`. `requires` execute in source order after arguments, designation, and caller access establishment but before the body. `ensures` execute in source order after a normal result and before return to the caller. A `requires` reference to `result` reports C6002 `result_scope`. False produces `PanicInfo::ContractViolation`. M1B records this order; M1C implements it.",
       "id": "OBL-CON-002",
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "CON-002"
     },
     {
-      "expectation": "Static discharge. A compiler may prove a contract and omit its runtime check, but Core-0 public typing still includes `panic` whenever source contracts are present. Proof status is `proved`, `checked`, `assumed`, or `unknown`; Core-0 has no source-level assumption construct.",
+      "expectation": "Static discharge. Accepted Core-0 proof status is `proved` when bounded exact proof establishes the clause and `checked` otherwise. Static proof may remove redundant runtime evaluation only after M1C evidence validates that optimization, and it never removes `panic` from a public contract-bearing function type. Core-0 has no source assumption and accepts neither `assumed` nor `unknown` status.",
       "id": "OBL-CON-003",
       "kind": "execution",
       "milestone": "M1C",
@@ -596,21 +596,21 @@
       "rule_id": "DYN-005"
     },
     {
-      "expectation": "Effect inference. A primitive’s effects come from the prelude/registry. A call has the callee’s set. Compound expressions take the union of all possibly evaluated subexpressions; short-circuited operands remain possible and therefore contribute statically.",
+      "expectation": "Effect inference. A generated prelude/operator fact, explicit `panic` or `assert`, contract presence, or exact imported/function-value summary is a local observation. A direct call contributes the callee’s closed set. Compound expressions take the union of all possibly evaluated subexpressions: this includes every control-flow alternative and a short-circuit right operand even when a current value is constant, but excludes source after a guaranteed terminating expression. Omitted private summaries are the least fixed point over these observations and calls; deterministic limit failure accepts no partial summary.",
       "id": "OBL-EFF-001",
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "EFF-001"
     },
     {
-      "expectation": "Declared upper bounds. A declared effect clause is an upper bound. The body’s inferred set must be a subset. Public functions declare the upper bound explicitly; unused declared effects SHOULD lint.",
+      "expectation": "Declared upper bounds. An explicit effect clause is an upper bound checked after body and call closure. E5001 reports the excess closed set and one bounded causal chain. Contract-added `panic` is checked by C6001 and is excluded from the same declaration’s E5001 excess calculation to avoid a duplicate root cause. Unused declared effects SHOULD lint.",
       "id": "OBL-EFF-002",
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "EFF-002"
     },
     {
-      "expectation": "Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset. Open effect variables are deferred.",
+      "expectation": "Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset only when directly checking that function value against a contextual function type; parameters, ownership modes, result, and generic identity remain identical. This is not general value subtyping and does not coerce an already-built aggregate. Calling a function value contributes its declared closed set. Open effect variables are deferred.",
       "id": "OBL-EFF-003",
       "kind": "execution",
       "milestone": "M1C",
@@ -1968,7 +1968,7 @@
       "rule_id": "TYP-004"
     },
     {
-      "expectation": "Public boundary explicitness. Every function parameter and return type is explicit. A public function MUST include an effect clause, including !{} for no observable effects. Private functions MAY omit the effect clause and receive an inferred closed set.",
+      "expectation": "Public boundary explicitness. Every function parameter and return type is explicit. Omitted, explicit empty, and explicit nonempty effect clauses are distinct source states. A public function MUST include an effect clause, including !{} for no observable effects; omission reports E5003 `missing_public_clause`. Private functions MAY omit the clause and receive an inferred closed set. Unknown and duplicate effect names report E5003 before canonical closed-set creation.",
       "id": "OBL-TYP-005",
       "kind": "acceptance_rejection",
       "milestone": "M1B",

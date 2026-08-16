@@ -818,12 +818,12 @@ function Build-Bundle([string]$OutputRoot) {
             [ordered]@{ name = "unbox"; status = "exact"; signature = "fn(take Box<T>) -> T !{}"; resource_abort = $false },
             [ordered]@{ name = "assert"; status = "exact"; signature = "fn(bool) -> unit !{panic}"; panic = "AssertionFailed" },
             [ordered]@{ name = "panic"; status = "exact"; signature = "fn(text) -> never !{panic}" },
-            [ordered]@{ name = "text::clone"; status = "requires_spec_patch"; contract = "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide" },
-            [ordered]@{ name = "text::try_clone"; status = "requires_spec_patch"; contract = "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide" },
-            [ordered]@{ name = "text::concat"; status = "requires_spec_patch"; contract = "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide" },
-            [ordered]@{ name = "text::try_concat"; status = "requires_spec_patch"; contract = "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide" },
-            [ordered]@{ name = "text::byte_len"; status = "requires_spec_patch"; contract = "pure length query; exact parameter modes are not fixed by the guide" },
-            [ordered]@{ name = "text::scalar_count"; status = "requires_spec_patch"; contract = "pure scalar-count query; exact parameter modes are not fixed by the guide" },
+            [ordered]@{ name = "text::clone"; status = "exact"; signature = "fn(read text) -> text !{alloc}"; resource_abort = $true },
+            [ordered]@{ name = "text::try_clone"; status = "exact"; signature = "fn(read text) -> Result<text,AllocError> !{alloc}"; resource_abort = $false },
+            [ordered]@{ name = "text::concat"; status = "exact"; signature = "fn(read text, read text) -> text !{alloc}"; resource_abort = $true },
+            [ordered]@{ name = "text::try_concat"; status = "exact"; signature = "fn(read text, read text) -> Result<text,AllocError> !{alloc}"; resource_abort = $false },
+            [ordered]@{ name = "text::byte_len"; status = "exact"; signature = "fn(read text) -> usize !{}"; resource_abort = $false },
+            [ordered]@{ name = "text::scalar_count"; status = "exact"; signature = "fn(read text) -> usize !{}"; resource_abort = $false },
             [ordered]@{ name = "text::scalar_at"; status = "exact"; signature = "fn(read text, usize) -> Option<char> !{}" }
         )
     })
@@ -1218,7 +1218,7 @@ function Build-Bundle([string]$OutputRoot) {
         symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
         type = [ordered]@{ type = @("array", "null") }
     } }
-    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|K|N|O|T)' } | ForEach-Object { $_.code })
+    $typeDiagnosticCodes = @($diagnostics | Where-Object { $_.code -match '^(?:A|C|E|K|N|O|T)' } | ForEach-Object { $_.code })
     $patternLimitFact = [ordered]@{ type = "object"; additionalProperties = $false; required = @("resource", "limit", "attempted"); properties = [ordered]@{
         resource = [ordered]@{ enum = @("pattern_depth", "specialization_steps", "live_matrix_cells", "witness_nodes") }
         limit = [ordered]@{ type = "integer"; minimum = 1 }
@@ -1235,6 +1235,10 @@ function Build-Bundle([string]$OutputRoot) {
         code = [ordered]@{ enum = $typeDiagnosticCodes }
         complete = [ordered]@{ type = "boolean" }
         expression = $string
+        declaration = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+        reason = $string
+        effect_excess = [ordered]@{ type = "array"; items = [ordered]@{ enum = @("alloc", "io", "panic") } }
+        effect_causal_path = [ordered]@{ type = "array"; items = $string }
         pattern_witness = $string
         pattern_arm = $string
         pattern_limit = $patternLimitFact
@@ -1589,7 +1593,7 @@ function Build-Bundle([string]$OutputRoot) {
             "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
             "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
             "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
-            "AllocError, PanicInfo, and incomplete text-prelude signatures require governed specification patches before their implementing milestones."
+            "AllocError source constructors and the PanicInfo record schema require governed specification patches before their implementing milestones; M1B-008 fixes only their private semantic bindings and failure categories."
         )
     }
     Write-Json (Join-Path $OutputRoot "spec-graph.json") $graph

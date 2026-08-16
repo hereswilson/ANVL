@@ -12,9 +12,9 @@ use anvl_spec::{
     CONST_MAX_MATERIALIZED_VALUE_NODES, CONST_MAX_OPERATION_STEPS, CONST_TARGET_POINTER_WIDTHS,
     EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint, OperatorBinding,
     PATTERN_MAX_DEPTH, PATTERN_MAX_LIVE_MATRIX_CELLS, PATTERN_MAX_SPECIALIZATION_STEPS,
-    PATTERN_MAX_WITNESS_NODES, PATTERN_MAX_WITNESSES_PER_MATCH, PRELUDE_INTEGER_CONSTANTS,
-    PRELUDE_NOMINAL_TYPES, PreludeNominalKind, PreludeVariantShape, ResultConstraint, SyntaxKind,
-    TYPE_FAMILIES, TokenKind, TypeFamily,
+    PATTERN_MAX_WITNESS_NODES, PATTERN_MAX_WITNESSES_PER_MATCH, PRELUDE_FUNCTIONS,
+    PRELUDE_INTEGER_CONSTANTS, PRELUDE_NOMINAL_TYPES, PreludeNominalKind, PreludeVariantShape,
+    ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
 };
 use anvl_syntax::{
     LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText, SyntaxElement,
@@ -23,6 +23,7 @@ use anvl_syntax::{
 use sha2::{Digest, Sha256};
 
 mod const_eval;
+mod effects;
 mod ownership;
 mod pattern;
 
@@ -167,7 +168,7 @@ pub enum Effect {
 }
 
 impl Effect {
-    const fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Alloc => "alloc",
             Self::Io => "io",
@@ -648,6 +649,12 @@ enum PatternDiagnosticDetail {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+struct EffectDiagnosticDetail {
+    excess: Box<[Effect]>,
+    causal_path: Box<[Box<str>]>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AccessConflictFact {
     prior_mode: &'static str,
     prior_expression: Box<str>,
@@ -692,6 +699,8 @@ pub struct TypeDiagnostic {
     constant_detail: Option<ConstantDiagnosticDetail>,
     pattern_detail: Option<PatternDiagnosticDetail>,
     access_conflict: Option<AccessConflictFact>,
+    reason: Option<&'static str>,
+    effect_detail: Option<EffectDiagnosticDetail>,
 }
 
 impl TypeDiagnostic {
@@ -786,6 +795,22 @@ impl TypeDiagnostic {
     pub const fn access_conflict(&self) -> Option<&AccessConflictFact> {
         self.access_conflict.as_ref()
     }
+
+    pub const fn reason(&self) -> Option<&'static str> {
+        self.reason
+    }
+
+    pub fn effect_excess(&self) -> Option<&[Effect]> {
+        self.effect_detail
+            .as_ref()
+            .map(|detail| detail.excess.as_ref())
+    }
+
+    pub fn effect_causal_path(&self) -> Option<&[Box<str>]> {
+        self.effect_detail
+            .as_ref()
+            .map(|detail| detail.causal_path.as_ref())
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -821,6 +846,18 @@ pub struct TypeMetrics {
     pub diagnostics: usize,
     pub explanation_operations: usize,
     pub response_bytes: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct EffectMetrics {
+    pub functions: usize,
+    pub call_edges: usize,
+    pub effect_insertions: usize,
+    pub worklist_visits: usize,
+    pub contracts_proved: usize,
+    pub contracts_checked: usize,
+    pub infallible_allocations: usize,
+    pub fallible_allocations: usize,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -1096,6 +1133,8 @@ pub struct TypeChecker {
     pattern_metrics: PatternMetrics,
     source_types: BTreeMap<Box<str>, CanonicalType>,
     source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
+    effect_state: effects::State,
+    in_contract: bool,
 }
 
 impl TypeChecker {
@@ -1117,6 +1156,8 @@ impl TypeChecker {
             pattern_metrics: PatternMetrics::default(),
             source_types: BTreeMap::new(),
             source_pattern_bindings: BTreeMap::new(),
+            effect_state: effects::State::default(),
+            in_contract: false,
         })
     }
 
@@ -1765,7 +1806,56 @@ impl TypeChecker {
             constant_detail: None,
             pattern_detail: None,
             access_conflict: None,
+            reason: None,
+            effect_detail: None,
         });
+    }
+
+    fn emit_reason(&mut self, code: &'static str, expression: &str, reason: &'static str) {
+        if !self.charge_response_bytes(reason.len()) {
+            return;
+        }
+        let before = self.diagnostics.len();
+        self.emit(code, expression, None, None, true);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().reason = Some(reason);
+        }
+    }
+
+    fn emit_effect(
+        &mut self,
+        expression: &str,
+        reason: &'static str,
+        excess: Box<[Effect]>,
+        causal_path: Box<[Box<str>]>,
+    ) {
+        let detail_operations = excess.len().saturating_add(causal_path.len());
+        if self
+            .metrics
+            .explanation_operations
+            .saturating_add(detail_operations)
+            >= self.limits.max_explanation_operations
+        {
+            self.exhaust(TypeLimit::ExplanationOperations);
+            return;
+        }
+        let detail_bytes = excess
+            .iter()
+            .map(|effect| effect.as_str().len())
+            .sum::<usize>()
+            .saturating_add(causal_path.iter().map(|entry| entry.len()).sum::<usize>());
+        if !self.charge_response_bytes(detail_bytes) {
+            return;
+        }
+        self.metrics.explanation_operations += detail_operations;
+        let before = self.diagnostics.len();
+        self.emit_reason("E5001", expression, reason);
+        if self.diagnostics.len() > before {
+            self.diagnostics.last_mut().unwrap().effect_detail = Some(EffectDiagnosticDetail {
+                excess,
+                causal_path,
+            });
+        }
     }
 
     fn emit_access_conflict(
@@ -1924,6 +2014,8 @@ impl TypeChecker {
             constant_detail: None,
             pattern_detail: None,
             access_conflict: None,
+            reason: None,
+            effect_detail: None,
         });
     }
 }
@@ -2411,6 +2503,7 @@ pub struct CheckedGraph {
     metrics: TypeMetrics,
     const_metrics: ConstMetrics,
     pattern_metrics: PatternMetrics,
+    effect_metrics: EffectMetrics,
 }
 
 impl CheckedGraph {
@@ -2452,6 +2545,10 @@ impl CheckedGraph {
         self.pattern_metrics
     }
 
+    pub const fn effect_metrics(&self) -> EffectMetrics {
+        self.effect_metrics
+    }
+
     pub fn operators(&self) -> &[TypedOperator] {
         &self.operators
     }
@@ -2475,10 +2572,11 @@ impl CheckedGraph {
 
 #[derive(Clone)]
 struct SourceFunction {
-    node: SyntaxNode,
+    node: Option<SyntaxNode>,
     generic: GenericFunction,
     parameter_names: Box<[Box<str>]>,
     canonical: CanonicalType,
+    prelude: Option<effects::PreludeOperation>,
 }
 
 #[derive(Clone, Default)]
@@ -2729,10 +2827,11 @@ fn parse_source_function(
     .with_parameter_modes(modes.into_boxed_slice())?;
     let canonical = generic.canonical_type()?;
     Ok(SourceFunction {
-        node: node.clone(),
+        node: Some(node.clone()),
         generic,
         parameter_names: parameter_names.into_boxed_slice(),
         canonical,
+        prelude: None,
     })
 }
 
@@ -2747,9 +2846,11 @@ fn check_source_function_body(
     module_environment: &SourceEnvironment,
     checker: &mut TypeChecker,
 ) {
+    let node = function.node.as_ref().expect("source function has syntax");
     let previous_declaration = checker
         .current_declaration
         .replace(function.generic.symbol().into());
+    checker.begin_effect_function(function.generic.symbol());
     let mut environment = module_environment.clone();
     for (name, template) in function
         .parameter_names
@@ -2760,14 +2861,15 @@ fn check_source_function_body(
             environment.values.insert(name.clone(), ty);
         }
     }
-    let Some(block) = child(&function.node, SyntaxKind::Block) else {
+    let Some(block) = child(node, SyntaxKind::Block) else {
         checker.emit(
             "T3001",
-            &expression_id(module.module_path(), &function.node),
+            &expression_id(module.module_path(), node),
             None,
             None,
             true,
         );
+        checker.end_effect_function();
         checker.current_declaration = previous_declaration;
         return;
     };
@@ -2778,6 +2880,7 @@ fn check_source_function_body(
         .unwrap_or(CanonicalType::Primitive(PrimitiveType::Unit));
     environment.return_type = Some(expected.clone());
     let diagnostics_before = checker.diagnostics.len();
+    effects::check_contracts(function, module, &environment, checker);
     let _ = check_source_block(
         &block,
         Some(&expected),
@@ -2789,6 +2892,7 @@ fn check_source_function_body(
     if !checker.exhausted && checker.diagnostics.len() == diagnostics_before {
         ownership::check_function(function, module, module_environment, checker);
     }
+    checker.end_effect_function();
     checker.current_declaration = previous_declaration;
 }
 
@@ -2855,7 +2959,7 @@ fn check_source_block(
                     child(&node, SyntaxKind::ExpressionStatement)
                     && let Some(expression) = child(&expression_statement, SyntaxKind::Expression)
                 {
-                    let _ = check_source_expression(
+                    let ty = check_source_expression(
                         &expression,
                         None,
                         module,
@@ -2863,6 +2967,9 @@ fn check_source_block(
                         environment,
                         checker,
                     );
+                    terminated = ty
+                        .as_ref()
+                        .is_some_and(|ty| *ty == CanonicalType::Primitive(PrimitiveType::Never));
                 } else if let Some(assignment) = child(&node, SyntaxKind::AssignmentStatement) {
                     check_source_assignment(&assignment, module, generics, environment, checker);
                 }
@@ -3041,9 +3148,50 @@ fn check_source_expression_inner(
     }
     let id = expression_id(module.module_path(), node);
     match syntax_kind(node)? {
-        SyntaxKind::Expression | SyntaxKind::Primary => {
+        SyntaxKind::Expression | SyntaxKind::ContractExpression => {
             let nested = node.children().next()?;
             check_source_expression(&nested, expected, module, generics, environment, checker)
+        }
+        SyntaxKind::Primary => {
+            let builtin = node.children_with_tokens().find_map(|element| {
+                let token = element.into_token()?;
+                match token.leaf_kind() {
+                    LeafKind::Token(kind @ (TokenKind::KwAssert | TokenKind::KwPanic)) => {
+                        Some(kind)
+                    }
+                    _ => None,
+                }
+            });
+            if let Some(builtin) = builtin {
+                let argument = child(node, SyntaxKind::Expression)?;
+                let argument_type = if builtin == TokenKind::KwAssert {
+                    PrimitiveType::Bool
+                } else {
+                    PrimitiveType::Text
+                };
+                check_source_expression(
+                    &argument,
+                    Some(&CanonicalType::Primitive(argument_type)),
+                    module,
+                    generics,
+                    environment,
+                    checker,
+                )?;
+                if checker.in_contract {
+                    checker.emit_reason("E5002", &id, "panic");
+                    return None;
+                }
+                checker.observe_effect(Effect::Panic, &id);
+                let result = if builtin == TokenKind::KwPanic {
+                    PrimitiveType::Never
+                } else {
+                    PrimitiveType::Unit
+                };
+                check_synthesized(CanonicalType::Primitive(result), expected, &id, checker)
+            } else {
+                let nested = node.children().next()?;
+                check_source_expression(&nested, expected, module, generics, environment, checker)
+            }
         }
         SyntaxKind::LogicalOr
         | SyntaxKind::LogicalAnd
@@ -3102,6 +3250,18 @@ fn check_source_expression_inner(
             let path = child(node, SyntaxKind::Path)?;
             let name = path.text().replace(char::is_whitespace, "");
             let local_name = name.rsplit("::").next().unwrap_or(&name);
+            if let Some(function) = environment
+                .functions
+                .get(name.as_str())
+                .or_else(|| environment.functions.get(local_name))
+                .cloned()
+            {
+                return if let Some(expected) = expected {
+                    effects::check_function_value(&function, expected, &id, checker)
+                } else {
+                    checker.accept(function.canonical)
+                };
+            }
             let ty = environment.values.get(local_name)?.clone();
             check_synthesized(ty, expected, &id, checker)
         }
@@ -3217,7 +3377,8 @@ fn check_source_binary(
         environment,
         checker,
     )?;
-    for (symbol, right) in symbols.iter().zip(&operands[1..]) {
+    let mut exact_current = effects::known_integer(first, environment);
+    for (position, (symbol, right)) in symbols.iter().zip(&operands[1..]).enumerate() {
         let binding = operator_binding(symbol, 2)?;
         let right_context = source_operand_context(binding, 1, &[current.clone()], expected);
         let right = check_source_expression(
@@ -3228,15 +3389,35 @@ fn check_source_binary(
             environment,
             checker,
         )?;
-        current = checker
-            .check_operator(
+        let operand_types = [current.clone(), right.clone()];
+        let exact_right = effects::known_integer(&operands[position + 1], environment);
+        let exact_result = exact_current.zip(exact_right).and_then(|(left, right)| {
+            effects::exact_operator_result(
                 symbol,
-                &[current, right],
-                &environment.equality_definitions,
-                &expression_id(module.module_path(), node),
-            )?
-            .result
-            .clone();
+                &[left, right],
+                &operand_types,
+                environment.pointer_width,
+            )
+        });
+        let id = expression_id(module.module_path(), node);
+        let typed = checker.check_operator(
+            symbol,
+            &operand_types,
+            &environment.equality_definitions,
+            &id,
+        )?;
+        if !typed.failures().is_empty() {
+            let safe = exact_result.is_some();
+            if checker.in_contract {
+                if !safe {
+                    checker.emit_reason("E5002", &id, "partial_operator");
+                }
+            } else if !safe {
+                checker.observe_effect(Effect::Panic, &id);
+            }
+        }
+        exact_current = exact_result;
+        current = typed.result.clone();
     }
     check_synthesized(
         current,
@@ -3270,15 +3451,31 @@ fn check_source_unary(
         checker,
     )?;
     for symbol in symbols.iter().rev() {
-        current = checker
-            .check_operator(
-                symbol,
-                &[current],
-                &environment.equality_definitions,
-                &expression_id(module.module_path(), node),
-            )?
-            .result
-            .clone();
+        let operand_types = [current.clone()];
+        let id = expression_id(module.module_path(), node);
+        let typed = checker.check_operator(
+            symbol,
+            &operand_types,
+            &environment.equality_definitions,
+            &id,
+        )?;
+        if !typed.failures().is_empty() {
+            let safe = symbols.len() == 1
+                && effects::operator_is_exact_safe(
+                    symbol,
+                    std::slice::from_ref(&operand),
+                    &operand_types,
+                    environment,
+                );
+            if checker.in_contract {
+                if !safe {
+                    checker.emit_reason("E5002", &id, "partial_operator");
+                }
+            } else if !safe {
+                checker.observe_effect(Effect::Panic, &id);
+            }
+        }
+        current = typed.result.clone();
     }
     check_synthesized(
         current,
@@ -3324,20 +3521,46 @@ fn check_source_postfix(
                 let path = paths.first()?;
                 let name = path.text().replace(char::is_whitespace, "");
                 let local_name = name.rsplit("::").next().unwrap_or(&name);
-                let function = environment.functions.get(local_name)?.clone();
                 let arguments = child(suffix, SyntaxKind::ArgumentList)
                     .map(|list| children(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
-                check_source_call(
-                    &function,
-                    &arguments,
-                    (index + 1 == suffixes.len()).then_some(expected).flatten(),
-                    module,
-                    generics,
-                    environment,
-                    checker,
-                    &expression_id(module.module_path(), node),
-                )
+                let expected = (index + 1 == suffixes.len()).then_some(expected).flatten();
+                if let Some(function) = environment
+                    .functions
+                    .get(name.as_str())
+                    .or_else(|| environment.functions.get(local_name))
+                    .cloned()
+                {
+                    check_source_call(
+                        &function,
+                        &arguments,
+                        expected,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                        &expression_id(module.module_path(), node),
+                    )
+                } else {
+                    let callable = check_source_expression(
+                        &primary,
+                        None,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    )?;
+                    check_source_function_type_call(
+                        &callable,
+                        &arguments,
+                        expected,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                        &expression_id(module.module_path(), node),
+                    )
+                }
             }
             SyntaxKind::FieldSuffix => {
                 let base = match current.take() {
@@ -3382,6 +3605,20 @@ fn check_source_postfix(
                     }
                 }
                 index_type?;
+                let safe = matches!(
+                    &base,
+                    CanonicalType::Array { length, .. }
+                        if effects::known_usize(&index_expression, environment)
+                            .is_some_and(|index| index < u128::from(*length))
+                );
+                let id = expression_id(module.module_path(), suffix);
+                if checker.in_contract {
+                    if !safe {
+                        checker.emit_reason("E5002", &id, "partial_operator");
+                    }
+                } else if !safe {
+                    checker.observe_effect(Effect::Panic, &id);
+                }
                 match base {
                     CanonicalType::Array { element, .. } => Some(*element),
                     _ => None,
@@ -3510,8 +3747,80 @@ fn check_source_call_inner(
         checker.emit_for_parameter(ordinal, "T3004", expression, expected.cloned(), None);
         return None;
     }
+    if let Some(operation) = function.prelude {
+        if checker.in_contract {
+            let reason = if operation == effects::PreludeOperation::Pure {
+                "call"
+            } else {
+                "alloc"
+            };
+            checker.emit_reason("E5002", expression, reason);
+            return None;
+        }
+        checker.observe_function_value_effects(&function.generic.effects, expression);
+        checker.observe_allocation(operation, expression);
+    } else {
+        checker.observe_call(function.generic.symbol(), expression);
+    }
     let result = function.generic.result.instantiate(&substitutions)?;
     check_synthesized(result, expected, expression, checker)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_source_function_type_call(
+    callable: &CanonicalType,
+    arguments: &[SyntaxNode],
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Option<CanonicalType> {
+    let CanonicalType::Function {
+        parameters,
+        result,
+        effects,
+    } = callable
+    else {
+        checker.emit("T3001", expression, None, Some(callable.clone()), true);
+        return None;
+    };
+    if arguments.len() != parameters.len() {
+        checker.emit("T3001", expression, None, None, true);
+        return None;
+    }
+    for (parameter, argument) in parameters.iter().zip(arguments) {
+        let marked_inout = argument
+            .tokens()
+            .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+            .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout));
+        if marked_inout != (parameter.mode == ParameterMode::Write) {
+            checker.emit(
+                "T3001",
+                &expression_id(module.module_path(), argument),
+                None,
+                None,
+                true,
+            );
+            return None;
+        }
+        let argument_expression = child(argument, SyntaxKind::Expression)?;
+        check_source_expression(
+            &argument_expression,
+            Some(&parameter.ty),
+            module,
+            generics,
+            environment,
+            checker,
+        )?;
+    }
+    if checker.in_contract {
+        checker.emit_reason("E5002", expression, "call");
+        return None;
+    }
+    checker.observe_function_value_effects(effects, expression);
+    check_synthesized((**result).clone(), expected, expression, checker)
 }
 
 fn check_source_tuple(
@@ -3997,6 +4306,7 @@ pub fn check_modules(
     checker.pattern_config = pattern_config;
     let mut declarations = Vec::new();
     let mut functions_by_id = BTreeMap::<Box<str>, SourceFunction>::new();
+    let prelude_functions = effects::prelude_functions()?;
     let mut values_by_id = BTreeMap::<Box<str>, CanonicalType>::new();
     let mut module_nodes = BTreeMap::<(Box<str>, Box<str>), SyntaxNode>::new();
 
@@ -4135,12 +4445,22 @@ pub fn check_modules(
                     )?
                 }
                 DeclarationKind::Fn => {
+                    let previous_declaration =
+                        checker.current_declaration.replace(symbol.id().into());
+                    effects::validate_clauses(
+                        declaration_node,
+                        symbol.is_public(),
+                        module.module_path(),
+                        &mut checker,
+                    );
+                    checker.current_declaration = previous_declaration;
                     let function = expand_source_function_aliases(
                         parse_source_function(declaration_node, symbol.id(), module)?,
                         &aliases,
                         limits.max_type_depth,
                     )?;
                     let ty = function.canonical.clone();
+                    effects::register_function(&function, &mut checker);
                     functions_by_id.insert(symbol.id().into(), function);
                     ty
                 }
@@ -4176,6 +4496,7 @@ pub fn check_modules(
             pointer_width: const_config.pointer_width(),
             ..SourceEnvironment::default()
         };
+        environment.functions.extend(prelude_functions.clone());
         for nominal in PRELUDE_NOMINAL_TYPES {
             environment
                 .pattern_names
@@ -4186,6 +4507,9 @@ pub fn check_modules(
                 environment
                     .functions
                     .insert(symbol.name().into(), function.clone());
+                environment
+                    .values
+                    .insert(symbol.name().into(), function.canonical.clone());
             }
             if let Some(value) = values_by_id.get(symbol.id()) {
                 environment
@@ -4214,6 +4538,9 @@ pub fn check_modules(
                 environment
                     .functions
                     .insert(binding.name().into(), function.clone());
+                environment
+                    .values
+                    .insert(binding.name().into(), function.canonical.clone());
             }
             if let Some(value) = values_by_id.get(binding.target_id()) {
                 environment
@@ -4243,6 +4570,7 @@ pub fn check_modules(
             }
         }
     }
+    effects::finalize(&mut functions_by_id, &mut declarations, &mut checker);
     declarations.sort_by(|left, right| left.symbol.cmp(&right.symbol));
     if checker.exhausted {
         declarations
@@ -4263,6 +4591,7 @@ pub fn check_modules(
         metrics: checker.metrics,
         const_metrics,
         pattern_metrics: checker.pattern_metrics,
+        effect_metrics: checker.effect_state.metrics(),
     })
 }
 

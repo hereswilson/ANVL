@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-experiment-preregistration-metadata/1",
+  "experiment_id": "effect-contract-resource-001",
+  "task_id": "M1B-008",
+  "status": "frozen_before_research_and_results",
+  "frozen_on": "2026-08-16",
+  "original_manifest_hash": "sha256:c1b30bc7eee1ec91b6261abdc463b30af0898cc1c8990c3d83a2b9198d594aae",
+  "candidate_axes": {
+    "effect_analysis": ["finite_summary_worklist", "recursive_memoized_dfs", "scc_condensation", "constraint_bitset_solver", "row_unification", "explicit_only", "first_principles_observation_lattice"],
+    "contract_strategy": ["runtime_checked_total_subset", "bounded_static_discharge_plus_runtime", "smt_discharge", "pure_call_contracts", "unchecked_documentation"],
+    "resource_strategy": ["alloc_effect_plus_explicit_fallibility", "oom_is_panic", "all_allocation_fallible", "budget_capability_only", "implicit_runtime_recovery"]
+  },
+  "owner_variables": ["V01-recursive-inference", "V02-effect-name-diagnostics", "V03-effect-inclusion-sites", "V04-contract-totality", "V05-contract-status-and-order", "V06-prelude-allocation-signatures", "V07-resource-fact-boundary", "V08-panic-effect-precision", "V09-invalidation-and-limits"],
+  "frozen_inputs": ["manifest.json", "audit.json", "research-protocol.json", "candidates.json", "cases.json", "holdouts.json"],
+  "validity_limits": [
+    "Candidate models are not optimized compilers, mechanized proofs, runtime implementations, or usability studies.",
+    "Finite cases cannot prove arbitrary recursion, contracts, host-resource behavior, or later lowering correctness.",
+    "Closed Core-0 findings do not settle open rows, handlers, capabilities, exceptions, async, FFI, or profile-specific runtime policy.",
+    "One-agent research and implementation require independent executable evidence and later external review."
+  ]
+}

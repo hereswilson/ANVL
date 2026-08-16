@@ -1005,7 +1005,7 @@ pub struct User {
 | --- | --- |
 
 
-| TYP-005 | Public boundary explicitness. Every function parameter and return type is explicit. A public function MUST include an effect clause, including !{} for no observable effects. Private functions MAY omit the effect clause and receive an inferred closed set. |
+| TYP-005 | Public boundary explicitness. Every function parameter and return type is explicit. Omitted, explicit empty, and explicit nonempty effect clauses are distinct source states. A public function MUST include an effect clause, including !{} for no observable effects; omission reports E5003 `missing_public_clause`. Private functions MAY omit the clause and receive an inferred closed set. Unknown and duplicate effect names report E5003 before canonical closed-set creation. |
 | --- | --- |
 
 
@@ -1227,17 +1227,17 @@ The explicit clone makes ownership and allocation cost visible. Infallible alloc
 
 | Rule | Requirement |
 | --- | --- |
-| EFF-001 | Effect inference. A primitive’s effects come from the prelude/registry. A call has the callee’s set. Compound expressions take the union of all possibly evaluated subexpressions; short-circuited operands remain possible and therefore contribute statically. |
-| EFF-002 | Declared upper bounds. A declared effect clause is an upper bound. The body’s inferred set must be a subset. Public functions declare the upper bound explicitly; unused declared effects SHOULD lint. |
-| EFF-003 | Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset. Open effect variables are deferred. |
+| EFF-001 | Effect inference. A generated prelude/operator fact, explicit `panic` or `assert`, contract presence, or exact imported/function-value summary is a local observation. A direct call contributes the callee’s closed set. Compound expressions take the union of all possibly evaluated subexpressions: this includes every control-flow alternative and a short-circuit right operand even when a current value is constant, but excludes source after a guaranteed terminating expression. Omitted private summaries are the least fixed point over these observations and calls; deterministic limit failure accepts no partial summary. |
+| EFF-002 | Declared upper bounds. An explicit effect clause is an upper bound checked after body and call closure. E5001 reports the excess closed set and one bounded causal chain. Contract-added `panic` is checked by C6001 and is excluded from the same declaration’s E5001 excess calculation to avoid a duplicate root cause. Unused declared effects SHOULD lint. |
+| EFF-003 | Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset only when directly checking that function value against a contextual function type; parameters, ownership modes, result, and generic identity remain identical. This is not general value subtyping and does not coerce an already-built aggregate. Calling a function value contributes its declared closed set. Open effect variables are deferred. |
 
 ### 9.3 Contracts
 
 | Rule | Requirement |
 | --- | --- |
-| CON-001 | Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, pure operators, field projections, and pure constants. They may not call functions, allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes. |
-| CON-002 | Runtime semantics. `requires` clauses run in source order after arguments/accesses are established. `ensures` clauses run in source order after a normal result is produced but before transfer to the caller. False produces `PanicInfo::ContractViolation`. |
-| CON-003 | Static discharge. A compiler may prove a contract and omit its runtime check, but Core-0 public typing still includes `panic` whenever source contracts are present. Proof status is `proved`, `checked`, `assumed`, or `unknown`; Core-0 has no source-level assumption construct. |
+| CON-001 | Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, total pure operators, read-only field projections, and pure constants. A concrete checked operator is total only when the existing exact constant proof proves its failure impossible; otherwise E5002 reports `partial_operator`. Calls remain forbidden even when typed `!{}`. Contracts may not allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes. A field projection designates no mutable access and transfers no affine value. |
+| CON-002 | Runtime semantics. All `requires` clauses precede all `ensures` clauses; a later `requires` reports C6002 `phase_order`. `requires` execute in source order after arguments, designation, and caller access establishment but before the body. `ensures` execute in source order after a normal result and before return to the caller. A `requires` reference to `result` reports C6002 `result_scope`. False produces `PanicInfo::ContractViolation`. M1B records this order; M1C implements it. |
+| CON-003 | Static discharge. Accepted Core-0 proof status is `proved` when bounded exact proof establishes the clause and `checked` otherwise. Static proof may remove redundant runtime evaluation only after M1C evidence validates that optimization, and it never removes `panic` from a public contract-bearing function type. Core-0 has no source assumption and accepts neither `assumed` nor `unknown` status. |
 
 ### 9.4 Allocation and resource exhaustion
 
@@ -1348,7 +1348,7 @@ The prelude is compiler-known only where representation, access, or primitive op
 | `Option<T>` | `enum Option<T> { Some(T), None }`; Copy iff T is Copy. |
 | `Result<T,E>` | `enum Result<T,E> { Ok(T), Err(E) }`; Copy iff T and E are Copy; `?` requires exact E. |
 | `Box<T>` | Unique affine indirection. `box(take value) -> Box<T> !{alloc}` may ResourceAbort on host exhaustion. `try_box(take value) -> Result<Box<T>,AllocError> !{alloc}` is fallible. `unbox(take value) -> T !{}`. Cycles are impossible. |
-| `text` | Affine immutable Unicode text. `text::clone` and `text::concat` carry `alloc` and may ResourceAbort; `text::try_clone` and `text::try_concat` return `Result<text,AllocError>`. Length/scalar queries are pure. |
+| `text` | Affine immutable Unicode text. Exact functions are `text::clone(read text) -> text !{alloc}`, `text::try_clone(read text) -> Result<text,AllocError> !{alloc}`, `text::concat(read text, read text) -> text !{alloc}`, `text::try_concat(read text, read text) -> Result<text,AllocError> !{alloc}`, `text::byte_len(read text) -> usize !{}`, and `text::scalar_count(read text) -> usize !{}`. Infallible clone/concat may ResourceAbort; `try_` variants preserve ordinary `AllocError`. |
 | `assert` | `assert(bool) -> unit !{panic}`; false creates `AssertionFailed`. |
 | `panic` | `panic(text) -> never !{panic}`. |
 | arithmetic families | Named checked, wrapping, and saturating integer operations; named floating remainder may be added as a library operation without changing `%`. |
@@ -2026,7 +2026,9 @@ The grammar accepts the syntactic superset of constant initializers; CST-002 def
 | O4007 | invalid_assignment_target | Assignment target is not a mutable local or valid mutable access. |
 | E5001 | undeclared_effect | Inferred effects exceed declared upper bound. |
 | E5002 | effectful_call_in_contract | Contract contains a non-pure operation. |
+| E5003 | invalid_effect_clause | Effect clause is missing where required or contains an unknown or duplicate effect. |
 | C6001 | contract_may_panic_without_effect | Contract-bearing function lacks `panic`. |
+| C6002 | invalid_contract_clause | Contract refers to `result` outside `ensures` or places `requires` after `ensures`. |
 | K6101 | invalid_constant_expression | Constant initializer uses a forbidden construct or non-const-safe type. |
 | K6102 | constant_cycle | Constant dependency graph contains a cycle. |
 | K6103 | constant_evaluation_failure | Checked constant evaluation failed. |

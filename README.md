@@ -13,15 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:58a0972534f6f363b195afaf141a34321f8253db5db1c824c5080c42b8840e70` |
-| Rule set | `sha256:0383ec7b1481247e24edd283f8534b3ab52ca14d763801bd2b013b42e6277c50` |
+| Specification graph | `sha256:4f8531cec3210c82df5e19de9f23293aa9497c680bca4119fd4b02458994317e` |
+| Rule set | `sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697` |
 | Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 289/289 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 74/289
-obligations. The conformance runners cover 84 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 77/289
+obligations. The conformance runners cover 90 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, and type cases.
 
 ## Local foundation check
@@ -204,7 +204,17 @@ call-bounded `read`/`inout` rules in private dependency-free state with eleven
 focused Rust tests, four portable cases, an independent thirteen-case oracle,
 mutation/metamorphic and deterministic-limit checks, and two-host production
 measurements. Public checked types and runtime behavior remain unchanged. The
-next guide task is M1B-008.
+owner-approved Decision 0026 is backed by 48 primary/local sources, 17
+component candidates in 15 configurations, 52 frozen cases, 16 detected
+mutations, and an exhaustive 32,768-graph independent model. M1B-008 implements
+the selected three-bit closed-effect lattice and reverse worklist, bounded
+contract proof/check status, stable causal diagnostics, generated allocation
+bindings, and explicit `ResourceAbort` versus `AllocError` facts in private,
+dependency-free state. Sixteen focused Rust tests, six portable 32/64-bit
+cases, a separately written ten-case oracle with nine mutation classes, and
+two-host production measurements cover the boundary. Runtime contracts,
+effect traces, allocator behavior, and public TSG/cache formats remain M1C
+work. The next guide task is M1C-001.
 
 ## Governance
 

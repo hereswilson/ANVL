@@ -454,6 +454,20 @@ function Build-Bindings([string]$Path) {
     $lines.Add("")
 
     $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
+    $lines.Add("pub struct PreludeFunctionBinding { pub name: &'static str, pub signature: &'static str, pub resource_abort: bool, pub panic: Option<&'static str> }")
+    $lines.Add("pub const PRELUDE_FUNCTIONS: &[PreludeFunctionBinding] = &[")
+    foreach ($function in $prelude.functions) {
+        if ($function.status -ne "exact") {
+            continue
+        }
+        $resourceAbort = @('false', 'true')[[int]($function.resource_abort -eq $true)]
+        $panic = if ($null -eq $function.panic) { "None" } else { "Some($(ConvertTo-RustString $function.panic))" }
+        $lines.Add("    PreludeFunctionBinding { name: $(ConvertTo-RustString $function.name), signature: $(ConvertTo-RustString $function.signature), resource_abort: $resourceAbort, panic: $panic },")
+    }
+    $lines.Add("];")
+    $lines.Add("")
+
+    $lines.Add("#[derive(Clone, Copy, Debug, Eq, PartialEq)]")
     $lines.Add("pub struct DiagnosticBinding { pub code: &'static str, pub category: &'static str, pub summary: &'static str }")
     $lines.Add("pub const DIAGNOSTICS: &[DiagnosticBinding] = &[")
     foreach ($diagnostic in $diagnostics.diagnostics) {

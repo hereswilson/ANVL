@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.effect-function-inclusion-64",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e20707572652829202d3e20756e697420217b7d207b202829207d20666e207269736b792829202d3e20756e697420217b70616e69637d207b2070616e696328227822293b207d20666e206170706c795f6f6b2863616c6c6261636b3a20666e2829202d3e20756e697420217b70616e69637d29202d3e20756e697420217b70616e69637d207b2063616c6c6261636b28293b207d20666e206170706c795f6261642863616c6c6261636b3a20666e2829202d3e20756e697420217b7d29202d3e20756e697420217b7d207b2063616c6c6261636b28293b207d20666e20636865636b5f6f6b2829202d3e20756e697420217b70616e69637d207b206170706c795f6f6b2870757265293b207d20666e20636865636b5f6261642829202d3e20756e697420217b7d207b206170706c795f626164287269736b79293b207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 512, "max_diagnostics": 128, "max_explanation_operations": 4000, "max_response_bytes": 32768 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      { "symbol": "s:sha256:183b1d122a70e369045a3bec5e6f877a253fb3921e3558a062108ef2d29f1c9f", "type": ["function", [["read", ["function", [], ["primitive", "unit"], ["panic"]]]], ["primitive", "unit"], ["panic"]] },
+      { "symbol": "s:sha256:39750f4ad1dd7196ffa727423661873dcab9a46c8b4a717933ace6b92c27d400", "type": ["function", [], ["primitive", "unit"], []] },
+      { "symbol": "s:sha256:69c113092b104fd01016c843da12f3f8c8a9ad67a6a3b150bc47323508cba8ea", "type": ["function", [], ["primitive", "unit"], ["panic"]] },
+      { "symbol": "s:sha256:84f8a83d6c43d0b9576729901b318d8faa55a26f49f8b8538b31cab0deed0e99", "type": ["function", [], ["primitive", "unit"], []] },
+      { "symbol": "s:sha256:bbf89b2912312b24af0a206ab3a7ac7c64f1ac13772b05e0451d6c22a43618d3", "type": ["function", [], ["primitive", "unit"], ["panic"]] },
+      { "symbol": "s:sha256:e0bb6143cf3f3aeb9cc36b7d077ed9fc2b5a7b6a9c07ff76aa42d221afd38204", "type": ["function", [["read", ["function", [], ["primitive", "unit"], []]]], ["primitive", "unit"], []] }
+    ],
+    "diagnostics": [
+      { "code": "E5001", "complete": true, "expression": "test:00000000000000000323:00000000000000000328", "declaration": "s:sha256:69c113092b104fd01016c843da12f3f8c8a9ad67a6a3b150bc47323508cba8ea", "reason": "function_effect_inclusion", "effect_excess": ["panic"], "effect_causal_path": ["s:sha256:69c113092b104fd01016c843da12f3f8c8a9ad67a6a3b150bc47323508cba8ea", "test:00000000000000000071:00000000000000000082"] }
+    ],
+    "holes": []
+  }
+}

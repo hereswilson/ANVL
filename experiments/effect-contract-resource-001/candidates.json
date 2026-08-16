@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-effect-candidates/1",
+  "experiment_id": "effect-contract-resource-001",
+  "effect_candidates": [
+    {"id":"finite_summary_worklist","idea":"One three-bit summary per private function; propagate changed callee bits through reverse edges to a least fixed point.","serious":true},
+    {"id":"recursive_memoized_dfs","idea":"Infer recursively with gray/black visitation and memoized summaries.","serious":true},
+    {"id":"scc_condensation","idea":"Build the private call graph, condense SCCs, and solve finite unions in topological order.","serious":true},
+    {"id":"constraint_bitset_solver","idea":"Emit subset/union constraints and solve them with a generic finite bitset worklist.","serious":true},
+    {"id":"row_unification","idea":"Infer open effect rows with variables and unification, then close them at Core-0 boundaries.","serious":true},
+    {"id":"explicit_only","idea":"Require every function to declare effects and perform no body-summary inference.","serious":true},
+    {"id":"first_principles_observation_lattice","idea":"Derive the minimal summary as the finite join of source-caused observable-operation facts, with call dependencies as monotone edges.","serious":true,"first_principles":true}
+  ],
+  "contract_candidates": [
+    {"id":"runtime_checked_total_subset","idea":"Accept only a syntactically and semantically total pure subset; preserve ordered runtime checks."},
+    {"id":"bounded_static_discharge_plus_runtime","idea":"Prove a bounded decidable fragment and preserve runtime checks for the rest."},
+    {"id":"smt_discharge","idea":"Translate contracts to solver obligations and retain checks only when not proved."},
+    {"id":"pure_call_contracts","idea":"Permit calls to functions declared pure inside contracts."},
+    {"id":"unchecked_documentation","idea":"Treat contracts as documentation without semantic enforcement."}
+  ],
+  "resource_candidates": [
+    {"id":"alloc_effect_plus_explicit_fallibility","idea":"Track allocation requests statically; preserve explicit AllocError, keep host ResourceAbort outside ordinary equivalence."},
+    {"id":"oom_is_panic","idea":"Represent exhaustion as catchless language panic with cleanup."},
+    {"id":"all_allocation_fallible","idea":"Make every allocation return Result and remove infallible allocation."},
+    {"id":"budget_capability_only","idea":"Require explicit allocator or budget capability for every dynamic allocation."},
+    {"id":"implicit_runtime_recovery","idea":"Keep source types unchanged and recover allocation failure through hidden runtime policy."}
+  ]
+}

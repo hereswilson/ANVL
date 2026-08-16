@@ -30,34 +30,40 @@
       "status": "exact"
     },
     {
-      "contract": "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide",
       "name": "text::clone",
-      "status": "requires_spec_patch"
+      "resource_abort": true,
+      "signature": "fn(read text) -> text !{alloc}",
+      "status": "exact"
     },
     {
-      "contract": "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide",
       "name": "text::try_clone",
-      "status": "requires_spec_patch"
+      "resource_abort": false,
+      "signature": "fn(read text) -> Result<text,AllocError> !{alloc}",
+      "status": "exact"
     },
     {
-      "contract": "carries alloc and may ResourceAbort; exact parameter modes are not fixed by the guide",
       "name": "text::concat",
-      "status": "requires_spec_patch"
+      "resource_abort": true,
+      "signature": "fn(read text, read text) -> text !{alloc}",
+      "status": "exact"
     },
     {
-      "contract": "returns Result<text,AllocError>; exact parameter modes are not fixed by the guide",
       "name": "text::try_concat",
-      "status": "requires_spec_patch"
+      "resource_abort": false,
+      "signature": "fn(read text, read text) -> Result<text,AllocError> !{alloc}",
+      "status": "exact"
     },
     {
-      "contract": "pure length query; exact parameter modes are not fixed by the guide",
       "name": "text::byte_len",
-      "status": "requires_spec_patch"
+      "resource_abort": false,
+      "signature": "fn(read text) -> usize !{}",
+      "status": "exact"
     },
     {
-      "contract": "pure scalar-count query; exact parameter modes are not fixed by the guide",
       "name": "text::scalar_count",
-      "status": "requires_spec_patch"
+      "resource_abort": false,
+      "signature": "fn(read text) -> usize !{}",
+      "status": "exact"
     },
     {
       "name": "text::scalar_at",

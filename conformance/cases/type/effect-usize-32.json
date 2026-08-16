@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.effect-usize-32",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20666e20626f756e646172792829202d3e207573697a65207b20343239343936373239355f7573697a65202b20315f7573697a65207d",
+  "target_pointer_width": 32,
+  "mode": "build",
+  "limits": { "max_type_depth": 64, "max_operations": 100000, "max_inference_variables": 64, "max_evidence": 512, "max_diagnostics": 128, "max_explanation_operations": 4000, "max_response_bytes": 32768 },
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": true,
+    "declarations": [
+      { "symbol": "s:sha256:ec385186a7c05c564da89d2fd4471a52eadcc91b1dde1dc51cc303c3af058a3a", "type": ["function", [], ["primitive", "usize"], ["panic"]] }
+    ],
+    "diagnostics": [],
+    "holes": []
+  }
+}

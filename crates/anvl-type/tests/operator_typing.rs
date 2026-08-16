@@ -351,7 +351,7 @@ fn check_source(source_text: &str, limits: TypeLimits) -> anvl_type::CheckedGrap
 #[test]
 fn source_operators_fold_with_context_suffixes_and_precedence() {
     let checked = check_source(
-        "module test; fn add() -> u8 !{} { 1 + 2 } fn float() -> f32 !{} { 1.0 + 2.0 } fn mixed() -> f64 !{} { 1.0 + 2 } fn shift(take value: i16) -> i16 !{} { value << 1 } fn chain() -> i32 !{} { 1 + 2 * 3 - 4 } fn logic(take a: bool, take b: bool) -> bool !{} { !a || b && true }",
+        "module test; fn add() -> u8 !{} { 1 + 2 } fn float() -> f32 !{} { 1.0 + 2.0 } fn mixed() -> f64 !{} { 1.0 + 2 } fn shift(take value: i16) -> i16 !{panic} { value << 1 } fn chain() -> i32 !{} { 1 + 2 * 3 - 4 } fn logic(take a: bool, take b: bool) -> bool !{} { !a || b && true }",
         limits(),
     );
     assert!(
@@ -453,7 +453,12 @@ fn operator_results_are_permutation_and_parentheses_stable() {
         "module test; fn calculate() -> i32 !{} { 1 + (2 * 3) }",
         limits(),
     );
-    assert!(plain.is_build_accepted() && parenthesized.is_build_accepted());
+    assert!(
+        plain.is_build_accepted() && parenthesized.is_build_accepted(),
+        "plain={:?}; parenthesized={:?}",
+        plain.diagnostics(),
+        parenthesized.diagnostics()
+    );
     let metadata = |checked: &anvl_type::CheckedGraph| {
         checked
             .operators()

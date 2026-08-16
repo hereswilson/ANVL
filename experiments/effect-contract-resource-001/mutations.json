@@ -1,0 +1,184 @@
+{
+  "schema": "anvl-effect-contract-resource-mutations/1",
+  "experiment_id": "effect-contract-resource-001",
+  "total": 16,
+  "detected": 16,
+  "rows": [
+    {
+      "id": "drop-transitive-effect",
+      "holdout": "H01-transitive-drop",
+      "case": "E05-transitive-union",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "a={alloc,panic};b={alloc}",
+      "mutated": "a={panic};b={alloc}",
+      "detected": true,
+      "baseline_trace_hash": "sha256:048137bba8bec2d715ebcff5978f372d76fe10a62afc7413fca1e43cb4f5507c",
+      "mutated_trace_hash": "sha256:262c2d108376e7990b0038bdba99715d7d69d37ebae9a7959e6dea2bc3ffecdf"
+    },
+    {
+      "id": "single-pass-recursion",
+      "holdout": "H02-recursive-late",
+      "case": "E08-mutual-late-effect",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "a={alloc};b={alloc};c={alloc}",
+      "mutated": "a={alloc};b={alloc};c={}",
+      "detected": true,
+      "baseline_trace_hash": "sha256:7346d4e4bdaa117620727b2f0824ea718a79d12055ebc7293b7be7477b432082",
+      "mutated_trace_hash": "sha256:b12f3b22b5d9352e097d4c5f3617c3fe9f97ac408af9ef28268fd85fa6c62bf4"
+    },
+    {
+      "id": "ignore-short-circuit-right",
+      "holdout": "H03-short-circuit-static",
+      "case": "E10-short-circuit",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "infer right-hand possible effects",
+      "mutated": "infer {}",
+      "detected": true,
+      "baseline_trace_hash": "sha256:7021d588ba3f562b8dcc5ad9f811643b8ba5e2917b96f26e1495717469ddd2b7",
+      "mutated_trace_hash": "sha256:7c39bb48ad22700d337cd2f46f1f0a7b8ead8844f4a7313f0c03c8ec6581e702"
+    },
+    {
+      "id": "erase-contract-panic",
+      "holdout": "H04-contract-panic",
+      "case": "C14-contract-missing-panic",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject C6001 only for contract-added panic",
+      "mutated": "accept without panic",
+      "detected": true,
+      "baseline_trace_hash": "sha256:dc942d5232cfa02e46c0eb1ad89e174914b100315fc87284d5fd9d623a77bdae",
+      "mutated_trace_hash": "sha256:fa022e153bdb197ec3099262821839091fcad0e730ea0792bf740f55a504375f"
+    },
+    {
+      "id": "allow-effectful-contract-call",
+      "holdout": "H05-contract-call",
+      "case": "C05-contract-call",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject E5002 reason=call",
+      "mutated": "accept call",
+      "detected": true,
+      "baseline_trace_hash": "sha256:4bcc4363cb6b007923fcc886e942b63e8f548f80b36195988d730560b27ba84b",
+      "mutated_trace_hash": "sha256:e39ceba97026af6dab75277ac6f5630989cabd35a7b20f89644a1ecb9ff428c0"
+    },
+    {
+      "id": "allow-partial-operator-contract",
+      "holdout": "H06-contract-divide",
+      "case": "C10-contract-divide",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject E5002 reason=partial_operator unless exact safety proof",
+      "mutated": "accept unchecked divide",
+      "detected": true,
+      "baseline_trace_hash": "sha256:39811e73d988ae21825496a0964f94fe40d91272609ce4821a9f0d121a26795b",
+      "mutated_trace_hash": "sha256:e3953b5b86474ae7200ba4f7e4e6538ee527f9b51103be6e301a5046fc7a3b0e"
+    },
+    {
+      "id": "effect-equality-only",
+      "holdout": "H07-effect-widen",
+      "case": "E17-fewer-to-more",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "accept contextual function-effect inclusion",
+      "mutated": "reject function effect sets differ",
+      "detected": true,
+      "baseline_trace_hash": "sha256:cb3eca4b747844423d137799ad89296d9739cb649b548cec19a81b3ea6e8e646",
+      "mutated_trace_hash": "sha256:9430309b1cf8b872a5d9ef5348559b6fc9c0576bb6735a4157f91907ef54079f"
+    },
+    {
+      "id": "unknown-effect-drop",
+      "holdout": "H08-unknown-name",
+      "case": "E22-unknown-effect",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject E5003 reason=unknown_effect",
+      "mutated": "accept after silently dropping name",
+      "detected": true,
+      "baseline_trace_hash": "sha256:37a1acda54ea5eb847b0f8f11728bf030a76e7564a91114c04d44e1d6cc0cfbb",
+      "mutated_trace_hash": "sha256:7c24ccab8eb546a4c4778e4cce5f54a347a6b9d396fa6acda2c592a78d516010"
+    },
+    {
+      "id": "duplicate-effect-preserve",
+      "holdout": "H09-duplicate-name",
+      "case": "E23-duplicate-effect",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject E5003 reason=duplicate_effect",
+      "mutated": "accept noncanonical duplicate",
+      "detected": true,
+      "baseline_trace_hash": "sha256:f34c84e2eb23ac0ce88e3fa8d19ae64b5fe99f5926ac5e74642c5f1c15947699",
+      "mutated_trace_hash": "sha256:d494f6f1ccf1b6c9ac113782d7919e15ad32921c052036d470b00db7c3f462f6"
+    },
+    {
+      "id": "oom-as-panic",
+      "holdout": "H10-oom-boundary",
+      "case": "R01-box",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "effects={alloc}; failure=ResourceAbort; panic=false",
+      "mutated": "effects={alloc,panic}; failure=PanicInfo",
+      "detected": true,
+      "baseline_trace_hash": "sha256:aee416ae0e6546c3848dbc2c5bcf3f8ac5148442adba42df6d8e76ec81c8bb10",
+      "mutated_trace_hash": "sha256:8fe39232b3a1c3da663be93c3e4a7582a4d907fb9fee80d3ac21491aa367ff36"
+    },
+    {
+      "id": "erase-fallible-observation",
+      "holdout": "H11-fallible-observation",
+      "case": "R07-fallible-elimination",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "preserve AllocError observation",
+      "mutated": "eliminate try allocation and AllocError",
+      "detected": true,
+      "baseline_trace_hash": "sha256:578a044f43f65f9d1d3a5d9e678eefcda0f70196c856b88adc8619305a8cfd63",
+      "mutated_trace_hash": "sha256:951c0ac01c7afdb2c24626b49c49d36c3aa2244c747c611f0a28acf4f9d82d7d"
+    },
+    {
+      "id": "publish-partial-limit-state",
+      "holdout": "H12-limit-partial",
+      "case": "D05-operation-limit",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject T3007; discard partial summaries",
+      "mutated": "accept partial summary",
+      "detected": true,
+      "baseline_trace_hash": "sha256:c472736ee6fb504f6ddd2eeb2dd1b8a66949ab4c4b45d1cb58c10f91b6649a75",
+      "mutated_trace_hash": "sha256:d4a885ad50cb16355ddd032a77523511f35de2b1eef2dc323adb943402c698c6"
+    },
+    {
+      "id": "result-in-requires",
+      "holdout": "H13-result-scope",
+      "case": "C02-requires-result",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "reject C6002 reason=result_scope",
+      "mutated": "accept result scope",
+      "detected": true,
+      "baseline_trace_hash": "sha256:988b06a2e93570b62bfcc8c7d89424ec81b124f6f63c5488a02520dc4dbf8785",
+      "mutated_trace_hash": "sha256:d11f35e866eb673fd7b3af947becb27af04a3b905df79f947f9c17516173987d"
+    },
+    {
+      "id": "reorder-contracts",
+      "holdout": "H14-contract-order",
+      "case": "C13-contract-order",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "requires source order; body; ensures source order; reject later requires with C6002",
+      "mutated": "ensures;requires;body",
+      "detected": true,
+      "baseline_trace_hash": "sha256:06949acc6d7c7668ff94f15e0f818fa491a501907e5ad69d522e115a5b1ca5d8",
+      "mutated_trace_hash": "sha256:d7a31ce2db927810d3659dfb5ed514687d76a66cc5b80be88120b133ee70541c"
+    },
+    {
+      "id": "whole-repo-invalidation-only",
+      "holdout": "H15-invalidation",
+      "case": "D03-callee-edit",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "recompute changed function and reverse callers whose summary changes",
+      "mutated": "invalidate every module and function",
+      "detected": true,
+      "baseline_trace_hash": "sha256:ef0ff0475e323b64c7efb219a6c7b5dbf78d679533b0a8a00ebabc034f159b0f",
+      "mutated_trace_hash": "sha256:13093a0b4f9735a418dc14bb36b220507abcbc80bfe372fa2a2c7e4658c52f7b"
+    },
+    {
+      "id": "io-without-origin",
+      "holdout": "H16-io-origin",
+      "case": "E04-direct-io",
+      "rule_change": "replace the recommended observation with the named seeded defect",
+      "baseline": "infer {io} from exact declared boundary",
+      "mutated": "infer {io} from unresolved name",
+      "detected": true,
+      "baseline_trace_hash": "sha256:8e4ad26c28502fa0542db85125aa159596c16cd84a1aaeeabdba21d56916e1bd",
+      "mutated_trace_hash": "sha256:0aaa0cfe280d0d6f9e4d1c5cbca27af08fc3f331d8bdd444093c5399d49a8f6c"
+    }
+  ]
+}

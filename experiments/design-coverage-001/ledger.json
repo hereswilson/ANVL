@@ -157,7 +157,7 @@
       "url": "https://koka-lang.github.io/koka/doc/book.html",
       "pin": "current research-language documentation accessed 2026-08-09",
       "accessed_on": "2026-08-09",
-      "supports": ["F-M1B-008-EFFECTS"],
+      "supports": ["0026", "F-M1B-008-EFFECTS"],
       "caution": "Koka's row-polymorphic effects and handlers exceed ANVL's declared closed Core-0 effect set."
     },
     {
@@ -517,7 +517,7 @@
       "url": "https://docs.scala-lang.org/scala3/reference/experimental/capture-checking/index.html",
       "pin": "experimental Scala 3 reference accessed 2026-08-10",
       "accessed_on": "2026-08-10",
-      "supports": ["0019", "F-M1B-OBLIGATION-FABRIC", "F-M1E-CAPABILITY-LINEAGE"],
+      "supports": ["0019", "0026", "F-M1B-OBLIGATION-FABRIC", "F-M1E-CAPABILITY-LINEAGE"],
       "caution": "Capture checking is experimental and tracks a Scala-specific type-level capability model, not ANVL's full build, agent, runtime, and deployment authority lineage."
     },
     {
@@ -687,7 +687,7 @@
       "url": "https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html",
       "pin": "rustc development guide accessed 2026-08-14",
       "accessed_on": "2026-08-14",
-      "supports": ["0020", "F-M1B-002-TYPES", "F-M1C-SEMANTIC-IDENTITY"],
+      "supports": ["0020", "0026", "F-M1B-002-TYPES", "F-M1C-SEMANTIC-IDENTITY"],
       "caution": "Stable private fingerprints support cache reconciliation but are not automatically public semantic or lineage identity."
     },
     {
@@ -759,6 +759,16 @@
       "accessed_on": "2026-08-15",
       "supports": ["0025", "F-M1B-007-ACCESS"],
       "caution": "The matrix records 43 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, abstract candidates, bounded explorer, and script measurements are not production proof, mechanized soundness, usability evidence, or optimized compiler benchmarks."
+    },
+    {
+      "id": "S076",
+      "kind": "local_evidence",
+      "title": "M1B-008 effect, contract, and resource research matrix and executable comparison",
+      "url": "experiments/effect-contract-resource-001/research.json",
+      "pin": "sha256:fe7a177d1da510bf2a36c539d3ea37618ce224fe289c2a9125b742f21c8c6e10",
+      "accessed_on": "2026-08-16",
+      "supports": ["0026", "F-M1B-008-EFFECTS", "F-M1E-CAPABILITY-LINEAGE"],
+      "caution": "The matrix records 48 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, bounded abstract models, and exhaustive three-node explorer are not production proof, runtime validation, mechanized soundness, usability evidence, or optimized compiler benchmarks."
     }
   ],
   "decisions": [
@@ -1161,6 +1171,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved revised Decision 0025 on 2026-08-15 after the frozen 43-source, seven-candidate, 48-case, 18-holdout, 18-mutation comparison, nine-case indexing amendment, 20,912-transition independent explorer, and explicit Copy-cost review. M1B-007 then passed focused Rust, portable conformance, independent semantics, mutation/metamorphic, deterministic-limit, production-measurement, and two-platform gates while keeping access state private."
+    },
+    {
+      "id": "0026",
+      "path": "spec/decisions/0026-bounded-closed-effects-contracts-resources.md",
+      "content_hash": "sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S015", "S051", "S068", "S076"],
+      "alternatives_reviewed": ["first-principles: finite observation lattice with reverse worklist", "row-polymorphic effects and handlers", "declared checked-exception sets", "capture-set checking", "whole-program set propagation", "solver-backed design by contract", "runtime-only assertions", "mandatory fallible allocation", "mandatory resource-budget capabilities", "persistent query framework"],
+      "executable_evidence": ["experiments/effect-contract-resource-001/check.ps1", "experiments/effect-contract-resource-001/results.json", "experiments/effect-contract-resource-001/formal-results.json", "experiments/effect-contract-resource-001/mutations.json", "experiments/effect-contract-resource-001/production-measurements.json", "experiments/effect-contract-resource-001/research.json", "experiments/effect-contract-resource-001/preregistration-correction-001.json", "crates/anvl-type/tests/effect_contract_resource.rs", "semantics/independent/effect-model.ps1"],
+      "migration_and_rollback": "Keep summaries, contract proof state, resource-request facts, worklists, and dependency edges private and reconstructible; replace implementations only behind identical source behavior and observations, or roll back M1B-008 promotion to M1B-007 without a serialized format migration.",
+      "revisit_triggers": ["Representative higher-order code requires open effect variables rather than closed inclusion.", "Contracts require guarded dynamic arithmetic or pure specification calls beyond the bounded total subset.", "A runtime profile needs explicit allocator or resource-budget capabilities.", "Production measurements justify SCC or persistent query infrastructure.", "M1C cannot execute the private facts without freezing the wrong interface.", "Independent semantics, mechanization, fuzzing, backend validation, production tests, or human and multi-agent studies find a counterexample or reject the diagnostic model.", "A simpler design passes every approved hard constraint."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0026 on 2026-08-16 after the frozen 48-source comparison evaluated 17 components in 15 combined configurations over 52 cases and 16 mutations and an independent exhaustive model reproduced the invariants over 32,768 three-node graphs. It authorizes only the private finite observation lattice, deterministic reverse worklist, bounded exact contract proof plus runtime checks, explicit allocation failure boundary, and recorded authority repairs."
     }
   ],
   "frontiers": [
@@ -1294,19 +1320,19 @@
       "id": "F-M1B-008-EFFECTS",
       "scope": "Closed effect inference, capabilities, contracts, resource model, effect traces, polymorphism boundary, and diagnostics",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After checked calls, moves, and accesses are explicit",
       "latest_safe_point": "Before M1B-008 fixes effect identity or contract implication",
       "activation_tasks": ["M1B-008"],
       "evidence_trigger": "The checker can derive calls, mutations, allocation, panic, and I/O facts over canonical types and accesses.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "No inferred authority or hidden effect may enter checked interfaces; resource failures must remain explicit.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0026 and M1B-008's private bounded implementation; M1C must define execution and public semantic materialization without depending on the checker container shape.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S012", "S015"],
-      "alternatives_to_compare": ["closed finite effect sets", "row-polymorphic inferred effects", "explicit capability parameters without effect inference"],
+      "source_ids": ["S012", "S015", "S051", "S068", "S076"],
+      "alternatives_to_compare": ["first-principles: finite observation lattice with reverse worklist", "row-polymorphic effects and handlers", "declared checked-exception sets", "capture-set checking", "whole-program set propagation", "solver-backed design by contract", "runtime-only assertions", "mandatory fallible allocation", "mandatory resource-budget capabilities", "persistent query framework"],
       "experiment_required": true,
       "migration_and_rollback": "Begin with the frozen closed Core-0 set and keep rows or handlers additive Core-1 candidates behind interface-version gates.",
-      "notes": "Koka establishes a powerful alternative while also showing why row polymorphism and handlers should not be imported casually."
+      "notes": "Decision 0026 was approved on 2026-08-16 after a frozen 48-source, 17-component, 15-configuration, 52-case, 16-mutation comparison and 32,768-graph independent replay. M1B-008 then passed focused Rust, six-case portable 32/64-bit conformance, a separately written oracle, mutation/metamorphic, deterministic-limit, generated-authority, production-measurement, and Windows/locked-WSL gates while keeping summaries, contract/resource facts, worklists, and formats private."
     },
     {
       "id": "F-M1C-001-TSG",
@@ -1636,7 +1662,7 @@
       "id": "F-M1E-CAPABILITY-LINEAGE",
       "scope": "Transitive authority and capability deltas across source effects, dependencies, build tools, agent grants, runtime services, deployment, credentials, and external state",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "When M1B-008 effects and the M1C-003 transaction proof can emit explicit capability facts",
       "latest_safe_point": "Before M1E-003 applies a change or any package/build/deploy workflow claims least authority",
       "activation_tasks": ["M1B-008", "M1C-003", "M1E-003", "M7-PACKAGE-GATE"],
@@ -1648,7 +1674,7 @@
       "alternatives_to_compare": ["separate per-tool permission models", "source-level effects only", "deployment policy only", "first-principles: one content-addressed capability lineage with scoped grants, composition, attenuation, revocation, and lifecycle adapters"],
       "experiment_required": true,
       "migration_and_rollback": "Preserve each subsystem's native policy as the enforcement source and layer lineage reporting over explicit adapters; fail closed when a capability cannot be mapped.",
-      "notes": "Capability metadata describes required authority; it never grants that authority."
+      "notes": "Capability metadata describes required authority; it never grants that authority. M1B-008 activates only the source-effect input seam; the transitive lineage experiment remains blocked until M1C-003 supplies transaction facts and the frozen hostile dependency/build/deploy corpus exists."
     },
     {
       "id": "F-MIG-FSG-ARCHITECTURE",

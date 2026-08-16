@@ -1,0 +1,16 @@
+{
+  "schema":"anvl-independent-effect-contract-resource-results/1",
+  "decision_hash":"sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6",
+  "results":[
+    {"id":"recursive-closure","build_accepted":true,"summaries":[{"name":"a","effects":["alloc","panic"]},{"name":"b","effects":["alloc","panic"]},{"name":"c","effects":["alloc","panic"]}],"diagnostics":[],"contracts":[],"resources":[]},
+    {"id":"explicit-callee-summary","build_accepted":true,"summaries":[{"name":"caller","effects":["io"]},{"name":"host","effects":["io"]}],"diagnostics":[],"contracts":[],"resources":[]},
+    {"id":"declared-underbound","build_accepted":false,"summaries":[{"name":"f","effects":[]}],"diagnostics":[{"function":"f","code":"E5001","reason":"declared_upper_bound"}],"contracts":[],"resources":[]},
+    {"id":"contract-precedence","build_accepted":false,"summaries":[{"name":"f","effects":[]}],"diagnostics":[{"function":"f","code":"C6001","reason":"contract_panic"}],"contracts":[{"function":"f","phase":"requires","status":"proved"}],"resources":[]},
+    {"id":"contract-scope-order-totality","build_accepted":false,"summaries":[{"name":"call","effects":["panic"]},{"name":"order","effects":["panic"]},{"name":"partial","effects":["panic"]},{"name":"scope","effects":["panic"]}],"diagnostics":[{"function":"call","code":"E5002","reason":"call"},{"function":"order","code":"C6002","reason":"phase_order"},{"function":"partial","code":"E5002","reason":"partial_operator"},{"function":"scope","code":"C6002","reason":"result_scope"}],"contracts":[{"function":"order","phase":"ensures","status":"checked"}],"resources":[]},
+    {"id":"contract-status","build_accepted":true,"summaries":[{"name":"f","effects":["panic"]}],"diagnostics":[],"contracts":[{"function":"f","phase":"requires","status":"proved"},{"function":"f","phase":"ensures","status":"checked"}],"resources":[]},
+    {"id":"resource-separation","build_accepted":true,"summaries":[{"name":"allocate","effects":["alloc"]},{"name":"recover","effects":["alloc"]}],"diagnostics":[],"contracts":[],"resources":[{"function":"allocate","origin":"box","fallibility":"resource_abort"},{"function":"recover","origin":"try_box","fallibility":"alloc_error_result"}]},
+    {"id":"contextual-inclusion","build_accepted":false,"summaries":[{"name":"pure","effects":[]},{"name":"risky","effects":["panic"]}],"diagnostics":[{"function":"risky","code":"E5001","reason":"function_effect_inclusion"}],"contracts":[],"resources":[]},
+    {"id":"invalid-clauses","build_accepted":false,"summaries":[{"name":"duplicate","effects":["alloc"]},{"name":"missing","effects":[]},{"name":"unknown","effects":[]}],"diagnostics":[{"function":"duplicate","code":"E5003","reason":"duplicate_effect"},{"function":"missing","code":"E5003","reason":"missing_public_clause"},{"function":"unknown","code":"E5003","reason":"unknown_effect"}],"contracts":[],"resources":[]},
+    {"id":"operation-limit","build_accepted":false,"summaries":[{"name":"a","effects":null},{"name":"b","effects":null}],"diagnostics":[{"function":"type-check","code":"T3007","reason":"operations"}],"contracts":[],"resources":[]}
+  ]
+}
