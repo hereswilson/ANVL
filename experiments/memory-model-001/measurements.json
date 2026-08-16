@@ -1,0 +1,88 @@
+{
+  "schema": "anvl-memory-measurements/1",
+  "experiment_id": "memory-model-001",
+  "measured_on": "2026-08-15",
+  "samples": 21,
+  "wall_time_ms": {
+    "minimum": 41.0212,
+    "median": 56.6367,
+    "maximum": 76.1562
+  },
+  "process_working_set_bytes": {
+    "minimum": 127160320.0,
+    "maximum": 138461184.0,
+    "note": "PowerShell host working set, not retained candidate-model state"
+  },
+  "evaluated_rows": {
+    "candidates": 7,
+    "workload_candidate_pairs": 126.0,
+    "mutations": 16
+  },
+  "operation_proxies": {
+    "allocation": 8.0,
+    "reclamation": 9.0,
+    "scan": 4.0,
+    "barrier": 2.0,
+    "atomic": 2.0,
+    "copy": 4.0,
+    "compile": 42.0,
+    "boundary": 8.0
+  },
+  "bounded_state": {
+    "traces_explored": 877.0,
+    "maximum_reachable_states": 12.0,
+    "mechanism_count": 6,
+    "note": "Finite abstract states and transition attempts, not live production heap objects or unbounded proof"
+  },
+  "burden_proxies": {
+    "annotation_utf8_bytes": {
+      "total": 170.0,
+      "maximum": 39.0
+    },
+    "explanation_utf8_bytes": {
+      "total": 1218.0,
+      "maximum": 213.0
+    },
+    "explanation_fact_kinds": {
+      "total": 49.0,
+      "maximum": 10.0
+    },
+    "note": "Exact UTF-8 bytes of the frozen representative annotation and risk-explanation strings, not a human or agent productivity measurement"
+  },
+  "complexity_proxies": {
+    "compiler_state_kinds": {
+      "total": 67.0,
+      "maximum": 14.0
+    },
+    "runtime_components": {
+      "total": 10.0,
+      "maximum": 4.0
+    },
+    "new_dependency_surface": {
+      "total": 2.0,
+      "maximum": 1.0
+    },
+    "model_script_lines": 475,
+    "formal_script_lines": 187,
+    "checker_script_lines": 133
+  },
+  "deterministic_probe_replay": {
+    "samples": 21,
+    "unique_hashes": 1,
+    "replay_hash": "sha256:a90453da2eecbc9e301088d9b5071974679239c5d94c9b7eeabd8fe388085355"
+  },
+  "artifact_bytes": 135028,
+  "frozen_agent_context_bytes": 30206,
+  "agent_context_proxy": {
+    "frozen_utf8_bytes": 30206,
+    "rough_four_utf8_bytes_per_token": 7552.0,
+    "note": "Bytes are exact; the token figure is a deliberately rough provider-independent planning proxy, not tokenizer output or task performance"
+  },
+  "claim_scope": "model_and_script_only_not_production_performance",
+  "limitations": [
+    "Wall time includes PowerShell startup, JSON parsing, and object construction.",
+    "Working set is the shared PowerShell process and cannot isolate the model's retained heap.",
+    "Operation weights compare declared architecture work only and are not CPU instructions, allocations, energy, binary size, or runtime pauses.",
+    "Annotation, explanation, context, state-kind, component, line, and token figures are transparent architecture proxies and do not establish comprehension, implementation effort, or optimized behavior."
+  ]
+}

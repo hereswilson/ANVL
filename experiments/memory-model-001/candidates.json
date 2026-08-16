@@ -1,0 +1,50 @@
+{
+  "schema": "anvl-memory-candidates/1",
+  "frozen_on": "2026-08-15",
+  "method": "Names, mechanism boundaries, and disconfirming questions frozen before capability encoding or scoring. These are hypotheses, not conclusions.",
+  "candidates": [
+    {
+      "id": "affine_second_class_access",
+      "mechanism": "Unique affine ownership, explicit transfer, nonescaping shared/exclusive access, Box indirection, and deterministic drop.",
+      "control": true,
+      "disconfirming_questions": ["Does conservative nonescaping access make common collections or callbacks inexpressible?", "Do explicit transfers and no partial moves impose unacceptable repair or annotation cost?", "Can graphs be supported only by leaving this mechanism?"]
+    },
+    {
+      "id": "mutable_value_semantics",
+      "mechanism": "Programs observe independent values and exclusive mutation while the implementation may use copy-on-write, in-place update, or ownership-sensitive representation optimizations.",
+      "control": false,
+      "disconfirming_questions": ["Are copies, uniqueness checks, and escape behavior predictable enough for Systems and Critical profiles?", "Which aliases or references become observable?", "Can lowering preserve value behavior across FFI and concurrency?"]
+    },
+    {
+      "id": "deterministic_rc_with_reuse",
+      "mechanism": "Reference counting with compiler-directed reuse and prompt reclamation for shared values.",
+      "control": false,
+      "disconfirming_questions": ["How are cycles and weak links represented?", "Where are atomic increments, decrements, and uniqueness tests visible?", "Do mutation and FFI invalidate reuse assumptions?"]
+    },
+    {
+      "id": "implicit_static_regions",
+      "mechanism": "Compile-time inferred regions group allocations and reject escape beyond a statically derived lifetime.",
+      "control": false,
+      "disconfirming_questions": ["Are inference, polymorphism, and error explanations tractable?", "Can workloads with dynamic retention or graph structure avoid leaks or rejection?", "What metadata and proof state enter public interfaces?"]
+    },
+    {
+      "id": "isolated_regions_and_managed_graphs",
+      "mechanism": "Explicit isolated heaps or regions own object graphs and may use tracing or bulk reclamation internally, with controlled transfer and cross-region references.",
+      "control": false,
+      "disconfirming_questions": ["Are pause, barriers, finalization, and region-crossing costs explicit?", "Can isolation and transfer support practical application graphs and concurrency?", "Which profiles must reject the runtime closure?"]
+    },
+    {
+      "id": "restricted_first_class_borrowing",
+      "mechanism": "Affine owners plus storable references under a deliberately restricted, inferred nonlexical lifetime and provenance discipline.",
+      "control": false,
+      "disconfirming_questions": ["Does expressiveness justify lifetime state in types and diagnostics?", "Can annotations and repairs remain compact for humans and agents?", "How do callbacks, self-reference, FFI, and async boundaries behave?"]
+    },
+    {
+      "id": "profile_neutral_owned_values_with_explicit_storage_elaboration",
+      "mechanism": "Ordinary source values keep one owned/value meaning; explicit Box, Region, Shared, Graph, and Raw boundaries select storage and authority while checked, evidence-selected elaboration optimizes representation without changing observations.",
+      "control": false,
+      "first_principles": true,
+      "disconfirming_questions": ["Is this a principled small composition or merely several runtimes hidden behind types?", "Are cross-boundary conversions and compatibility matrices understandable and efficient?", "Can the proof and supply-chain surface remain smaller than profile-specific languages?"]
+    }
+  ]
+}

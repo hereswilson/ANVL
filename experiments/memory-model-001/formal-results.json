@@ -1,0 +1,86 @@
+{
+  "schema": "anvl-memory-formal-model/1",
+  "experiment_id": "memory-model-001",
+  "model_scope": {
+    "bounded": true,
+    "maximum_transition_depth": 6,
+    "mechanisms": [
+      "null_exclusion",
+      "affine_owner",
+      "static_region",
+      "acyclic_rc",
+      "managed_graph",
+      "transfer_isolation"
+    ],
+    "assumptions": [
+      "Safe operations fail closed when their precondition is false.",
+      "Ordinary value and explicit absence states are modeled separately; unsafe/foreign null fabrication is excluded and injection through the safe transition relation is rejected.",
+      "Addresses, allocation sizes, weak-memory reorderings, unsafe code, compiler bugs, and foreign behavior are abstracted out.",
+      "The RC model is explicitly acyclic; cycles are rejected and evaluated at the architecture boundary.",
+      "The managed model uses exact roots and stop-the-world abstract collection; barriers and concurrent collector interleavings remain later obligations."
+    ]
+  },
+  "claims": [
+    "Ordinary values never enter a null state; explicit absence is distinguishable and null injection is rejected within the bounded transition system.",
+    "At most one affine owner exists and only the current owner can read, move, or drop within the bounded transition system.",
+    "A closed region retains no readable region-local object and raw escape is rejected within the bounded transition system.",
+    "Acyclic RC storage is live exactly while the strong count is positive; release, weak upgrade, and read reject after reclamation.",
+    "Managed cyclic storage remains readable through a root and collection reclaims only when no root remains.",
+    "Transfer/isolation permits mutation only by the current owner or an explicit locked state and permits unrestricted cross-domain reads only after freeze."
+  ],
+  "mechanism_results": [
+    {
+      "name": "null_exclusion",
+      "transition_attempts": 90,
+      "rejected_transitions": 60,
+      "maximum_reachable_states": 3,
+      "safety_violations": []
+    },
+    {
+      "name": "affine_owner",
+      "transition_attempts": 84,
+      "rejected_transitions": 56,
+      "maximum_reachable_states": 3,
+      "safety_violations": []
+    },
+    {
+      "name": "static_region",
+      "transition_attempts": 114,
+      "rejected_transitions": 72,
+      "maximum_reachable_states": 4,
+      "safety_violations": []
+    },
+    {
+      "name": "acyclic_rc",
+      "transition_attempts": 259,
+      "rejected_transitions": 132,
+      "maximum_reachable_states": 12,
+      "safety_violations": []
+    },
+    {
+      "name": "managed_graph",
+      "transition_attempts": 162,
+      "rejected_transitions": 78,
+      "maximum_reachable_states": 7,
+      "safety_violations": []
+    },
+    {
+      "name": "transfer_isolation",
+      "transition_attempts": 168,
+      "rejected_transitions": 83,
+      "maximum_reachable_states": 4,
+      "safety_violations": []
+    }
+  ],
+  "traces_explored": 877.0,
+  "rejected_transitions": 481.0,
+  "maximum_reachable_states": 12.0,
+  "safety_violations": 0,
+  "limitations": [
+    "Finite-state exploration is an independent executable oracle, not a proof for unbounded ANVL programs.",
+    "The model checks architecture invariants, not syntax, diagnostics, optimizer behavior, allocator implementation, tracing barriers, or weak hardware memory.",
+    "Composition among storage families and conversions still requires mechanization or another independent implementation."
+  ],
+  "replay_hash_a": "sha256:8c7d0c57a11b10a612397cd87ef916134d58f6fd8b43708535f5dedbd32dbaca",
+  "replay_hash_b": "sha256:8c7d0c57a11b10a612397cd87ef916134d58f6fd8b43708535f5dedbd32dbaca"
+}

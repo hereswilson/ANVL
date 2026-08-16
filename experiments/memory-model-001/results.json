@@ -1,0 +1,1977 @@
+{
+  "schema": "anvl-memory-results/1",
+  "experiment_id": "memory-model-001",
+  "status": "complete_owner_approved",
+  "evaluated_on": "2026-08-15",
+  "owner_outcome": {
+    "owner": "hereswilson",
+    "approved_on": "2026-08-15",
+    "accepted": "Profile-neutral owned values with explicit pay-for-use storage families and the recorded per-profile implementation seams.",
+    "implementation_authority": "M1B-006 and M1B-007 may implement only the crate-private affine Core-0 seams stated in Decision 0023.",
+    "not_promoted": [
+      "Production Region, Shared, Graph, or Raw APIs and runtimes",
+      "First-class borrowing or lifetime syntax",
+      "FFI, allocator, concurrency, ABI, TSG, SSA, package, cache, component, or protocol formats"
+    ]
+  },
+  "input_hashes": {
+    "manifest.json": "sha256:978b54712e2a4821d8c11cb79e4e16dbb80df5a88f80fb95ebf20ed0033f7f3a",
+    "audit.json": "sha256:6e34b6a4a75445d5d6df3b695db0a89fbd063eb94297ccf904dde0f0750ed871",
+    "research-protocol.json": "sha256:555dbb810d060415fe5c0c6fdea6dc7faffa9a8e434187c6eca75e8c10d6bc7e",
+    "candidates.json": "sha256:367a86a3e7858e33490ae9b7071f15c0f265082f7750305a60788a600364a4e0",
+    "workloads.json": "sha256:1371d3805f34760124cdf353e07010caf0764112b2d0d0cb4ba5417f57b28d71",
+    "holdouts.json": "sha256:63d7e542e0765eb3591b8f355696c44631a8bdd45c9b24da3e85204537f545b2"
+  },
+  "research": {
+    "source_count": 50,
+    "contrary_evidence_count": 12,
+    "strata_count": 12
+  },
+  "workload_ids": [
+    "W01-local-value-mutation",
+    "W02-owned-tree-transform",
+    "W03-growable-collection",
+    "W04-shared-immutable-dag",
+    "W05-cyclic-ui-graph",
+    "W06-request-server",
+    "W07-database-buffer-pool",
+    "W08-index-and-query-arena",
+    "W09-c-ffi-buffer",
+    "W10-custom-allocator-runtime",
+    "W11-kernel-driver-ring",
+    "W12-actor-message-transfer",
+    "W13-parallel-disjoint-slices",
+    "W14-panic-and-cancel-cleanup",
+    "W15-cross-profile-component",
+    "W16-memory-pressure",
+    "W17-incremental-compiler-graph",
+    "W18-plugin-host-graph"
+  ],
+  "holdout_ids": [
+    "H01-null-ordinary",
+    "H02-use-after-transfer",
+    "H03-double-reclaim",
+    "H04-uninitialized-read",
+    "H05-exclusive-overlap",
+    "H06-disjoint-projections",
+    "H07-region-escape",
+    "H08-region-bulk-drop",
+    "H09-rc-cycle",
+    "H10-rc-atomic",
+    "H11-rc-reuse-uniqueness",
+    "H12-gc-rooting",
+    "H13-gc-pause",
+    "H14-finalizer-order",
+    "H15-weak-link",
+    "H16-address-not-pointer",
+    "H17-ffi-retain",
+    "H18-allocator-mismatch",
+    "H19-pinning",
+    "H20-cross-profile-meaning",
+    "H21-runtime-closure",
+    "H22-data-race",
+    "H23-message-transfer",
+    "H24-cancel-drop",
+    "H25-resource-abort",
+    "H26-copy-cost",
+    "H27-borrow-escape",
+    "H28-self-reference",
+    "H29-diagnostic-cause",
+    "H30-agent-authority",
+    "H31-input-order",
+    "H32-target-width",
+    "H33-freestanding",
+    "H34-supply-chain",
+    "H35-pareto-no-winner",
+    "H36-profile-incompatibility",
+    "H37-formal-scope",
+    "H38-measurement-scope",
+    "H39-migration",
+    "H40-scope-firewall"
+  ],
+  "hard_constraint_failures": [],
+  "rating_method": "Evidence-qualified ordinal judgment against frozen profile priorities and workload outcomes; lower is better, ties preserve uncertainty, and values are neither measured ratios nor aggregated into a winner score.",
+  "candidates": [
+    {
+      "id": "affine_second_class_access",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R002",
+        "R003",
+        "R004",
+        "R005",
+        "R006",
+        "R007",
+        "R009",
+        "R038",
+        "R040",
+        "R042"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 9,
+        "explicit_boundary_required": 8,
+        "unsupported_fail_closed": 1,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "direct",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "direct",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "direct",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "direct",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 5,
+          "diagnostic_repair_quality": 3,
+          "startup_and_runtime_closure": 1,
+          "memory_ceiling_visibility": 1,
+          "interop": 2
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 5,
+          "throughput_and_memory": 1,
+          "concurrency_readiness": 2,
+          "diagnostic_repair_quality": 3,
+          "deployment_closure": 1
+        },
+        "Systems": {
+          "deterministic_cleanup": 1,
+          "runtime_and_memory_predictability": 2,
+          "provenance_ffi_allocator_fidelity": 2,
+          "zero_or_pay_for_use_runtime": 1,
+          "compile_and_annotation_cost": 3
+        },
+        "Critical": {
+          "formal_assurance": 1,
+          "bounded_resources": 1,
+          "deterministic_cleanup": 1,
+          "small_trusted_surface": 1,
+          "cross_target_predictability": 1
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 6,
+        "runtime_components": 0,
+        "new_dependency_surface": 0,
+        "annotation_example": "take value; inout value.field",
+        "annotation_bytes_per_representative_boundary": 29,
+        "explanation_bytes_per_representative_boundary": 154,
+        "explanation_fact_kinds": 5,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 1,
+          "scan": 0,
+          "barrier": 0,
+          "atomic": 0,
+          "copy": 0,
+          "compile": 4,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "Cyclic and general shared graphs require an explicit storage boundary.",
+        "Conservative nonescaping access can reject safe callback or retained-view patterns."
+      ]
+    },
+    {
+      "id": "mutable_value_semantics",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R010",
+        "R011",
+        "R012",
+        "R013",
+        "R015",
+        "R016"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 6,
+        "explicit_boundary_required": 9,
+        "unsupported_fail_closed": 3,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "direct",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 4,
+          "diagnostic_repair_quality": 2,
+          "startup_and_runtime_closure": 2,
+          "memory_ceiling_visibility": 2,
+          "interop": 2
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 4,
+          "throughput_and_memory": 2,
+          "concurrency_readiness": 3,
+          "diagnostic_repair_quality": 2,
+          "deployment_closure": 2
+        },
+        "Systems": {
+          "deterministic_cleanup": 2,
+          "runtime_and_memory_predictability": 2,
+          "provenance_ffi_allocator_fidelity": 3,
+          "zero_or_pay_for_use_runtime": 1,
+          "compile_and_annotation_cost": 2
+        },
+        "Critical": {
+          "formal_assurance": 3,
+          "bounded_resources": 3,
+          "deterministic_cleanup": 2,
+          "small_trusted_surface": 2,
+          "cross_target_predictability": 2
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 7,
+        "runtime_components": 1,
+        "new_dependency_surface": 0,
+        "annotation_example": "inout value.field",
+        "annotation_bytes_per_representative_boundary": 17,
+        "explanation_bytes_per_representative_boundary": 171,
+        "explanation_fact_kinds": 4,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 1,
+          "scan": 0,
+          "barrier": 0,
+          "atomic": 0,
+          "copy": 1,
+          "compile": 5,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "Copy-on-write, uniqueness checks, or representation copies must remain attributable.",
+        "Raw layout and graph identity require explicit departures from pure value observation."
+      ]
+    },
+    {
+      "id": "deterministic_rc_with_reuse",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R014",
+        "R021",
+        "R022",
+        "R023",
+        "R024",
+        "R049",
+        "R050"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 7,
+        "explicit_boundary_required": 7,
+        "unsupported_fail_closed": 4,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "direct",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "direct",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 3,
+          "diagnostic_repair_quality": 3,
+          "startup_and_runtime_closure": 2,
+          "memory_ceiling_visibility": 2,
+          "interop": 2
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 3,
+          "throughput_and_memory": 2,
+          "concurrency_readiness": 3,
+          "diagnostic_repair_quality": 3,
+          "deployment_closure": 2
+        },
+        "Systems": {
+          "deterministic_cleanup": 2,
+          "runtime_and_memory_predictability": 2,
+          "provenance_ffi_allocator_fidelity": 3,
+          "zero_or_pay_for_use_runtime": 2,
+          "compile_and_annotation_cost": 2
+        },
+        "Critical": {
+          "formal_assurance": 3,
+          "bounded_resources": 3,
+          "deterministic_cleanup": 2,
+          "small_trusted_surface": 3,
+          "cross_target_predictability": 2
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 8,
+        "runtime_components": 1,
+        "new_dependency_surface": 0,
+        "annotation_example": "Shared<Value>",
+        "annotation_bytes_per_representative_boundary": 13,
+        "explanation_bytes_per_representative_boundary": 156,
+        "explanation_fact_kinds": 6,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 2,
+          "scan": 0,
+          "barrier": 0,
+          "atomic": 1,
+          "copy": 0,
+          "compile": 5,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "Mutable cycles need weak edges, a cycle mechanism, or rejection.",
+        "Cross-thread counts require visible atomics or isolation; reuse requires proven uniqueness."
+      ]
+    },
+    {
+      "id": "implicit_static_regions",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R015",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R047",
+        "R048"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 10,
+        "explicit_boundary_required": 7,
+        "unsupported_fail_closed": 1,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "direct",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "direct",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "direct",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "direct",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "direct",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 4,
+          "diagnostic_repair_quality": 3,
+          "startup_and_runtime_closure": 2,
+          "memory_ceiling_visibility": 1,
+          "interop": 3
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 4,
+          "throughput_and_memory": 1,
+          "concurrency_readiness": 2,
+          "diagnostic_repair_quality": 3,
+          "deployment_closure": 2
+        },
+        "Systems": {
+          "deterministic_cleanup": 1,
+          "runtime_and_memory_predictability": 1,
+          "provenance_ffi_allocator_fidelity": 2,
+          "zero_or_pay_for_use_runtime": 1,
+          "compile_and_annotation_cost": 4
+        },
+        "Critical": {
+          "formal_assurance": 2,
+          "bounded_resources": 1,
+          "deterministic_cleanup": 1,
+          "small_trusted_surface": 2,
+          "cross_target_predictability": 2
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 10,
+        "runtime_components": 1,
+        "new_dependency_surface": 0,
+        "annotation_example": "Region<Request, Value>",
+        "annotation_bytes_per_representative_boundary": 22,
+        "explanation_bytes_per_representative_boundary": 176,
+        "explanation_fact_kinds": 7,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 1,
+          "scan": 0,
+          "barrier": 0,
+          "atomic": 0,
+          "copy": 1,
+          "compile": 7,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "Escape and polymorphic inference can be conservative or hard to explain.",
+        "Dead values may remain until bulk region release and external resources need a separate cleanup policy."
+      ]
+    },
+    {
+      "id": "isolated_regions_and_managed_graphs",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R023",
+        "R024",
+        "R025",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R036",
+        "R037",
+        "R039",
+        "R044",
+        "R045",
+        "R046",
+        "R047",
+        "R048"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 12,
+        "explicit_boundary_required": 4,
+        "unsupported_fail_closed": 2,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "direct",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "direct",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "direct",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "direct",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "direct",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "direct",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "direct",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 1,
+          "diagnostic_repair_quality": 1,
+          "startup_and_runtime_closure": 5,
+          "memory_ceiling_visibility": 4,
+          "interop": 4
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 1,
+          "throughput_and_memory": 1,
+          "concurrency_readiness": 1,
+          "diagnostic_repair_quality": 2,
+          "deployment_closure": 5
+        },
+        "Systems": {
+          "deterministic_cleanup": 3,
+          "runtime_and_memory_predictability": 3,
+          "provenance_ffi_allocator_fidelity": 4,
+          "zero_or_pay_for_use_runtime": 5,
+          "compile_and_annotation_cost": 3
+        },
+        "Critical": {
+          "formal_assurance": 4,
+          "bounded_resources": 5,
+          "deterministic_cleanup": 4,
+          "small_trusted_surface": 5,
+          "cross_target_predictability": 4
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 9,
+        "runtime_components": 3,
+        "new_dependency_surface": 1,
+        "annotation_example": "Graph<Application, Node>",
+        "annotation_bytes_per_representative_boundary": 24,
+        "explanation_bytes_per_representative_boundary": 172,
+        "explanation_fact_kinds": 8,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 1,
+          "scan": 3,
+          "barrier": 1,
+          "atomic": 0,
+          "copy": 1,
+          "compile": 5,
+          "boundary": 2
+        }
+      },
+      "risks": [
+        "Roots, barriers, pauses, pinning, quotas, and finalization enlarge the runtime contract.",
+        "Cross-region references and component transfer need explicit adapters and may copy."
+      ]
+    },
+    {
+      "id": "restricted_first_class_borrowing",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R002",
+        "R004",
+        "R007",
+        "R008",
+        "R009",
+        "R013",
+        "R038",
+        "R040"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 10,
+        "explicit_boundary_required": 7,
+        "unsupported_fail_closed": 1,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "unsupported_fail_closed",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "direct",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "direct",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "direct",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "direct",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "direct",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "explicit_boundary_required",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 4,
+          "diagnostic_repair_quality": 4,
+          "startup_and_runtime_closure": 2,
+          "memory_ceiling_visibility": 2,
+          "interop": 2
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 4,
+          "throughput_and_memory": 1,
+          "concurrency_readiness": 2,
+          "diagnostic_repair_quality": 4,
+          "deployment_closure": 2
+        },
+        "Systems": {
+          "deterministic_cleanup": 1,
+          "runtime_and_memory_predictability": 1,
+          "provenance_ffi_allocator_fidelity": 1,
+          "zero_or_pay_for_use_runtime": 1,
+          "compile_and_annotation_cost": 5
+        },
+        "Critical": {
+          "formal_assurance": 2,
+          "bounded_resources": 2,
+          "deterministic_cleanup": 1,
+          "small_trusted_surface": 2,
+          "cross_target_predictability": 2
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 13,
+        "runtime_components": 0,
+        "new_dependency_surface": 0,
+        "annotation_example": "borrow<'scope> View<Value>",
+        "annotation_bytes_per_representative_boundary": 26,
+        "explanation_bytes_per_representative_boundary": 176,
+        "explanation_fact_kinds": 9,
+        "operation_weights": {
+          "allocation": 1,
+          "reclamation": 1,
+          "scan": 0,
+          "barrier": 0,
+          "atomic": 0,
+          "copy": 0,
+          "compile": 8,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "Lifetime, invalidation, pinning, and provenance enter interfaces and diagnostics.",
+        "Compiler precision and state-space cost grow before a demonstrated Core-0 expressiveness need."
+      ]
+    },
+    {
+      "id": "profile_neutral_owned_values_with_explicit_storage_elaboration",
+      "hard_constraints": "pass_with_unsupported_cases_rejected_or_explicitly_bounded",
+      "evidence_ids": [
+        "R001",
+        "R010",
+        "R015",
+        "R021",
+        "R026",
+        "R030",
+        "R031",
+        "R042",
+        "R048",
+        "R049"
+      ],
+      "rating_status": "research_synthesis_and_frozen_workload_judgment_not_production_measurement",
+      "workloads": {
+        "direct": 18,
+        "explicit_boundary_required": 0,
+        "unsupported_fail_closed": 0,
+        "rows": [
+          {
+            "workload_id": "W01-local-value-mutation",
+            "status": "direct",
+            "required_observations": [
+              "value_independence",
+              "exclusive_mutation",
+              "no_hidden_heap_requirement"
+            ]
+          },
+          {
+            "workload_id": "W02-owned-tree-transform",
+            "status": "direct",
+            "required_observations": [
+              "recursive_indirection",
+              "single_reclamation",
+              "panic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W03-growable-collection",
+            "status": "direct",
+            "required_observations": [
+              "allocator_boundary",
+              "element_lifetime",
+              "reallocation_invalidation"
+            ]
+          },
+          {
+            "workload_id": "W04-shared-immutable-dag",
+            "status": "direct",
+            "required_observations": [
+              "sharing_cost",
+              "prompt_or_declared_reclamation",
+              "no_shared_mutation"
+            ]
+          },
+          {
+            "workload_id": "W05-cyclic-ui-graph",
+            "status": "direct",
+            "required_observations": [
+              "cycle_policy",
+              "weak_link_policy",
+              "finalization_policy"
+            ]
+          },
+          {
+            "workload_id": "W06-request-server",
+            "status": "direct",
+            "required_observations": [
+              "request_isolation",
+              "shared_state_authority",
+              "cancellation_cleanup",
+              "backpressure_boundary"
+            ]
+          },
+          {
+            "workload_id": "W07-database-buffer-pool",
+            "status": "direct",
+            "required_observations": [
+              "pin_lifetime",
+              "alias_exclusivity",
+              "deterministic_release",
+              "resource_ceiling"
+            ]
+          },
+          {
+            "workload_id": "W08-index-and-query-arena",
+            "status": "direct",
+            "required_observations": [
+              "bulk_reclamation",
+              "escape_check",
+              "retained_value_transfer"
+            ]
+          },
+          {
+            "workload_id": "W09-c-ffi-buffer",
+            "status": "direct",
+            "required_observations": [
+              "provenance",
+              "bounds_alignment",
+              "ownership_transfer",
+              "allocator_identity",
+              "unwind_contract"
+            ]
+          },
+          {
+            "workload_id": "W10-custom-allocator-runtime",
+            "status": "direct",
+            "required_observations": [
+              "capability_scoped_raw_access",
+              "provenance_preservation",
+              "safe_wrapper_obligations",
+              "no_required_gc"
+            ]
+          },
+          {
+            "workload_id": "W11-kernel-driver-ring",
+            "status": "direct",
+            "required_observations": [
+              "address_provenance_separation",
+              "volatile_or_atomic_contract",
+              "bounded_memory",
+              "deterministic_cleanup"
+            ]
+          },
+          {
+            "workload_id": "W12-actor-message-transfer",
+            "status": "direct",
+            "required_observations": [
+              "ownership_transfer",
+              "isolation",
+              "data_race_prevention",
+              "atomic_cost_visibility"
+            ]
+          },
+          {
+            "workload_id": "W13-parallel-disjoint-slices",
+            "status": "direct",
+            "required_observations": [
+              "disjointness_proof",
+              "no_data_race",
+              "join_cleanup",
+              "cross_architecture_assumptions"
+            ]
+          },
+          {
+            "workload_id": "W14-panic-and-cancel-cleanup",
+            "status": "direct",
+            "required_observations": [
+              "initialization_state",
+              "exactly_once_cleanup",
+              "destructor_or_finalizer_limits"
+            ]
+          },
+          {
+            "workload_id": "W15-cross-profile-component",
+            "status": "direct",
+            "required_observations": [
+              "explicit_boundary_conversion",
+              "runtime_closure",
+              "ownership_and_allocator_contract",
+              "unsupported_combination_rejection"
+            ]
+          },
+          {
+            "workload_id": "W16-memory-pressure",
+            "status": "direct",
+            "required_observations": [
+              "resource_abort_separation",
+              "fallible_allocation",
+              "peak_memory_accounting",
+              "bounded_profile_policy"
+            ]
+          },
+          {
+            "workload_id": "W17-incremental-compiler-graph",
+            "status": "direct",
+            "required_observations": [
+              "snapshot_sharing",
+              "cycle_policy",
+              "incremental_reclamation",
+              "concurrency_boundary"
+            ]
+          },
+          {
+            "workload_id": "W18-plugin-host-graph",
+            "status": "direct",
+            "required_observations": [
+              "isolation",
+              "capability_boundary",
+              "resource_quota",
+              "no_authority_forgery"
+            ]
+          }
+        ]
+      },
+      "profile_vectors": {
+        "Script": {
+          "safe_graph_ergonomics": 1,
+          "diagnostic_repair_quality": 2,
+          "startup_and_runtime_closure": 3,
+          "memory_ceiling_visibility": 2,
+          "interop": 2
+        },
+        "Application": {
+          "safe_graph_and_collection_support": 1,
+          "throughput_and_memory": 2,
+          "concurrency_readiness": 1,
+          "diagnostic_repair_quality": 2,
+          "deployment_closure": 3
+        },
+        "Systems": {
+          "deterministic_cleanup": 1,
+          "runtime_and_memory_predictability": 1,
+          "provenance_ffi_allocator_fidelity": 1,
+          "zero_or_pay_for_use_runtime": 2,
+          "compile_and_annotation_cost": 4
+        },
+        "Critical": {
+          "formal_assurance": 2,
+          "bounded_resources": 1,
+          "deterministic_cleanup": 1,
+          "small_trusted_surface": 2,
+          "cross_target_predictability": 2
+        }
+      },
+      "cost_proxies": {
+        "compiler_state_kinds": 14,
+        "runtime_components": 4,
+        "new_dependency_surface": 1,
+        "annotation_example": "Graph<Application, Node> as owned Value",
+        "annotation_bytes_per_representative_boundary": 39,
+        "explanation_bytes_per_representative_boundary": 213,
+        "explanation_fact_kinds": 10,
+        "operation_weights": {
+          "allocation": 2,
+          "reclamation": 2,
+          "scan": 1,
+          "barrier": 1,
+          "atomic": 1,
+          "copy": 1,
+          "compile": 8,
+          "boundary": 1
+        }
+      },
+      "risks": [
+        "The composition can become a feature pile unless profiles curate compatible explicit families.",
+        "More adapters and proof obligations are justified only when unused runtimes remain absent and costs stay attributable."
+      ]
+    }
+  ],
+  "profile_frontiers": {
+    "Script": {
+      "candidate_ids": [
+        "affine_second_class_access",
+        "mutable_value_semantics",
+        "deterministic_rc_with_reuse",
+        "implicit_static_regions",
+        "isolated_regions_and_managed_graphs",
+        "profile_neutral_owned_values_with_explicit_storage_elaboration"
+      ],
+      "priorities": [
+        "safe_graph_ergonomics",
+        "diagnostic_repair_quality",
+        "startup_and_runtime_closure",
+        "memory_ceiling_visibility",
+        "interop"
+      ],
+      "scale": "1_best_to_5_worst_evidence_qualified_ordinal_no_aggregation"
+    },
+    "Application": {
+      "candidate_ids": [
+        "affine_second_class_access",
+        "mutable_value_semantics",
+        "deterministic_rc_with_reuse",
+        "implicit_static_regions",
+        "isolated_regions_and_managed_graphs",
+        "profile_neutral_owned_values_with_explicit_storage_elaboration"
+      ],
+      "priorities": [
+        "safe_graph_and_collection_support",
+        "throughput_and_memory",
+        "concurrency_readiness",
+        "diagnostic_repair_quality",
+        "deployment_closure"
+      ],
+      "scale": "1_best_to_5_worst_evidence_qualified_ordinal_no_aggregation"
+    },
+    "Systems": {
+      "candidate_ids": [
+        "affine_second_class_access",
+        "mutable_value_semantics",
+        "implicit_static_regions",
+        "restricted_first_class_borrowing",
+        "profile_neutral_owned_values_with_explicit_storage_elaboration"
+      ],
+      "priorities": [
+        "deterministic_cleanup",
+        "runtime_and_memory_predictability",
+        "provenance_ffi_allocator_fidelity",
+        "zero_or_pay_for_use_runtime",
+        "compile_and_annotation_cost"
+      ],
+      "scale": "1_best_to_5_worst_evidence_qualified_ordinal_no_aggregation"
+    },
+    "Critical": {
+      "candidate_ids": [
+        "affine_second_class_access"
+      ],
+      "priorities": [
+        "formal_assurance",
+        "bounded_resources",
+        "deterministic_cleanup",
+        "small_trusted_surface",
+        "cross_target_predictability"
+      ],
+      "scale": "1_best_to_5_worst_evidence_qualified_ordinal_no_aggregation"
+    }
+  },
+  "recommendation": {
+    "architecture": "profile_neutral_owned_values_with_explicit_storage_elaboration",
+    "core0_control": "affine_second_class_access",
+    "ordinary_value_contract": "Owned/value meaning, explicit take, nonescaping read/inout exclusivity, and deterministic drop remain stable across profiles.",
+    "storage_families": [
+      "Inline and Box-backed affine owned values form the universal baseline.",
+      "Region is an explicit storage/lifetime family for bulk allocation and isolated request/query/system lifetimes.",
+      "Shared is an explicit immutable or synchronized family; deterministic RC with reuse is a candidate representation whose counts, atomics, cycles, and weak links remain visible in its contract.",
+      "Graph is an explicit isolated managed region for cyclic application data; roots, tracing/barriers, pauses, quotas, pinning, finalization, and runtime closure are part of the type/profile boundary.",
+      "Raw is a capability-scoped provenance-bearing Systems boundary; Address alone never grants dereference authority."
+    ],
+    "profile_recommendations": {
+      "Script": "Owned values plus explicit Graph and Shared facilities; a managed runtime is pay-for-use and no unsafe/raw access is implied.",
+      "Application": "Owned values plus isolated Graph/Region storage and Shared immutable data; structured concurrency later composes through transfer/isolation, not unrestricted shared mutation.",
+      "Systems": "Affine owned values, Box, explicit Region/allocator/Raw boundaries, optional non-atomic Shared inside one isolation domain, and no required tracing runtime.",
+      "Critical": "Current affine Core-0 control only until a region or sharing candidate has mechanized soundness, hard resource bounds, deterministic cleanup, target closure, and explicit approval."
+    },
+    "restricted_first_class_borrowing": "Defer. Add only for demonstrated retained-view, callback, self-reference, or zero-copy FFI cases that cannot be expressed by second-class access, owned handles, projections, or explicit storage boundaries.",
+    "decision_boundary": "This selects architecture and proof seams, not public syntax, concrete layouts, runtime APIs, concurrency semantics, or ABI."
+  },
+  "formal_obligations": [
+    "Prove progress/preservation or an equivalent safety theorem for Core-0 move, initialization, second-class access, and exactly-once drop state.",
+    "Prove access exclusivity and nonescape over roots and projections, including panic and match-arm paths, independently of optimizer alias assumptions.",
+    "Define every storage family's validity, alias, lifetime, destruction, and conversion invariants and prove ordinary value observations unchanged by elaboration.",
+    "Prove region escape, subregion, bulk reclamation, external-resource cleanup, and cross-region edge rules for each admitted static or dynamic region form.",
+    "Prove RC insertion/reuse soundness, uniqueness before mutation, cycle/weak behavior, and atomic or isolation requirements for each admitted Shared representation.",
+    "Prove managed-graph root, barrier, safepoint, pinning/interior-pointer, collection, quota, weak, finalization, and cross-boundary invariants for each runtime/target.",
+    "Specify a cross-architecture happens-before and atomic model before shared-memory concurrency and prove transfer/isolation/synchronization prevents safe-code data races.",
+    "Prove strict provenance, bounds, alignment, initialization, allocator identity, lifetime, thread, unwind, and ownership transfer for safe wrappers around Raw/FFI/MMIO.",
+    "Prove target/profile capability closure and fail-closed rejection of unavailable allocator, tracing, atomics, unwind, thread, or host services.",
+    "Mechanize or independently implement the selected composition; a proof of each imported mechanism does not prove their boundaries compose."
+  ],
+  "migration_and_rollback": {
+    "forward": "M1B-006 and M1B-007 encode only private Core-0 affine/place/access facts with stable semantic observations; later storage families enter behind explicit versioned types/capabilities and component/profile compatibility evidence.",
+    "rollback": "Retain affine Core-0, Box, copy-only or conservative rejection fallbacks, and component serialization/owned-handle boundaries. Remove an experimental storage family or elaboration without reinterpreting ordinary source or accepted artifacts.",
+    "compatibility": "No experimental storage representation enters public TSG, SSA, ABI, package, protocol, or cache identity before its own gate."
+  },
+  "limitations": [
+    "Capability outcomes and operation counts are bounded transparent models, not generated ANVL execution or optimized native/runtime benchmarks.",
+    "Ordinal profile vectors expose the research judgment but are not user-study measurements and are never aggregated into one winner score.",
+    "The independent state explorer covers finite abstract ownership, region, RC, managed-root, and transfer states; it does not prove an implementation or composition.",
+    "Visible holdouts and one-agent construction can overfit; M1F independence, later mechanization, real proof programs, and external review remain required.",
+    "Human and agent bytes/facts are context proxies only; productivity, comprehension, and model-independent repair claims require paired studies.",
+    "Energy, production throughput, latency tails, binary size, allocator fragmentation, GC pauses, and target-specific atomic behavior await runnable runtimes and representative ANVL programs.",
+    "Managed graph, Region, Shared, Raw, first-class borrow, FFI, allocator, concurrency, and profile APIs remain unimplemented and non-normative."
+  ],
+  "reopen_triggers": [
+    "M1B-006 or M1B-007 cannot express a representative safe Core-0 program without a public lifetime or partial-move feature.",
+    "A frozen Script/Application proof workload shows explicit Graph or Shared boundaries impose unacceptable conversion, latency, memory, or repair cost.",
+    "A Systems/Critical proof workload cannot meet bounds, FFI fidelity, or performance without a different region, borrowing, or provenance mechanism.",
+    "Mechanization or independent semantics finds a counterexample in ownership/access, region escape, storage conversion, cycle, weak, finalization, or concurrency composition.",
+    "A runtime family adds ambient dependencies, hidden allocation/tracing/atomics, unsupported targets, or supply-chain cost beyond its declared profile closure.",
+    "Representative human and multi-agent studies reverse the diagnostic, annotation, comprehension, or repair ranking.",
+    "Primary research or production experience supplies a simpler candidate that meets the same hard constraints and dominates a recommended frontier point."
+  ],
+  "replay_hash_a": "sha256:c2288d57a1d2b2a27e105f676b92d9880c123dd073d31ba9ffc805bf8aa3bb44",
+  "replay_hash_b": "sha256:c2288d57a1d2b2a27e105f676b92d9880c123dd073d31ba9ffc805bf8aa3bb44",
+  "metamorphic_replay": {
+    "transformation": "reverse_candidate_and_workload_input_order",
+    "baseline_normalized_hash": "sha256:ffd53c51ef46da7af9ea50a41283e8e0ae2a8bbba19ac5389776b246d186ae9c",
+    "transformed_normalized_hash": "sha256:ffd53c51ef46da7af9ea50a41283e8e0ae2a8bbba19ac5389776b246d186ae9c",
+    "passed": true
+  }
+}

@@ -13,8 +13,8 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:e066c78c9766134a7eeb14cac8c2c202e43b0105987982aa85f43b179051fa99` |
-| Rule set | `sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d` |
+| Specification graph | `sha256:bc80af93ccdd90abb5701bdddf4f7ecd4986de99d19089f55db4af1d5debcc89` |
+| Rule set | `sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908` |
 | Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
 
 Authority root: `spec/spec-graph.json`. The generated
@@ -178,7 +178,13 @@ stable witnesses, poison suppression, and four deterministic limits. Thirteen
 focused Rust tests, eight portable 32/64-bit type cases, one parser case, and a
 separate twelve-case model with mutation/metamorphic checks cover the boundary.
 Windows and Ubuntu/WSL measurements retain the direct private specialization
-implementation without pruning, memoization, or a new dependency. The next guide task is M1B-005A: compare memory and access architectures before ownership state is fixed.
+implementation without pruning, memoization, or a new dependency. M1B-005A is
+complete after an owner-approved, pre-registered seven-candidate comparison
+over 50 primary/local sources, 18 workloads, 40 adversarial holdouts, 16
+executable guard mutations, an input-order metamorphic, and 877 bounded independent transitions. Accepted
+Decision 0023 keeps affine Core-0 as the stable control and selects explicit,
+pay-for-use `Region`, `Shared`, `Graph`, and `Raw` storage/authority families;
+it implements no runtime or public ownership/access state. The next guide task is M1B-006.
 
 ## Governance
 

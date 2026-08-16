@@ -1,0 +1,332 @@
+{
+  "schema": "anvl-memory-research/1",
+  "experiment_id": "memory-model-001",
+  "researched_on": "2026-08-15",
+  "method": "Primary-source review under the frozen research protocol. Search results and secondary pages were used only for discovery; the recorded authority is original research, official specifications/documentation, first-party designs, or local ANVL authority.",
+  "sources": [
+    {
+      "id": "R001", "kind": "local_authority", "title": "ANVL Unified Development Guide v0.4 and Core-0 Specification v0.3.1", "url": "anvl_unified_development_guide_v0_4.md", "pin": "repository authority at M1B-005A preregistration", "accessed_on": "2026-08-15",
+      "strata": ["affine_ownership_move_semantics_and_formal_soundness","mutable_value_semantics_second_class_access_and_exclusivity","nonlexical_and_restricted_first_class_borrowing","static_implicit_and_dynamic_region_systems","deterministic_reference_counting_reuse_cycles_and_weak_links","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","strict_provenance_raw_pointers_allocators_and_ffi_boundaries","data_race_memory_models_isolation_transfer_and_atomic_cost","deterministic_destruction_unwinding_cancellation_and_finalization","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Core-0 fixes affine owned values, explicit take, second-class access, Box, and deterministic drop while requiring later storage families to be explicit and profile-qualified."],
+      "cautions": ["This is ANVL authority and the comparison baseline, not external evidence that the design is optimal."]
+    },
+    {
+      "id": "R002", "kind": "paper", "title": "Oxide: The Essence of Rust", "url": "https://arxiv.org/abs/1903.00982", "pin": "arXiv 1903.00982", "accessed_on": "2026-08-15",
+      "strata": ["affine_ownership_move_semantics_and_formal_soundness","nonlexical_and_restricted_first_class_borrowing","diagnostics_annotation_burden_comprehension_and_agent_repair"],
+      "findings": ["Oxide gives a progress-and-preservation account of Rust-like ownership and computes lifetime/provenance approximations through a substructural judgment, including nonlexical lifetimes."],
+      "cautions": ["The formal core uses fully annotated types and does not prove ANVL's second-class access, profiles, managed graphs, FFI, or diagnostics."]
+    },
+    {
+      "id": "R003", "kind": "paper", "title": "RustBelt: Securing the Foundations of the Rust Programming Language", "url": "https://doi.org/10.1145/3158154", "pin": "POPL 2018 DOI 10.1145/3158154", "accessed_on": "2026-08-15",
+      "strata": ["affine_ownership_move_semantics_and_formal_soundness","strict_provenance_raw_pointers_allocators_and_ffi_boundaries","data_race_memory_models_isolation_transfer_and_atomic_cost"],
+      "findings": ["RustBelt shows how unsafe library implementations can be admitted through machine-checked semantic verification conditions rather than trusting safe APIs by declaration."],
+      "cautions": ["Its Iris model and verified libraries are substantial proof infrastructure and do not establish the whole current Rust or ANVL language/runtime."]
+    },
+    {
+      "id": "R004", "kind": "specification", "title": "The Rust Reference: Behavior considered undefined", "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html", "pin": "Rust Reference accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["affine_ownership_move_semantics_and_formal_soundness","nonlexical_and_restricted_first_class_borrowing","strict_provenance_raw_pointers_allocators_and_ffi_boundaries","data_race_memory_models_isolation_transfer_and_atomic_cost"],
+      "findings": ["Rust classifies data races, dangling or misaligned access, and reference-alias violations as undefined behavior and places soundness obligations on unsafe code exposed to safe clients."],
+      "cautions": ["The page explicitly says the undefined-behavior list is not exhaustive and the exact aliasing rules are not yet fully determined."]
+    },
+    {
+      "id": "R005", "kind": "specification", "title": "The Rust Reference: Destructors", "url": "https://doc.rust-lang.org/reference/destructors.html", "pin": "Rust Reference accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_destruction_unwinding_cancellation_and_finalization","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Rust specifies initialized-value destruction, partial-initialization handling, drop scopes, and reverse declaration/creation order for locals and temporaries."],
+      "cautions": ["Rust supports user Drop, partial moves, edition-specific temporary scopes, abort configurations, and leaks that Core-0 deliberately excludes or separates."]
+    },
+    {
+      "id": "R006", "kind": "official_documentation", "title": "Rust std::ptr provenance documentation", "url": "https://doc.rust-lang.org/stable/std/ptr/#provenance", "pin": "Rust 1.97.1 documentation, 2026-07-14", "accessed_on": "2026-08-15",
+      "strata": ["strict_provenance_raw_pointers_allocators_and_ffi_boundaries","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Rust documents pointer provenance as spatial, temporal, and mutability permission distinct from address and recommends strict-provenance APIs over ambiguous integer round trips."],
+      "cautions": ["The exact provenance structure remains unspecified, and exposed provenance is inherently ambiguous and less portable, especially for CHERI-like targets."]
+    },
+    {
+      "id": "R007", "kind": "first_party_design", "title": "Rust RFC 2094: Non-Lexical Lifetimes", "url": "https://rust-lang.github.io/rfcs/2094-nll.html", "pin": "RFC 2094, stabilized with Rust 1.63", "accessed_on": "2026-08-15",
+      "strata": ["nonlexical_and_restricted_first_class_borrowing","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["NLL bases borrow duration on control flow rather than lexical blocks, accepting useful safe programs while preserving lifetime relationships at interfaces."],
+      "cautions": ["More precise flow analysis increases compiler-state and explanation complexity and still leaves expressiveness limits."]
+    },
+    {
+      "id": "R008", "kind": "official_documentation", "title": "Polonius rules and current status", "url": "https://rust-lang.github.io/polonius/rules.html", "pin": "Polonius documentation accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["nonlexical_and_restricted_first_class_borrowing","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Polonius separates initialization, loan, and illegal-access relations and exposes a conceptually simple Datalog-style formulation for borrow analysis."],
+      "cautions": ["The project status still describes staged integration work; a research/reference formulation is not evidence of acceptable production cost or diagnostics for ANVL."]
+    },
+    {
+      "id": "R009", "kind": "paper", "title": "Aeneas: Rust Verification by Functional Translation", "url": "https://arxiv.org/abs/2206.07185", "pin": "arXiv 2206.07185", "accessed_on": "2026-08-15",
+      "strata": ["affine_ownership_move_semantics_and_formal_soundness","nonlexical_and_restricted_first_class_borrowing","diagnostics_annotation_burden_comprehension_and_agent_repair"],
+      "findings": ["Aeneas uses an ownership-centric, value-based loan semantics to translate a large safe Rust subset into pure functional code for verification."],
+      "cautions": ["It excludes important cases such as unsafe code and interior mutability and uses borrow-graph approximations around calls."]
+    },
+    {
+      "id": "R010", "kind": "paper", "title": "Implementation Strategies for Mutable Value Semantics", "url": "https://research.google/pubs/mutable-value-semantics/", "pin": "Journal of Object Technology 21, 2022", "accessed_on": "2026-08-15",
+      "strata": ["mutable_value_semantics_second_class_access_and_exclusivity","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Strict mutable value semantics makes references second-class, prevents shared mutable state among variables, enables local reasoning, and supports stack allocation or copy-on-write/in-place implementation strategies."],
+      "cautions": ["The strategies study a focused core and do not make allocation, copy-on-write uniqueness checks, FFI aliasing, or graphs disappear."]
+    },
+    {
+      "id": "R011", "kind": "official_documentation", "title": "Hylo language and research index", "url": "https://hylo-lang.org/", "pin": "Hylo site accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["mutable_value_semantics_second_class_access_and_exclusivity","diagnostics_annotation_burden_comprehension_and_agent_repair","strict_provenance_raw_pointers_allocators_and_ffi_boundaries"],
+      "findings": ["Hylo demonstrates projections, inout-style access, sink/deinitialization checks, and active work on borrow checking, value semantics, and high-fidelity C interoperation."],
+      "cautions": ["Hylo is an active research language; examples and papers are candidate evidence, not a stable production specification or proof of cross-profile fitness."]
+    },
+    {
+      "id": "R012", "kind": "official_documentation", "title": "Swift 5 Exclusivity Enforcement", "url": "https://www.swift.org/blog/swift-5-exclusivity/", "pin": "Swift.org post, 2019-02-20", "accessed_on": "2026-08-15",
+      "strata": ["mutable_value_semantics_second_class_access_and_exclusivity","data_race_memory_models_isolation_transfer_and_atomic_cost","diagnostics_annotation_burden_comprehension_and_agent_repair"],
+      "findings": ["Swift combines compile-time and runtime exclusivity enforcement for memory safety and optimization of inout, mutation, and reference-count operations."],
+      "cautions": ["Dynamic exclusivity checks are observable runtime machinery, and Swift's object/ARC model is broader than ANVL Core-0."]
+    },
+    {
+      "id": "R013", "kind": "first_party_design", "title": "Swift SE-0377 borrowing and consuming parameter ownership modifiers", "url": "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0377-parameter-ownership-modifiers.md", "pin": "SE-0377 implemented in Swift 5.9; main accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["mutable_value_semantics_second_class_access_and_exclusivity","nonlexical_and_restricted_first_class_borrowing","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Explicit borrowing/consuming conventions control copies and ARC operations, support noncopyable values, and show that ownership conventions affect ABI even when source impact is minimized."],
+      "cautions": ["Defaults may insert implicit copies for copyable values, and the proposal anticipates more local borrow/inout forms than ANVL Core-0 exposes."]
+    },
+    {
+      "id": "R014", "kind": "official_documentation", "title": "The Swift Programming Language: Automatic Reference Counting", "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/", "pin": "Swift documentation accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","deterministic_destruction_unwinding_cancellation_and_finalization"],
+      "findings": ["Swift ARC promptly releases after the last strong reference and requires explicit weak or unowned edges to break strong cycles; weak references become optional nil."],
+      "cautions": ["Correct cycle topology is a programmer responsibility, unowned references rely on stronger lifetime assumptions, and ARC operations have runtime cost."]
+    },
+    {
+      "id": "R015", "kind": "first_party_design", "title": "Swift region-based isolation and data-race safety", "url": "https://www.swift.org/migration/documentation/swift-6-concurrency-migration-guide/dataracesafety/", "pin": "Swift 6 migration guide accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","data_race_memory_models_isolation_transfer_and_atomic_cost","diagnostics_annotation_burden_comprehension_and_agent_repair"],
+      "findings": ["Flow-sensitive isolation can transfer non-Sendable values when a disconnected region proves that concurrent aliases do not remain."],
+      "cautions": ["Swift's evolution history exposed safety holes during review, showing that region transfer, closure capture, key paths, and actor state need explicit soundness analysis."]
+    },
+    {
+      "id": "R016", "kind": "official_documentation", "title": "Introduction to Embedded Swift", "url": "https://docs.swift.org/embedded/documentation/embedded/introduction/", "pin": "Embedded Swift documentation accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["compile_runtime_memory_energy_footprint_and_predictability","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Embedded Swift uses a same-meaning language subset, specialization, dead stripping, explicit feature restrictions, and pay-for-use runtime facilities to target kilobyte-scale freestanding systems."],
+      "cautions": ["It is experimental, regular Swift requires materially larger runtime support, and C interoperability still carries boundary obligations."]
+    },
+    {
+      "id": "R017", "kind": "paper", "title": "Region-Based Memory Management", "url": "https://www.sciencedirect.com/science/article/pii/S0890540196926139", "pin": "Information and Computation 132, 1997, DOI-linked version", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Tofte-Talpin infer region allocation/deallocation using types and effects and implemented a garbage-collection-free Standard ML core."],
+      "cautions": ["Stack-like regions can retain dead objects until region exit, and inference/polymorphism assumptions do not directly cover mutable cyclic systems code."]
+    },
+    {
+      "id": "R018", "kind": "paper", "title": "Region-Based Memory Management in Cyclone", "url": "https://www.cs.cornell.edu/Projects/cyclone/papers/cyclone-regions.pdf", "pin": "PLDI/ISMM-era Cyclone region paper", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","strict_provenance_raw_pointers_allocators_and_ffi_boundaries","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Cyclone combines regions, unique pointers, stack allocation, and optional GC with defaults and local inference, while retaining explicit annotations for separate compilation."],
+      "cautions": ["Experience reports acknowledge annotation and integration burdens; optional GC/region composition increases the semantic and runtime surface."]
+    },
+    {
+      "id": "R019", "kind": "paper", "title": "Spegion: Implicit and Non-Lexical Regions with Sized Allocations", "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECOOP.2025.15", "pin": "ECOOP 2025 DOI 10.4230/LIPIcs.ECOOP.2025.15", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","diagnostics_annotation_burden_comprehension_and_agent_repair","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Spegion proves type safety for implicit nonlexical, splittable, size-constrained regions using an effect system instead of a substructural source type system."],
+      "cautions": ["It is a core research language; sized-region annotations, effect constraints, practical diagnostics, and production target behavior remain open for ANVL."]
+    },
+    {
+      "id": "R020", "kind": "paper", "title": "Dynamic Region Ownership for Concurrency Safety", "url": "https://www.microsoft.com/en-us/research/publication/dynamic-region-ownership-for-concurrency-safety/", "pin": "PLDI 2025, PACMPL 9", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","data_race_memory_models_isolation_transfer_and_atomic_cost","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Dynamic ownership of object regions can turn unsafe concurrent sharing into deterministic explainable failures and has a Python-like interpreter prototype."],
+      "cautions": ["Dynamic failure is weaker than static rejection for Critical code, and the first Python integration steps are explicitly research rather than production evidence."]
+    },
+    {
+      "id": "R021", "kind": "paper", "title": "Perceus: Garbage Free Reference Counting with Reuse", "url": "https://doi.org/10.1145/3453483.3454032", "pin": "PLDI 2021 DOI 10.1145/3453483.3454032", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","deterministic_destruction_unwinding_cancellation_and_finalization","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Perceus formally proves precise reference counting garbage-free for cycle-free programs and enables uniqueness-based reuse and functional-but-in-place updates with competitive Koka results."],
+      "cautions": ["The cycle-free condition is material, and Koka's strict functional/effect assumptions do not settle mutable graphs, FFI, atomics, or ANVL profile costs."]
+    },
+    {
+      "id": "R022", "kind": "official_documentation", "title": "Lean Reference: Reference Counting", "url": "https://lean-lang.org/doc/reference/latest/Run-Time-Code/Reference-Counting/", "pin": "Lean language reference accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","data_race_memory_models_isolation_transfer_and_atomic_cost","deterministic_destruction_unwinding_cancellation_and_finalization","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Lean uses RC for prompt reclamation, reuse, and opportunistic in-place update and explicitly notes synchronization overhead for multithreaded counts."],
+      "cautions": ["Lean's mostly immutable functional workload and compiler conventions differ from general mutable application graphs and systems FFI."]
+    },
+    {
+      "id": "R023", "kind": "first_party_design", "title": "Nim ORC: ARC plus cycle collection", "url": "https://nim-lang.org/blog/2020/12/08/introducing-orc.html", "pin": "Nim 1.4 ORC design post, 2020-12-08", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Nim ORC combines ARC with a trial-deletion cycle collector and uses type analysis to avoid cycle machinery for acyclic types."],
+      "cautions": ["A backup cycle collector weakens a simple prompt-reclamation story, and thread/FFI/allocator behavior depends on implementation constraints."]
+    },
+    {
+      "id": "R024", "kind": "first_party_design", "title": "CPython garbage collector design", "url": "https://github.com/python/cpython/blob/v3.14.0/InternalDocs/garbage_collector.md", "pin": "CPython v3.14.0 InternalDocs", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts"],
+      "findings": ["CPython pairs reference counting with a separate cyclic collector for tracked containers, illustrating the metadata and algorithm needed when RC meets general object graphs."],
+      "cautions": ["It is implementation-specific, dynamically typed, runtime-heavy, and not a bounded or static systems-profile design."]
+    },
+    {
+      "id": "R025", "kind": "paper", "title": "Immix: A Mark-Region Garbage Collector with Space Efficiency, Fast Collection, and Mutator Performance", "url": "https://openresearch-repository.anu.edu.au/items/32c6080b-51ee-433e-981d-e5960787a3fb", "pin": "PLDI 2008 DOI 10.1145/1375581.1375586", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Immix combines marking, regions, and opportunistic defragmentation and reported strong performance across twenty benchmarks."],
+      "cautions": ["Collector results are workload, heap, implementation, and era dependent; region-line granularity can retain fragmentation and does not define language-level cleanup."]
+    },
+    {
+      "id": "R026", "kind": "official_documentation", "title": "A Guide to the Go Garbage Collector", "url": "https://go.dev/doc/gc-guide", "pin": "Go GC guide accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","compile_runtime_memory_energy_footprint_and_predictability","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Go documents explicit CPU-memory-latency tradeoffs, concurrent marking costs, soft memory limits, runtime closure, root scanning, write barriers, and virtual-memory caveats."],
+      "cautions": ["The memory limit is deliberately soft, GC CPU and latency can spike under pressure, and the runtime is unsuitable for profiles that require no tracing or strict bounds."]
+    },
+    {
+      "id": "R027", "kind": "official_documentation", "title": "Erlang/OTP garbage collector", "url": "https://www.erlang.org/doc/apps/erts/garbagecollection.html", "pin": "OTP 29.0.4 documentation accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","data_race_memory_models_isolation_transfer_and_atomic_cost","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["BEAM uses per-process generational copying heaps; immutable message data and isolation localize collection, while messages are generally copied and large binaries use special sharing."],
+      "cautions": ["Isolation changes the programming and runtime model, copying has cost, and per-process heaps do not directly support arbitrary shared mutable graphs."]
+    },
+    {
+      "id": "R028", "kind": "paper", "title": "Orca: GC and Type System Co-design for Actor Languages", "url": "https://uu.diva-portal.org/smash/record.jsf?pid=diva2%3A1160319", "pin": "OOPSLA 2017, PACMPL 1 article 72", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","data_race_memory_models_isolation_transfer_and_atomic_cost","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["ORCA co-designs actor reference capabilities and concurrent collection to support zero-copy messages and shared mutable data without stop-the-world phases."],
+      "cautions": ["The benefit depends on Pony's capability/type/runtime co-design and does not imply that a general optional graph runtime gets the same results."]
+    },
+    {
+      "id": "R029", "kind": "specification", "title": "WebAssembly GC extension", "url": "https://github.com/WebAssembly/gc/blob/main/proposals/gc/Overview.md", "pin": "WebAssembly GC repository main accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Wasm GC provides typed managed structs/arrays and embedder references for high-level languages while leaving compilers control over declared runtime layouts."],
+      "cautions": ["The overview warns that seamless interoperability among multiple languages is a non-goal; host GC availability and semantics are not a universal native or freestanding solution."]
+    },
+    {
+      "id": "R030", "kind": "first_party_design", "title": "WebAssembly Component Model MVP resource handles and Canonical ABI", "url": "https://github.com/WebAssembly/component-model/blob/main/design/mvp/Explainer.md", "pin": "component-model main accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["strict_provenance_raw_pointers_allocators_and_ffi_boundaries","deterministic_destruction_unwinding_cancellation_and_finalization","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Component resources distinguish own and borrow handles, enforce uniqueness/drop via per-instance tables, and copy/lift/lower values across a shared-nothing Canonical ABI boundary."],
+      "cautions": ["The component specification is evolving, handle-table checks are runtime work, and Canonical ABI copying does not provide an in-process native zero-cost ABI."]
+    },
+    {
+      "id": "R031", "kind": "specification", "title": "C provenance semantics: detailed semantics (PNVI)", "url": "https://www.open-std.org/jtc1/sc22/WG14/www/docs/n2364.pdf", "pin": "ISO WG14 N2364, 2019-04-01", "accessed_on": "2026-08-15",
+      "strata": ["strict_provenance_raw_pointers_allocators_and_ffi_boundaries","affine_ownership_move_semantics_and_formal_soundness"],
+      "findings": ["WG14 PNVI proposals make allocation identity/provenance and pointer-integer-pointer behavior explicit, showing why numeric address alone is insufficient language authority."],
+      "cautions": ["N2364 presents candidate semantics rather than a universally deployed final C rule, and C permits unsafe behavior ANVL must gate."]
+    },
+    {
+      "id": "R032", "kind": "paper", "title": "A Formal CHERI-C Semantics for Verification", "url": "https://arxiv.org/abs/2211.07511", "pin": "arXiv 2211.07511", "accessed_on": "2026-08-15",
+      "strata": ["strict_provenance_raw_pointers_allocators_and_ffi_boundaries","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["CHERI-C models hardware capabilities with bounds and permissions and demonstrates that target-enforced provenance can support formal verification and spatial safety."],
+      "cautions": ["Baseline CHERI does not automatically solve all temporal use-after-free hazards, changes pointer representation/ABI assumptions, and is not universally available."]
+    },
+    {
+      "id": "R033", "kind": "specification", "title": "Java Language Specification Chapter 17: Threads and Locks", "url": "https://docs.oracle.com/javase/specs/jls/se24/html/jls-17.html", "pin": "Java SE 24 JLS Chapter 17", "accessed_on": "2026-08-15",
+      "strata": ["data_race_memory_models_isolation_transfer_and_atomic_cost","affine_ownership_move_semantics_and_formal_soundness"],
+      "findings": ["The JLS defines conflicting accesses, synchronization actions, happens-before, and allowed executions, illustrating the semantic surface required beyond type-level race prevention."],
+      "cautions": ["Java permits racy programs with specified weak-memory behavior rather than making data races impossible, which conflicts with ANVL's safe-code hard constraint."]
+    },
+    {
+      "id": "R034", "kind": "specification", "title": "C++ Working Draft: Multi-threaded executions and data races", "url": "https://eel.is/c++draft/basic.exec#intro.races", "pin": "current WG21 draft mirror accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["data_race_memory_models_isolation_transfer_and_atomic_cost","strict_provenance_raw_pointers_allocators_and_ffi_boundaries"],
+      "findings": ["C++ specifies memory locations, conflicting actions, happens-before, atomics, and allocator ordering, supplying essential FFI and cross-architecture vocabulary."],
+      "cautions": ["Ordinary data races are undefined behavior and manual synchronization remains the programmer's responsibility, so it is boundary precedent rather than a safe-source design."]
+    },
+    {
+      "id": "R035", "kind": "paper", "title": "Deny Capabilities for Safe, Fast Actors", "url": "https://www.doc.ic.ac.uk/~scd/fast-cheap-AGERE.pdf", "pin": "AGERE 2015 paper", "accessed_on": "2026-08-15",
+      "strata": ["data_race_memory_models_isolation_transfer_and_atomic_cost","static_implicit_and_dynamic_region_systems","affine_ownership_move_semantics_and_formal_soundness"],
+      "findings": ["Pony reference capabilities combine uniqueness, immutability, isolation, and deny properties to statically prevent data races while supporting actor message transfer and traversal."],
+      "cautions": ["A transitive object-capability system adds a substantial type lattice and assumes actor/runtime co-design that ordinary ANVL code should not pay for implicitly."]
+    },
+    {
+      "id": "R036", "kind": "first_party_design", "title": "JEP 421: Deprecate Finalization for Removal", "url": "https://openjdk.org/jeps/421", "pin": "JEP 421 delivered in JDK 18; updated 2025-03-07", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_destruction_unwinding_cancellation_and_finalization","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts"],
+      "findings": ["OpenJDK deprecated finalization because of security, performance, reliability, and unpredictability problems and recommends explicit resource management or cleaners."],
+      "cautions": ["Java cleaners are still nondeterministic memory-reachability tools and do not replace exactly-once language destruction for scarce external resources."]
+    },
+    {
+      "id": "R037", "kind": "official_documentation", "title": "Go runtime cleanup and finalizer documentation", "url": "https://pkg.go.dev/runtime#SetFinalizer", "pin": "Go runtime package documentation accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_destruction_unwinding_cancellation_and_finalization","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts"],
+      "findings": ["Go documents dependency ordering, resurrection, cycle limitations, scheduling uncertainty, and now recommends AddCleanup as less error-prone than SetFinalizer."],
+      "cautions": ["Neither finalizers nor cleanup hooks guarantee prompt release suitable for allocator, file, lock, or Critical-profile obligations."]
+    },
+    {
+      "id": "R038", "kind": "paper", "title": "The Usability of Ownership", "url": "https://arxiv.org/abs/2011.06171", "pin": "HATRA 2020 / arXiv 2011.06171", "accessed_on": "2026-08-15",
+      "strata": ["diagnostics_annotation_burden_comprehension_and_agent_repair","affine_ownership_move_semantics_and_formal_soundness"],
+      "findings": ["Users must distinguish an ownership-unsafe program from a conservative analyzer limitation; explanations need to expose the checker model and actionable causal facts."],
+      "cautions": ["The paper is a human-factors analysis and proposal, not a comparative controlled evaluation of ANVL's second-class access."]
+    },
+    {
+      "id": "R039", "kind": "paper", "title": "Garbage Collection Makes Rust Easier to Use: A Randomized Controlled Trial of Bronze", "url": "https://arxiv.org/abs/2110.01098", "pin": "ICSE 2022 DOI 10.1145/3510003.3510107", "accessed_on": "2026-08-15",
+      "strata": ["diagnostics_annotation_burden_comprehension_and_agent_repair","tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts"],
+      "findings": ["In a 428-student randomized trial, an optional GC improved completion and time for a complex-aliasing task, supplying direct evidence that graph storage can reduce ownership burden."],
+      "cautions": ["One educational task and a library GC do not establish production performance, expert usability, safety composition, or the right default for systems and critical work."]
+    },
+    {
+      "id": "R040", "kind": "paper", "title": "Ownership is Theft: Experiences Building an Embedded OS in Rust", "url": "https://web.eecs.umich.edu/~prabal/pubs/papers/levy15ownership.pdf", "pin": "PLOS/embedded Rust experience paper, 2015", "accessed_on": "2026-08-15",
+      "strata": ["diagnostics_annotation_burden_comprehension_and_agent_repair","affine_ownership_move_semantics_and_formal_soundness","profiles_portability_wasm_freestanding_interop_and_supply_chain"],
+      "findings": ["Embedded OS experience found that ownership could obstruct safe hardware-resource sharing and asynchronous closure patterns despite delivering memory-safety benefits."],
+      "cautions": ["The study reflects an early Rust implementation and one OS architecture; later language features may change specific pain points."]
+    },
+    {
+      "id": "R041", "kind": "paper", "title": "Analyzing Memory Ownership Patterns in C Libraries", "url": "https://pages.cs.wisc.edu/~travitch/ismm-2013/", "pin": "ISMM 2013 paper and artifacts", "accessed_on": "2026-08-15",
+      "strata": ["strict_provenance_raw_pointers_allocators_and_ffi_boundaries","diagnostics_annotation_burden_comprehension_and_agent_repair"],
+      "findings": ["Ownership inference over fifteen C libraries reduced manual annotation burden and confirms that polyglot lifetime/transfer contracts are a major interface problem."],
+      "cautions": ["The analyses are explicitly unsound and incomplete, so ANVL may use them for suggestions but not to authorize safe wrappers."]
+    },
+    {
+      "id": "R042", "kind": "official_documentation", "title": "The Embedded Rust Book: no_std", "url": "https://doc.rust-lang.org/stable/embedded-book/intro/no-std.html", "pin": "stable Embedded Rust Book accessed 2026-08-15", "accessed_on": "2026-08-15",
+      "strata": ["profiles_portability_wasm_freestanding_interop_and_supply_chain","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Rust separates platform-independent core, optional alloc, and hosted std/runtime services, enabling bootloaders, firmware, and kernels without an implicit allocator."],
+      "cautions": ["Applications must supply allocators and platform integration; ecosystem feature combinations and unsafe hardware boundaries remain explicit maintenance cost."]
+    },
+    {
+      "id": "R043", "kind": "specification", "title": "WebAssembly Core Specification 3.0", "url": "https://webassembly.github.io/spec/core/", "pin": "WebAssembly 3.0 release 2026-07-24", "accessed_on": "2026-08-15",
+      "strata": ["profiles_portability_wasm_freestanding_interop_and_supply_chain","strict_provenance_raw_pointers_allocators_and_ffi_boundaries"],
+      "findings": ["Wasm provides a safe portable low-level computation layer with no ambient environmental authority; host effects arrive only through explicit imports."],
+      "cautions": ["Core Wasm does not by itself specify OS services, native ABI, source ownership, managed-runtime composition, or zero-copy component interoperation."]
+    },
+    {
+      "id": "R044", "kind": "paper", "title": "A High-Level Separation Logic for Heap Space under Garbage Collection", "url": "https://doi.org/10.1145/3571218", "pin": "POPL 2023 DOI 10.1145/3571218 with Coq artifact", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","affine_ownership_move_semantics_and_formal_soundness","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["The Coq/Iris development shows modular reasoning about roots, reachability, closures, and heap-space credits under GC is possible but requires explicit logical machinery."],
+      "cautions": ["It models a sequential calculus and proof-level space credits, not a production concurrent collector or automatic Critical-profile bound."]
+    },
+    {
+      "id": "R045", "kind": "paper", "title": "Automated Verification of Practical Garbage Collectors", "url": "https://csaws.cs.technion.ac.il/~erez/Papers/verified-gc-popl09.pdf", "pin": "POPL 2009 practical verified collectors", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","affine_ownership_move_semantics_and_formal_soundness","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Mechanically verified copying and mark-sweep collectors can support realistic layouts and link with optimized generated code while remaining competitive in the studied runtime."],
+      "cautions": ["The proof and object-model integration are collector-specific, sizable trusted/tooling investments and do not cover every concurrent or incremental design."]
+    },
+    {
+      "id": "R046", "kind": "paper", "title": "Nofl: A Precise Immix", "url": "https://arxiv.org/abs/2503.16971", "pin": "arXiv 2503.16971, 2025", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Nofl demonstrates a newer precise Immix design that reclaims object gaps and reports benefits for tight-to-adequate heaps in a limited microbenchmark evaluation."],
+      "cautions": ["The evaluation is explicitly limited; new collector results must not be generalized to application-server, database, embedded, or cross-target workloads without reproduction."]
+    },
+    {
+      "id": "R047", "kind": "paper", "title": "Iso: Request-Private Garbage Collection", "url": "https://www.steveblackburn.org/pubs/papers/iso-pldi-2025.pdf", "pin": "PLDI 2025 paper", "accessed_on": "2026-08-15",
+      "strata": ["tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts","static_implicit_and_dynamic_region_systems","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Iso shows request-private heaps can exploit application-server isolation and lifecycle structure to improve collection behavior in Java workloads."],
+      "cautions": ["Request privacy is workload-specific and cross-request/shared objects, pointer stores, and integration with an existing JVM constrain transferability."]
+    },
+    {
+      "id": "R048", "kind": "paper", "title": "Reference Capabilities for Flexible Memory Management", "url": "https://www.microsoft.com/en-us/research/publication/reference-capabilities-for-flexible-memory-management/", "pin": "OOPSLA 2023, PACMPL 7", "accessed_on": "2026-08-15",
+      "strata": ["static_implicit_and_dynamic_region_systems","data_race_memory_models_isolation_transfer_and_atomic_cost","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["Verona organizes objects into isolated regions with explicit mutability windows and per-region memory strategies, localizing management costs and avoiding atomic object accesses."],
+      "cautions": ["The reference-capability lattice, region forest, and runtime are a coherent language design, not individually free features that can be mixed without new proofs."]
+    },
+    {
+      "id": "R049", "kind": "paper", "title": "Reference Counting Deeply Immutable Data Structures with Cycles", "url": "https://www.microsoft.com/en-us/research/publication/reference-counting-deeply-immutable-data-structures-with-cycles-an-intellectual-abstract/", "pin": "ISMM 2024", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","data_race_memory_models_isolation_transfer_and_atomic_cost","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["For graphs frozen into deep immutability, SCC discovery plus union-find permits reference counting cyclic components with precise reachability and no backup cycle detector."],
+      "cautions": ["The key assumption is that the graph stops changing; general mutable cyclic graphs still require another boundary or algorithm."]
+    },
+    {
+      "id": "R050", "kind": "paper", "title": "Wait-Free Weak Reference Counting", "url": "https://www.microsoft.com/en-us/research/publication/wait-free-weak-reference-counting/", "pin": "ISMM 2023", "accessed_on": "2026-08-15",
+      "strata": ["deterministic_reference_counting_reuse_cycles_and_weak_links","data_race_memory_models_isolation_transfer_and_atomic_cost","compile_runtime_memory_energy_footprint_and_predictability"],
+      "findings": ["A verified wait-free weak-upgrade algorithm exposes the partial upgrade contract and can improve high-contention throughput."],
+      "cautions": ["It requires atomic compare-and-swap/fetch-add, has a substantially slower worst case in one variant, and shows weak references are not cost-free."]
+    }
+  ],
+  "contrary_evidence": [
+    {"claim":"Affine ownership is always the best safe default.","evidence_ids":["R038","R039","R040"],"finding":"Ownership can be difficult to explain, can reject safe hardware/resource patterns, and an explicit GC option materially improved a complex-aliasing task."},
+    {"claim":"Managed graphs necessarily require one global stop-the-world heap.","evidence_ids":["R027","R028","R047"],"finding":"Per-process, actor-co-designed, and request-private heaps localize collection under explicit isolation assumptions."},
+    {"claim":"Reference counting cannot support cycles at all.","evidence_ids":["R023","R024","R049"],"finding":"Cycle collectors or immutable-SCC counting can handle bounded classes of cycles, but each weakens simplicity or adds assumptions."},
+    {"claim":"Tracing collection makes resource bounds or formal reasoning impossible.","evidence_ids":["R044","R045"],"finding":"Collector correctness and heap-space reasoning can be mechanized, though the proof and runtime surface are substantial."},
+    {"claim":"Region inference must be lexical and source-annotated.","evidence_ids":["R015","R019","R020"],"finding":"Flow-sensitive, implicit nonlexical, and dynamically checked region designs exist, each with different failure and proof trade-offs."},
+    {"claim":"Second-class access is necessarily too weak for efficient mutation.","evidence_ids":["R010","R011","R012"],"finding":"Mutable value semantics and exclusivity enable in-place mutation and optimization while keeping ordinary aliases non-storable."},
+    {"claim":"First-class borrowing is a solved, low-cost addition.","evidence_ids":["R004","R007","R008","R038"],"finding":"Alias rules, production integration, analysis precision, and explanations remain evolving and cognitively costly."},
+    {"claim":"One runtime can serve every profile without visible cost.","evidence_ids":["R016","R026","R042"],"finding":"Embedded/freestanding systems deliberately remove runtimes or allocators, while hosted GC systems expose nontrivial CPU, memory, and latency trade-offs."},
+    {"claim":"Weak references and finalizers are a simple universal cleanup mechanism.","evidence_ids":["R014","R036","R037","R050"],"finding":"Weak upgrades are partial and synchronized; finalization is unpredictable, error-prone, and being removed or discouraged in mature systems."},
+    {"claim":"Pointer values are just integers at low-level boundaries.","evidence_ids":["R006","R031","R032"],"finding":"Language and hardware research model spatial, temporal, mutability, and allocation authority beyond numeric address."},
+    {"claim":"Wasm provides one universal memory and interop model.","evidence_ids":["R029","R030","R043"],"finding":"Core, GC, and Component resources are layered mechanisms with explicit non-goals, copying or handle tables, and host/runtime dependencies."},
+    {"claim":"Compiler inference may safely authorize unknown FFI ownership.","evidence_ids":["R003","R041"],"finding":"Inference can reduce annotation burden, but unsound/incomplete analyses cannot replace verified unsafe-library or wrapper obligations."}
+  ],
+  "research_synthesis": [
+    "No reviewed source supports one hidden memory mechanism across Script, Application, Systems, and Critical requirements.",
+    "The strongest common semantic denominator is owned/value meaning plus exclusive mutation; storage sharing, graph reachability, raw access, and concurrency authority need explicit boundaries.",
+    "Affine ownership and second-class access remain the smallest conservative Core-0 control; restricted first-class borrows can be an additive later escape hatch only with evidence of actual expressiveness gaps.",
+    "Regions are compelling for request/query/actor and systems bulk lifetimes, but static, dynamic, and isolated forms have distinct error timing, metadata, and graph-crossing behavior.",
+    "Deterministic RC is strongest for shared immutable or predominantly acyclic values and can reuse storage, but mutable cycles, weak links, cross-thread atomics, and allocator boundaries must remain visible.",
+    "Managed graph regions are justified for cyclic application graphs when isolation, roots, barriers, pauses, finalization, quotas, and boundary conversions are explicit and excluded from profiles that cannot accept them.",
+    "Strict provenance and owned component handles are compatible with the explicit-boundary thesis; neither numeric addresses nor agent/inference suggestions can create authority.",
+    "Diagnostics should expose the violated ownership/access/region/boundary fact and distinguish a semantic violation from a conservative analysis limitation; agent-facing facts are useful only outside the trusted authorization kernel."
+  ]
+}

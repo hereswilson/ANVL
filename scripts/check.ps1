@@ -48,6 +48,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/memory-model-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

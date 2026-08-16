@@ -41,9 +41,17 @@ if ($currentNumber -ge 5) {
         $next = "M1B-$(($m1bMilestones[-1] + 1).ToString('000'))"
         if ($reportedCurrent -ceq "M1B-005") {
             $architecturePath = Join-Path $repoRoot "tasks/M1B-005A.json"
-            if (-not (Test-Path -LiteralPath $architecturePath -PathType Leaf) -or
-                (Get-Content -Raw -LiteralPath $architecturePath | ConvertFrom-Json).status -cne "complete") {
+            if (-not (Test-Path -LiteralPath $architecturePath -PathType Leaf)) {
                 $next = "M1B-005A"
+            }
+            else {
+                $architecture = Get-Content -Raw -LiteralPath $architecturePath | ConvertFrom-Json
+                if ($architecture.status -ceq "complete") {
+                    $reportedCurrent = "M1B-005A"
+                }
+                else {
+                    $next = "M1B-005A"
+                }
             }
         }
     }

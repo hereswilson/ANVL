@@ -729,6 +729,16 @@
       "accessed_on": "2026-08-14",
       "supports": ["0020", "F-M1B-OBLIGATION-FABRIC"],
       "caution": "Contextual attenuation constrains bearer authority but does not validate code semantics, evidence truth, or human identity."
+    },
+    {
+      "id": "S073",
+      "kind": "local_evidence",
+      "title": "M1B-005A ownership and memory architecture research matrix and executable comparison",
+      "url": "experiments/memory-model-001/research.json",
+      "pin": "sha256:b610f26259470189a7459e70fcb75601eba58e614eafb9b47761b289a7043bf3",
+      "accessed_on": "2026-08-15",
+      "supports": ["0023", "F-M1B-MEMORY-ARCH", "F-MODE-PROFILE-RUNTIME"],
+      "caution": "The matrix records 50 pinned primary, official, first-party, or local sources and contrary evidence, but its ordinal synthesis, visible holdouts, bounded models, and script measurements are not production implementation or usability proof."
     }
   ],
   "decisions": [
@@ -1083,6 +1093,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved the revised six decisions on 2026-08-15 after the 16-source, 38-holdout comparison. A transparent post-freeze amendment adds explicit final record rest and seven cases without rewriting the frozen inputs. M1B-005 now reproduces with fail-first Rust tests, portable 32/64-bit cases, an independent model, mutations, metamorphics, deterministic limits, and Windows plus Ubuntu measurements."
+    },
+    {
+      "id": "0023",
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "content_hash": "sha256:40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S012", "S013", "S014", "S054", "S055", "S056", "S073"],
+      "alternatives_reviewed": ["affine ownership with second-class access", "mutable value semantics", "deterministic reference counting with reuse", "implicit static regions", "isolated regions and managed graphs", "restricted first-class borrowing", "profile-neutral owned values with explicit storage elaboration"],
+      "executable_evidence": ["experiments/memory-model-001/check.ps1", "experiments/memory-model-001/results.json", "experiments/memory-model-001/formal-results.json", "experiments/memory-model-001/mutations.json", "experiments/memory-model-001/measurements.json", "experiments/memory-model-001/research.json"],
+      "migration_and_rollback": "Keep affine Core-0 and ordinary owned-value observations stable; introduce each storage family only through an explicit versioned type/capability and roll it back to affine Box, conservative rejection/copying, serialization, or owned handles without reinterpreting accepted source.",
+      "revisit_triggers": ["M1B-006 or M1B-007 cannot express a representative safe program without a broader public lifetime feature.", "Representative Script/Application graph programs show unacceptable explicit-boundary cost.", "Systems/Critical proof programs miss FFI, resource, or performance bounds.", "Mechanization or independent semantics finds a storage-composition counterexample.", "Runtime closure, target, supply-chain, human, or multi-agent evidence reverses the recommendation.", "A simpler hard-passing candidate dominates a recommended frontier point."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0023 as proposed on 2026-08-15. It selects a stable affine/value core with explicit pay-for-use Region, Shared, Graph, and Raw families, defers first-class borrowing, and authorizes no production runtime or public format."
     }
   ],
   "frontiers": [
@@ -1486,19 +1512,19 @@
       "id": "F-M1B-MEMORY-ARCH",
       "scope": "Ownership, mutable-value, region, reference-counting, managed-graph, and hybrid memory/access architecture across Script, Application, Systems, and Critical profiles",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After canonical checked types and variants exist, with a frozen corpus prepared before M1B-005A implementation",
       "latest_safe_point": "Before M1B-006 or M1B-007 encodes ownership, initialization, projection, escape, or lifetime state into public checked nodes",
       "activation_tasks": ["M1B-005A", "M1B-006", "M1B-007"],
       "evidence_trigger": "Representative value mutation, collections, trees/graphs, systems allocation, FFI, and concurrency precursor tasks can be expressed and measured under common safety constraints.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "Affine checking may be prototyped as the conservative baseline, but ownership/access public interfaces cannot be promoted before the cross-profile memory experiment and formal obligation plan pass.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0023. M1B-006 and M1B-007 may implement only the recorded crate-private affine Core-0 seams; public ownership/access state and every additional storage family retain separate gates.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S012", "S013", "S014", "S054", "S055", "S056"],
+      "source_ids": ["S012", "S013", "S014", "S054", "S055", "S056", "S073"],
       "alternatives_to_compare": ["Rust/Oxide-like affine ownership and second-class access", "Swift/Hylo-like mutable value semantics", "Perceus-style deterministic reference counting with reuse", "implicit static regions", "dynamic isolated regions and managed graphs", "first-principles: profile-neutral owned values with evidence-selected storage elaboration and explicit graph boundaries"],
       "experiment_required": true,
       "migration_and_rollback": "Keep storage families explicit and preserve affine Core-0 as the control; reject a unification that hides allocation, tracing, authority, aliasing, or destruction behavior.",
-      "notes": "This moves architecture comparison earlier without admitting Core-1 features into Core-0."
+      "notes": "The frozen 50-source, seven-candidate, 18-workload, 40-holdout, 16-mutation comparison and bounded independent replay support owner-approved Decision 0023. The frontier admits the architecture and private M1B-006/M1B-007 seams, but no Core-1 feature, production runtime, or public representation into Core-0."
     },
     {
       "id": "F-M1C-SEMANTIC-IDENTITY",
@@ -1594,7 +1620,7 @@
       "id": "F-MODE-PROFILE-RUNTIME",
       "scope": "Profile composition, capability closure, runtime reachability, mutually exclusive storage/runtime families, domain packs, compatibility matrices, and combinatorial testing cost",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "Use M1B memory/effect results and M2 component evidence before adding managed storage or alternate runtime families",
       "latest_safe_point": "Before any M6 runtime candidate or domain capability pack becomes a stable package requirement",
       "activation_tasks": ["M1B-005A", "M2-GATE", "M6-GATE", "DOM0"],
@@ -1602,11 +1628,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Profiles may select existing capabilities, but no alternate storage/runtime family or domain pack becomes stable without a bounded compatibility matrix, closure proof/check, footprint evidence, and owner gate.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S002", "S028", "S054", "S055", "S056"],
+      "source_ids": ["S002", "S028", "S054", "S055", "S056", "S073"],
       "alternatives_to_compare": ["one mandatory runtime", "independent profile-specific runtimes", "curated capability composition over shared semantic interfaces", "first-principles: reachability-specialized runtime synthesis with explicit incompatible component boundaries and generated compatibility evidence"],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core-0 freestanding and pay-for-use; add runtime families only behind versioned component/profile boundaries and remove unsupported combinations without reinterpreting ordinary source.",
-      "notes": "Best for many jobs means evidence-qualified Pareto profiles, not arbitrary feature combinations or one maximal runtime."
+      "notes": "M1B-005A supplies the preliminary explicit, pay-for-use storage-family boundary and rejects one ambient runtime. Exact runtime composition, capability closure, footprint, incompatibility, and target matrices remain active for M2/M6/DOM0 rather than being silently promoted by Decision 0023."
     },
     {
       "id": "F-M1E-HUMAN-AGENT-USABILITY",

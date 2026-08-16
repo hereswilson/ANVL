@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-memory-authority-audit/1",
+  "audited_on": "2026-08-15",
+  "scope": [
+    "Core-0 feature boundary and Decisions D-03, D-04, D-11, D-13",
+    "OWN-001 through OWN-005",
+    "ACC-001 through ACC-004",
+    "LIFE-001 through LIFE-003",
+    "Box, text, allocation, ResourceAbort, panic, and recursive-storage contracts",
+    "MEM-ROADMAP-001 and the seven long-term storage families",
+    "PROV-001, FFI-001 through FFI-003, and ABI-001",
+    "CONCUR-ROADMAP-001 and CONCUR-ROADMAP-002",
+    "Script, Application, Systems, and Critical profile directions",
+    "lean-runtime, security, supply-chain, portability, testing, agent, laboratory, and owner-gate rules",
+    "F-M1B-MEMORY-ARCH, F-MODE-PROFILE-RUNTIME, F-M1B-006-AFFINE, and F-M1B-007-ACCESS"
+  ],
+  "confirmed_authority": [
+    "Core-0 already freezes affine ownership, explicit take, nonescaping second-class read/inout access, unique Box indirection, deterministic reverse-completion drop, and exactly-once panic unwinding for live affine values.",
+    "Ordinary values have no null state; Option expresses absence. Safe Core-0 forbids uninitialized reads, use after take, double drop, escaping access, and overlapping inout.",
+    "Box is unique and affine, cycles are impossible, infallible allocation may ResourceAbort, fallible allocation returns Result, and user-defined destructors are deferred.",
+    "Later profiles may add explicit storage types, but no compiler flag may reinterpret ordinary owned values as shared mutable or managed graph storage.",
+    "Strict provenance separates Address from dereference authority; unsafe/FFI requires explicit ownership, nullability, bounds, alignment, lifetime, thread, error, blocking, effect, unwind, and audit obligations.",
+    "Stable shared-memory concurrency is blocked on an explicit data-race model, happens-before, atomics, cancellation/drop semantics, deterministic tests, diagnostics, cross-target evidence, and formal soundness.",
+    "Profiles constrain permitted directions but do not currently stabilize tracing GC, regions, reference counting, first-class references, custom allocators, unsafe/FFI, concurrency, or alternate runtime closure.",
+    "M1B-005A activates both the memory-architecture and preliminary profile/runtime-composition frontiers; M1B-006 and M1B-007 retain separate formal-or-independent owner gates."
+  ],
+  "gaps_requiring_experiment_or_later_gate": [
+    "The long-term storage families have admission questions but no selected type boundaries, operational semantics, compatibility matrix, implementation API, or profile defaults.",
+    "Cycle collection, weak links, finalization, resurrection, pinning, interior pointers, cross-region references, region escape, shared immutability, atomic reference counting, tracing barriers, and pause contracts are not specified.",
+    "The exact private ownership-state lattice for M1B-006 and access-lifetime/projection representation for M1B-007 are not selected and must not be fixed here as public formats.",
+    "FFI, allocator, raw-pointer, concurrency, managed-runtime, and public profile/package behavior remain future gated work even when this experiment recommends their architectural seams.",
+    "No representative ANVL execution runtime yet exists for production runtime/energy/binary-size benchmarking; M1B-005A can measure only bounded models and artifact complexity.",
+    "General human or AI-agent usability claims require later paired studies and multiple model/agent conditions; this gate may record annotation, explanation, context, and repair-fact proxies only."
+  ],
+  "apparent_tensions_and_resolution": [
+    {
+      "tension": "Core-0 is frozen, yet M1B-005A compares alternatives before ownership state is fixed.",
+      "resolution": "Treat affine Core-0 source meaning as the conservative control. Compare long-term storage architecture and private implementation seams; any Core-0 normative repair requires a separate owner-approved constitutional change."
+    },
+    {
+      "tension": "Script and Application profiles permit managed graphs, while MEM-ROADMAP-001 forbids profile reinterpretation.",
+      "resolution": "Managed graphs, if selected later, use explicit storage types, regions, capabilities, or checked elaborated constructs; the profile may permit or default explicit facilities but cannot change ordinary value meaning."
+    },
+    {
+      "tension": "M1B-005A activates profile composition although managed runtimes are a later milestone.",
+      "resolution": "This task may publish a preliminary compatibility and proof-obligation recommendation only. No alternate runtime becomes stable until its later closure, footprint, target, evidence, and owner gates pass."
+    },
+    {
+      "tension": "The goal requires data-race safety, but concurrency semantics are deferred.",
+      "resolution": "Require every candidate boundary to demonstrate a credible race-free isolation/transfer/synchronization path and independently check a bounded precursor model; defer the full memory model and source features to CONCUR-ROADMAP-002."
+    },
+    {
+      "tension": "The project is AI-native, but AI-specific evidence is not independently generalizable here.",
+      "resolution": "Measure deterministic annotation/explanation/context proxies and repair completeness now; explicitly defer productivity or multi-model superiority claims to F-M1E-HUMAN-AGENT-USABILITY."
+    }
+  ],
+  "audit_conclusion": "The authority is sufficient to freeze and run M1B-005A without an immediate normative repair. The experiment must preserve Core-0, choose explicit profile seams rather than hidden reinterpretation, and return to the repository owner before any decision or frontier is promoted."
+}

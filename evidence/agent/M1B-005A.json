@@ -1,0 +1,106 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1B-005A",
+  "base_revision": "d2c0dba297c119f1c825c8a5ed8ab940649ca5ab",
+  "result_revision": "working-tree:M1B-005A-owner-approved",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "ANVL authority-first TDD, frozen primary-source comparison, bounded independent replay, executable mutation testing, owner-approved Decision 0023, and Ponytail minimal dependency-free implementation"
+  },
+  "inputs": {
+    "spec_rules": [
+      "OWN-001", "OWN-002", "OWN-003", "OWN-004", "OWN-005",
+      "ACC-001", "ACC-002", "ACC-003", "ACC-004",
+      "LIFE-001", "LIFE-002", "LIFE-003", "TYP-004",
+      "MEM-ROADMAP-001", "PROV-001", "CONCUR-ROADMAP-001", "CONCUR-ROADMAP-002",
+      "FFI-001", "FFI-002", "FFI-003", "ABI-001", "EFF-001",
+      "AUTH-001", "ENG-001", "ENG-002", "ENG-003",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006",
+      "REPRO-001", "SUPPLY-001", "SUPPLY-002", "LEAN-004",
+      "AGENT-009", "AGENT-014", "EVAL-001", "EVAL-002", "EVAL-003", "EVAL-004", "EVAL-005",
+      "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:bc80af93ccdd90abb5701bdddf4f7ecd4986de99d19089f55db4af1d5debcc89"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs",
+      "evidence/agent/M1B-005A.json",
+      "experiments/constant-engine-001/results.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "experiments/memory-model-001/**",
+      "experiments/pattern-usefulness-001/results.json",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/checksums.sha256",
+      "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "spec/spec-graph.json",
+      "tasks/M1B-005A.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/memory-model-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8772f7cdd19163cd336b71f7f205fa46428ce8e8b3a25a6ad13eb9a158200a13"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/memory-model-001/measure.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:cc678902b78ae4ad014affc131324d45783fd6c09743cde1d59860576a897cde"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:928771cfb8bb2836f5dacf00825d9f3367e14ac8da8cc4050a8f7dce5c11bf07"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f212550251e37544ef008a71ea59aca5571cecbeb343d693d5ce8d4b413b9603"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:008df530f7e69e2213cb7e6e0b9943c9777ee2f446b15b90c8566137cf17394d"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/memory-model-001/check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:5469d8e9d59774392b7cbb4bc7162f0f3ac9874bd81911edcb63b1146d6249d8",
+      "expected_failure": "The frozen checker failed because research.json and then results.json did not exist; no candidate result was written before the protocol, corpus, holdouts, and research thresholds were fixed."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/memory-model-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8772f7cdd19163cd336b71f7f205fa46428ce8e8b3a25a6ad13eb9a158200a13"
+    }
+  },
+  "results": {
+    "tests_passed": 22,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The 22 focused executable checks are six bounded mechanism invariants plus 16 seeded guard mutations; the 877 explored transition attempts and the passing input-order metamorphic are reported separately and are not independent production programs or a proof of unbounded semantics.",
+    "The seven-candidate capability rows and ordinal profile vectors are transparent research judgments over frozen workloads, not optimized compiler/runtime benchmarks or measured ratios.",
+    "The bounded explorer abstracts addresses, allocation sizes, weak-memory reorderings, unsafe code, foreign behavior, compiler bugs, concurrent collectors, and composition among storage families.",
+    "The visible holdouts, rating synthesis, and implementation were produced by one agent; independent implementation, mechanization, real ANVL proof programs, human studies, and multiple agent/model conditions remain later gates.",
+    "The 21-sample PowerShell timings, host working set, bytes, state counts, and operation weights characterize only the scripts and model, not production latency, throughput, energy, binary size, fragmentation, or pause behavior.",
+    "Accepted Decision 0023 approves only the profile-explicit architecture and private M1B-006/M1B-007 affine seams; it accepts no runtime, syntax, layout, first-class borrowing, FFI, allocator, concurrency, ABI, TSG, SSA, component, package, cache, or protocol format."
+  ],
+  "review": {
+    "reviewer": "Codex self-review complete; repository owner hereswilson approved as proposed on 2026-08-15",
+    "status": "approved"
+  }
+}

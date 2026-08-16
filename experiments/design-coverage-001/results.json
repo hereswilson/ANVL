@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "complete_owner_approved",
+  "status": "complete_owner_approved_m1b_005a",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness"],
-    "applied_by": "M1B-001A through M1B-005; Decisions 0018, 0020, 0021, and 0022 retain their later public-format and migration gates",
-    "not_promoted": ["qualified import syntax", "public interface format", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline"]
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture"],
+    "applied_by": "M1B-001A through M1B-005A; Decisions 0018, 0020, 0021, 0022, and 0023 retain their later public-format, runtime, and migration gates",
+    "not_promoted": ["qualified import syntax", "public interface format", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, TSG, SSA, component, cache, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:6324cbe12d6534eb3c025578ce672b041df4b87718520547c986791712fcd7e2"
+    "ledger": "sha256:b75368e4c06262503a1571cfa38beb10f3e1ded7925e9d5766dd0fbaae3daa80"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through 0022",
-    "count": 22,
+    "scope": "Decisions 0001 through accepted 0023",
+    "count": 23,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 16,
+      "sufficient_with_trigger": 17,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -208,14 +208,20 @@
         "risk": "high",
         "disposition": "sufficient_with_trigger",
         "basis": "The owner accepted the private bounded matrix and six repairs after a 16-source, 38-holdout comparison, then explicitly amended record patterns with seven preserved-trail rest cases; broader patterns and lowering remain gated."
+      },
+      {
+        "id": "0023",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner accepted the profile-neutral owned-value core and explicit storage-family architecture after a frozen 50-source, seven-candidate, 18-workload, 40-holdout, 16-mutation comparison and bounded independent replay; production mechanisms and public surfaces retain separate gates."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
-    "active_now": ["F-ADOPT-EARLY-VERTICAL"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
+    "active_now": ["F-ADOPT-EARLY-VERTICAL", "F-MODE-PROFILE-RUNTIME"],
     "researched_and_deferred_to_recorded_trigger": [
       "F-M1B-006-AFFINE",
       "F-M1B-007-ACCESS",
@@ -233,15 +239,13 @@
       "F-M6-CORE1-ADMISSION",
       "F-M7-PACKAGE-ECOSYSTEM",
       "F-M7-PROOF-APPLICATIONS",
-      "F-M1B-MEMORY-ARCH",
       "F-M1E-INCOMPLETE-PROGRAMS",
       "F-M1E-SEMANTIC-TRANSACTIONS",
       "F-M1E-CAPABILITY-LINEAGE",
       "F-MIG-FSG-ARCHITECTURE",
-      "F-MODE-PROFILE-RUNTIME",
       "F-M1E-HUMAN-AGENT-USABILITY"
     ],
-    "finding": "Current research names the serious alternatives, warnings, and latest safe points. Repository-owner approval through Decision 0022 satisfies the activated type, obligation-fabric, semantic-identity, finite constant-engine, and pattern-usefulness architecture frontiers. M1B-003 through M1B-005 provide generated, portable, measured, mutation-sensitive, and independent replay; M1B-005 implements the frozen plus transparently amended corpus on Windows and Ubuntu without promoting its private matrix representation. The adoption vertical remains active and later exact interfaces remain deferred to their recorded triggers."
+    "finding": "Repository-owner approval through Decision 0023 satisfies the implemented type, obligation-fabric, semantic-identity, constant, pattern, and memory-architecture frontiers. M1B-005A accepts a profile-neutral owned-value core, explicit pay-for-use storage-family boundaries, and only the private affine seams for M1B-006/M1B-007. F-MODE-PROFILE-RUNTIME remains active because exact runtime composition, closure, footprint, compatibility, and production mechanisms stay gated."
   },
   "holdout_results": [
     {

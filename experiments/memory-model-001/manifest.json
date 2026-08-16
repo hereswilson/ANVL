@@ -1,0 +1,67 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "memory-model-001",
+  "question": "Which explicit safe memory and access architecture forms a Pareto frontier for ANVL's Script, Application, Systems, and Critical profiles while preserving Core-0 meaning, diagnosability, portability, and cost visibility?",
+  "baseline": "affine_second_class_access",
+  "hard_constraints": [
+    "Safe ordinary code cannot produce null dereference, use-after-free, double free/drop, uninitialized read, or a data race; any unsafe or foreign escape is capability-scoped and carries explicit proof and audit obligations.",
+    "Core-0 ordinary values retain affine ownership, explicit take, second-class read/inout access, Box indirection, deterministic drop, and existing panic/resource behavior unless a separately owner-approved constitutional change is made.",
+    "No profile flag reinterprets an ordinary owned value as shared mutable or managed graph storage; storage, aliasing authority, escape, provenance, synchronization, reclamation, destruction, and finalization differences remain explicit in types, regions, capabilities, boundaries, or checked elaboration.",
+    "Address and provenance remain distinct; raw address-to-pointer, FFI, MMIO, allocator, layout, alignment, bounds, lifetime, thread, unwind, and ownership-transfer requirements cannot be inferred from an integer or erased at a boundary.",
+    "A mechanism advertised as deterministic destruction cannot silently defer reclamation to tracing, leak cycles, run unordered user finalizers, or hide atomic synchronization; weaker guarantees must be named at the storage boundary.",
+    "Every supported cycle, weak-link, shared-mutation, concurrency, cancellation, panic, and resource-exhaustion case has an explicit outcome, cleanup contract, and bounded or auditable failure mode.",
+    "Cross-profile and FFI/component boundaries preserve or explicitly translate ownership, aliasing, lifetime, allocator, thread, and reclamation obligations; unsupported combinations fail closed before deployment.",
+    "The compiler and runtime trusted/supply-chain surface, runtime closure, target assumptions, metadata, and generated proof/check burden are attributable and pay-for-use.",
+    "Safety and soundness claims cite a formal model, proof, or independently replayed bounded model with its assumptions; performance and usability claims cite measurements and limitations.",
+    "Research, model output, scoring, or agent preference cannot promote source semantics or public compiler/runtime interfaces without repository-owner approval and reproducible evidence."
+  ],
+  "candidates": [
+    "affine_second_class_access",
+    "mutable_value_semantics",
+    "deterministic_rc_with_reuse",
+    "implicit_static_regions",
+    "isolated_regions_and_managed_graphs",
+    "restricted_first_class_borrowing",
+    "profile_neutral_owned_values_with_explicit_storage_elaboration"
+  ],
+  "common_subset": "One authority-derived corpus of local mutation, exclusive projection, collections, trees, DAGs, cycles, request graphs, page buffers, FFI/allocator ownership, kernel-adjacent objects, deterministic cleanup, cross-profile transfer, and concurrency precursors. Every candidate receives identical requirements and may expose unsupported operations or explicit adapters, but may not change the workload's safety or observability contract.",
+  "metrics": [
+    "hard_constraint_pass_rate",
+    "workload_support_without_hidden_cost",
+    "bounded_safety_trace_pass_rate",
+    "seeded_mutation_detection_rate",
+    "explicit_storage_authority_and_cost_facts",
+    "cycle_weak_link_and_finalization_contract",
+    "deterministic_cleanup_and_resource_predictability",
+    "provenance_ffi_allocator_and_cross_profile_boundary_fidelity",
+    "concurrency_and_data_race_readiness",
+    "formal_obligation_strength_and_assumption_count",
+    "diagnostic_repair_and_explanation_completeness",
+    "source_annotation_and_human_comprehension_proxy_bytes",
+    "agent_context_token_proxy_and_repair_fact_bytes",
+    "compile_operations_and_peak_analysis_state",
+    "allocation_reclamation_scan_barrier_atomic_and_copy_operation_proxies",
+    "runtime_closure_binary_and_supply_chain_surface_proxies",
+    "cross_target_behavior_and_unsupported_combination_accuracy",
+    "implementation_state_kinds_branches_and_migration_cost"
+  ],
+  "holdouts": "experiments/memory-model-001/holdouts.json and workloads.json frozen before external candidate conclusions, candidate capability scoring, executable modeling, mutation execution, formal replay, authority repair, or production implementation; visible and not independently sealed.",
+  "targets": [
+    "Script profile with explicit convenient graph storage and small-tool cost visibility",
+    "Application profile with affine values, optional managed graphs, services, and structured-concurrency precursors",
+    "Systems profile with deterministic destruction, regions, allocators, explicit layout, FFI, and no required tracing GC",
+    "Critical profile with bounded resources, deterministic cleanup, restricted dynamic mechanisms, and stronger proof obligations",
+    "x86_64 Windows and locked/offline x86_64 Ubuntu/WSL deterministic replay",
+    "32-bit, 64-bit, native, freestanding, and WebAssembly/component boundary assumptions as modeled portability cases"
+  ],
+  "models_or_agents": [
+    "seven dependency-free architecture capability/cost models over one frozen corpus",
+    "separately implemented bounded ownership, region, graph, and concurrency state explorer",
+    "seeded capability, accounting, boundary, and safety mutations",
+    "deterministic repository checker and measurement runner",
+    "single Codex primary-source research and implementation pass with repository-owner review"
+  ],
+  "search_method": "Follow experiments/memory-model-001/research-protocol.json. Search original papers, official specifications, language/compiler/runtime design documents, and first-party implementation evidence across affine ownership, mutable value semantics, borrow checking, regions, deterministic reference counting and reuse, tracing and isolated heaps, strict provenance, FFI, concurrency memory models, diagnostics/usability, runtime/compile cost, and cross-target deployment. Record transferable findings, contrary evidence, non-transferable assumptions, version/date pins, and artifact availability; do not use popularity or secondary summaries as decision authority.",
+  "selection": "Reject a candidate on any hard-constraint or required boundary failure. For each profile, compute non-dominance only from disclosed measurements and ordinal facts: candidate A dominates B only when A is no worse on every profile-priority dimension and strictly better on at least one, with equal hard-constraint status. Publish all remaining trade-offs and explicit incompatibilities. Prefer the smallest composable architecture and conservative Core-0 seam; aggregate scores, familiarity, novelty, or one benchmark cannot erase a safety, predictability, portability, authority, or hidden-cost disadvantage.",
+  "human_gate": "required"
+}

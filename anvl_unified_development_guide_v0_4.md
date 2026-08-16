@@ -661,8 +661,26 @@ specialization implementation only; pruning, memoization, a second
 representation, and a new dependency are not selected. Reproducible details
 are in `experiments/pattern-usefulness-001/`.
 `F-M1B-005-PATTERNS` is satisfied and implemented. The next roadmap gate is
-M1B-005A's memory/access architecture comparison, not an implicit extension of
-pattern semantics.
+M1B-006's affine move-state and definite-initialization implementation, not an
+implicit extension of pattern semantics.
+
+M1B-005A is complete under accepted Decision 0023. A pre-registered comparison
+of seven candidates used 50 primary/local sources, 18 common workloads, 40
+adversarial holdouts, 16 detected guard-removal mutations, an input-order
+metamorphic, and 877 bounded independent transitions. The accepted architecture
+keeps ordinary owned-value meaning profile-neutral and affine, then makes
+`Region`, `Shared`, `Graph`, and `Raw` explicit pay-for-use storage/authority
+families. Script, Application, Systems, and Critical may make different
+families available, but may not reinterpret an ordinary value or import an
+undeclared allocator, collector, atomic protocol, finalizer, or host service.
+
+This approval authorizes M1B-006 and M1B-007 to encode only crate-private
+Core-0 place, initialization, transfer, drop, projection, nonescape, and
+shared/exclusive access facts. It does not admit first-class borrowing,
+managed graphs, reference counting, regions, raw pointers, FFI, concurrency,
+partial moves, runtime APIs, or public representation state. Each remains
+behind its recorded activation, proof, measurement, target-closure, and owner
+gate. Reproducible evidence is in `experiments/memory-model-001/`.
 
 ### 2.1 What was deliberately rejected for Core-0
 
@@ -2199,7 +2217,15 @@ Core-0 freezes affine ownership, explicit take, second-class read/inout access, 
 | --- | --- |
 | MEM-ROADMAP-001 | No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs. |
 
-The Garbage Collection Handbook, Rust/Oxide/RustBelt work, mutable value semantics, and empirical profile experiments should jointly inform this area. No single memory mechanism is assumed to win every profile. [R34] [R36] [R37] [R38] [R87]
+Accepted Decision 0023 makes this a profile-explicit composition: affine
+owned values are universal; `Region`, `Shared`, `Graph`, and `Raw` are explicit
+pay-for-use families. M1B-006 and M1B-007 may implement only crate-private
+affine ownership and second-class access state. Every production storage
+family, public spelling/API, first-class lifetime feature, and runtime remains
+behind its own gate. The Garbage Collection Handbook, Rust/Oxide/RustBelt
+work, mutable value semantics, and the frozen M1B-005A profile experiment
+jointly inform this decision; no single memory mechanism is assumed to win
+every profile. [R34] [R36] [R37] [R38] [R87]
 
 
 | Rule | Requirement |

@@ -1,0 +1,89 @@
+{
+  "schema": "anvl-memory-research-protocol/1",
+  "experiment_id": "memory-model-001",
+  "frozen_on": "2026-08-15",
+  "scope": "M1B-005A only: architecture comparison and the private seams later move/access work may rely on; no production ownership checker, runtime family, concurrency model, FFI, public format, or source-semantics implementation.",
+  "questions": [
+    "Which invariants belong to ordinary owned values, and which require explicit storage or authority boundaries?",
+    "Can second-class access retain most mutation ergonomics without first-class lifetime state, and where does that cease to be expressive?",
+    "Which region, reference-counting, tracing, isolation, and hybrid mechanisms cover trees, DAGs, cycles, FFI, and concurrency without hiding reclamation or synchronization cost?",
+    "What proof obligations and compiler state are required for null, lifetime, double-reclamation, alias, provenance, and data-race safety?",
+    "How do candidates affect deterministic destruction, panic/cancellation cleanup, weak links, finalization, resource exhaustion, and allocator boundaries?",
+    "Which profile-specific combinations are compatible, pay-for-use, portable, diagnosable, and reversible before public interfaces freeze?",
+    "What compact, stable facts let humans and agents understand ownership failures and propose safe repairs without exposing compiler-private graphs?"
+  ],
+  "coverage_strata": [
+    "affine_ownership_move_semantics_and_formal_soundness",
+    "mutable_value_semantics_second_class_access_and_exclusivity",
+    "nonlexical_and_restricted_first_class_borrowing",
+    "static_implicit_and_dynamic_region_systems",
+    "deterministic_reference_counting_reuse_cycles_and_weak_links",
+    "tracing_gc_managed_graphs_isolated_heaps_and_pause_contracts",
+    "strict_provenance_raw_pointers_allocators_and_ffi_boundaries",
+    "data_race_memory_models_isolation_transfer_and_atomic_cost",
+    "deterministic_destruction_unwinding_cancellation_and_finalization",
+    "diagnostics_annotation_burden_comprehension_and_agent_repair",
+    "compile_runtime_memory_energy_footprint_and_predictability",
+    "profiles_portability_wasm_freestanding_interop_and_supply_chain"
+  ],
+  "source_policy": {
+    "minimum_sources": 36,
+    "minimum_sources_per_stratum": 3,
+    "allowed": [
+      "peer-reviewed, archival, or original research paper and artifact",
+      "official language, runtime, ABI, or platform specification",
+      "official language/compiler/runtime documentation",
+      "first-party implementation, design, diagnostic, or benchmark documentation",
+      "local ANVL authority and executable evidence"
+    ],
+    "excluded_as_decision_authority": [
+      "popularity or developer-preference rankings",
+      "unsourced tutorials or memory-safety summaries",
+      "vendor marketing without reproducible evidence",
+      "secondary summaries when a primary source is available",
+      "agent fluency, intuition, or generated claims"
+    ],
+    "moving_facts": "Active language/runtime behavior is pinned by release, revision, publication date, or access date and must be rechecked at M1B-006, M1B-007, any managed-storage activation, concurrency activation, FFI activation, and public profile/runtime stabilization."
+  },
+  "method": [
+    "Freeze authority audit, candidates, hard constraints, profile priorities, workloads, holdouts, mutations, metrics, and non-dominance rules before expanded external research, scoring, or conclusions.",
+    "Search broadly across all twelve strata, retaining negative results, incompatible assumptions, and evidence that weakens an attractive candidate.",
+    "Record for every source its primary status, stable locator and pin, covered strata, transferable findings, limitations, and ANVL applicability.",
+    "Encode candidates as explicit capability and cost records; unsupported behavior is an admissible result, while hidden behavior or a candidate-specific semantic exception is not.",
+    "Install the focused check first and capture its expected failure before implementing the model, independent state explorer, mutations, results, or measurements.",
+    "Replay identical cases, mutations, and input permutations twice; hash frozen and produced artifacts; compare Windows with locked/offline Ubuntu/WSL.",
+    "Select per-profile non-dominated candidates, synthesize only explicit compatible components, and publish limitations, proof obligations, migration, rollback, and reopen triggers.",
+    "Move the frontier to repository-owner review without promoting any normative repair; reconcile authority only after explicit approval."
+  ],
+  "profile_priorities": {
+    "Script": ["safe_graph_ergonomics", "diagnostic_repair_quality", "startup_and_runtime_closure", "memory_ceiling_visibility", "interop"],
+    "Application": ["safe_graph_and_collection_support", "throughput_and_memory", "concurrency_readiness", "diagnostic_repair_quality", "deployment_closure"],
+    "Systems": ["deterministic_cleanup", "runtime_and_memory_predictability", "provenance_ffi_allocator_fidelity", "zero_or_pay_for_use_runtime", "compile_and_annotation_cost"],
+    "Critical": ["formal_assurance", "bounded_resources", "deterministic_cleanup", "small_trusted_surface", "cross_target_predictability"]
+  },
+  "mutations": [
+    "allow_second_owner",
+    "permit_use_after_reclaim",
+    "skip_drop_or_decrement",
+    "double_drop_or_decrement",
+    "erase_region_escape_check",
+    "erase_exclusive_access_check",
+    "integer_forges_provenance",
+    "hide_atomic_reference_count",
+    "hide_tracing_scan_or_barrier",
+    "accept_unhandled_cycle",
+    "run_unspecified_finalizer",
+    "permit_cross_thread_shared_mutation",
+    "erase_allocator_boundary",
+    "reinterpret_ordinary_value_by_profile",
+    "accept_unsupported_target_runtime",
+    "authorize_with_agent_score"
+  ],
+  "validity_limits": [
+    "The capability evaluator and cost counters are transparent architecture models, not production compiler/runtime benchmarks or formal proofs.",
+    "The bounded state explorer proves only its finite transition system and declared assumptions; external formal results support candidate mechanisms but do not automatically prove an ANVL synthesis.",
+    "Visible holdouts and one-agent execution may overfit; independent implementation, mechanization, real ANVL programs, human studies, and multiple agent/model conditions remain later gates.",
+    "Operation, annotation, byte, dependency, and state counts are comparable proxies inside the model; wall time and process memory characterize only the scripts and hosts used.",
+    "A source demonstrating a mechanism does not establish that it composes with every selected ANVL boundary or profile."
+  ]
+}

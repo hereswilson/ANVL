@@ -6,7 +6,7 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:7df1cecb97d2dbf5c4c823905396bcdcb5110122966f2504c466160b8f6d5d16",
+    "source_rendering_hash": "sha256:31377ebb8f9bdf8908c208f4c78f5647b76647017826176c954cc481748d4cee",
     "tool": "tools/specgen.ps1",
     "tool_hash": "sha256:ac93514a9007639029e2a87ceb5216b9affbedd68097f0d77c741ed156882fb7"
   },
@@ -145,6 +145,11 @@
       "sha256": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "sha256": "sha256:40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:d7a04a6356e1935e2d2a37b7282ff16eb07fae7d0c41fbcd7037cc704229f19b"
@@ -187,7 +192,7 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:33ba1c99cb362924c6ee5ce6a3832d78f19bdd72bc829f0a4a8c6190593a48e5"
+      "sha256": "sha256:04a1f2833abb84423b3eb442601e449a091d79d7d001b608822adef19b6d4907"
     },
     {
       "kind": "registry",
@@ -197,7 +202,7 @@
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d"
+      "sha256": "sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908"
     },
     {
       "kind": "schema",
@@ -403,7 +408,7 @@
   "obligation_count": 289,
   "release_date": "2026-07-27",
   "rule_count": 289,
-  "rule_set_hash": "sha256:e36a4514355d4fcc318dcaee18d7bd649ad36b7f2518af00e2721427c5133d1d",
+  "rule_set_hash": "sha256:4f55f6b1d8cd9cb953f377aa3a4b395d20dd7d25a2c27f0bf78294200e3ea908",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",

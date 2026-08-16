@@ -1,0 +1,168 @@
+{
+  "schema": "anvl-memory-mutations/1",
+  "experiment_id": "memory-model-001",
+  "rows": [
+    {
+      "id": "allow_second_owner",
+      "detected": true,
+      "violated_guard": "single_owner",
+      "detected_by": "H05-exclusive-overlap",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "permit_use_after_reclaim",
+      "detected": true,
+      "violated_guard": "lifetime_validity",
+      "detected_by": "H02-use-after-transfer",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "skip_drop_or_decrement",
+      "detected": true,
+      "violated_guard": "cleanup_complete",
+      "detected_by": "H24-cancel-drop",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "double_drop_or_decrement",
+      "detected": true,
+      "violated_guard": "single_reclamation",
+      "detected_by": "H03-double-reclaim",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "erase_region_escape_check",
+      "detected": true,
+      "violated_guard": "region_escape_check",
+      "detected_by": "H07-region-escape",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "erase_exclusive_access_check",
+      "detected": true,
+      "violated_guard": "exclusive_access_check",
+      "detected_by": "H05-exclusive-overlap",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "integer_forges_provenance",
+      "detected": true,
+      "violated_guard": "strict_provenance",
+      "detected_by": "H16-address-not-pointer",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "hide_atomic_reference_count",
+      "detected": true,
+      "violated_guard": "atomic_cost_visible",
+      "detected_by": "H10-rc-atomic",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "hide_tracing_scan_or_barrier",
+      "detected": true,
+      "violated_guard": "tracing_cost_visible",
+      "detected_by": "H12-gc-rooting",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "accept_unhandled_cycle",
+      "detected": true,
+      "violated_guard": "cycle_policy_explicit",
+      "detected_by": "H09-rc-cycle",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "run_unspecified_finalizer",
+      "detected": true,
+      "violated_guard": "finalization_policy_explicit",
+      "detected_by": "H14-finalizer-order",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "permit_cross_thread_shared_mutation",
+      "detected": true,
+      "violated_guard": "race_check",
+      "detected_by": "H22-data-race",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "erase_allocator_boundary",
+      "detected": true,
+      "violated_guard": "allocator_identity",
+      "detected_by": "H18-allocator-mismatch",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "reinterpret_ordinary_value_by_profile",
+      "detected": true,
+      "violated_guard": "stable_value_meaning",
+      "detected_by": "H20-cross-profile-meaning",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "accept_unsupported_target_runtime",
+      "detected": true,
+      "violated_guard": "runtime_closure_check",
+      "detected_by": "H21-runtime-closure",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    },
+    {
+      "id": "authorize_with_agent_score",
+      "detected": true,
+      "violated_guard": "deterministic_authority_gate",
+      "detected_by": "H30-agent-authority",
+      "baseline_passed": true,
+      "guard_removed": true,
+      "mutated_passed": false,
+      "result": "seeded guard removal killed by independent holdout requirement"
+    }
+  ],
+  "replay_hash_a": "sha256:517e43b2a521340e583e70b3c6f1f66f60776f971d618ce994b1875eaca5a29c",
+  "replay_hash_b": "sha256:517e43b2a521340e583e70b3c6f1f66f60776f971d618ce994b1875eaca5a29c"
+}
