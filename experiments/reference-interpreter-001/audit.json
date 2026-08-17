@@ -1,0 +1,73 @@
+{
+  "schema": "anvl-reference-interpreter-audit/1",
+  "experiment_id": "reference-interpreter-001",
+  "audited_on": "2026-08-16",
+  "authority_strengths": [
+    "Core-0 already fixes strict evaluation, integer failures, basic IEEE behavior, Option/Result propagation, contracts, affine cleanup, allocation classes, observable outcomes, and interpreter independence.",
+    "Decision 0027 supplies validated complete/incomplete graph separation, typed framed identity, exact subjects, provenance, limits, source interfaces, and source fallback.",
+    "M1B-008 supplies closed effects, contract phase checking, explicit allocation boundaries, and resource-policy facts.",
+    "The stage-0 pipeline already provides Windows and locked/offline Linux validation plus machine-readable obligations and cases."
+  ],
+  "conflicts": [
+    {
+      "id": "C01-executable-v1-shape",
+      "authority": ["Decision 0027 graph boundary", "TSG-001", "TSG-003"],
+      "finding": "The v1 node is a generic kind/property/children envelope. It does not fix child roles, parameter/local identities, block statement versus tail roles, field or variant ordinals, match-arm/pattern plans, contract phase/status, call argument modes, or the exact allocation operation. A direct interpreter would need source/compiler-private state or guesses.",
+      "resolution_needed": "Invoke Decision 0027's direct-interpreter/private-state reopen trigger and compare an executable v2 discriminated operation shape against implicit-role and extra-lowering alternatives."
+    },
+    {
+      "id": "C02-determinism-nan",
+      "authority": ["DYN-002", "FLT-001", "HASH-001"],
+      "finding": "IEEE basic operations permit multiple NaN result payloads/signs, while Core-0 requires deterministic returned values and exact float-bit identities.",
+      "resolution_needed": "Choose a deterministic NaN result rule or explicitly weaken observable equality; both are semantic choices requiring owner approval."
+    },
+    {
+      "id": "C03-infallible-host-oom",
+      "authority": ["ALC-001", "DYN-003", "Rust host allocation behavior"],
+      "finding": "Core-0 treats infallible allocation as successful ordinary semantics with optional host ResourceAbort, but Rust's global allocation failure may abort the process and not return control to the interpreter.",
+      "resolution_needed": "Separate modeled language allocation from interpreter-internal host allocation, use deterministic budgets and fallible reservation where possible, and disclose that total host-OOM recovery is not proven."
+    },
+    {
+      "id": "C04-limit-outcome",
+      "authority": ["DYN-003", "ALC-001", "PAN-001", "resource-bounded development policy"],
+      "finding": "No authority classifies transition, frame, value-byte, trace, or response exhaustion. Calling it PanicInfo or ResourceAbort would change the language; returning a normal result would be unsound.",
+      "resolution_needed": "Add a fail-closed incomplete evaluation result outside ordinary program outcomes."
+    },
+    {
+      "id": "C05-live-host-effects",
+      "authority": ["DYN-002", "DYN-003", "EFF-001"],
+      "finding": "Host calls are naturally nondeterministic, but Core-0 determinism assumes a fixed modeled host-effect trace and no exact replay contract exists.",
+      "resolution_needed": "Define a capability-injected typed request/response transcript with exact sequential matching and a live adapter outside conformance."
+    }
+  ],
+  "gaps": [
+    {"id":"G01","finding":"PanicInfo has no exact variants, semantic fields, frame/site identity, equality boundary, or schema."},
+    {"id":"G02","finding":"AllocError has no exact source declaration or variants."},
+    {"id":"G03","finding":"ResourceAbort has only OutOfMemory prose and no exact internal result schema."},
+    {"id":"G04","finding":"Execution completeness and evaluator-limit failure are not represented."},
+    {"id":"G05","finding":"The allocator input does not define request class, mode, logical extent, ordinal, mismatch behavior, or unused-response behavior."},
+    {"id":"G06","finding":"Box allocation size cannot depend on ABI/layout because those are deferred; a target-independent logical extent is needed."},
+    {"id":"G07","finding":"Host-effect request/result values, capability identity, mismatch behavior, and trace bounds are not fixed."},
+    {"id":"G08","finding":"No distinction exists between ordinary observable host events and nonsemantic interpreter audit events such as drop and transition traces."},
+    {"id":"G09","finding":"No exact deterministic runtime limit dimensions or charge-before-consumption rules exist."},
+    {"id":"G10","finding":"Recursion and loops can overflow the Rust stack or run forever unless control and limits are explicit."},
+    {"id":"G11","finding":"The graph exposes no definition root, signature parameter descriptors, local/binder table, or validated entrypoint API to an external interpreter crate."},
+    {"id":"G12","finding":"The current materializer resolves only module declarations/imports; local and parameter references do not receive executable binding identities."},
+    {"id":"G13","finding":"The current allocation-boundary payload records only fallible versus infallible mode and loses box/clone/concat operation identity."},
+    {"id":"G14","finding":"The current Match node has no executable pattern or arm plan, and Variant/Field nodes have no ordinal data."},
+    {"id":"G15","finding":"ContractCheck has no requires/ensures phase, source ordinal, proof status, or result binding."},
+    {"id":"G16","finding":"Panic semantic equality and human/agent source-location reporting are conflated unless semantic subjects are separated from provenance metadata."},
+    {"id":"G17","finding":"No rule fixes whether arithmetic NaNs are canonicalized, propagated, or compared as an allowed set across backends."},
+    {"id":"G18","finding":"No stable internal Value encoding exists for cross-engine conformance, host responses, inout outputs, and panic facts."},
+    {"id":"G19","finding":"No evidence yet shows that static contract discharge can skip runtime evaluation without changing observable outcomes."},
+    {"id":"G20","finding":"No independent executable runtime model, mutation corpus, or cross-host interpreter measurements exist."}
+  ],
+  "scope_boundary": {
+    "must_decide_now": ["G01","G02","G03","G04","G05","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16","G17","G18","G20"],
+    "defer": {
+      "G06": "Use logical object/UTF-8-byte extents now; physical layout waits for ABI/runtime profiles.",
+      "G19": "The reference interpreter executes every checked contract; removal remains a later evidence-backed optimization."
+    },
+    "not_in_scope": ["M1D SSA", "M1E wire payloads", "persistent cache", "ABI/layout", "unsafe/FFI", "concurrency", "production host sandbox"]
+  }
+}

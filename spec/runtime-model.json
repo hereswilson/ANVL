@@ -1,0 +1,111 @@
+{
+  "allocation": {
+    "fallible_errors": [
+      "OutOfMemory",
+      "CapacityOverflow"
+    ],
+    "infallible_failure": "ResourceAbort::OutOfMemory",
+    "missing_extra_or_mismatch": "invalid_input",
+    "operations": [
+      "Box",
+      "TextClone",
+      "TextConcat"
+    ]
+  },
+  "arithmetic_nan": {
+    "generated_f32": "0x7fc00000",
+    "generated_f64": "0x7ff8000000000000",
+    "input_bits": "preserved"
+  },
+  "completed_outcomes": [
+    "return",
+    "PanicInfo",
+    "ResourceAbort"
+  ],
+  "executable_graph": {
+    "binder_identity": [
+      "exact_definition_subject",
+      "structural_scope_ordinal",
+      "structural_binder_ordinal"
+    ],
+    "contract_order": [
+      "requires_source_order",
+      "body",
+      "ensures_source_order"
+    ],
+    "match_order": "source_order",
+    "operation_shape": "closed_kind_specific_named_roles",
+    "schema": "anvl-tsg-exec/0.2",
+    "target_pointer_width": "explicit_32_or_64_never_host_inferred",
+    "v1_direct_execution": false
+  },
+  "host": {
+    "ambient_state": false,
+    "authority": "typed_capability_transcript",
+    "default": "absent",
+    "live_adapter_conformance_eligible": false
+  },
+  "incomplete": "EvaluationLimit",
+  "interpreter": {
+    "dependencies_added": [],
+    "engine": "iterative_direct_tsg_abstract_machine",
+    "explicit_state": [
+      "control",
+      "continuations",
+      "call_frames",
+      "environments",
+      "places",
+      "cleanup",
+      "allocator_cursor",
+      "host_cursor",
+      "counters"
+    ],
+    "forbidden_primary_control": [
+      "rust_recursion",
+      "rust_panic",
+      "second_bytecode",
+      "future_ssa"
+    ],
+    "implementation": "safe_rust"
+  },
+  "invalid_input_is_not_outcome": true,
+  "limits": [
+    "transitions",
+    "frames",
+    "continuations",
+    "locals",
+    "heap_objects",
+    "value_depth",
+    "value_elements",
+    "value_bytes",
+    "trace_events",
+    "allocator_requests",
+    "host_requests",
+    "report_frames"
+  ],
+  "panic_payloads": [
+    "Explicit",
+    "Overflow",
+    "DivideByZero",
+    "InvalidShift",
+    "Bounds",
+    "AssertionFailed",
+    "ContractViolation"
+  ],
+  "runtime_values": [
+    "unit",
+    "bool",
+    "unicode_scalar",
+    "signed_integer",
+    "unsigned_integer",
+    "float_bits",
+    "utf8_text",
+    "tuple",
+    "array",
+    "nominal_record",
+    "nominal_variant",
+    "logical_box"
+  ],
+  "schema": "anvl-runtime-model/0.2",
+  "transport_status": "internal_inspection_and_conformance_not_m1e_wire_protocol"
+}

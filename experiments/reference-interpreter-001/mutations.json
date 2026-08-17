@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-reference-interpreter-mutations/1",
+  "experiment_id": "reference-interpreter-001",
+  "frozen_mutations": 22,
+  "model_detected": 22,
+  "independent_executable_counterexamples": [
+    "right_to_left_operands",
+    "eager_short_circuit",
+    "skip_panic_cleanup",
+    "resource_abort_unwinds",
+    "unkeyed_allocator",
+    "timeout_as_panic",
+    "extra_allocator_accepted",
+    "host_effect_not_recorded"
+  ],
+  "survivors": 0,
+  "production_status": "not_started_before_owner_approval",
+  "interpretation": "The architecture model identifies every frozen mutant and the independent evaluator supplies concrete divergent observations for eight transition-boundary mutants. Production mutation testing remains mandatory after approval."
+}

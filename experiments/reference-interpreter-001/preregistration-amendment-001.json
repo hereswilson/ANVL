@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-preregistration-amendment/1",
+  "experiment_id": "reference-interpreter-001",
+  "amendment": 1,
+  "recorded_on": "2026-08-16",
+  "reason": "The repository-wide schema check found that the frozen manifest used an experiment-specific envelope rather than the required anvl-experiment/0.4.1 common comparison envelope.",
+  "before_hash": "sha256:586ad90cfe6127545aa60117d4997a22b32f23c35fab04fe5c3f686ce2f31e28",
+  "after_hash": "sha256:eae0882ec6b9fb6151507a24f4044ece398894ea2f56c9791926cbdc019d1c2d",
+  "changes": [
+    "Changed schema to anvl-experiment/0.4.1 and removed fields prohibited by its closed schema.",
+    "Added the required baseline, candidates, common_subset, metrics, holdouts, targets, models_or_agents, search_method, selection, and human_gate fields by mirroring already-frozen constraints, candidates, protocol, cases, and metadata.",
+    "Kept the same experiment identity, question, twenty hard constraints, five engine candidates, owner gate, disclosed research timing, 63 cases, 22 holdouts, and selection rule."
+  ],
+  "semantic_effect": "none; this is a fail-closed manifest-schema reconciliation before authority promotion or production implementation",
+  "freeze_effect": "The original manifest hash remains recorded here. The corrected manifest hash replaces only manifest.json in preregistration-metadata.json and results.json; audit.json, candidates.json, research-protocol.json, cases.json, and holdouts.json retain their original frozen bytes and hashes."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "anvl-runtime-production-tdd/1",
+  "task": "M1C-002",
+  "strategy": "fail_first_tdd",
+  "red": [
+    {
+      "command": "cargo test -p anvl-runtime --test reference_interpreter",
+      "expected_failure": "the production runtime crate and public reference-interpreter boundary did not exist",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-runtime --test core0_machine",
+      "expected_failure": "the closed Core-0 operation machine was not implemented",
+      "exit_code": 101,
+      "output_sha256": "sha256:a601234560552d66f81eb9e3988a2d4227878711b7eb43475e16a64af7968685"
+    },
+    {
+      "command": "cargo test -p anvl-runtime --test reference_interpreter panic_drops_only_completed_affine_aggregate_fields_in_reverse_order",
+      "expected_failure": "partial aggregate cleanup was not observable in the audit boundary",
+      "exit_code": 101,
+      "output_sha256": "sha256:acaa0b8ddbd2fe100774a7e85ab195bbda2ea13afee982d01a72e3c931b0693c"
+    }
+  ],
+  "green": {
+    "command": "cargo test -p anvl-runtime",
+    "passed": 29,
+    "failed": 0,
+    "deterministic_scenarios": 8
+  },
+  "metamorphics": [
+    "repeated execution preserves the complete observation",
+    "increasing nonbinding dimensional limits preserves the result",
+    "typed source facts do not alter direct execution",
+    "logical box addresses remain unobservable",
+    "compound equality preserves IEEE NaN and signed-zero rules"
+  ]
+}

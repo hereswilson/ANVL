@@ -1,9 +1,9 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:79679225002a72a19c009abef40a35c4afbbcf6d85aaf4ba1c5edae19e818bdf",
-    "rule_set_hash": "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44",
-    "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383"
+    "specification_graph_hash": "sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005",
+    "rule_set_hash": "sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75",
+    "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
   "cases": [
     {
@@ -480,6 +480,11 @@
       "id": "semantic.projection-provenance",
       "path": "conformance/cases/semantic/projection-provenance.json",
       "rules": ["TSG-001", "TSG-002", "VIEW-001", "VIEW-002"]
+    },
+    {
+      "id": "runtime.reference-machine",
+      "path": "conformance/cases/runtime/index.json",
+      "rules": ["ALC-001", "ALC-002", "ALC-004", "DYN-001", "DYN-002", "DYN-003", "DYN-005", "DYN-006", "DYN-007", "ERR-004", "FLT-001", "FLT-002", "FLT-003", "IMP-002", "IMP-005", "PAN-001", "PAN-002", "TSG-003", "TSG-006"]
     }
   ]
 }

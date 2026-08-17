@@ -408,7 +408,8 @@ fn checked_source_materializes_an_executable_graph_and_bounded_agent_view() {
         materialize_checked_modules(&inputs, &resolved, &checked, context(), limits(128), 64, 7)
             .unwrap();
     let symbol = resolved.modules()[0].symbol("add").unwrap().id();
-    assert!(graph.is_executable());
+    assert!(graph.is_elaborated());
+    assert!(!graph.is_executable());
     assert!(graph.subject(symbol).is_some());
     assert!(
         graph

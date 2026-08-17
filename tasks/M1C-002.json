@@ -1,0 +1,69 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1C-002",
+  "status": "complete",
+  "objective": "Implement the owner-approved complete executable typed-semantic-graph projection and an independent safe-Rust iterative Core-0 reference interpreter with exact runtime values, panic cleanup, allocator and host transcripts, deterministic dimensional limits, portable floating-point observations, and fail-closed outcomes.",
+  "non_goals": [
+    "No SSA, optimizer, native or WebAssembly backend, second runtime bytecode, ABI/layout, package, cache, public wire protocol, ambient live-host conformance, sandbox, or performance-superiority claim.",
+    "No total host-OOM containment claim and no new source-language constructs beyond the approved AllocError variants and host-boundary runtime schemas.",
+    "No M1C-003 verified-change workflow behavior."
+  ],
+  "rules": [
+    "ALC-001", "ALC-002", "ALC-004", "CON-002", "DYN-001", "DYN-002", "DYN-003",
+    "DYN-006", "DYN-007", "ENG-001", "ENG-002", "ENG-003", "ERR-004", "FLT-001", "FLT-002", "FLT-003",
+    "IMP-002", "IMP-005", "PAN-001", "PAN-002", "REPRO-001", "SUPPLY-001", "TSG-001",
+    "TSG-002", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "TST-001", "TST-002",
+    "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003",
+    "LAB-004", "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1C-001", "M1B-008", "PROCESS-007", "PROCESS-008"],
+  "allowed_paths": [
+    "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+    "conformance/**", "crates/anvl-runtime/**", "crates/anvl-semantic/**",
+    "crates/anvl-spec/**", "crates/anvl-type/**", "evidence/agent/M1C-002.json",
+    "experiments/design-coverage-001/**", "experiments/reference-interpreter-001/**",
+    "scripts/check.ps1", "semantics/independent/**", "spec/**", "tasks/M1C-002.json", "tools/**"
+  ],
+  "acceptance": [
+    "Decision 0028 is owner-approved and binds executable graph, runtime value, panic, allocation, host, limit, float, observation, rollback, and deferred-scope behavior before production implementation.",
+    "A validated anvl-tsg-exec/0.2 graph uses closed kind-specific operations, named checked roles and identities, structural binder IDs, source-order checked patterns, and executable contracts without consulting compiler-private state.",
+    "The dependency-free safe-Rust primary interpreter is an iterative direct graph machine with explicit frames, continuations, environments, stores, cleanup, transcript cursors, and dimensional checked limits; no Rust recursion, panic, second bytecode, or SSA oracle implements language control.",
+    "RuntimeValue, PanicInfo, ResourceAbort, EvaluationLimit, allocation, host, and completed/incomplete/invalid observations are closed, bounded, and fail closed; panic drops completed affine values exactly once and ResourceAbort makes no cleanup promise.",
+    "Fallible logical-size overflow produces CapacityOverflow without an allocator request; matching failure produces OutOfMemory; infallible exhaustion produces ResourceAbort; missing, extra, reordered, or mismatched transcript items reject.",
+    "Strict ordering, short circuiting, calls, locals, moves, access, patterns, propagation, contracts, panic, cleanup, allocations, typed effects, signed zero, subnormals, infinities, and canonical arithmetic NaNs have fail-first positive, negative, adversarial, metamorphic, mutation, and deterministic-limit coverage.",
+    "The primary machine agrees with the independent model on the bounded corpus and produces identical semantic observations and replays on Windows and locked/offline Ubuntu/WSL.",
+    "Representative time, transition, frame, continuation, local, heap, byte, transcript, trace, and report measurements are recorded without a superiority claim or duplicate dependency version.",
+    "Task, evidence, guide, decision, frontier, experiment, prelude, generated authority, schema, status, hashes, claims, cases, and aggregate checks reconcile before commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0028-executable-semantic-ops-reference-machine.md",
+    "experiments/reference-interpreter-001/manifest.json",
+    "experiments/reference-interpreter-001/audit.json",
+    "experiments/reference-interpreter-001/research-protocol.json",
+    "experiments/reference-interpreter-001/candidates.json",
+    "experiments/reference-interpreter-001/cases.json",
+    "experiments/reference-interpreter-001/holdouts.json",
+    "experiments/reference-interpreter-001/research.json",
+    "experiments/reference-interpreter-001/model.ps1",
+    "experiments/reference-interpreter-001/independent-model.ps1",
+    "experiments/reference-interpreter-001/check.ps1",
+    "experiments/reference-interpreter-001/results.json",
+    "experiments/reference-interpreter-001/production-tdd.json",
+    "experiments/reference-interpreter-001/production-mutations.json",
+    "experiments/reference-interpreter-001/production-measurements.json",
+    "crates/anvl-runtime/src/lib.rs",
+    "crates/anvl-runtime/src/bin/anvl-runtime-measure.rs",
+    "crates/anvl-runtime/tests/reference_interpreter.rs",
+    "conformance/cases/runtime/index.json",
+    "semantics/independent/reference-interpreter.ps1",
+    "tools/runtime-conformance.ps1",
+    "tools/runtime-schema-check.ps1",
+    "evidence/agent/M1C-002.json"
+  ],
+  "constraints": {"semantic_change": true, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Executable graph validation, ordering, runtime values, abrupt cleanup, exact transcripts, limit outcomes, and portable numeric results are observable semantics. Focused authority-derived tests must fail before the production interpreter boundary exists."
+  }
+}

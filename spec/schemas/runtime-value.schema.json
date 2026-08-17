@@ -1,0 +1,191 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-runtime-value/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unit"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "bool"
+        },
+        "value": {}
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unicode_scalar"
+        },
+        "value": {}
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "signed_integer"
+        },
+        "target_width": {},
+        "value": {},
+        "width": {}
+      },
+      "required": [
+        "kind",
+        "width",
+        "target_width",
+        "value"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unsigned_integer"
+        },
+        "target_width": {},
+        "value": {},
+        "width": {}
+      },
+      "required": [
+        "kind",
+        "width",
+        "target_width",
+        "value"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "bits": {},
+        "kind": {
+          "const": "float"
+        },
+        "width": {}
+      },
+      "required": [
+        "kind",
+        "width",
+        "bits"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text"
+        },
+        "utf8": {}
+      },
+      "required": [
+        "kind",
+        "utf8"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "elements": {},
+        "kind": {
+          "const": "tuple"
+        }
+      },
+      "required": [
+        "kind",
+        "elements"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "elements": {},
+        "kind": {
+          "const": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "elements"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {},
+        "fields": {},
+        "kind": {
+          "const": "record"
+        }
+      },
+      "required": [
+        "kind",
+        "definition",
+        "fields"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {},
+        "kind": {
+          "const": "variant"
+        },
+        "payload": {},
+        "variant_ordinal": {}
+      },
+      "required": [
+        "kind",
+        "definition",
+        "variant_ordinal",
+        "payload"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "allocation_ordinal": {},
+        "kind": {
+          "const": "logical_box"
+        },
+        "value": {}
+      },
+      "required": [
+        "kind",
+        "allocation_ordinal",
+        "value"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "anvl-runtime-value"
+}

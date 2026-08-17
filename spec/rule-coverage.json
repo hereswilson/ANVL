@@ -6,9 +6,9 @@
       "rule_count": 12
     },
     {
-      "covered_rule_count": 13,
+      "covered_rule_count": 14,
       "domain": "authority",
-      "rule_count": 13
+      "rule_count": 14
     },
     {
       "covered_rule_count": 6,
@@ -16,9 +16,9 @@
       "rule_count": 6
     },
     {
-      "covered_rule_count": 35,
+      "covered_rule_count": 40,
       "domain": "dynamic_semantics",
-      "rule_count": 35
+      "rule_count": 40
     },
     {
       "covered_rule_count": 47,
@@ -36,9 +36,9 @@
       "rule_count": 15
     },
     {
-      "covered_rule_count": 15,
+      "covered_rule_count": 16,
       "domain": "representation",
-      "rule_count": 15
+      "rule_count": 16
     },
     {
       "covered_rule_count": 47,
@@ -51,14 +51,14 @@
       "rule_count": 33
     }
   ],
-  "covered_rule_count": 289,
+  "covered_rule_count": 296,
   "duplicate_obligation_ids": [],
-  "obligation_count": 289,
-  "obligation_set_hash": "sha256:99b926a0702c039d85e7edcfb18ccdb448a22953fc810131b73fd2791d583616",
+  "obligation_count": 296,
+  "obligation_set_hash": "sha256:e7b377210fc8bea39816acf535f22da350dbd0094b95a6eca8ff6ea9c578544c",
   "orphan_obligation_ids": [],
   "registration_complete": true,
-  "rule_count": 289,
-  "rule_set_hash": "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44",
+  "rule_count": 296,
+  "rule_set_hash": "sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

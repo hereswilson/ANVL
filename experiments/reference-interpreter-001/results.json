@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-reference-interpreter-results/1",
+  "experiment_id": "reference-interpreter-001",
+  "task_id": "M1C-002",
+  "status": "approved_implemented_platform_reproduced",
+  "completed_on": "2026-08-16",
+  "input_hashes": {
+    "manifest.json": "sha256:eae0882ec6b9fb6151507a24f4044ece398894ea2f56c9791926cbdc019d1c2d",
+    "audit.json": "sha256:3faf1bbc34b3ff4a7b01daea4281e7490934f12a2b4e879c01411e69273b4665",
+    "candidates.json": "sha256:d0a04087c9b8491d5ffeae0e046a864fdf1949b19165a061d4b1f4ca6d3860dc",
+    "research-protocol.json": "sha256:5a8a640389f4b0d12f9b6e09f091f72b29cdb6fb622859262e196e0d4d22ddde",
+    "cases.json": "sha256:affb24e4e709659b0865706c295b43aa705ec7f8671be317cc767f22ac6a6ec9",
+    "holdouts.json": "sha256:acbba02fc9e364c44b434a176d0e585276a90fb7a2bd0bbc5c711c9e2965c7d9",
+    "research.json": "sha256:446ab4fc6d29f67873595510c83de512a5cafb20310bd74a4c516385f6e50601",
+    "model.ps1": "sha256:e251a3604352bfc46abbfb44a005965099e47c35e8ecf2cb44922fc1769b73aa",
+    "independent-model.ps1": "sha256:47608f9d9ec3cf7efb1210dec89fdf8761d64dc78c549e450949e9387591c68c"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:fe774fbf4f1dc7f7fbc06ce172b9b37b5502ac07506991a2a03e154d4c56731b",
+    "independent_output_hash": "sha256:2a411ce043f04ae0c3197e53cb731e971a015efd0035833bdf96a8b9bcaae10e",
+    "frozen_cases": 63,
+    "frozen_mutations": 22,
+    "research_sources": 52,
+    "external_primary_or_official_sources": 46,
+    "research_or_mechanized_sources": 13,
+    "contrary_findings": 46,
+    "research_strata": 14,
+    "closed_operation_kinds_in_probe": 25,
+    "independent_programs": 203,
+    "independent_machine_replays": 203,
+    "independent_semantic_disagreements": 0,
+    "independent_replay_disagreements": 0,
+    "independent_mutation_counterexamples": 8
+  },
+  "selection": {
+    "engine": "explicit_tsg_abstract_machine",
+    "graph_shape": "v2_discriminated_semantic_ops",
+    "allocator": "exact_logical_request_transcript",
+    "panic": "explicit_machine_abrupt_control",
+    "host": "typed_capability_transcript",
+    "limits": "dimensional_checked_counters",
+    "float": "positive_canonical_nan"
+  },
+  "proposal": {
+    "decision": "0028",
+    "owner": "hereswilson",
+    "approval_required": false,
+    "approved_by": "hereswilson",
+    "approved_on": "2026-08-16",
+    "summary": "Version only the executable TSG payload to closed kind-specific operations and execute it with an iterative explicit reference machine. Keep the accepted v1 arena, identities, provenance, SCC, source-interface, and source fallback. Supply exact allocator and host transcripts, explicit panic cleanup, separate ResourceAbort and incomplete limit outcomes, and deterministic arithmetic NaNs.",
+    "authority_effect_if_approved": "Decision 0028 may repair the executable graph boundary and exact runtime schemas, then production M1C-002 begins fail-first TDD. It does not approve SSA, optimization, ABI, package, cache, M1E transport, live host conformance, or a total host-OOM guarantee."
+  },
+  "validity": {
+    "supported": "The selected combination is the only hard-pass candidate on every component axis and remains the winner when each soft score axis is removed individually. The separately written bounded natural evaluator and iterative machine agree on 203 programs and deterministic replays. Production adds 29 focused tests, eight frozen conformance scenarios, fail-closed schemas, reviewed mutations, dimensional measurements, and matching Windows plus locked/offline Ubuntu/WSL observations.",
+    "not_supported": "No formal proof, unbounded resource proof, sandbox, total OOM recovery, live-host adapter, end-user benchmark, adoption claim, or superiority claim follows from this experiment or its bounded production evidence.",
+    "next_gate": "M1C-003 must connect parse, analyze, propose, validate, apply, replay, and measured human/agent comparison without widening Decision 0028 or silently publishing an M1E protocol."
+  }
+}

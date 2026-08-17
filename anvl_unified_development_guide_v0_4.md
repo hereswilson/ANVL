@@ -1214,7 +1214,7 @@ The explicit clone makes ownership and allocation cost visible. Infallible alloc
 | ERR-001 | Absence. `Option<T>` has exactly `Option::Some(T)` and `Option::None`. Ordinary field access, indexing, calls, and arithmetic never lift automatically over `Option`. |
 | ERR-002 | Recoverable failure. `Result<T,E>` has exactly `Result::Ok(T)` and `Result::Err(E)`. APIs use `Result` for expected recoverable failure rather than sentinel values, null, or panic. |
 | ERR-003 | Propagation operator. For `x?` in a function returning `Result<U,E>`, `x` must be `Result<T,E>`; `Ok` yields `T` and `Err` returns the same `E`. In a function returning `Option<U>`, `x` must be `Option<T>`; `Some` yields `T` and `None` returns `None`. No automatic error conversion occurs. |
-| ERR-004 | Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. |
+| ERR-004 | Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. Semantic `PanicInfo` contains the exact definition subject, exact executable-node subject, and exactly one payload: `Explicit{text}`, `Overflow`, `DivideByZero`, `InvalidShift`, `Bounds`, `AssertionFailed`, or `ContractViolation{phase, ordinal}`. Only explicit panic text is semantic; formatted messages, spans, backtraces, and provenance locations are report metadata. |
 | ERR-005 | Ownership of propagation. `?` consumes its operand. A named affine `Option` or `Result` requires an owning operand such as `(take value)?`; Copy operands may be propagated without `take`. |
 
 ### 9.2 Effects
@@ -1246,8 +1246,9 @@ Core-0 distinguishes language semantics from finite host-resource failure so tha
 | Rule | Requirement |
 | --- | --- |
 | ALC-001 | Sufficient-resource semantics for infallible allocation. In the ordinary language semantics, `box`, `text::clone`, and `text::concat` succeed and carry `alloc` but not `panic`. On a finite host, exhaustion may cause `ResourceAbort::OutOfMemory`, which is outside normal value/PanicInfo equivalence, has no guaranteed unwinding, and may be optimized away with the allocation. |
-| ALC-002 | Explicit fallible allocation. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Their failure must be preserved by optimization. |
+| ALC-002 | Explicit fallible allocation. `AllocError` has exactly `OutOfMemory` and `CapacityOverflow`. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Checked logical-size overflow returns `CapacityOverflow` before any allocator request; a matching allocator failure returns `OutOfMemory`. Their failure must be preserved by optimization. |
 | ALC-003 | Assurance policy. A profile that requires bounded or recoverable resource behavior MUST prohibit infallible allocation in the governed component or require an explicit allocator/budget capability. Such a policy is recorded in the artifact contract. |
+| ALC-004 | Exact allocation input. Reference execution receives a bounded ordered allocation transcript. Every entry binds ordinal, exact operation (`Box`, `TextClone`, or `TextConcat`), fallibility, logical extent, and response. Box extent is one logical object and text extent is the checked UTF-8 result byte count. Missing, extra, reordered, or mismatched entries make execution input invalid instead of shifting later responses. Infallible failure is `ResourceAbort::OutOfMemory` and makes no cleanup promise. |
 
 CONTRACT SYNTAX
 
@@ -1272,6 +1273,8 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | DYN-003 | Observable behavior. Under the sufficient-resource assumption for infallible allocation, observable behavior is the returned value or `PanicInfo`, ordered host-effect trace, externally visible `inout` mutation, and results of explicit fallible allocator operations. Allocation addresses, eliminated infallible allocations, optimization choices, and host ResourceAbort are not ordinary observable behavior. |
 | DYN-004 | Boolean conditions only. `if`, `while`, &&, \|\|, and `!` require `bool`. There is no truthiness conversion. |
 | DYN-005 | Short-circuit logic. a && b does not evaluate `b` when `a` is false; a \|\| b does not evaluate `b` when `a` is true. Skipped evaluation produces no runtime effects, panic, moves, accesses, or drops from the skipped operand. |
+| DYN-006 | Deterministic reference input and limits. Reference execution reads no ambient time, randomness, environment, file, network, locale, process, or allocator state. Typed capability and allocator request/response transcripts are absent by default and exact when supplied. Transitions, frames, continuations, locals, heap objects, value depth/elements/bytes, trace events, allocator requests, host requests, and report frames use separate checked counters charged before consumption. Exhaustion produces an incomplete `EvaluationLimit`, never a return, `PanicInfo`, or `ResourceAbort`; elapsed time does not select a semantic outcome. |
+| DYN-007 | Closed runtime observations. The bounded internal `RuntimeValue` forms are unit, bool, Unicode scalar, exact-width signed and unsigned integers including target-bound `usize`, f32/f64 exact bits, UTF-8 text, ordered tuples and arrays, nominal records by exact definition subject and declaration-order fields, nominal variants by exact definition subject and variant ordinal, and logical boxes without observable host addresses. A completed observation contains exactly one return, `PanicInfo`, or `ResourceAbort` plus ordered host events, final `inout` outputs, allocation events, and nonsemantic counters. Invalid or incomplete observations cannot masquerade as language results. |
 
 ### 10.2 Integer semantics
 
@@ -1306,6 +1309,9 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | FLT-002 | No hidden fast math. A Core-0 compiler MUST NOT reassociate, contract, ignore NaNs/infinities, flush subnormals, or otherwise enable fast-math semantics. A later profile may add explicit numerical modes with different function types. |
 | --- | --- |
 
+| FLT-003 | Deterministic arithmetic NaN. Input and stored float values preserve exact IEEE bits, including NaN payloads, signed zero, infinities, and subnormals. Every f32 or f64 arithmetic operation canonicalizes a NaN result to the positive canonical quiet-NaN bit pattern for that width. Basic operations use round-to-nearest, ties-to-even. |
+| --- | --- |
+
 
 ### 10.4 Text, char, and arrays
 
@@ -1333,6 +1339,7 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | MAT-005 | Usefulness and witnesses. Valid arms are analyzed top-to-bottom against only earlier valid unguarded rows. T3021 identifies a wholly covered later arm. Final virtual-wildcard usefulness emits T3020 with exactly one deterministic smallest source-shaped missing witness in declaration order. Primary resolution, pattern typing, poison, or limit failure suppresses dependent T3020/T3021 diagnostics. `never` and zero-variant enums are uninhabited: an empty match is exhaustive and every supplied arm is unreachable. |
 | MAT-006 | Bounded pattern analysis. Pattern depth, usefulness specialization steps, simultaneously live matrix cells, witness nodes, and witnesses per match use generated positive Core-0 limits with checked counters charged before consumption. Exhaustion emits T3007 with stable resource facts, clears partially accepted checked state, and MUST NOT select a semantic result from elapsed time or cancellation. |
 | PAN-001 | Unwinding. `panic` stops normal evaluation, creates structured `PanicInfo`, and unwinds to the host boundary. Every completed live affine local is dropped exactly once; partially initialized aggregates drop completed fields in reverse initialization order. Host ResourceAbort is separate and makes no unwinding promise. |
+| PAN-002 | Explicit abrupt control. The primary interpreter represents panic, return, break, continue, incomplete evaluation, invalid input, and resource abort as explicit machine state. Rust panic and Rust stack unwinding do not implement Core-0 control. Panic unwinds explicit frames and cleanup entries in reverse completion order; `ResourceAbort` does not promise or report that cleanup. |
 
 
 ## 11. Core prelude contracts
@@ -1347,6 +1354,7 @@ The prelude is compiler-known only where representation, access, or primitive op
 | --- | --- |
 | `Option<T>` | `enum Option<T> { Some(T), None }`; Copy iff T is Copy. |
 | `Result<T,E>` | `enum Result<T,E> { Ok(T), Err(E) }`; Copy iff T and E are Copy; `?` requires exact E. |
+| `AllocError` | `enum AllocError { OutOfMemory, CapacityOverflow }`; explicit fallible allocation returns `Result::Err(AllocError::OutOfMemory)` for a matching host failure and `Result::Err(AllocError::CapacityOverflow)` for checked logical-size overflow before a request. |
 | `Box<T>` | Unique affine indirection. `box(take value) -> Box<T> !{alloc}` may ResourceAbort on host exhaustion. `try_box(take value) -> Result<Box<T>,AllocError> !{alloc}` is fallible. `unbox(take value) -> T !{}`. Cycles are impossible. |
 | `text` | Affine immutable Unicode text. Exact functions are `text::clone(read text) -> text !{alloc}`, `text::try_clone(read text) -> Result<text,AllocError> !{alloc}`, `text::concat(read text, read text) -> text !{alloc}`, `text::try_concat(read text, read text) -> Result<text,AllocError> !{alloc}`, `text::byte_len(read text) -> usize !{}`, and `text::scalar_count(read text) -> usize !{}`. Infallible clone/concat may ResourceAbort; `try_` variants preserve ordinary `AllocError`. |
 | `assert` | `assert(bool) -> unit !{panic}`; false creates `AssertionFailed`. |
@@ -1354,6 +1362,7 @@ The prelude is compiler-known only where representation, access, or primitive op
 | arithmetic families | Named checked, wrapping, and saturating integer operations; named floating remainder may be added as a library operation without changing `%`. |
 | host I/O | Expected failures return `Result` and operations declare `io`. |
 | ResourceAbort | Host-level fatal resource event, not source-constructible `PanicInfo`, not catchable, and outside ordinary semantic equivalence. |
+| `PanicInfo` | Host-boundary semantic payload identified by exact definition and executable-node subjects with the closed cases in ERR-004. Human messages, spans, backtraces, and provenance are nonsemantic report metadata. |
 
 ## Part III — Representation, diagnostics, and agent protocol
 
@@ -1404,7 +1413,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | --- | --- |
 
 
-| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D. |
+| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.2` projection is executable. Core-SSA remains reserved and rejected until M1D. |
 | --- | --- |
 
 
@@ -1413,6 +1422,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 
 
 | TSG-005 | Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier. |
+| TSG-006 | Closed executable projection. `anvl-tsg-exec/0.2` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order. |
 | --- | --- |
 
 
@@ -1736,8 +1746,19 @@ RECOMMENDED REPOSITORY
 | IMP-002 | Interpreter independence. The primary reference interpreter executes typed semantic nodes directly and must not reuse optimizing code generation. |
 | IMP-003 | No optimizer before verifier. The SSA verifier and SSA interpreter must pass semantic conformance before any optimization is enabled by default. |
 | IMP-004 | Second oracle. Before M2 output may claim Core-0 conformance, an independently implemented executable model or mechanized semantics must agree with the primary interpreter on the supported conformance corpus. Shared parser/front-end data may be consumed, but execution rules and result computation may not share the primary interpreter implementation. |
+| IMP-005 | Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.2` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle. |
 | ORACLE-001 | Correlated agreement is insufficient. Source, SSA, and backend implementations that share one erroneous semantic helper do not count as independent evidence. Oracle provenance, implementation language/tool, assumptions, and overlap are recorded. |
 | FORMAL-001 | Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks. |
+
+M1C-002 implements the Decision 0028 boundary in dependency-free safe Rust.
+The production evidence comprises 29 focused tests, eight frozen runtime
+scenarios, reviewed counterfactual mutations, fail-closed graph/value/result
+schemas, explicit 32/64-bit target capacity checks, a separately written
+PowerShell semantic check, dimensional measurements, and matching Windows plus
+locked/offline Ubuntu/WSL observations. This establishes the clarity-first
+primary oracle only; it does not publish an M1E wire protocol, live-host
+adapter, SSA, ABI, package, cache, sandbox, total host-OOM guarantee, or
+performance-superiority claim.
 
 
 ## 19. Conformance model

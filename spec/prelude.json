@@ -71,6 +71,32 @@
       "status": "exact"
     }
   ],
+  "host_boundary_types": [
+    {
+      "identity": [
+        "exact_definition_subject",
+        "exact_executable_node_subject"
+      ],
+      "name": "PanicInfo",
+      "payloads": [
+        "Explicit{text}",
+        "Overflow",
+        "DivideByZero",
+        "InvalidShift",
+        "Bounds",
+        "AssertionFailed",
+        "ContractViolation{phase,ordinal}"
+      ],
+      "semantic_report_boundary": "only Explicit text is semantic; formatted messages, spans, backtraces, and provenance are report metadata"
+    },
+    {
+      "cleanup_promise": false,
+      "name": "ResourceAbort",
+      "payloads": [
+        "OutOfMemory"
+      ]
+    }
+  ],
   "integer_constants": [
     {
       "path": "i8::MIN",
@@ -307,6 +333,28 @@
       ]
     },
     {
+      "copy": "always",
+      "definition": "enum AllocError { OutOfMemory, CapacityOverflow }",
+      "kind": "enum",
+      "name": "AllocError",
+      "parameters": [],
+      "symbol": "s:sha256:aba232d0a7d604b82f6de0762104c9d4cf76b6a16a11ea39a228b1daa4f2dd07",
+      "variants": [
+        {
+          "name": "OutOfMemory",
+          "ordinal": 0,
+          "parameter_ordinals": [],
+          "shape": "unit"
+        },
+        {
+          "name": "CapacityOverflow",
+          "ordinal": 1,
+          "parameter_ordinals": [],
+          "shape": "unit"
+        }
+      ]
+    },
+    {
       "copy": "never",
       "definition": "unique affine indirection",
       "kind": "opaque",
@@ -338,17 +386,5 @@
     "text",
     "never"
   ],
-  "schema": "anvl-prelude/0.4.1",
-  "unresolved_machine_contracts": [
-    {
-      "fixed_behavior": "fallible allocation returns this error type",
-      "missing": "exact source declaration and constructors",
-      "name": "AllocError"
-    },
-    {
-      "fixed_behavior": "panic exposes a structured record at the host boundary",
-      "missing": "exact record schema and field set",
-      "name": "PanicInfo"
-    }
-  ]
+  "schema": "anvl-prelude/0.4.1"
 }

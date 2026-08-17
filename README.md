@@ -13,16 +13,16 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:79679225002a72a19c009abef40a35c4afbbcf6d85aaf4ba1c5edae19e818bdf` |
-| Rule set | `sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44` |
-| Semantic configuration | `sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383` |
+| Specification graph | `sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005` |
+| Rule set | `sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75` |
+| Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 289/289 rules with registered,
+`spec/rule-coverage.json` report records 296/296 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 84/289
-obligations. The conformance runners cover 95 executable source, lexer, tree,
-parser, formatter, incremental-reparse, resolver, type, and semantic cases.
+`conformance/implementations/stage0.json`; Stage-0 currently claims 102/296
+obligations. The conformance runners cover 96 executable source, lexer, tree,
+parser, formatter, incremental-reparse, resolver, type, semantic, and runtime cases.
 
 ## Local foundation check
 
@@ -228,7 +228,18 @@ schemas, 13 reviewed production mutants, and identical Windows plus
 locked/offline Ubuntu/WSL structural identity. The measured development-profile
 smoke corpus is characterization, not a speed, memory, or superiority claim.
 Persistent caches, Core SSA, ABI, package, protocol, and alternate-digest
-formats remain deferred. The next guide task is M1C-002.
+formats remain deferred. Accepted Decision 0028 and M1C-002 now add the
+dependency-free safe-Rust primary reference interpreter over a closed
+`anvl-tsg-exec/0.2` projection. The iterative machine has explicit frames,
+continuations, lexical state, panic cleanup, exact allocator and typed-host
+transcripts, explicit 32/64-bit target width, dimensional limits, canonical
+arithmetic NaNs, and distinct completed, incomplete, and invalid observations.
+Twenty-nine focused tests, eight deterministic conformance scenarios, an
+independent PowerShell model, fail-closed schema mutations, reviewed production
+mutants, and matching Windows plus locked/offline Ubuntu/WSL structural and
+semantic measurements cover the boundary. This is a clarity and correctness
+oracle, not a performance claim, public wire protocol, live-host adapter, SSA,
+ABI, package, or cache format. The next guide task is M1C-003.
 
 ## Governance
 

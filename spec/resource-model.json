@@ -6,9 +6,15 @@
     "panic"
   ],
   "fallible_allocation": {
+    "capacity_overflow": "checked logical-size overflow before allocator request",
     "effects": [
       "alloc"
     ],
+    "error_variants": [
+      "OutOfMemory",
+      "CapacityOverflow"
+    ],
+    "host_failure": "OutOfMemory after an exact matching request",
     "operations": [
       "try_box",
       "text::try_clone",
@@ -30,5 +36,22 @@
     "ordinary_observable_behavior": false,
     "unwinding_guaranteed": false
   },
-  "schema": "anvl-resource-model/0.4.1"
+  "schema": "anvl-resource-model/0.4.1",
+  "transcript": {
+    "extra": "invalid_execution_input",
+    "mismatch": "invalid_execution_input",
+    "missing": "invalid_execution_input",
+    "operations": [
+      "Box",
+      "TextClone",
+      "TextConcat"
+    ],
+    "required_request_fields": [
+      "ordinal",
+      "operation",
+      "fallible",
+      "logical_extent"
+    ],
+    "schema": "anvl-allocation-transcript/0.2"
+  }
 }

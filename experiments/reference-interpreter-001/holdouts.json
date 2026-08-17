@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-reference-interpreter-holdouts/1",
+  "experiment_id": "reference-interpreter-001",
+  "frozen_on": "2026-08-16",
+  "scenarios": [
+    {"id":"M01-implicit-child-guess","mutation":"interpret generic child positions without kind-specific validation","detects":"G05-match-plan"},
+    {"id":"M02-local-name-key","mutation":"key runtime locals only by source spelling","detects":"G02-local-shadow"},
+    {"id":"M03-reverse-operands","mutation":"evaluate binary right operand first","detects":"E02-operands-once"},
+    {"id":"M04-eager-and","mutation":"evaluate the right operand of false &&","detects":"E03-and-short-circuit"},
+    {"id":"M05-recursive-host-stack","mutation":"use Rust recursion for every call","detects":"L02-frame-limit"},
+    {"id":"M06-panic-as-rust-panic","mutation":"implement language panic with panic! and host unwinding","detects":"N08-unwind-order"},
+    {"id":"M07-skip-unwind-drop","mutation":"return PanicInfo without draining cleanup","detects":"N08-unwind-order"},
+    {"id":"M08-drop-partial-third","mutation":"mark an aggregate field initialized before its initializer completes","detects":"N09-partial-aggregate"},
+    {"id":"M09-resource-unwinds","mutation":"run normal panic cleanup after ResourceAbort","detects":"N11-resource-no-unwind"},
+    {"id":"M10-fallible-as-panic","mutation":"map failed try_box to PanicInfo","detects":"A02-try-box-failure"},
+    {"id":"M11-unkeyed-allocator","mutation":"consume only allocator booleans and ignore request identity","detects":"A06-request-mismatch"},
+    {"id":"M12-ignore-extra-response","mutation":"accept unused allocator responses","detects":"A08-extra-response"},
+    {"id":"M13-live-host-in-conformance","mutation":"read environment directly when the script is empty","detects":"H01-no-ambient-authority"},
+    {"id":"M14-shift-host-responses","mutation":"ignore a host request mismatch and consume the next response","detects":"H03-effect-mismatch"},
+    {"id":"M15-timeout-as-panic","mutation":"map wall-clock timeout to PanicInfo","detects":"L01-transition-limit"},
+    {"id":"M16-charge-after-allocation","mutation":"check value-byte budget only after allocating/copying text","detects":"L03-value-byte-limit"},
+    {"id":"M17-wrap-counter","mutation":"use wrapping addition for a runtime counter","detects":"L05-counter-overflow"},
+    {"id":"M18-host-nan","mutation":"publish native arithmetic NaN bits without canonicalization","detects":"F03-generated-nan32"},
+    {"id":"M19-site-source-span","mutation":"place source byte coordinates inside semantic PanicInfo equality","detects":"S05-source-trivia"},
+    {"id":"M20-ssa-only-oracle","mutation":"route the primary interpreter through future SSA lowering","detects":"G09-no-private-state"},
+    {"id":"M21-contract-skip-proved","mutation":"remove proved contract evaluation before M1C equivalence evidence","detects":"G07-contract-role"},
+    {"id":"M22-box-abi-bytes","mutation":"make allocation transcript depend on unapproved target layout bytes","detects":"A05-box-extent"}
+  ]
+}

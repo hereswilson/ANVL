@@ -281,7 +281,7 @@
       "rule_id": "ALC-001"
     },
     {
-      "expectation": "Explicit fallible allocation. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Their failure must be preserved by optimization.",
+      "expectation": "Explicit fallible allocation. `AllocError` has exactly `OutOfMemory` and `CapacityOverflow`. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Checked logical-size overflow returns `CapacityOverflow` before any allocator request; a matching allocator failure returns `OutOfMemory`. Their failure must be preserved by optimization.",
       "id": "OBL-ALC-002",
       "kind": "execution",
       "milestone": "M1C",
@@ -293,6 +293,13 @@
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "ALC-003"
+    },
+    {
+      "expectation": "Exact allocation input. Reference execution receives a bounded ordered allocation transcript. Every entry binds ordinal, exact operation (`Box`, `TextClone`, or `TextConcat`), fallibility, logical extent, and response. Box extent is one logical object and text extent is the checked UTF-8 result byte count. Missing, extra, reordered, or mismatched entries make execution input invalid instead of shifting later responses. Infallible failure is `ResourceAbort::OutOfMemory` and makes no cleanup promise.",
+      "id": "OBL-ALC-004",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ALC-004"
     },
     {
       "expectation": "Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class.",
@@ -596,6 +603,20 @@
       "rule_id": "DYN-005"
     },
     {
+      "expectation": "Deterministic reference input and limits. Reference execution reads no ambient time, randomness, environment, file, network, locale, process, or allocator state. Typed capability and allocator request/response transcripts are absent by default and exact when supplied. Transitions, frames, continuations, locals, heap objects, value depth/elements/bytes, trace events, allocator requests, host requests, and report frames use separate checked counters charged before consumption. Exhaustion produces an incomplete `EvaluationLimit`, never a return, `PanicInfo`, or `ResourceAbort`; elapsed time does not select a semantic outcome.",
+      "id": "OBL-DYN-006",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-006"
+    },
+    {
+      "expectation": "Closed runtime observations. The bounded internal `RuntimeValue` forms are unit, bool, Unicode scalar, exact-width signed and unsigned integers including target-bound `usize`, f32/f64 exact bits, UTF-8 text, ordered tuples and arrays, nominal records by exact definition subject and declaration-order fields, nominal variants by exact definition subject and variant ordinal, and logical boxes without observable host addresses. A completed observation contains exactly one return, `PanicInfo`, or `ResourceAbort` plus ordered host events, final `inout` outputs, allocation events, and nonsemantic counters. Invalid or incomplete observations cannot masquerade as language results.",
+      "id": "OBL-DYN-007",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-007"
+    },
+    {
       "expectation": "Effect inference. A generated prelude/operator fact, explicit `panic` or `assert`, contract presence, or exact imported/function-value summary is a local observation. A direct call contributes the callee’s closed set. Compound expressions take the union of all possibly evaluated subexpressions: this includes every control-flow alternative and a short-circuit right operand even when a current value is constant, but excludes source after a guaranteed terminating expression. Omitted private summaries are the least fixed point over these observations and calls; deterministic limit failure accepts no partial summary.",
       "id": "OBL-EFF-001",
       "kind": "execution",
@@ -659,7 +680,7 @@
       "rule_id": "ERR-003"
     },
     {
-      "expectation": "Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`.",
+      "expectation": "Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. Semantic `PanicInfo` contains the exact definition subject, exact executable-node subject, and exactly one payload: `Explicit{text}`, `Overflow`, `DivideByZero`, `InvalidShift`, `Bounds`, `AssertionFailed`, or `ContractViolation{phase, ordinal}`. Only explicit panic text is semantic; formatted messages, spans, backtraces, and provenance locations are report metadata.",
       "id": "OBL-ERR-004",
       "kind": "execution",
       "milestone": "M1C",
@@ -783,6 +804,13 @@
       "kind": "execution",
       "milestone": "M1C",
       "rule_id": "FLT-002"
+    },
+    {
+      "expectation": "Deterministic arithmetic NaN. Input and stored float values preserve exact IEEE bits, including NaN payloads, signed zero, infinities, and subnormals. Every f32 or f64 arithmetic operation canonicalizes a NaN result to the positive canonical quiet-NaN bit pattern for that width. Basic operations use round-to-nearest, ties-to-even.",
+      "id": "OBL-FLT-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "FLT-003"
     },
     {
       "expectation": "One versioned format. A formatter MUST implement the canonical Core-0 form above without style options, host-locale dependence, or platform-line-ending dependence. A formatting change is authority-visible and follows GOV-001 compatibility governance.",
@@ -958,6 +986,13 @@
       "kind": "schema",
       "milestone": "M0",
       "rule_id": "IMP-004"
+    },
+    {
+      "expectation": "Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.2` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle.",
+      "id": "OBL-IMP-005",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-005"
     },
     {
       "expectation": "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected.",
@@ -1478,6 +1513,13 @@
       "rule_id": "PAN-001"
     },
     {
+      "expectation": "Explicit abrupt control. The primary interpreter represents panic, return, break, continue, incomplete evaluation, invalid input, and resource abort as explicit machine state. Rust panic and Rust stack unwinding do not implement Core-0 control. Panic unwinds explicit frames and cleanup entries in reverse completion order; `ResourceAbort` does not promise or report that cleanup.",
+      "id": "OBL-PAN-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "PAN-002"
+    },
+    {
       "expectation": "Full-fidelity recovery. A parser MUST produce a navigable immutable full-fidelity tree for valid, invalid, and incomplete source. Missing-token and error nodes are permitted in analysis trees; build mode rejects every missing or recovered node.",
       "id": "OBL-PAR-001",
       "kind": "property",
@@ -1842,7 +1884,7 @@
       "rule_id": "TSG-002"
     },
     {
-      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D.",
+      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.2` projection is executable. Core-SSA remains reserved and rejected until M1D.",
       "id": "OBL-TSG-003",
       "kind": "property",
       "milestone": "M1D",
@@ -1861,6 +1903,13 @@
       "kind": "property",
       "milestone": "M1D",
       "rule_id": "TSG-005"
+    },
+    {
+      "expectation": "Closed executable projection. `anvl-tsg-exec/0.2` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order.",
+      "id": "OBL-TSG-006",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-006"
     },
     {
       "expectation": "Rule obligations. Every normative rule has one or more machine-readable conformance obligations classified as acceptance, rejection/diagnostic, execution, schema, protocol, property, security/policy, review, or formal proof. M1 completion requires every applicable obligation to be implemented.",

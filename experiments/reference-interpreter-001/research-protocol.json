@@ -1,0 +1,66 @@
+{
+  "schema": "anvl-reference-interpreter-research-protocol/1",
+  "experiment_id": "reference-interpreter-001",
+  "frozen_on": "2026-08-16",
+  "source_policy": {
+    "minimum_sources": 40,
+    "minimum_external_primary_or_official": 30,
+    "minimum_research_or_mechanized": 8,
+    "minimum_contrary_findings": 15,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "reference_interpreter_architecture",
+    "big_step_small_step_and_abstract_machines",
+    "typed_executable_ir",
+    "panic_abrupt_completion_and_cleanup",
+    "allocation_failure_and_host_oom",
+    "deterministic_host_effects",
+    "resource_limits_and_denial_of_service",
+    "floating_point_portability",
+    "conformance_property_and_mutation_testing",
+    "formal_or_independent_semantics",
+    "capability_security",
+    "implementation_independence",
+    "portability_and_reproducibility",
+    "agent_explanation_and_replay"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"A direct explicit abstract machine over a kind-specific executable TSG satisfies independence and bounded replay with less semantic duplication than recursive walking, a second runtime IR, or SSA reuse."},
+    {"id":"H02","statement":"A recursive natural evaluator remains valuable as an independent bounded experiment oracle but is unsafe as the production control stack for arbitrary recursion."},
+    {"id":"H03","statement":"The v1 generic node envelope cannot execute the frozen corpus without private state or inference; an executable v2 discriminated operation schema is necessary."},
+    {"id":"H04","statement":"Exact request/response transcripts outperform ambient host calls, byte-only quotas, or unkeyed success/failure streams for deterministic allocator/effect replay."},
+    {"id":"H05","statement":"Panic cleanup is clearer and more testable as explicit machine control plus a cleanup stack than as Rust panic/unwind or implicit recursive Result propagation."},
+    {"id":"H06","statement":"A separate incomplete evaluation result plus dimensional deterministic limits avoids conflating analysis controls with PanicInfo or ResourceAbort."},
+    {"id":"H07","statement":"Positive canonical NaN results best reconcile IEEE basic operations, Core-0 determinism, portable exact observations, and future WebAssembly deterministic-profile lowering."},
+    {"id":"H08","statement":"The selected implementation can remain safe Rust and dependency-free without compromising the reference role."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"clarity","weight":5},
+      {"id":"semantic_independence","weight":5},
+      {"id":"deterministic_replay","weight":5},
+      {"id":"boundedness_and_security","weight":5},
+      {"id":"formal_correspondence","weight":4},
+      {"id":"implementation_size","weight":3},
+      {"id":"runtime_efficiency","weight":2},
+      {"id":"future_extensibility","weight":2}
+    ],
+    "sensitivity": "A selected candidate must remain first under every single soft-axis weight removed; hard-constraint failures cannot be offset by scores."
+  },
+  "required_evidence": [
+    "authority and implementation audit",
+    "candidate hard-pass matrix and tradeoff synthesis",
+    "bounded independently written execution model",
+    "frozen positive, negative, adversarial, and metamorphic cases",
+    "seeded mutations with distinct traces",
+    "schema/version migration and rollback plan",
+    "security and supply-chain review",
+    "representative operation/space proxy measurements",
+    "repository-owner decision before promotion"
+  ]
+}

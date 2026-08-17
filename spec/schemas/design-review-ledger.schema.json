@@ -27,7 +27,8 @@
             "enum": [
               "local_evidence",
               "bounded_primary_research",
-              "competing_design_experiment"
+              "competing_design_experiment",
+              "formal_or_independent_evidence"
             ]
           },
           "disposition": {

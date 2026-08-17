@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-runtime-production-mutations/1",
+  "task": "M1C-002",
+  "method": "reviewed counterfactual production mutants mapped to executable tests; no automated source rewriter was used",
+  "killed": 18,
+  "total": 18,
+  "mutants": [
+    {"id":"PM01","change":"evaluate the right side of short circuit unconditionally","killed_by":"short_circuit_does_not_consume_the_unselected_effect"},
+    {"id":"PM02","change":"use wrapping integer addition","killed_by":"checked_integer_overflow_is_structured_panic"},
+    {"id":"PM03","change":"execute calls through Rust recursion","killed_by":"calls_and_returns_use_explicit_frames"},
+    {"id":"PM04","change":"match fields by evaluation rather than declaration ordinal","killed_by":"record_fields_and_variant_patterns_use_declaration_ordinals"},
+    {"id":"PM05","change":"preserve host arithmetic NaN payloads","killed_by":"arithmetic_nan_is_positive_canonical"},
+    {"id":"PM06","change":"shift an allocator or host response after mismatch","killed_by":"exact_transcripts_reject_mismatch_and_extra_entries"},
+    {"id":"PM07","change":"accept unknown graph schema or expression cycles","killed_by":"executable_graph_rejects_unknown_schema_and_expression_cycles"},
+    {"id":"PM08","change":"skip a statically discharged contract at runtime","killed_by":"contracts_execute_even_when_statically_discharged"},
+    {"id":"PM09","change":"run postconditions before binding the returned value","killed_by":"definition_contracts_wrap_the_body_and_can_read_the_result"},
+    {"id":"PM10","change":"leave false-guard bindings live for the next arm","killed_by":"false_match_guard_releases_bindings_before_the_next_arm"},
+    {"id":"PM11","change":"use host pointer width for logical text capacity","killed_by":"logical_text_extent_respects_the_explicit_target_width"},
+    {"id":"PM12","change":"drop an uninitialized aggregate field or keep source order on panic","killed_by":"panic_drops_only_completed_affine_aggregate_fields_in_reverse_order"},
+    {"id":"PM13","change":"return a completed language value on a deterministic limit","killed_by":"deterministic_limits_are_incomplete_not_language_results"},
+    {"id":"PM14","change":"collapse dimensional limits into one undifferentiated result","killed_by":"each_relevant_limit_has_a_distinct_incomplete_result"},
+    {"id":"PM15","change":"perform panic cleanup after ResourceAbort","killed_by":"resource_abort_makes_no_cleanup_promise"},
+    {"id":"PM16","change":"omit final inout outputs","killed_by":"entry_inout_is_returned_as_an_explicit_observation"},
+    {"id":"PM17","change":"defer call-mode mismatch until after argument effects","killed_by":"call_modes_are_checked_before_execution"},
+    {"id":"PM18","change":"treat compound NaNs or signed zeros as bitwise equality","killed_by":"compound_float_equality_obeys_nan_and_signed_zero_rules"}
+  ],
+  "additional_design_mutations": {
+    "detected": 22,
+    "total": 22,
+    "source": "frozen holdouts.json and results.json"
+  }
+}

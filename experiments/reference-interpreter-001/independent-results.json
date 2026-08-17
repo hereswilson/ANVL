@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-reference-interpreter-independent-summary/1",
+  "experiment_id": "reference-interpreter-001",
+  "model_output_hash": "sha256:2a411ce043f04ae0c3197e53cb731e971a015efd0035833bdf96a8b9bcaae10e",
+  "models": ["recursive_natural_evaluator", "iterative_explicit_abstract_machine"],
+  "programs_compared": 203,
+  "deterministic_machine_replays": 203,
+  "complete_observations": 200,
+  "incomplete_observations": 3,
+  "outcome_kinds": {"invalid":2,"limit":1,"panic":1,"resource_abort":1,"value":198},
+  "semantic_disagreements": 0,
+  "replay_disagreements": 0,
+  "mutation_counterexamples": 8,
+  "coverage": [
+    "literals, addition, conditionals, short-circuiting, sequencing",
+    "lexical shadowing and affine cleanup",
+    "explicit panic and ResourceAbort distinction",
+    "exact fallible and infallible allocator transcripts",
+    "typed ordered host traces and strict unused-input rejection",
+    "deterministic transition-limit classification"
+  ],
+  "limitation": "This is a bounded independent executable model, not a full-language proof. Production TDD must cover the complete Core-0 operation registry, values, places, patterns, calls, contracts, text, floats, schemas, and limits."
+}

@@ -19,6 +19,10 @@ function Text-Hash([string]$Text) {
     "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Text))).ToLowerInvariant())"
 }
 
+function Normalized-Output([string]$Script) {
+    ((& (Join-Path $root $Script) | Out-String).Replace("`r`n", "`n"))
+}
+
 $manifest = Read-Json "manifest.json"
 $audit = Read-Json "audit.json"
 $protocol = Read-Json "research-protocol.json"
@@ -67,10 +71,10 @@ foreach ($source in $research.sources) {
 foreach ($property in $results.input_hashes.PSObject.Properties) {
     Assert ($property.Value -ceq (File-Hash $property.Name)) "Result input hash is stale: $($property.Name)"
 }
-$modelA = & (Join-Path $root "model.ps1") | Out-String
-$modelB = & (Join-Path $root "model.ps1") | Out-String
-$independentA = & (Join-Path $root "independent-model.ps1") | Out-String
-$independentB = & (Join-Path $root "independent-model.ps1") | Out-String
+$modelA = Normalized-Output "model.ps1"
+$modelB = Normalized-Output "model.ps1"
+$independentA = Normalized-Output "independent-model.ps1"
+$independentB = Normalized-Output "independent-model.ps1"
 Assert ($modelA -ceq $modelB -and $independentA -ceq $independentB) "A model is nondeterministic."
 Assert ((Text-Hash $modelA) -ceq $results.comparison.model_output_hash) "Main model output changed."
 Assert ((Text-Hash $independentA) -ceq $results.comparison.independent_output_hash) "Independent model output changed."

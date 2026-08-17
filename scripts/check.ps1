@@ -63,6 +63,16 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/semantic-graph-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/reference-interpreter-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -103,6 +113,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "semantics/independent/reference-interpreter.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -114,6 +129,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/semantic-schema-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/runtime-schema-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -169,6 +189,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/semantic-conformance.ps1") -SkipRust
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/runtime-conformance.ps1") -SkipRust
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

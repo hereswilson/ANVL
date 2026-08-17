@@ -1,0 +1,44 @@
+{
+  "schema": "anvl-reference-interpreter-candidates/1",
+  "experiment_id": "reference-interpreter-001",
+  "engines": [
+    {"id":"recursive_big_step_tsg","control":"Rust call stack and recursive evaluator over TSG","strengths":["small direct implementation","close to natural semantics","good bounded independent oracle"],"risks":["host stack overflow","implicit continuation and cleanup state","harder deterministic suspension and replay"]},
+    {"id":"explicit_tsg_abstract_machine","control":"iterative transition loop with explicit frames, continuations, environments, store, cleanup, transcripts, and budgets over executable TSG nodes","strengths":["direct TSG authority","bounded per transition","panic/drop and replay state explicit","no host recursion"],"risks":["more state types","transition invariants require careful validation"]},
+    {"id":"lowered_small_step_runtime_core","control":"lower TSG into a second unoptimized runtime core then execute it","strengths":["small execution instruction set","conventional VM loop"],"risks":["new semantic lowering proof","duplicate representation","correlated with future SSA"]},
+    {"id":"reuse_future_ssa_interpreter","control":"make future SSA interpreter the only engine","strengths":["least duplicate execution code","potential speed"],"risks":["violates IMP-002 and ENG-003","removes differential oracle","M1D not available"]},
+    {"id":"generated_rewrite_semantics","control":"define rewrite rules in an external semantics framework and generate execution","strengths":["executable formal rules","potential proof/tool generation"],"risks":["large new toolchain and bootstrap trust","supply-chain/offline burden","Rust product integration cost"]}
+  ],
+  "graph_shapes": [
+    {"id":"v1_implicit_child_roles","description":"retain generic kind/property/children and document positional conventions","risk":"still cannot identify binders, fields, variants, match plans, contracts, or allocation operations without overloading strings"},
+    {"id":"v2_discriminated_semantic_ops","description":"preserve arena/node indexes but replace the generic payload with a closed kind-specific SemanticOp whose fields name every executable role","risk":"new node/hash/schema domain and migration work"},
+    {"id":"v1_plus_private_side_tables","description":"keep public v1 nodes and attach compiler-private execution tables","risk":"violates the public BuildGraph boundary and Decision 0027 reopen condition"},
+    {"id":"v1_to_runtime_bytecode","description":"lower v1 plus compiler state into private runtime bytecode","risk":"creates an unverified second authority before SSA"}
+  ],
+  "allocation_models": [
+    {"id":"ambient_host_allocator","description":"attempt real allocation and use whatever host outcome occurs","risk":"not replayable and may abort the interpreter process"},
+    {"id":"unkeyed_response_stream","description":"consume success/failure booleans in order","risk":"a missing allocation silently shifts every later response"},
+    {"id":"exact_logical_request_transcript","description":"match ordinal, operation, fallibility, and logical extent before consuming an explicit response","risk":"requires stable request schema and bounds"},
+    {"id":"byte_quota_only","description":"succeed until a byte counter is exhausted","risk":"Box layout is not frozen and allocator fragmentation/overhead is target-dependent"},
+    {"id":"embedder_callback_only","description":"invoke a host callback without materialized replay","risk":"live behavior cannot independently reproduce conformance"}
+  ],
+  "panic_models": [
+    {"id":"rust_unwind","description":"use Rust panic and destructors","risk":"host panic policy and implementation frames leak into language behavior"},
+    {"id":"recursive_result","description":"return ControlFlow/Panic through recursive evaluator calls","risk":"cleanup and host recursion remain implicit"},
+    {"id":"explicit_machine_abrupt_control","description":"store PanicInfo and unwind explicit cleanup/frame continuations","risk":"requires precise invariants but is directly testable"}
+  ],
+  "host_effect_models": [
+    {"id":"ambient_live_host","description":"execute OS operations directly","risk":"nondeterministic, over-authorized, and not offline replayable"},
+    {"id":"string_log","description":"append human-readable effect text","risk":"not typed or safely replayable"},
+    {"id":"typed_capability_transcript","description":"validate an exact request against the next authorized scripted response, append the resulting typed event, and reject mismatch","risk":"internal schema must remain distinct from deferred M1E transport"}
+  ],
+  "limit_models": [
+    {"id":"wall_clock_timeout","description":"stop after elapsed time","risk":"host speed changes results"},
+    {"id":"single_weighted_gas","description":"charge one scalar schedule","risk":"cost schedule becomes compatibility surface and hides which resource exhausted"},
+    {"id":"dimensional_checked_counters","description":"bound transitions, frames, continuations, locals, heap objects, value bytes, trace events, response requests, and report frames independently","risk":"more fields, but failures remain causal and deterministic"}
+  ],
+  "float_models": [
+    {"id":"host_nan_bits","description":"return native Rust/hardware NaN bits","risk":"exact results may differ by target or compiler"},
+    {"id":"allowed_nan_set","description":"treat multiple NaNs as one nondeterministic allowed set","risk":"conflicts with exact deterministic returned-value comparison"},
+    {"id":"positive_canonical_nan","description":"canonicalize every arithmetic NaN result to the positive quiet canonical bit pattern for its width","risk":"does not preserve input NaN payload through arithmetic"}
+  ]
+}

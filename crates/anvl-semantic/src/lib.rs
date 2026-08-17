@@ -1054,6 +1054,10 @@ impl BuildGraph {
     }
 
     pub fn is_executable(&self) -> bool {
+        false
+    }
+
+    pub fn is_elaborated(&self) -> bool {
         self.level == SemanticLevel::Elaborated
     }
 

@@ -758,7 +758,18 @@ function Build-Bundle([string]$OutputRoot) {
             operations = @("try_box", "text::try_clone", "text::try_concat")
             effects = @("alloc")
             result_error = "AllocError"
+            error_variants = @("OutOfMemory", "CapacityOverflow")
+            capacity_overflow = "checked logical-size overflow before allocator request"
+            host_failure = "OutOfMemory after an exact matching request"
             ordinary_observable_behavior = $true
+        }
+        transcript = [ordered]@{
+            schema = "anvl-allocation-transcript/0.2"
+            required_request_fields = @("ordinal", "operation", "fallible", "logical_extent")
+            operations = @("Box", "TextClone", "TextConcat")
+            mismatch = "invalid_execution_input"
+            missing = "invalid_execution_input"
+            extra = "invalid_execution_input"
         }
         assurance_policy = "bounded or recoverable profiles prohibit infallible allocation or require an explicit allocator/budget capability"
     })
@@ -806,11 +817,23 @@ function Build-Bundle([string]$OutputRoot) {
                     [ordered]@{ name = "Err"; ordinal = 1; shape = "tuple"; parameter_ordinals = @(1) }
                 )
             },
+            [ordered]@{
+                name = "AllocError"; symbol = Get-PreludeSymbolId "enum" "AllocError" 0; kind = "enum"; parameters = @(); definition = "enum AllocError { OutOfMemory, CapacityOverflow }"; copy = "always"
+                variants = @(
+                    [ordered]@{ name = "OutOfMemory"; ordinal = 0; shape = "unit"; parameter_ordinals = @() },
+                    [ordered]@{ name = "CapacityOverflow"; ordinal = 1; shape = "unit"; parameter_ordinals = @() }
+                )
+            },
             [ordered]@{ name = "Box"; symbol = Get-PreludeSymbolId "opaque" "Box" 1; kind = "opaque"; parameters = @("T"); definition = "unique affine indirection"; copy = "never"; variants = @() }
         )
-        unresolved_machine_contracts = @(
-            [ordered]@{ name = "AllocError"; fixed_behavior = "fallible allocation returns this error type"; missing = "exact source declaration and constructors" },
-            [ordered]@{ name = "PanicInfo"; fixed_behavior = "panic exposes a structured record at the host boundary"; missing = "exact record schema and field set" }
+        host_boundary_types = @(
+            [ordered]@{
+                name = "PanicInfo"
+                identity = @("exact_definition_subject", "exact_executable_node_subject")
+                payloads = @("Explicit{text}", "Overflow", "DivideByZero", "InvalidShift", "Bounds", "AssertionFailed", "ContractViolation{phase,ordinal}")
+                semantic_report_boundary = "only Explicit text is semantic; formatted messages, spans, backtraces, and provenance are report metadata"
+            },
+            [ordered]@{ name = "ResourceAbort"; payloads = @("OutOfMemory"); cleanup_promise = $false }
         )
         functions = @(
             [ordered]@{ name = "box"; status = "exact"; signature = "fn(take T) -> Box<T> !{alloc}"; resource_abort = $true },
@@ -834,7 +857,7 @@ function Build-Bundle([string]$OutputRoot) {
         core_source_semantics = $coreVersion
         evaluation_order = "strict-left-to-right-once"
         integer_arithmetic = "checked"
-        floating_point = "IEEE-754-strict"
+        floating_point = "IEEE-754-strict-with-positive-canonical-arithmetic-NaN"
         truthiness = $false
         implicit_conversions = $false
         general_subtyping = $false
@@ -843,6 +866,46 @@ function Build-Bundle([string]$OutputRoot) {
         infallible_resource_exhaustion = "host ResourceAbort outside ordinary semantic equivalence"
         concurrency = "absent"
         unsafe = "absent"
+    })
+
+    Add-Json "runtime-model.json" ([ordered]@{
+        schema = "anvl-runtime-model/0.2"
+        executable_graph = [ordered]@{
+            schema = "anvl-tsg-exec/0.2"
+            v1_direct_execution = $false
+            operation_shape = "closed_kind_specific_named_roles"
+            binder_identity = @("exact_definition_subject", "structural_scope_ordinal", "structural_binder_ordinal")
+            target_pointer_width = "explicit_32_or_64_never_host_inferred"
+            match_order = "source_order"
+            contract_order = @("requires_source_order", "body", "ensures_source_order")
+        }
+        interpreter = [ordered]@{
+            engine = "iterative_direct_tsg_abstract_machine"
+            implementation = "safe_rust"
+            dependencies_added = @()
+            explicit_state = @("control", "continuations", "call_frames", "environments", "places", "cleanup", "allocator_cursor", "host_cursor", "counters")
+            forbidden_primary_control = @("rust_recursion", "rust_panic", "second_bytecode", "future_ssa")
+        }
+        runtime_values = @("unit", "bool", "unicode_scalar", "signed_integer", "unsigned_integer", "float_bits", "utf8_text", "tuple", "array", "nominal_record", "nominal_variant", "logical_box")
+        panic_payloads = @("Explicit", "Overflow", "DivideByZero", "InvalidShift", "Bounds", "AssertionFailed", "ContractViolation")
+        allocation = [ordered]@{
+            operations = @("Box", "TextClone", "TextConcat")
+            fallible_errors = @("OutOfMemory", "CapacityOverflow")
+            missing_extra_or_mismatch = "invalid_input"
+            infallible_failure = "ResourceAbort::OutOfMemory"
+        }
+        host = [ordered]@{
+            authority = "typed_capability_transcript"
+            default = "absent"
+            ambient_state = $false
+            live_adapter_conformance_eligible = $false
+        }
+        limits = @("transitions", "frames", "continuations", "locals", "heap_objects", "value_depth", "value_elements", "value_bytes", "trace_events", "allocator_requests", "host_requests", "report_frames")
+        arithmetic_nan = [ordered]@{ input_bits = "preserved"; generated_f32 = "0x7fc00000"; generated_f64 = "0x7ff8000000000000" }
+        completed_outcomes = @("return", "PanicInfo", "ResourceAbort")
+        incomplete = "EvaluationLimit"
+        invalid_input_is_not_outcome = $true
+        transport_status = "internal_inspection_and_conformance_not_m1e_wire_protocol"
     })
 
     Add-Json "conversation-traceability.json" ([ordered]@{
@@ -1470,7 +1533,7 @@ function Build-Bundle([string]$OutputRoot) {
             content_hash = $hashString
             status = [ordered]@{ enum = @("accepted", "proposed") }
             risk = [ordered]@{ enum = @("low", "medium", "high", "critical") }
-            coverage_level = [ordered]@{ enum = @("local_evidence", "bounded_primary_research", "competing_design_experiment") }
+            coverage_level = [ordered]@{ enum = @("local_evidence", "bounded_primary_research", "competing_design_experiment", "formal_or_independent_evidence") }
             source_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^S[0-9]{3}$' } }
             alternatives_reviewed = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
             executable_evidence = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
@@ -1687,6 +1750,173 @@ function Build-Bundle([string]$OutputRoot) {
         definitions = [ordered]@{ type = "array"; items = $semanticDefinition }
     })
 
+    $schemas["runtime-model.schema.json"] = New-StrictSchema "anvl-runtime-model" @("schema", "executable_graph", "interpreter", "runtime_values", "panic_payloads", "allocation", "host", "limits", "arithmetic_nan", "completed_outcomes", "incomplete", "invalid_input_is_not_outcome", "transport_status") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-runtime-model/0.2" }
+        executable_graph = [ordered]@{ type = "object" }
+        interpreter = [ordered]@{ type = "object" }
+        runtime_values = $stringArray
+        panic_payloads = $stringArray
+        allocation = [ordered]@{ type = "object" }
+        host = [ordered]@{ type = "object" }
+        limits = $stringArray
+        arithmetic_nan = [ordered]@{ type = "object" }
+        completed_outcomes = $stringArray
+        incomplete = $string
+        invalid_input_is_not_outcome = [ordered]@{ const = $true }
+        transport_status = [ordered]@{ const = "internal_inspection_and_conformance_not_m1e_wire_protocol" }
+    })
+
+    $execRoleSets = [ordered]@{
+        literal = @("value")
+        local_read = @("binder")
+        local_write = @("binder", "value")
+        block = @("statements", "tail")
+        let = @("binder", "initializer", "body", "affine")
+        binary = @("operator", "left", "right")
+        unary = @("operator", "operand")
+        short_circuit = @("operator", "left", "right")
+        if = @("condition", "then", "else")
+        loop = @("body")
+        while = @("condition", "body")
+        break = @("value")
+        continue = @()
+        return = @("value")
+        call = @("definition", "arguments")
+        construct_record = @("definition", "field_count", "fields_in_evaluation_order")
+        project_field = @("base", "field_ordinal")
+        construct_variant = @("definition", "variant_ordinal", "payload")
+        match = @("scrutinee", "arms")
+        tuple = @("elements")
+        array = @("elements")
+        index = @("base", "index")
+        propagate = @("family", "operand")
+        contract_check = @("phase", "ordinal", "proof_status", "condition")
+        assert = @("condition")
+        allocation = @("operation", "arguments")
+        copy = @("operand")
+        move = @("binder")
+        drop = @("binder")
+        replace_drop = @("binder", "value")
+        host_call = @("capability", "operation", "arguments")
+        panic = @("payload")
+        panic_explicit = @("message")
+    }
+    $execOperationVariants = @()
+    foreach ($operationName in $execRoleSets.Keys) {
+        $properties = [ordered]@{ kind = [ordered]@{ const = $operationName } }
+        foreach ($role in $execRoleSets[$operationName]) { $properties[$role] = @{} }
+        $execOperationVariants += [ordered]@{
+            type = "object"
+            additionalProperties = $false
+            required = @("kind") + @($execRoleSets[$operationName])
+            properties = $properties
+        }
+    }
+    $execNodeSubject = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("owner", "structural_ordinal")
+        properties = [ordered]@{ owner = $semanticDigest; structural_ordinal = [ordered]@{ type = "integer"; minimum = 0 } }
+    }
+    $execBinder = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("owner", "scope_ordinal", "binder_ordinal")
+        properties = [ordered]@{
+            owner = $semanticDigest
+            scope_ordinal = [ordered]@{ type = "integer"; minimum = 0 }
+            binder_ordinal = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $execNode = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("subject", "canonical_type", "effects", "value_category", "access", "provenance", "operation")
+        properties = [ordered]@{
+            subject = $execNodeSubject
+            canonical_type = [ordered]@{ type = "array" }
+            effects = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @("alloc", "io", "panic") } }
+            value_category = [ordered]@{ enum = @("value", "place", "never") }
+            access = [ordered]@{ enum = @("none", "read", "inout", "take", "initialize", "assign", "release") }
+            provenance = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            operation = [ordered]@{ oneOf = $execOperationVariants }
+        }
+    }
+    $execDefinition = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("subject", "parameters", "body", "requires", "ensures", "result_binder")
+        properties = [ordered]@{
+            subject = $semanticDigest
+            parameters = [ordered]@{
+                type = "array"
+                items = [ordered]@{
+                    type = "object"; additionalProperties = $false; required = @("binder", "mode")
+                    properties = [ordered]@{
+                        binder = $execBinder
+                        mode = [ordered]@{ enum = @("read", "inout", "take") }
+                    }
+                }
+            }
+            body = [ordered]@{ type = "integer"; minimum = 0 }
+            requires = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 0 } }
+            ensures = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 0 } }
+            result_binder = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $execBinder) }
+        }
+    }
+    $runtimeNominals = [ordered]@{
+        oneOf = @(
+            [ordered]@{ type = "null" },
+            [ordered]@{
+                type = "object"; additionalProperties = $false; required = @("result", "alloc_error")
+                properties = [ordered]@{ result = $semanticDigest; alloc_error = $semanticDigest }
+            }
+        )
+    }
+    $schemas["executable-semantic-graph.schema.json"] = New-StrictSchema "anvl-executable-semantic-graph" @("schema", "nodes", "definitions", "entry", "runtime_nominals", "target_pointer_width") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-tsg-exec/0.2" }
+        nodes = [ordered]@{ type = "array"; items = $execNode }
+        definitions = [ordered]@{ type = "array"; minItems = 1; items = $execDefinition }
+        entry = [ordered]@{ type = "integer"; minimum = 0 }
+        runtime_nominals = $runtimeNominals
+        target_pointer_width = [ordered]@{ enum = @(32, 64) }
+    })
+
+    $runtimeValueRoleSets = [ordered]@{
+        unit = @()
+        bool = @("value")
+        unicode_scalar = @("value")
+        signed_integer = @("width", "target_width", "value")
+        unsigned_integer = @("width", "target_width", "value")
+        float = @("width", "bits")
+        text = @("utf8")
+        tuple = @("elements")
+        array = @("elements")
+        record = @("definition", "fields")
+        variant = @("definition", "variant_ordinal", "payload")
+        logical_box = @("allocation_ordinal", "value")
+    }
+    $runtimeValueVariants = @()
+    foreach ($valueKind in $runtimeValueRoleSets.Keys) {
+        $properties = [ordered]@{ kind = [ordered]@{ const = $valueKind } }
+        foreach ($role in $runtimeValueRoleSets[$valueKind]) { $properties[$role] = @{} }
+        $runtimeValueVariants += [ordered]@{
+            type = "object"; additionalProperties = $false
+            required = @("kind") + @($runtimeValueRoleSets[$valueKind])
+            properties = $properties
+        }
+    }
+    $schemas["runtime-value.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-runtime-value/$releaseVersion"
+        title = "anvl-runtime-value"
+        oneOf = $runtimeValueVariants
+    }
+    $schemas["runtime-observation.schema.json"] = New-StrictSchema "anvl-runtime-observation" @("schema", "status", "outcome", "limit", "invalid", "host_events", "inout_outputs", "allocation_events", "audit") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-runtime-observation/0.2" }
+        status = [ordered]@{ enum = @("completed", "incomplete", "invalid") }
+        outcome = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "value"); properties = [ordered]@{ kind = [ordered]@{ enum = @("return", "panic", "resource_abort") }; value = @{} } }) }
+        limit = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $string) }
+        invalid = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $string) }
+        host_events = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" } }
+        inout_outputs = [ordered]@{ type = "array"; items = [ordered]@{ oneOf = $runtimeValueVariants } }
+        allocation_events = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" } }
+        audit = [ordered]@{ type = "object" }
+    })
+
     $semanticInterfaceEntry = [ordered]@{
         type = "object"; additionalProperties = $false
         required = @("public_name", "target_symbol", "declaration_kind", "generic_arity", "canonical_type", "public_shape", "constant_value", "contracts")
@@ -1772,7 +2002,7 @@ function Build-Bundle([string]$OutputRoot) {
             "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
             "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
             "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
-            "AllocError source constructors and the PanicInfo record schema require governed specification patches before their implementing milestones; M1B-008 fixes only their private semantic bindings and failure categories."
+            "M1C-002 fixes AllocError constructors and internal executable/runtime observation schemas. These inspection schemas do not publish an M1E wire protocol, ABI, package, cache, or live-host adapter contract."
         )
     }
     Write-Json (Join-Path $OutputRoot "spec-graph.json") $graph

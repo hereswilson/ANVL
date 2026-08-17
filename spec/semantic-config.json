@@ -8,7 +8,7 @@
     "panic"
   ],
   "evaluation_order": "strict-left-to-right-once",
-  "floating_point": "IEEE-754-strict",
+  "floating_point": "IEEE-754-strict-with-positive-canonical-arithmetic-NaN",
   "general_subtyping": false,
   "implicit_conversions": false,
   "infallible_resource_exhaustion": "host ResourceAbort outside ordinary semantic equivalence",

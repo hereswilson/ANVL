@@ -1,0 +1,118 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1C-002",
+  "base_revision": "4c71ff3e54c6fb048a096b2c2eb47e98b5b20069",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, owner-approved Decision 0028, frozen broad-and-deep research, direct dependency-free safe-Rust implementation, independent semantics, fail-closed schemas, reviewed mutations, dimensional measurements, and locked/offline two-platform replay"
+  },
+  "inputs": {
+    "spec_rules": [
+      "ALC-001", "ALC-002", "ALC-004", "CON-002", "DYN-001", "DYN-002", "DYN-003",
+      "DYN-006", "DYN-007", "ENG-001", "ENG-002", "ENG-003", "ERR-004", "FLT-001",
+      "FLT-002", "FLT-003", "IMP-002", "IMP-005", "PAN-001", "PAN-002", "REPRO-001",
+      "SUPPLY-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005", "TSG-006",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002",
+      "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/runtime/index.json",
+      "conformance/implementations/stage0.json", "crates/anvl-runtime/**",
+      "crates/anvl-semantic/src/lib.rs", "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/M1C-002.json",
+      "experiments/design-coverage-001/**", "experiments/reference-interpreter-001/**",
+      "scripts/check.ps1", "semantics/independent/reference-interpreter.ps1", "spec/**",
+      "tasks/M1C-002.json", "tools/runtime-conformance.ps1", "tools/runtime-schema-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-runtime", "--test", "reference_interpreter"],
+      "exit_code": 0,
+      "output_hash": "sha256:c3406a4aae5571ba12343fcecd8688ebd4d6a72725be6a150c04fdbe09aa883c"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-runtime"],
+      "exit_code": 0,
+      "output_hash": "sha256:8f389faba6567212b0c27244857ce14bc769b7af34fd7b16e62fa0594ebc6e5a"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/runtime-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:fdc826464b7ae5f371e3cc4bce4eabba4ee4f5f6617b0e2356bae19681db1f16"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/reference-interpreter.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:26eb983d1e104248561421889901bb96e2adbc35fcf5737f5e17dcb6ca6801e8"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/runtime-schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:fb1ebc9eb6369927b0ab1f5f2602c9c7c396f7c034272d55927a24da69ddc0e2"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/reference-interpreter-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:659d46645deef5e0d515379a6354bdec01760a809e8534f75a05467c749bd4e8"
+    },
+    {
+      "argv": ["cargo", "run", "-q", "-p", "anvl-runtime", "--bin", "anvl-runtime-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:732e3f456f122efa0507496e3aef222eabab8eeb6e17b3d7a6db9c9b65607fe2"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3bf2d20df024993077adf418e78c6e913b7e889cf91bad3edaabeaff05ca24ef"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:827facf22237a911e7669359457a3e6dee211fbb8e222b628f299b5a17f36d53"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-runtime", "--test", "reference_interpreter", "panic_drops_only_completed_affine_aggregate_fields_in_reverse_order"],
+      "exit_code": 101,
+      "output_hash": "sha256:acaa0b8ddbd2fe100774a7e85ab195bbda2ea13afee982d01a72e3c931b0693c",
+      "expected_failure": "Partial aggregate cleanup was not exposed by the production runtime audit boundary."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-runtime", "--test", "reference_interpreter", "panic_drops_only_completed_affine_aggregate_fields_in_reverse_order"],
+      "exit_code": 0,
+      "output_hash": "sha256:36e409752f3e28c7c05d6a53c7cdac6c9e1cc8e3c25fc4ff05452b93ac0a821e"
+    }
+  },
+  "results": {
+    "tests_passed": 29,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The executable graph is a versioned public construction and validation seam; the source-to-executable projection used by a complete CLI vertical path remains M1C-003 work.",
+    "The independent PowerShell check covers eight stable scenarios while the pre-production dual evaluator covers 203 bounded programs; neither is a formal proof or the full future M1F oracle.",
+    "The interpreter is a clarity-first semantic oracle, not an optimized engine, VM, JIT, SSA implementation, backend, or performance-superiority claim.",
+    "Safe Rust and fallible reservation reduce exposure but cannot guarantee recovery from every hidden standard-library, runtime, or host out-of-memory condition.",
+    "Host behavior is represented only by exact typed transcripts. A live capability adapter, sandbox, public protocol, and hostile integration corpus remain separately gated.",
+    "Runtime schemas are internal inspection and conformance formats, not a stable M1E wire protocol, ABI, package, persistent-cache, or cross-version compatibility promise.",
+    "Production mutants are reviewed counterfactuals mapped to executable tests, not an automated source-to-source mutation run.",
+    "Measurements cover one small development-profile corpus on one physical machine. Audit counters are semantic-work proxies, not peak heap or RSS, and no comparative claim follows.",
+    "The visible research, implementation, and evidence were produced by one agent. Primary sources, frozen alternatives, independently written models, owner review, mutations, and two-platform replay reduce but do not eliminate correlated error.",
+    "Decision 0028 was approved by repository owner hereswilson on 2026-08-16; SSA, protocol, ABI, package, cache, live-host, and M1C-003 verified-change behavior retain their recorded gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson; Codex implementation and reconciliation review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

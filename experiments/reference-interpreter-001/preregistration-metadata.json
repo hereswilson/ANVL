@@ -1,0 +1,39 @@
+{
+  "schema": "anvl-preregistration-metadata/1",
+  "experiment_id": "reference-interpreter-001",
+  "task_id": "M1C-002",
+  "status": "protocol_frozen_after_exploratory_research_before_executable_model_and_results",
+  "frozen_on": "2026-08-16",
+  "base_commit": "4c71ff3e54c6fb048a096b2c2eb47e98b5b20069",
+  "exploratory_research_disclosure": "The authority audit and initial source scan preceded the freeze. Candidate scoring, executable models, holdout execution, and results remained unknown. The record therefore does not claim a before-all-research preregistration.",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "candidates.json",
+    "research-protocol.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:eae0882ec6b9fb6151507a24f4044ece398894ea2f56c9791926cbdc019d1c2d",
+    "audit.json": "sha256:3faf1bbc34b3ff4a7b01daea4281e7490934f12a2b4e879c01411e69273b4665",
+    "candidates.json": "sha256:d0a04087c9b8491d5ffeae0e046a864fdf1949b19165a061d4b1f4ca6d3860dc",
+    "research-protocol.json": "sha256:5a8a640389f4b0d12f9b6e09f091f72b29cdb6fb622859262e196e0d4d22ddde",
+    "cases.json": "sha256:affb24e4e709659b0865706c295b43aa705ec7f8671be317cc767f22ac6a6ec9",
+    "holdouts.json": "sha256:acbba02fc9e364c44b434a176d0e585276a90fb7a2bd0bbc5c711c9e2965c7d9"
+  },
+  "owner_variables": [
+    "executable TSG version and migration policy",
+    "primary interpreter machine architecture",
+    "PanicInfo semantic fields and nonsemantic report metadata",
+    "AllocError and ResourceAbort variants",
+    "allocator request/response matching contract",
+    "host-effect capability and replay boundary",
+    "runtime limit outcome classification",
+    "deterministic NaN policy",
+    "production promotion after experiment evidence"
+  ],
+  "change_policy": "Corrections after freeze require a numbered amendment retaining the original hashes and reason. Research findings may populate research.json and results.json but cannot rewrite frozen candidates, constraints, cases, or holdouts.",
+  "amendments": ["preregistration-amendment-001.json"],
+  "approval_required": true
+}

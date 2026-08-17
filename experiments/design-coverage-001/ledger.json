@@ -779,6 +779,16 @@
       "accessed_on": "2026-08-16",
       "supports": ["0027", "F-M1C-001-TSG"],
       "caution": "The matrix records 48 primary, official, archival, or local sources and 24 contrary findings; its visible one-agent corpus, abstract candidates, bounded framing probe, and exhaustive three-definition explorer are not a cryptographic proof, formal semantics, production benchmark, security proof, or usability study."
+    },
+    {
+      "id": "S078",
+      "kind": "local_evidence",
+      "title": "M1C-002 reference interpreter research matrix and executable comparison",
+      "url": "experiments/reference-interpreter-001/research.json",
+      "pin": "sha256:446ab4fc6d29f67873595510c83de512a5cafb20310bd74a4c516385f6e50601",
+      "accessed_on": "2026-08-16",
+      "supports": ["0028", "F-M1C-002-INTERPRETER"],
+      "caution": "The matrix records 52 primary, official, mechanized, research, and local sources with 46 contrary findings; its visible one-agent corpus, ordinal comparison, bounded 203-program dual evaluator, and mutations are not a formal proof, full Core-0 implementation, sandbox, total host-OOM proof, production benchmark, or usability study."
     }
   ],
   "decisions": [
@@ -1213,6 +1223,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
         "notes": "The repository owner approved Decision 0027 on 2026-08-16 after the frozen 48-source, five-representation, four-encoding, five-recursion, four-rename, 44-case, and 20-mutation comparison. Production then passed 15 focused tests, five conformance scenarios, 13 reviewed production mutants, an independent exact encoder, fail-closed graph/interface schema mutations, and identical structural identities on Windows plus locked/offline Ubuntu WSL."
+    },
+    {
+      "id": "0028",
+      "path": "spec/decisions/0028-executable-semantic-ops-reference-machine.md",
+      "content_hash": "sha256:0014699686b11912d99440226fb3a92ab932bc800d33b6084554c0edb4dd4ff2",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S025", "S027", "S078"],
+      "alternatives_reviewed": ["first-principles: iterative explicit direct TSG abstract machine", "recursive direct TSG evaluator", "desugared small-step runtime core", "reuse future SSA interpreter", "generated rewrite semantics", "v1 implicit child roles", "v2 closed discriminated semantic operations", "private side tables", "runtime bytecode", "ambient allocator and host", "exact typed allocation and capability transcripts", "Rust unwind", "explicit abrupt control", "wall-clock limits", "weighted gas", "dimensional checked limits", "host NaN bits", "allowed NaN set", "positive canonical arithmetic NaN"],
+      "executable_evidence": ["experiments/reference-interpreter-001/check.ps1", "experiments/reference-interpreter-001/results.json", "experiments/reference-interpreter-001/model.ps1", "experiments/reference-interpreter-001/independent-model.ps1", "experiments/reference-interpreter-001/holdouts.json", "experiments/reference-interpreter-001/mutations.json", "experiments/reference-interpreter-001/production-tdd.json", "experiments/reference-interpreter-001/production-mutations.json", "experiments/reference-interpreter-001/production-measurements.json", "tools/runtime-conformance.ps1", "semantics/independent/reference-interpreter.ps1"],
+      "migration_and_rollback": "Version only the executable graph payload; remove executable v2 and the interpreter while retaining v1 source, syntax and semantic checks, graph identities, provenance, interface fingerprints, and full source rechecking.",
+      "revisit_triggers": ["Executable v2 still needs compiler-private state.", "The independent evaluator or a later SSA interpreter disagrees.", "Panic cleanup cannot be expressed within deterministic limits.", "Windows and locked/offline Linux produce different semantic observations.", "Transcript schemas conflate live and conformance behavior.", "Security review finds request substitution, limit, identity, or downgrade ambiguity.", "A simpler implementation passes every frozen and production obligation."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0028 on 2026-08-16 after 52-source research, 63 frozen cases, 22 mutations, seven component-axis comparisons, sensitivity analysis, and independently written recursive and iterative evaluators agreeing on 203 bounded programs and deterministic replays. M1C-002 then supplied fail-first production tests, 29 focused tests, eight deterministic conformance scenarios, reviewed production mutations, explicit target-width capacity checks, measurements, fail-closed schemas, and Windows plus locked/offline Ubuntu/WSL replay."
     }
   ],
   "frontiers": [
@@ -1382,7 +1408,7 @@
       "id": "F-M1C-002-INTERPRETER",
       "scope": "Primary reference interpreter, explicit allocator failure, panic boundary, effect trace, and deterministic resource semantics",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After canonical TSG materialization",
       "latest_safe_point": "Before M1C-002 becomes the runtime oracle",
       "activation_tasks": ["M1C-002"],
@@ -1390,11 +1416,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "M1C cannot pass until allocation, panic, effects, and budgets agree with portable conformance and can be independently reimplemented.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S025", "S027"],
-      "alternatives_to_compare": ["direct TSG interpreter", "desugared small-step core", "reuse of later SSA interpreter as the only oracle"],
+      "source_ids": ["S025", "S027", "S078"],
+      "alternatives_to_compare": ["recursive direct TSG evaluator", "first-principles: iterative explicit direct TSG abstract machine", "desugared small-step runtime core", "reuse of later SSA interpreter as the only oracle", "generated rewrite semantics"],
       "experiment_required": true,
       "migration_and_rollback": "Keep the primary interpreter simple and clarity-first; later engines remain differential implementations rather than replacements for the source-level oracle.",
-      "notes": "CakeML and WebAssembly show the value of executable semantics while warning against correlated single-path validation."
+      "notes": "The repository owner approved Decision 0028 on 2026-08-16 after 52-source research, 63 frozen cases, 22 mutations, a seven-axis hard-pass and sensitivity comparison, and independently written recursive and iterative evaluators agreeing on 203 bounded programs and deterministic replays. The dependency-free safe-Rust direct machine, closed executable graph, exact transcripts, explicit cleanup, dimensional limits, independent conformance, measurements, and two-platform reproduction satisfy this frontier while retaining later SSA, protocol, ABI, package, cache, and live-host gates."
     },
     {
       "id": "F-M1D-SSA",
