@@ -1132,6 +1132,8 @@ pub struct TypeChecker {
     pattern_config: PatternConfig,
     pattern_metrics: PatternMetrics,
     source_types: BTreeMap<Box<str>, CanonicalType>,
+    source_effects: BTreeMap<Box<str>, BTreeSet<Effect>>,
+    source_operations: Vec<CheckedOperation>,
     source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
     effect_state: effects::State,
     in_contract: bool,
@@ -1155,10 +1157,20 @@ impl TypeChecker {
             pattern_config: PatternConfig::core0(),
             pattern_metrics: PatternMetrics::default(),
             source_types: BTreeMap::new(),
+            source_effects: BTreeMap::new(),
+            source_operations: Vec::new(),
             source_pattern_bindings: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
         })
+    }
+
+    fn record_operation(&mut self, expression: &str, kind: CheckedOperationKind, subject: &str) {
+        self.source_operations.push(CheckedOperation {
+            expression: expression.into(),
+            kind,
+            subject: subject.into(),
+        });
     }
 
     pub fn diagnostics(&self) -> &[TypeDiagnostic] {
@@ -2492,11 +2504,63 @@ pub struct PatternMetrics {
     pub witnesses: usize,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedExpression {
+    id: Box<str>,
+    ty: CanonicalType,
+    effects: Box<[Effect]>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub enum CheckedOperationKind {
+    Copy,
+    Move,
+    Drop,
+    ReplacementDrop,
+}
+
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct CheckedOperation {
+    expression: Box<str>,
+    kind: CheckedOperationKind,
+    subject: Box<str>,
+}
+
+impl CheckedOperation {
+    pub fn expression(&self) -> &str {
+        &self.expression
+    }
+
+    pub const fn kind(&self) -> CheckedOperationKind {
+        self.kind
+    }
+
+    pub fn subject(&self) -> &str {
+        &self.subject
+    }
+}
+
+impl CheckedExpression {
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub const fn ty(&self) -> &CanonicalType {
+        &self.ty
+    }
+
+    pub fn effects(&self) -> &[Effect] {
+        &self.effects
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CheckedGraph {
     declarations: Box<[CheckedDeclaration]>,
     constants: Box<[CheckedConstant]>,
     operators: Box<[TypedOperator]>,
+    expressions: Box<[CheckedExpression]>,
+    operations: Box<[CheckedOperation]>,
     diagnostics: Box<[TypeDiagnostic]>,
     holes: Box<[HoleObligation]>,
     build_accepted: bool,
@@ -2551,6 +2615,21 @@ impl CheckedGraph {
 
     pub fn operators(&self) -> &[TypedOperator] {
         &self.operators
+    }
+
+    pub fn expressions(&self) -> &[CheckedExpression] {
+        &self.expressions
+    }
+
+    pub fn expression(&self, id: &str) -> Option<&CheckedExpression> {
+        self.expressions
+            .binary_search_by(|expression| expression.id.as_ref().cmp(id))
+            .ok()
+            .map(|index| &self.expressions[index])
+    }
+
+    pub fn operations(&self) -> &[CheckedOperation] {
+        &self.operations
     }
 
     pub fn diagnostic_codes(&self) -> Vec<&'static str> {
@@ -4581,10 +4660,27 @@ pub fn check_modules(
     checker.diagnostics.sort_by(|left, right| {
         (left.expression(), left.code()).cmp(&(right.expression(), right.code()))
     });
+    let expressions = checker
+        .source_types
+        .iter()
+        .map(|(id, ty)| CheckedExpression {
+            id: id.clone(),
+            ty: ty.clone(),
+            effects: checker
+                .source_effects
+                .get(id)
+                .map(|effects| effects.iter().copied().collect())
+                .unwrap_or_default(),
+        })
+        .collect();
+    checker.source_operations.sort();
+    checker.source_operations.dedup();
     Ok(CheckedGraph {
         declarations: declarations.into_boxed_slice(),
         constants,
         operators: checker.operators.into_boxed_slice(),
+        expressions,
+        operations: checker.source_operations.into_boxed_slice(),
         diagnostics: checker.diagnostics.into_boxed_slice(),
         holes: checker.holes.into_boxed_slice(),
         build_accepted,

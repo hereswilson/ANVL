@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1b_008_complete",
+  "status": "m1c_001_complete",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources"],
-    "applied_by": "M1B-001A through M1B-008; accepted decisions retain their later public-format, runtime, effect-polymorphism, allocator/budget, and migration gates",
-    "not_promoted": ["qualified import syntax", "public interface format", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, TSG, SSA, component, cache, or protocol formats"]
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects"],
+    "applied_by": "M1B-001A through M1B-008 and M1C-001; Decision 0027 is implemented with fail-first tests, exact independent vectors, conformance, measurements, and two-platform replay while retaining later runtime, protocol, ABI, package, cache, alternate-digest, and migration gates",
+    "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, SSA, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:6573d4ce0fd9585d50e7119cd823672be27b7267dcad8fe8b725db1358e429c9"
+    "ledger": "sha256:5f79689fb0732050f0a8110ab090fb7eaf5f3c9d090e66c9a43d1346dd185f16"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0025 and proposed 0026",
-    "count": 26,
+    "scope": "Decisions 0001 through accepted 0027",
+    "count": 27,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 21,
+      "sufficient_with_trigger": 22,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -232,16 +232,21 @@
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
         "basis": "The repository owner approved the bounded private design and exact authority repairs after the frozen 48-source comparison evaluated 17 components in 15 combined configurations over 52 cases and 16 mutations and an independent exhaustive model reproduced the invariants over 32,768 three-node graphs. Broader effects, contracts, allocator/budget policy, and public formats remain gated."
+      },
+      {
+        "id": "0027",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved the layered typed arena, transport-independent framed identity, recursive SCC subjects, classed source-interface fingerprint, bounded provenance, and fail-closed limits after a frozen 48-source, 44-case, 20-mutation comparison and independent 530-graph, 3,106-permutation replay. Production implementation and measured M1C-003 value remain explicit gates."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG"],
     "active_now": ["F-ADOPT-EARLY-VERTICAL", "F-MODE-PROFILE-RUNTIME", "F-M1E-CAPABILITY-LINEAGE"],
     "researched_and_deferred_to_recorded_trigger": [
-      "F-M1C-001-TSG",
       "F-M1C-002-INTERPRETER",
       "F-M1D-SSA",
       "F-M1E-DIAGNOSTICS",
@@ -259,7 +264,7 @@
       "F-MIG-FSG-ARCHITECTURE",
       "F-M1E-HUMAN-AGENT-USABILITY"
     ],
-    "finding": "Repository-owner approval through Decision 0026 and M1B-008 production validation satisfy the type, obligation-fabric, semantic-identity, constant, pattern, memory-architecture, affine-flow, second-class-access, and bounded effect/contract/resource design frontiers. Broader capability-lineage work remains blocked on M1C-003 and a future hostile integration corpus. F-MODE-PROFILE-RUNTIME remains active because exact runtime composition, closure, footprint, compatibility, and production mechanisms stay gated."
+    "finding": "Repository-owner approval through Decision 0027 satisfies the M1C-001 typed-semantic-graph design frontier in addition to the completed M1B frontiers. M1C-001 production TDD, independent encoding, measurements, and two-platform replay remain required. Broader capability-lineage work remains blocked on M1C-003 and a future hostile integration corpus. F-MODE-PROFILE-RUNTIME remains active because exact runtime composition, closure, footprint, compatibility, and production mechanisms stay gated."
   },
   "holdout_results": [
     {

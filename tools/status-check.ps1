@@ -59,6 +59,22 @@ if ($currentNumber -ge 5) {
         }
     }
 }
+if ($reportedCurrent -ceq "M1B-008") {
+    $m1cMilestones = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "tasks") -Filter "M1C-*.json" |
+        ForEach-Object {
+            $task = Get-Content -Raw -LiteralPath $_.FullName | ConvertFrom-Json
+            if ($task.id -match '^M1C-([0-9]{3})$' -and $task.status -ceq "complete") {
+                [int]$Matches[1]
+            }
+        } | Sort-Object -Unique)
+    if ($m1cMilestones.Count -ne 0) {
+        foreach ($number in 1..$m1cMilestones[-1]) {
+            if ($number -notin $m1cMilestones) { throw "Completed M1C milestones are not contiguous at $number." }
+        }
+        $reportedCurrent = "M1C-$($m1cMilestones[-1].ToString('000'))"
+        $next = "M1C-$(($m1cMilestones[-1] + 1).ToString('000'))"
+    }
+}
 $claimCount = @($implementation.claims).Count
 $caseCount = @($index.cases).Count
 

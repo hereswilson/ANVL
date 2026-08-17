@@ -1,0 +1,121 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1C-001",
+  "base_revision": "81ec7e702edf5fc2df12ae9cfce884cc9d5e44e4",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, frozen broad-and-deep primary-source comparison, independent exact encoding, owner-only promotion, fail-closed schemas, portable conformance, reviewed mutations and metamorphics, representative measurement, supply-chain minimization, and locked/offline two-platform replay"
+  },
+  "inputs": {
+    "spec_rules": [
+      "HASH-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005",
+      "VIEW-001", "VIEW-002", "AUTH-001", "ENG-001", "ENG-002", "ENG-003",
+      "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001",
+      "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014", "LAB-001", "LAB-002",
+      "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:79679225002a72a19c009abef40a35c4afbbcf6d85aaf4ba1c5edae19e818bdf"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/semantic/*.json", "conformance/implementations/stage0.json",
+      "crates/anvl-semantic/**", "crates/anvl-spec/src/generated.rs", "crates/anvl-type/src/effects.rs",
+      "crates/anvl-type/src/lib.rs", "crates/anvl-type/src/ownership.rs", "evidence/agent/M1C-001.json",
+      "experiments/design-coverage-001/**", "experiments/semantic-graph-001/**", "scripts/check.ps1",
+      "semantics/independent/semantic-identity-model.ps1", "semantics/independent/fixtures/semantic-identity.expected.json",
+      "spec/**", "tasks/M1C-001.json", "tools/semantic-conformance.ps1", "tools/semantic-schema-check.ps1",
+      "tools/specgen.ps1", "tools/status-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-semantic", "--test", "semantic_graph"],
+      "exit_code": 0,
+      "output_hash": "sha256:9f7d4f8b82e261312518b6ce5c32cd663e6c4f1660bc5f967e7de4955f2bcb97"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/semantic-graph-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:7d76803a2686a8efc4a1e1b16926a77321784c8ee140df6399d8283b0f20ca16"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/semantic-identity-model.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a136f6f81c930bd964a452b524cfeb4173bb16b24f6456e7b11fb45c4bcd1d86"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/semantic-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3dc45f3edd6e2a3ef18d93639954313496125c663b3236ced96f48a6170e2f3d"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/semantic-schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:c25715f43b1b41144f46b4e2b90c88104d237db330962ac0fea0f6c69787ff53"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f14d368a3d56f4f50c74dd65fd48c2b66c1c29f4ccfb24a4fe75b9cfd18b8679"
+    },
+    {
+      "argv": ["cargo", "run", "-q", "-p", "anvl-semantic", "--bin", "anvl-semantic-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:7335af68dc6a3aaafc3c4de98f9d8a63d81ac34e33d8eea6b7c69c0f6361d912"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cargo/bin/cargo run -q -p anvl-semantic --bin anvl-semantic-measure"],
+      "exit_code": 0,
+      "output_hash": "sha256:bba1f83355cf99167f2d408facb583fd383b18e1b81b21dbd6a97e70d5c24a6f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:0e55af08263f1886e4915a77fb0a3b1088b9c2e95167fd109f42ff1cad1dd279"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5cde7edf8c89d6ad093790babff7dedafce09efbb43cb3b7010722ab002805d9"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-semantic", "--test", "semantic_graph"],
+      "exit_code": 101,
+      "output_hash": "sha256:87d7b5bc06374a290d4f3a8de4661dcbe6f468e91803ef691564fb39a27c327c",
+      "expected_failure": "The production semantic graph API, materializer, identities, completeness boundary, source interface, and projections did not yet exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-semantic", "--test", "semantic_graph"],
+      "exit_code": 0,
+      "output_hash": "sha256:9f7d4f8b82e261312518b6ce5c32cd663e6c4f1660bc5f967e7de4955f2bcb97"
+    }
+  },
+  "results": {
+    "tests_passed": 15,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "M1C-001 materializes surface and elaborated arenas; only complete elaborated graphs are executable and Core SSA remains rejected until M1D.",
+    "The public JSON projection is for inspection and conformance, not hash identity, a persistent cache, compact transport, ABI, package, or M1E protocol.",
+    "The source-interface fingerprint supports importer semantic rechecking only; it does not assert ABI, layout, behavioral equivalence, compatibility, or assurance.",
+    "SHA-256 is the only v1 digest and the independent exact vector covers one representative node, one single-member SCC, and one definition rather than every possible transcript.",
+    "Production mutants are reviewed counterfactuals mapped to executable tests, not an automated source-to-source mutation run.",
+    "Measurements cover one small development-profile corpus on one physical machine. Inspection bytes are a structural proxy, not peak heap or RSS, and no comparative performance claim follows.",
+    "The graph carries no persistent cache, general query system, similarity hash, signature, alternate digest, solver/worklist state, or guaranteed node_id reuse.",
+    "The visible research, implementation, and evidence were produced by one agent. Primary sources, frozen alternatives, an independently written encoder, mutations, owner review, and two-platform replay reduce but do not eliminate correlated error.",
+    "The first locked/offline WSL attempt exposed a duplicate SHA-2 0.10 line; production now reuses the existing pinned SHA-2 0.11.0 dependency and cargo tree reports no duplicate versions.",
+    "Decision 0027 was approved by repository owner hereswilson on 2026-08-16; M1C-002 runtime semantics and M1C-003 verified-change workflow remain separate gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson; Codex implementation and reconciliation review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

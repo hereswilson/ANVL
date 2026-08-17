@@ -1,0 +1,71 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1C-001",
+  "status": "complete",
+  "objective": "Select, obtain owner approval for, and implement the smallest bounded typed semantic graph that materializes complete checked Core-0 semantics, publishes transport-independent exact identities and importer-facing interface fingerprints, retains explanatory provenance, and exposes deterministic bounded agent projections without freezing compiler-private caches or future protocol formats.",
+  "non_goals": [
+    "No Core SSA, optimizing lowering, native or WebAssembly backend, direct runtime execution, persistent cache, query framework, interning requirement, compact transport, package/ABI/protocol format, alternate digest, signature, or similarity identity.",
+    "No claim that exact identity proves compatibility, equivalence, security, novelty, adoption, or performance superiority.",
+    "No source-language change, new memory family, first-class reference, effect, contract, allocator, or unsafe behavior.",
+    "No production behavior before frozen alternatives, broad-and-deep primary-source research, independent replay, and repository-owner approval."
+  ],
+  "rules": [
+    "HASH-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005",
+    "VIEW-001", "VIEW-002", "AUTH-001", "ENG-001", "ENG-002", "ENG-003",
+    "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "REPRO-001",
+    "SUPPLY-001", "LEAN-004", "AGENT-009", "AGENT-014", "LAB-001", "LAB-002",
+    "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1B-008", "M1B-002A", "PROCESS-007", "PROCESS-008"],
+  "allowed_paths": [
+    "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+    "conformance/**", "crates/anvl-semantic/**", "crates/anvl-spec/**", "crates/anvl-type/**",
+    "evidence/agent/M1C-001.json", "experiments/design-coverage-001/**",
+    "experiments/semantic-graph-001/**", "scripts/check.ps1", "semantics/independent/**",
+    "spec/**", "tasks/M1C-001.json", "tools/**"
+  ],
+  "acceptance": [
+    "An authority and production-seam audit identifies identity, recursion, rename, public/private interface, provenance, completeness, level, session-reuse, schema, decoder, limit, efficiency, security, and agent-view conflicts or gaps before selection.",
+    "The repository freezes hard constraints, serious representation/hash/recursion/rename alternatives, a common corpus, adversarial holdouts, mutations, metrics, owner variables, and validity limits before expanded research or results.",
+    "Current primary, official, archival, and local sources cover compiler semantic representations, stable hashing, recursive identity, build systems, public interfaces, incremental compilers, provenance, graph formats, schema validation, limits, security, and AI-agent use with contrary evidence and applicability cautions.",
+    "The repository owner approves exact Decision 0027 before authority or production identity behavior is promoted.",
+    "A safe dependency-minimal Rust arena materializes complete surface/elaborated semantics with checked indexes, closed kinds, canonical types, effects, values, access, resolved symbols, ordered children, explicit implicit operations, and bounded provenance; Core SSA rejects.",
+    "Analysis holes, errors, or deterministic limit exhaustion cannot publish a build graph, exact build/interface identity, executable artifact, or partial applying result and retain the first failure reason.",
+    "Typed length-framed SHA-256 transcripts bind exact authority, domains, canonical types and values, recursive SCCs, definitions, symbols, and target width independently of JSON, allocation order, provenance, trivia, or process-local node identity.",
+    "The classed source-interface fingerprint is canonically ordered, excludes private implementations, binds public semantic facts, and makes no ABI or compatibility claim.",
+    "Generated graph, node, digest, provenance, completeness, and interface schemas fail closed; representative graph and interface instances validate and unknown/private field mutations reject.",
+    "Fail-first Rust tests, five portable semantic conformance scenarios, an independent standard-library encoder, production counterfactual mutations, metamorphics, deterministic limits, and representative measurements pass on Windows and locked/offline Ubuntu/WSL without adding a duplicate dependency version.",
+    "Task, evidence, guide, decision, frontier, experiment, generated authority/bindings, status, hashes, claims, case counts, and aggregate gates reconcile before commit."
+  ],
+  "required_outputs": [
+    "experiments/semantic-graph-001/manifest.json",
+    "experiments/semantic-graph-001/audit.json",
+    "experiments/semantic-graph-001/research-protocol.json",
+    "experiments/semantic-graph-001/candidates.json",
+    "experiments/semantic-graph-001/cases.json",
+    "experiments/semantic-graph-001/holdouts.json",
+    "experiments/semantic-graph-001/research.json",
+    "experiments/semantic-graph-001/model.ps1",
+    "experiments/semantic-graph-001/independent-model.ps1",
+    "experiments/semantic-graph-001/check.ps1",
+    "experiments/semantic-graph-001/results.json",
+    "experiments/semantic-graph-001/production-tdd.json",
+    "experiments/semantic-graph-001/production-mutations.json",
+    "experiments/semantic-graph-001/production-measurements.json",
+    "spec/decisions/0027-layered-typed-semantic-graph-identities.md",
+    "crates/anvl-semantic/src/lib.rs",
+    "crates/anvl-semantic/tests/semantic_graph.rs",
+    "conformance/cases/semantic/identity.json",
+    "semantics/independent/semantic-identity-model.ps1",
+    "semantics/independent/fixtures/semantic-identity.expected.json",
+    "tools/semantic-conformance.ps1",
+    "tools/semantic-schema-check.ps1",
+    "evidence/agent/M1C-001.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Completeness, exact identities, public interface invalidation, provenance exclusion, target binding, deterministic limits, and inspection schemas are observable compiler behavior. Frozen authority-derived tests must fail before the production boundary exists."
+  }
+}

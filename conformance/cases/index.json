@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:4f8531cec3210c82df5e19de9f23293aa9497c680bca4119fd4b02458994317e",
-    "rule_set_hash": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697",
+    "specification_graph_hash": "sha256:79679225002a72a19c009abef40a35c4afbbcf6d85aaf4ba1c5edae19e818bdf",
+    "rule_set_hash": "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44",
     "semantic_configuration_hash": "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383"
   },
   "cases": [
@@ -455,6 +455,31 @@
       "id": "tree.reuse",
       "path": "conformance/cases/tree/reuse.json",
       "rules": ["FST-002", "FST-004", "FST-006"]
+    },
+    {
+      "id": "semantic.materialization",
+      "path": "conformance/cases/semantic/materialization.json",
+      "rules": ["TSG-001", "TSG-003"]
+    },
+    {
+      "id": "semantic.identity",
+      "path": "conformance/cases/semantic/identity.json",
+      "rules": ["HASH-001", "TSG-004"]
+    },
+    {
+      "id": "semantic.completeness-limits",
+      "path": "conformance/cases/semantic/completeness-limits.json",
+      "rules": ["TSG-002", "TSG-003"]
+    },
+    {
+      "id": "semantic.source-interface",
+      "path": "conformance/cases/semantic/source-interface.json",
+      "rules": ["HASH-001", "TSG-004"]
+    },
+    {
+      "id": "semantic.projection-provenance",
+      "path": "conformance/cases/semantic/projection-provenance.json",
+      "rules": ["TSG-001", "TSG-002", "VIEW-001", "VIEW-002"]
     }
   ]
 }

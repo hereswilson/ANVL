@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-semantic-conformance-case/0.4.1",
+  "id": "semantic.source-interface",
+  "scenario": "source_interface",
+  "rust_tests": [
+    "source_interface_ignores_private_bodies_and_binds_public_effects"
+  ],
+  "expected": {
+    "outcome": "ok",
+    "invariants": [
+      "private implementation changes do not alter importer fingerprints",
+      "public effect changes alter importer fingerprints",
+      "inspection excludes private implementation content"
+    ]
+  }
+}

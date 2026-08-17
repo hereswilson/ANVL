@@ -1,0 +1,108 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-interface/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "const": "core0-source-interface-v1"
+    },
+    "entries": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical_type": {
+            "type": "array"
+          },
+          "constant_value": {
+            "type": "string"
+          },
+          "contracts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "declaration_kind": {
+            "enum": [
+              "struct",
+              "enum",
+              "type",
+              "const",
+              "fn"
+            ]
+          },
+          "generic_arity": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "public_name": {
+            "type": "string"
+          },
+          "public_shape": {
+            "type": "string"
+          },
+          "target_symbol": {
+            "pattern": "^s:sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_name",
+          "target_symbol",
+          "declaration_kind",
+          "generic_arity",
+          "canonical_type",
+          "public_shape",
+          "constant_value",
+          "contracts"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "fingerprint": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "domain": {
+          "enum": [
+            "node-v1",
+            "definition-v1",
+            "recursive-component-v1",
+            "core0-source-interface-v1",
+            "anvl-rule-set-v1",
+            "anvl-semantic-configuration-v1",
+            "agent-projection-v1"
+          ]
+        },
+        "schema": {
+          "const": "anvl-digest/1"
+        }
+      },
+      "required": [
+        "schema",
+        "domain",
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-semantic-interface/1"
+    }
+  },
+  "required": [
+    "schema",
+    "class",
+    "entries",
+    "fingerprint"
+  ],
+  "title": "anvl-semantic-interface",
+  "type": "object"
+}

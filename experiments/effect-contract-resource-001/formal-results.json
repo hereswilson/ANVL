@@ -1,7 +1,7 @@
 {
   "schema": "anvl-effect-contract-resource-formal-results/1",
   "experiment_id": "effect-contract-resource-001",
-  "model_hash": "sha256:35f57e64e81d56bf0a5bbaf6e8c193ee918ba32e05928980ede9b5fa0df2a0d9",
+  "model_hash": "sha256:f09072b5cf006cf32a3da5e8d97fa6784a47b3d6a356c33d88249f21bc5ecb8f",
   "explorer": "independent finite reachability and exhaustive contract/resource state oracle",
   "graph_nodes": 3,
   "edge_masks": 64,

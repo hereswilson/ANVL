@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-semantic-graph-audit/0.1",
+  "experiment_id": "semantic-graph-001",
+  "authority_rules": [
+    "AUTH-001", "HASH-001", "SCHEMA-001", "FST-004", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005", "VIEW-001", "VIEW-002", "TYP-006", "DYN-001", "DYN-002", "DYN-003", "DYN-005", "TST-001", "TST-002", "TST-005", "TST-006", "ENG-001", "ENG-002", "ENG-003", "REPRO-001", "SUPPLY-001", "AGENT-009", "AGENT-014", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005"
+  ],
+  "conflicts": [
+    {
+      "id": "A01-rename-versus-resolved-symbol-hash",
+      "authority": "Decision 0020 says a rename changes discovery metadata but not exact content; TSG-004/HASH-001 include resolved symbols, while TSG-005 makes symbol_id change on rename or move.",
+      "risk": "The same rename is simultaneously required to preserve and change exact semantic identity.",
+      "owner_variable": "V01-exact-subject-and-rename"
+    },
+    {
+      "id": "A02-content-only-versus-nominality",
+      "authority": "Decision 0020 favors exact semantic content identity, while Core-0 nominal types are distinct by declaration symbol even when structurally equal.",
+      "risk": "A name-insensitive structural digest can collapse distinct nominal declarations or require hidden persistent identity not reproducible from source.",
+      "owner_variable": "V01-exact-subject-and-rename"
+    },
+    {
+      "id": "A03-generic-envelope-versus-fail-closed",
+      "authority": "SCHEMA-001 requires fail-closed authority records, but semantic-node-envelope children, type, and properties are unconstrained objects and the schema lacks several TSG-001 identity/provenance fields.",
+      "risk": "Unknown or malformed executable semantic payloads can validate structurally while bypassing kind-specific invariants.",
+      "owner_variable": "V05-public-schema-boundary"
+    }
+  ],
+  "gaps": [
+    {"id":"G01-node-kind-model","question":"What finite build and analysis node kinds and kind-specific fields make every Core-0 implicit operation explicit?","owner_variable":"V04-tsg-shape-and-levels"},
+    {"id":"G02-value-access-state","question":"What exact value-category, move/copy/drop, read/inout, cleanup, replacement-drop, and partial-initialization facts belong on nodes versus edges or side tables?","owner_variable":"V04-tsg-shape-and-levels"},
+    {"id":"G03-contract-materialization","question":"How are requires, ensures, proved/checked status, result scope, source order, and runtime checks represented without preempting execution?","owner_variable":"V04-tsg-shape-and-levels"},
+    {"id":"G04-propagation-desugaring","question":"Which surface/elaborated views exist now and how do checked operators, Option/Result propagation, copies, drops, and contract checks retain source provenance?","owner_variable":"V04-tsg-shape-and-levels"},
+    {"id":"G05-analysis-build-split","question":"How do incomplete types, holes, error poison, constraints, and completeness remain queryable without becoming hashable executable build content?","owner_variable":"V05-public-schema-boundary"},
+    {"id":"G06-hash-transcript","question":"What exact typed framing, scalar encoding, ordering, domain tags, prefixes, and algorithm qualification govern node, definition, component, interface, and cache hashes?","owner_variable":"V02-hash-transcript-and-agility"},
+    {"id":"G07-recursive-component","question":"How are direct and mutual recursion partitioned, ordered, referenced, bounded, and hashed without infinite recursion or graph-isomorphism machinery?","owner_variable":"V03-recursive-identity"},
+    {"id":"G08-interface-projection","question":"Which exported names, types, effects, access modes, contracts, nominal shapes, constants, re-exports, dependencies, edition, rules, and configuration affect importer-visible identity?","owner_variable":"V06-interface-projection"},
+    {"id":"G09-session-reuse","question":"What exact syntax and semantic context key permits node_id preservation, and which dependency changes force fresh session identities?","owner_variable":"V07-session-and-cache-seam"},
+    {"id":"G10-provenance-shape","question":"How are primary spans, origin sets, generated operations, rule origins, and multi-stage provenance represented and bounded?","owner_variable":"V08-provenance"},
+    {"id":"G11-hash-migration","question":"Can an envelope carry multiple algorithm-qualified descriptors, which one is authoritative, and how is downgrade or ambiguous equality rejected?","owner_variable":"V02-hash-transcript-and-agility"},
+    {"id":"G12-serialization-layer","question":"Are stable hash bytes, in-process typed representation, human JSON, future compact transport, and compiler cache bytes explicitly independent?","owner_variable":"V05-public-schema-boundary"},
+    {"id":"G13-deterministic-limits","question":"Which counters bound nodes, edges, properties, transcript bytes, SCC members/edges, provenance entries, recursion depth, decoder work, and output?","owner_variable":"V09-limits-and-failure"},
+    {"id":"G14-partial-publication","question":"What fail-closed result prevents partially materialized, partially hashed, budget-limited, or schema-invalid state from being accepted or applied?","owner_variable":"V09-limits-and-failure"},
+    {"id":"G15-agent-projection","question":"How can an agent request compact complete semantic slices without making the whole compiler graph or cache a stable protocol?","owner_variable":"V10-agent-and-efficiency"},
+    {"id":"G16-interpreter-seam","question":"What executable subset and validation contract lets M1C-002 remain independently implemented while consuming M1C-001 facts directly?","owner_variable":"V04-tsg-shape-and-levels"},
+    {"id":"G17-source-recheck-rollback","question":"What source-plus-authority fallback remains sufficient when a semantic graph, interface, cache, or hash version is unknown or retired?","owner_variable":"V07-session-and-cache-seam"},
+    {"id":"G18-cross-platform-values","question":"How are usize width, float bit patterns, Unicode scalars, integers, and text encoded without host layout, locale, or float formatting drift?","owner_variable":"V02-hash-transcript-and-agility"}
+  ],
+  "production_seam_findings": [
+    "CheckedGraph exposes declaration types, constants, operators, diagnostics, holes, and aggregate metrics but does not retain a typed node for every expression or the private ownership/access/effect/contract facts required by TSG-001.",
+    "CanonicalType bytes and provisional interface fingerprints already use deterministic arrays and domain prefixes, but nominal types embed name-sensitive TSG-005 symbol IDs and the interface fingerprint is explicitly provisional.",
+    "The resolver has exact public/re-export symbol identity and package-instance module keys; the syntax tree exposes stable process-local green identity and spans suitable for a session reuse key.",
+    "M1B-006 through M1B-008 intentionally kept cleanup, access, effect, contract, resource, worklist, and cache state private and reconstructible; M1C must materialize semantic observations without depending on those container layouts.",
+    "The existing semantic-node JSON schema is a bootstrap envelope, not yet a sufficient kind-checked executable format.",
+    "The repository already has one pure-Rust SHA-256 dependency and no serialization framework; a typed transcript can be implemented with standard byte operations while transport remains separate."
+  ]
+}

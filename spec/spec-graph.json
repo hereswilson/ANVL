@@ -6,9 +6,9 @@
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:65c3459ffc456efbf27f99727e1c3ed4d9b2791000088ffa98593b4ceb77463f",
+    "source_rendering_hash": "sha256:59fe81bbf257095d7c7458629b179eacfba85097d085f36c6efbf846bdcafb6d",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:80eb490a42e7d4c28f66abbc2563c447167e758e8ec2ff96227938530d6bd9d3"
+    "tool_hash": "sha256:d7158570ac8c404e5b4b71a62508b5347104c018c73a3a39a270054a723c8614"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -165,6 +165,11 @@
       "sha256": "sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0027-layered-typed-semantic-graph-identities.md",
+      "sha256": "sha256:c3981c030619e20989b1cf333e3022aa664c6020d77f3fdfc7a04db28ad2957d"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
@@ -207,17 +212,17 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:43711aaa19c52120ea7ea1ed0bcdee8dbdc55ed7ba718810eb38ee62ba30f58f"
+      "sha256": "sha256:cf021166716e90d107015aafbc34371922c968398479ef5dbc90c883b7004b39"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:d2bdd1a2167950b387846a399b06d13ce85e60f57fc09fa966fa5a4b0e9fb705"
+      "sha256": "sha256:99b926a0702c039d85e7edcfb18ccdb448a22953fc810131b73fd2791d583616"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697"
+      "sha256": "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44"
     },
     {
       "kind": "schema",
@@ -351,8 +356,38 @@
     },
     {
       "kind": "schema",
-      "path": "spec/schemas/semantic-node-envelope.schema.json",
-      "sha256": "sha256:be0b476fc66c71205a11833c42171a51bf5a6a4e2671ccdad8d2dd6e8cf86a80"
+      "path": "spec/schemas/semantic-completeness.schema.json",
+      "sha256": "sha256:432bbba322a0e7a425bd15e4571fcae1e1615544dfdbed6f38f1300e84596d49"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-conformance-case.schema.json",
+      "sha256": "sha256:df0ef5796d2b2f256aef02e2f7321d4a662e6436632791438beff1ea84dfea7b"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-digest.schema.json",
+      "sha256": "sha256:7290b47021887acb91cae99effd5fd08626174350a0c8880f40ead1c7bac9e40"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-graph.schema.json",
+      "sha256": "sha256:a4a00d74bcb47da932a69749d8fe6c7380eac86bba838e5d207dd833ae334d71"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-interface.schema.json",
+      "sha256": "sha256:40a95609d451debb9c8f964f371b55a53fee25b101650433cd1fd8195ccbaa63"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-node.schema.json",
+      "sha256": "sha256:01fb76141c56faf770165d6f28e2721fe93b5100efe83e05b847e56f5c5bc024"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-provenance.schema.json",
+      "sha256": "sha256:d053dfd29dd67cf8f9c21311995b9b880489217434dbf1d1034603d43d4b4da0"
     },
     {
       "kind": "schema",
@@ -423,7 +458,7 @@
   "obligation_count": 289,
   "release_date": "2026-07-27",
   "rule_count": 289,
-  "rule_set_hash": "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697",
+  "rule_set_hash": "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -452,7 +487,13 @@
     "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
     "https://anvl.dev/schemas/anvl-rules/0.4.1",
-    "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-digest/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-graph/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-interface/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-node/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-provenance/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-transaction-model/0.4.1",
     "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
     "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",

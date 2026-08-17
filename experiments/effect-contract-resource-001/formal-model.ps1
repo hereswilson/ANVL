@@ -14,7 +14,7 @@ function File-Hash([string]$Path) {
 }
 
 function Write-Json([string]$Path, $Value) {
-    $json = $Value | ConvertTo-Json -Depth 20
+    $json = ($Value | ConvertTo-Json -Depth 20).Replace("`r`n", "`n")
     [IO.File]::WriteAllText($Path, "$json`n", [Text.UTF8Encoding]::new($false))
 }
 

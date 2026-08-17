@@ -20,7 +20,7 @@ function Hash-Text([string]$Text) {
 }
 
 function Write-Json([string]$Path, $Value) {
-    $json = $Value | ConvertTo-Json -Depth 30
+    $json = ($Value | ConvertTo-Json -Depth 30).Replace("`r`n", "`n")
     [IO.File]::WriteAllText($Path, "$json`n", [Text.UTF8Encoding]::new($false))
 }
 

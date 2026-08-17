@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-semantic-graph-holdouts/0.1",
+  "experiment_id": "semantic-graph-001",
+  "scenarios": [
+    {"id":"H01-span","case":"C12-source-span-invariance","detects":"include-source-span-in-content-hash"},
+    {"id":"H02-session","case":"C14-session-id-invariance","detects":"include-node-id-in-content-hash"},
+    {"id":"H03-rule","case":"C15-rule-authority-change","detects":"omit-rule-set-from-content-hash"},
+    {"id":"H04-config","case":"C16-semantic-config-change","detects":"omit-semantic-config-from-content-hash"},
+    {"id":"H05-framing","case":"C18-framing-ambiguity","detects":"raw-concatenation-framing"},
+    {"id":"H06-schema","case":"C39-unknown-field","detects":"accept-unknown-node-field"},
+    {"id":"H07-hole","case":"C09-analysis-hole","detects":"publish-analysis-hole-as-build"},
+    {"id":"H08-nominal","case":"C21-distinct-equal-nominals","detects":"collapse-equal-nominals"},
+    {"id":"H09-rename","case":"C22-private-rename","detects":"preserve-exact-subject-on-rename"},
+    {"id":"H10-cycle","case":"C26-direct-recursion","detects":"recursive-hash-without-scc"},
+    {"id":"H11-order","case":"C28-recursive-input-order","detects":"scc-order-from-hash-map"},
+    {"id":"H12-private-interface","case":"C30-private-body-change","detects":"private-body-changes-interface"},
+    {"id":"H13-public-effect","case":"C32-public-effect-change","detects":"public-effect-does-not-change-interface"},
+    {"id":"H14-context","case":"C38-resolution-change-no-reuse","detects":"reuse-node-after-resolution-change"},
+    {"id":"H15-origin","case":"C35-provenance-multi-origin","detects":"drop-generated-operation-provenance"},
+    {"id":"H16-honesty","case":"C36-elaboration-honesty","detects":"claim-elaboration-lossless"},
+    {"id":"H17-algorithm","case":"C42-hash-migration","detects":"accept-unqualified-hash-algorithm"},
+    {"id":"H18-limit","case":"C41-limit-exhaustion","detects":"publish-partial-limit-graph"},
+    {"id":"H19-transport","case":"C17-domain-separation","detects":"transport-bytes-define-semantic-hash"},
+    {"id":"H20-authority","case":"C23-public-rename","detects":"agent-proposal-authorizes-successor"}
+  ]
+}

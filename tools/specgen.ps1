@@ -1272,6 +1272,16 @@ function Build-Bundle([string]$OutputRoot) {
             constants = [ordered]@{ type = "array"; items = $typeConstant }
         } }
     })
+    $schemas["semantic-conformance-case.schema.json"] = New-StrictSchema "anvl-semantic-conformance-case" @("schema", "id", "scenario", "rust_tests", "expected") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-conformance-case/$releaseVersion" }
+        id = [ordered]@{ type = "string"; pattern = '^semantic\.[a-z0-9][a-z0-9._-]*$' }
+        scenario = [ordered]@{ enum = @("materialization", "identity", "completeness_and_limits", "source_interface", "projection_and_provenance") }
+        rust_tests = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^[a-z][a-z0-9_]+$' } }
+        expected = [ordered]@{ type = "object"; additionalProperties = $false; required = @("outcome", "invariants"); properties = [ordered]@{
+            outcome = [ordered]@{ const = "ok" }
+            invariants = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; minLength = 1 } }
+        } }
+    })
     $formatterLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = @("max_operations", "max_output_bytes"); properties = [ordered]@{
         max_operations = [ordered]@{ type = "integer"; minimum = 0 }
         max_output_bytes = [ordered]@{ type = "integer"; minimum = 0 }
@@ -1524,9 +1534,178 @@ function Build-Bundle([string]$OutputRoot) {
         facts = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "value"); properties = [ordered]@{ kind = $string; value = @{} } } }
         repairs = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "title", "applicability", "semantic_impact"); properties = [ordered]@{ id = $string; title = $string; applicability = [ordered]@{ enum = @("machine_safe", "requires_choice", "unsafe", "none") }; semantic_impact = [ordered]@{ enum = @("preserving", "interface_change", "behavior_change", "authority_change") } } } }
     })
-    $schemas["semantic-node-envelope.schema.json"] = New-StrictSchema "anvl-semantic-node-envelope" @("schema", "edition", "semantic_schema", "rule_set_hash", "semantic_config_hash", "node_id", "kind", "content_hash", "type", "effects", "access", "properties", "children") ([ordered]@{
-        schema = [ordered]@{ const = "anvl-semantic-node/$releaseVersion" }; edition = $string; semantic_schema = $string; rule_set_hash = $hashString; semantic_config_hash = $hashString; node_id = $string; kind = $string; content_hash = $hashString
-        type = [ordered]@{ type = "object" }; effects = $stringArray; access = $string; properties = [ordered]@{ type = "object" }; children = [ordered]@{ type = "array"; items = [ordered]@{ type = "object" } }
+    $semanticDigest = [ordered]@{
+        type = "object"
+        additionalProperties = $false
+        required = @("schema", "domain", "algorithm", "digest")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-digest/1" }
+            domain = [ordered]@{ enum = @("node-v1", "definition-v1", "recursive-component-v1", "core0-source-interface-v1", "anvl-rule-set-v1", "anvl-semantic-configuration-v1", "agent-projection-v1") }
+            algorithm = [ordered]@{ const = "sha256" }
+            digest = [ordered]@{ type = "string"; pattern = '^[0-9a-f]{64}$' }
+        }
+    }
+    $schemas["semantic-digest.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-semantic-digest/$releaseVersion"
+        title = "anvl-semantic-digest"
+        type = $semanticDigest.type
+        additionalProperties = $semanticDigest.additionalProperties
+        required = $semanticDigest.required
+        properties = $semanticDigest.properties
+    }
+
+    $sourceProvenance = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("kind", "document", "document_version", "byte_start", "byte_end")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "source" }; document = $string
+            document_version = [ordered]@{ type = "integer"; minimum = 0 }
+            byte_start = [ordered]@{ type = "integer"; minimum = 0 }
+            byte_end = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $derivedProvenance = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("kind", "rule_id", "operation", "inputs")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "derived" }
+            rule_id = [ordered]@{ type = "string"; pattern = '^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }
+            operation = $string
+            inputs = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "integer"; minimum = 0 } }
+        }
+    }
+    $semanticProvenance = [ordered]@{ oneOf = @($sourceProvenance, $derivedProvenance) }
+    $schemas["semantic-provenance.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-semantic-provenance/$releaseVersion"
+        title = "anvl-semantic-provenance"
+        oneOf = $semanticProvenance.oneOf
+    }
+
+    $schemas["semantic-completeness.schema.json"] = New-StrictSchema "anvl-semantic-completeness" @("schema", "level", "complete") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-completeness/1" }
+        level = [ordered]@{ enum = @("surface", "elaborated") }
+        complete = [ordered]@{ type = "boolean" }
+    })
+
+    $nonePayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind")
+        properties = [ordered]@{ kind = [ordered]@{ const = "none" } }
+    }
+    $textPayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "value")
+        properties = [ordered]@{ kind = [ordered]@{ const = "text" }; value = $string }
+    }
+    $booleanPayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "value")
+        properties = [ordered]@{ kind = [ordered]@{ const = "boolean" }; value = [ordered]@{ type = "boolean" } }
+    }
+    $integerPayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "signed", "width", "target_width", "value")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "integer" }
+            signed = [ordered]@{ type = "boolean" }
+            width = [ordered]@{ enum = @(8, 16, 32, 64, 128) }
+            target_width = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ enum = @(32, 64) }) }
+            value = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2}|[0-9a-f]{4}|[0-9a-f]{8}|[0-9a-f]{16}|[0-9a-f]{32})$' }
+        }
+    }
+    $floatPayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "width", "bits")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "float" }
+            width = [ordered]@{ enum = @(32, 64) }
+            bits = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{8}|[0-9a-f]{16})$' }
+        }
+    }
+    $characterPayload = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "scalar")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "character" }
+            scalar = [ordered]@{ type = "integer"; minimum = 0; maximum = 1114111; not = [ordered]@{ minimum = 55296; maximum = 57343 } }
+        }
+    }
+    $resolvedSymbol = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }) }
+    $semanticNodeVariants = @()
+    $nodeGroups = @(
+        [ordered]@{ kinds = @("reference", "operator", "call", "copy", "move", "drop", "replacement_drop", "checked_arithmetic", "allocation_boundary"); payload = $textPayload },
+        [ordered]@{ kinds = @("literal"); payload = [ordered]@{ oneOf = @($nonePayload, $textPayload, $booleanPayload, $integerPayload, $floatPayload, $characterPayload) } },
+        [ordered]@{ kinds = @("tuple", "array", "record", "variant", "field", "index", "if", "match", "loop", "while", "block", "binding", "assignment", "return", "break", "continue", "checked_index", "propagate", "contract_check", "hole", "error"); payload = $nonePayload }
+    )
+    foreach ($group in $nodeGroups) {
+        $semanticNodeVariants += [ordered]@{
+            type = "object"; additionalProperties = $false
+            required = @("kind", "type", "effects", "value_category", "access", "resolved_symbol", "properties", "children", "provenance", "content_hash")
+            properties = [ordered]@{
+                kind = [ordered]@{ enum = $group.kinds }
+                type = [ordered]@{ type = "array" }
+                effects = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @("alloc", "io", "panic") } }
+                value_category = [ordered]@{ enum = @("value", "place", "never") }
+                access = [ordered]@{ enum = @("none", "read", "inout", "take", "initialize", "assign", "release") }
+                resolved_symbol = $resolvedSymbol
+                properties = $group.payload
+                children = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 0 } }
+                provenance = [ordered]@{ type = "integer"; minimum = 0 }
+                content_hash = $semanticDigest
+            }
+        }
+    }
+    $semanticNode = [ordered]@{ oneOf = $semanticNodeVariants }
+    $schemas["semantic-node.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-semantic-node/$releaseVersion"
+        title = "anvl-semantic-node"
+        oneOf = $semanticNode.oneOf
+    }
+
+    $semanticDefinition = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("symbol", "subject", "component", "ordinal")
+        properties = [ordered]@{
+            symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+            subject = $semanticDigest; component = $semanticDigest
+            ordinal = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $completenessObject = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("schema", "level", "complete")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-semantic-completeness/1" }
+            level = [ordered]@{ enum = @("surface", "elaborated") }
+            complete = [ordered]@{ type = "boolean" }
+        }
+    }
+    $schemas["semantic-graph.schema.json"] = New-StrictSchema "anvl-semantic-graph" @("schema", "edition", "semantic_schema", "level", "completeness", "rule_set", "semantic_configuration", "provenance", "nodes", "definitions") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-graph/1" }
+        edition = $string; semantic_schema = $string
+        level = [ordered]@{ enum = @("surface", "elaborated") }
+        completeness = $completenessObject
+        rule_set = $semanticDigest; semantic_configuration = $semanticDigest
+        provenance = [ordered]@{ type = "array"; items = $semanticProvenance }
+        nodes = [ordered]@{ type = "array"; items = $semanticNode }
+        definitions = [ordered]@{ type = "array"; items = $semanticDefinition }
+    })
+
+    $semanticInterfaceEntry = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("public_name", "target_symbol", "declaration_kind", "generic_arity", "canonical_type", "public_shape", "constant_value", "contracts")
+        properties = [ordered]@{
+            public_name = $string
+            target_symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
+            declaration_kind = [ordered]@{ enum = @("struct", "enum", "type", "const", "fn") }
+            generic_arity = [ordered]@{ type = "integer"; minimum = 0 }
+            canonical_type = [ordered]@{ type = "array" }
+            public_shape = [ordered]@{ type = "string" }
+            constant_value = [ordered]@{ type = "string" }
+            contracts = [ordered]@{ type = "array"; items = [ordered]@{ type = "string" } }
+        }
+    }
+    $schemas["semantic-interface.schema.json"] = New-StrictSchema "anvl-semantic-interface" @("schema", "class", "entries", "fingerprint") ([ordered]@{
+        schema = [ordered]@{ const = "anvl-semantic-interface/1" }
+        class = [ordered]@{ const = "core0-source-interface-v1" }
+        entries = [ordered]@{ type = "array"; items = $semanticInterfaceEntry }
+        fingerprint = $semanticDigest
     })
     $schemas["patch-envelope.schema.json"] = New-StrictSchema "anvl-patch-envelope" @("schema", "document", "base_version", "specification_graph_hash", "rule_set_hash", "semantic_configuration_hash", "operations") ([ordered]@{
         schema = [ordered]@{ const = "anvl-patch/$releaseVersion" }; document = $string; base_version = [ordered]@{ type = "integer"; minimum = 0 }; specification_graph_hash = $hashString; rule_set_hash = $hashString; semantic_configuration_hash = $hashString

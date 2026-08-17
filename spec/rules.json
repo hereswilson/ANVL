@@ -1324,7 +1324,7 @@
     {
       "domain": "authority",
       "id": "HASH-001",
-      "requirement_markdown": "Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes.",
+      "requirement_markdown": "Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed.",
       "section": "0.1.1 Machine-authoritative specification graph",
       "source": {
         "line": 117,
@@ -2614,7 +2614,7 @@
     {
       "domain": "representation",
       "id": "TSG-001",
-      "requirement_markdown": "Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly.",
+      "requirement_markdown": "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
       "section": "13. Typed semantic graph",
       "source": {
         "line": 1399,
@@ -2624,7 +2624,7 @@
     {
       "domain": "representation",
       "id": "TSG-002",
-      "requirement_markdown": "Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact.",
+      "requirement_markdown": "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
       "section": "13. Typed semantic graph",
       "source": {
         "line": 1403,
@@ -2634,7 +2634,7 @@
     {
       "domain": "representation",
       "id": "TSG-003",
-      "requirement_markdown": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level.",
+      "requirement_markdown": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D.",
       "section": "13. Typed semantic graph",
       "source": {
         "line": 1407,
@@ -2644,7 +2644,7 @@
     {
       "domain": "representation",
       "id": "TSG-004",
-      "requirement_markdown": "Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded.",
+      "requirement_markdown": "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
       "section": "13. Typed semantic graph",
       "source": {
         "line": 1411,
@@ -2874,7 +2874,7 @@
     {
       "domain": "representation",
       "id": "VIEW-002",
-      "requirement_markdown": "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms.",
+      "requirement_markdown": "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
       "section": "13.1 Representation correspondence and reversibility",
       "source": {
         "line": 1433,

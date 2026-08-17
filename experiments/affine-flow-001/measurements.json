@@ -1,7 +1,7 @@
 {
   "schema": "anvl-affine-measurements/1",
   "experiment_id": "affine-flow-001",
-  "model_hash": "sha256:de7c6b5dc72b5e8ff8597ae57faaf454afcb67404a4764c07d199ebcd14fc1fa",
+  "model_hash": "sha256:db2d3ac0cdc8944df3f3de5ba2e744c534cdcd3ee39b39c49fd87259882ea900",
   "platform": {
     "os": "Win32NT",
     "architecture": "X64",
@@ -9,11 +9,11 @@
   },
   "samples": 21,
   "wall_time_ms": {
-    "minimum": 172.5955,
-    "median": 273.7469,
-    "maximum": 703.8147
+    "minimum": 199.766,
+    "median": 237.725,
+    "maximum": 315.9836
   },
-  "process_working_set_bytes": 152252416,
+  "process_working_set_bytes": 165728256,
   "candidate_count": 6,
   "case_count": 32,
   "candidate_case_rows": 192,
@@ -21,23 +21,23 @@
   "selected_state_kinds": 4,
   "selected_maximum_live_root_fact_proxy": null,
   "selected_model_lines_proxy": 118,
-  "deterministic_output_hash": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
+  "deterministic_output_hash": "sha256:d468a496b6258a5f42e2688a6723fc51dbc0a522d7392b13a7cfd015405e45e8",
   "all_output_hashes_equal": true,
-  "replay_hash_a": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
-  "replay_hash_b": "sha256:b8eb199e4d1b50e4b1c46f7e6d561808fe9ebaad421d1ae9b4ac0cf545c31284",
+  "replay_hash_a": "sha256:d468a496b6258a5f42e2688a6723fc51dbc0a522d7392b13a7cfd015405e45e8",
+  "replay_hash_b": "sha256:d468a496b6258a5f42e2688a6723fc51dbc0a522d7392b13a7cfd015405e45e8",
   "production": {
     "binary": "anvl-type-inspect release",
     "source_bytes": 196,
     "samples": 21,
     "wall_time_ms": {
-      "minimum": 21.703,
-      "median": 30.8466,
-      "maximum": 153.9446
+      "minimum": 26.3644,
+      "median": 31.2096,
+      "maximum": 170.1718
     },
     "peak_working_set_bytes": {
-      "minimum": 3395584,
-      "median": 3768320,
-      "maximum": 8388608
+      "minimum": 3219456,
+      "median": 3825664,
+      "maximum": 5603328
     },
     "deterministic_output_hash": "sha256:a5dbc9312916c7c373b24b224c6a1184a156c1d6b4078df95716bf4ccdbf6fb1",
     "all_output_hashes_equal": true

@@ -375,7 +375,17 @@ pub(super) fn check_function(
     walker.walk_block(&block, UseContext::Own, &mut flow);
     walker.close_scope(&mut flow, &block);
     debug_assert!(flow.scopes.is_empty());
-    let _ = walker.cleanup;
+    let cleanup = std::mem::take(&mut walker.cleanup);
+    for fact in cleanup {
+        walker.checker.record_operation(
+            &fact.site,
+            match fact.kind {
+                CleanupKind::Drop => CheckedOperationKind::Drop,
+                CleanupKind::ReplacementDrop => CheckedOperationKind::ReplacementDrop,
+            },
+            &fact.root,
+        );
+    }
 }
 
 impl Walker<'_> {
@@ -425,20 +435,30 @@ impl Walker<'_> {
             self.emit("O4005", node);
             return false;
         }
-        match context {
-            UseContext::Read => true,
+        let operation = match context {
+            UseContext::Read => None,
             UseContext::Own if !root.copy => {
                 self.emit("O4002", node);
-                false
+                return false;
             }
-            UseContext::Own => true,
+            UseContext::Own => Some(CheckedOperationKind::Copy),
             UseContext::Take => {
                 if !root.copy {
                     root.initialized = false;
+                    Some(CheckedOperationKind::Move)
+                } else {
+                    Some(CheckedOperationKind::Copy)
                 }
-                true
             }
+        };
+        if let Some(operation) = operation {
+            self.checker.record_operation(
+                &expression_id(self.module.module_path(), node),
+                operation,
+                name,
+            );
         }
+        true
     }
 
     fn walk_block(&mut self, block: &SyntaxNode, tail: UseContext, flow: &mut Flow) -> bool {

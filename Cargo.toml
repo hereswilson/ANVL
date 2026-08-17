@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/anvl-resolve", "crates/anvl-runner", "crates/anvl-spec", "crates/anvl-syntax", "crates/anvl-type"]
+members = ["crates/anvl-resolve", "crates/anvl-runner", "crates/anvl-semantic", "crates/anvl-spec", "crates/anvl-syntax", "crates/anvl-type"]
 
 [workspace.package]
 edition = "2024"

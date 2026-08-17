@@ -12,7 +12,7 @@
     "preregistration-correction-001.json": "sha256:92ae62e2e68770619b82633c6aeb9482986ca9c2e7b18dec6192c62dd097a036",
     "preregistration-metadata.json": "sha256:375509c0686be6c5a80c7cf108143b7bbf87d053f03b4d862518cb2993995474",
     "research.json": "sha256:fe7a177d1da510bf2a36c539d3ea37618ce224fe289c2a9125b742f21c8c6e10",
-    "model.ps1": "sha256:cab006c6f286206789f943c926f3d7bf6ad458cdd2d2acf42354293ba032c823"
+    "model.ps1": "sha256:b2a41c9bf770add58e46ccefb38c80779a1970738b0cc9afd5a75c4a85a52a8b"
   },
   "execution": {
     "engine": "closed_observation_lattice_candidate_model/1",

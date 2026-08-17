@@ -925,7 +925,7 @@
       "rule_id": "GOV-004"
     },
     {
-      "expectation": "Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes.",
+      "expectation": "Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed.",
       "id": "OBL-HASH-001",
       "kind": "schema",
       "milestone": "M0",
@@ -1828,28 +1828,28 @@
       "rule_id": "TOOL-002"
     },
     {
-      "expectation": "Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly.",
+      "expectation": "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
       "id": "OBL-TSG-001",
       "kind": "property",
       "milestone": "M1D",
       "rule_id": "TSG-001"
     },
     {
-      "expectation": "Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact.",
+      "expectation": "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
       "id": "OBL-TSG-002",
       "kind": "property",
       "milestone": "M1D",
       "rule_id": "TSG-002"
     },
     {
-      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level.",
+      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D.",
       "id": "OBL-TSG-003",
       "kind": "property",
       "milestone": "M1D",
       "rule_id": "TSG-003"
     },
     {
-      "expectation": "Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded.",
+      "expectation": "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
       "id": "OBL-TSG-004",
       "kind": "property",
       "milestone": "M1D",
@@ -2010,7 +2010,7 @@
       "rule_id": "VIEW-001"
     },
     {
-      "expectation": "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms.",
+      "expectation": "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
       "id": "OBL-VIEW-002",
       "kind": "property",
       "milestone": "M1D",

@@ -17,6 +17,17 @@ name = "anvl-runner"
 version = "0.0.0"
 
 [[package]]
+name = "anvl-semantic"
+version = "0.0.0"
+dependencies = [
+ "anvl-resolve",
+ "anvl-spec",
+ "anvl-syntax",
+ "anvl-type",
+ "sha2",
+]
+
+[[package]]
 name = "anvl-spec"
 version = "0.0.0"
 

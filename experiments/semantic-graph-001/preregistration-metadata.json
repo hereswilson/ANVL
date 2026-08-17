@@ -1,0 +1,37 @@
+{
+  "schema": "anvl-preregistration/0.1",
+  "experiment_id": "semantic-graph-001",
+  "task_id": "M1C-001",
+  "status": "frozen_before_expanded_research_results_authority_repair_and_production",
+  "frozen_on": "2026-08-16",
+  "base_revision": "81ec7e702edf5fc2df12ae9cfce884cc9d5e44e4",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "research-protocol.json",
+    "candidates.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:aea2255c66362f29b76d586c3989b8a1ea2619bccd57b85e193d7ab82eb88270",
+    "audit.json": "sha256:c6c09337c79826c5ae291b298bdc24f1cefe76a000842608aab940cec6c6e2cc",
+    "research-protocol.json": "sha256:6cea7da3773a5342e6506af4a4e52ea84b382f56d7d88a44e48bd58c369b8cbd",
+    "candidates.json": "sha256:772b8fa4dd6e807831b7acd092bb53370b1a06261ed006c55555fb7a9a1dd4a0",
+    "cases.json": "sha256:b87901f2fa71eba6851f92465f7017baf35ccd22baf7e6f783d6d1b418c094d4",
+    "holdouts.json": "sha256:295a7a6bc1b8b0b5c2fd94767797ddf6accd0244c0c6112d096d5b795c5a149f"
+  },
+  "owner_variables": [
+    "V01-exact-subject-and-rename",
+    "V02-hash-transcript-and-agility",
+    "V03-recursive-identity",
+    "V04-tsg-shape-and-levels",
+    "V05-public-schema-boundary",
+    "V06-interface-projection",
+    "V07-session-and-cache-seam",
+    "V08-provenance",
+    "V09-limits-and-failure",
+    "V10-agent-and-efficiency"
+  ],
+  "note": "Initial authority and production-seam inspection preceded this freeze. Expanded cross-system research, executable candidate scoring, authority repair, and production implementation follow it. preregistration-correction-001.json transparently records a schema-only flattening of the unchanged eighteen manifest candidates after owner approval and before production."
+}

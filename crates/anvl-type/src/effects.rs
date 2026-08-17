@@ -150,6 +150,10 @@ impl TypeChecker {
         if !self.charge_operations(1) {
             return;
         }
+        self.source_effects
+            .entry(expression.into())
+            .or_default()
+            .insert(effect);
         let Some(symbol) = self.effect_state.current.as_ref() else {
             return;
         };
@@ -858,6 +862,26 @@ pub(super) fn finalize(
                 .find(|declaration| declaration.symbol.as_ref() == symbol.as_ref())
             {
                 declaration.ty = Some(function.canonical.clone());
+            }
+        }
+        for fact in state.functions.values() {
+            for (callee, expression) in &fact.calls {
+                if let Some(callee) = state.functions.get(callee) {
+                    for effect in callee.declared.unwrap_or(callee.inferred).effects() {
+                        checker
+                            .source_effects
+                            .entry(expression.clone())
+                            .or_default()
+                            .insert(effect);
+                    }
+                }
+            }
+            for allocation in &fact.allocations {
+                checker
+                    .source_effects
+                    .entry(allocation.expression.clone())
+                    .or_default()
+                    .insert(Effect::Alloc);
             }
         }
     }

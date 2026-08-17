@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-semantic-conformance-case/0.4.1",
+  "id": "semantic.materialization",
+  "scenario": "materialization",
+  "rust_tests": [
+    "checked_source_materializes_an_executable_graph_and_bounded_agent_view",
+    "contracts_and_allocations_are_explicit_nodes"
+  ],
+  "expected": {
+    "outcome": "ok",
+    "invariants": [
+      "complete checked source materializes an executable elaborated graph",
+      "copy move drop checked arithmetic contract and allocation operations are explicit"
+    ]
+  }
+}

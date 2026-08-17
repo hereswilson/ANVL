@@ -114,7 +114,7 @@ This guide supports human-led and agent-led implementation. Agents MUST operate 
 | Rule | Requirement |
 | --- | --- |
 | AUTH-001 | One machine-authoritative graph. All normative human and machine artifacts MUST be generated from, or verified against, one versioned specification graph. Two independently edited normative sources are forbidden. |
-| HASH-001 | Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes. |
+| HASH-001 | Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed. |
 | SCHEMA-001 | Fail-closed authority schemas. Unknown fields or enum values in authority-bearing semantic, patch, capability, target, package, and execution records MUST be rejected unless a negotiated schema version explicitly defines them. |
 
 The graph itself does not hash its own bytes. The release checksum manifest hashes the graph, and the graph hashes all other normative inputs. This prevents a circular digest while still making the complete release tamper-evident.
@@ -1396,19 +1396,19 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | source_span | Zero-based, half-open source-byte offsets plus derived zero-based line/Unicode-scalar columns. Byte offsets are authoritative; human-facing positions are displayed one-based. |
 
 
-| TSG-001 | Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly. |
+| TSG-001 | Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly. |
 | --- | --- |
 
 
-| TSG-002 | Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact. |
+| TSG-002 | Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction. |
 | --- | --- |
 
 
-| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level. |
+| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D. |
 | --- | --- |
 
 
-| TSG-004 | Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded. |
+| TSG-004 | Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded. |
 | --- | --- |
 
 
@@ -1430,7 +1430,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | Rule | Requirement |
 | --- | --- |
 | VIEW-001 | Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations. |
-| VIEW-002 | Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. |
+| VIEW-002 | Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity. |
 
 
 ## 14. Canonical serialization

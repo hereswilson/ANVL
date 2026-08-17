@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-preregistration-correction/1",
+  "experiment_id": "semantic-graph-001",
+  "recorded_on": "2026-08-16",
+  "recorded_after_owner_approval_before_production": true,
+  "file": "manifest.json",
+  "before_hash": "sha256:d5f8e898fac0452637623758ce4399d4079796fc4fd6dcf8e45cc33163f8f463",
+  "reason": "The pre-registered candidate axes were encoded as an object, but the already-governing anvl-experiment/0.4.1 schema requires one flat candidate array.",
+  "transformation": "Flatten each axis and candidate pair to the string axis:candidate while preserving all four axes, all eighteen candidates, their order within each axis, and every other pre-registered field.",
+  "semantic_effect": "none; candidates.json, frozen cases, holdouts, selection policy, models, results, and owner choices are unchanged",
+  "approval_effect": "This transparent schema-conformance correction does not reopen or broaden Decision 0027."
+}

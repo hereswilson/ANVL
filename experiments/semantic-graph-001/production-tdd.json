@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-semantic-production-tdd/1",
+  "task": "M1C-001",
+  "strategy": "fail_first_tdd",
+  "red": [
+    {
+      "command": "cargo test -p anvl-semantic --test semantic_graph",
+      "expected_failure": "the semantic graph production API and materializer did not exist",
+      "exit_code": 101,
+      "output_sha256": "sha256:87d7b5bc06374a290d4f3a8de4661dcbe6f468e91803ef691564fb39a27c327c"
+    },
+    {
+      "command": "cargo test -p anvl-semantic --test semantic_graph",
+      "expected_failure": "typed primitive properties, fallible authority replacement, and limit-reason APIs were not yet implemented",
+      "exit_code": 101
+    }
+  ],
+  "green": {
+    "command": "cargo test -p anvl-semantic --test semantic_graph",
+    "passed": 15,
+    "failed": 0,
+    "scenario_classes": 5,
+    "conformance_cases": 5
+  },
+  "metamorphics": [
+    "source trivia and equivalent integer radix spelling preserve exact subjects",
+    "source coordinates and document identity preserve node content identity",
+    "definition insertion order preserves recursive subjects",
+    "private implementation changes preserve the source-interface fingerprint"
+  ],
+  "invalidations": [
+    "rule-set change",
+    "resolved symbol change",
+    "rename or move",
+    "target pointer width change for usize",
+    "public effect change"
+  ]
+}

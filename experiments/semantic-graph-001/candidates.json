@@ -1,0 +1,30 @@
+{
+  "schema": "anvl-semantic-graph-candidates/0.1",
+  "experiment_id": "semantic-graph-001",
+  "representation_candidates": [
+    {"id":"source_only_recheck","public_tsg":false,"public_interface":false,"private_cache":false,"source_fallback":true,"notes":"Small trusted surface and maximum portability, but fails the normative canonical TSG, interpreter input, agent view, and fine-grained interface identity requirements."},
+    {"id":"monolithic_serialized_compiler_cache","public_tsg":true,"public_interface":true,"private_cache":false,"source_fallback":true,"notes":"Fast reload potential but couples public identity and compatibility to compiler layout, session IDs, caches, and invalidation internals."},
+    {"id":"full_public_compiler_graph","public_tsg":true,"public_interface":true,"private_cache":true,"source_fallback":true,"notes":"Rich tools see everything, but the public surface freezes solver, worklist, poison, cache, and temporary facts that M1B deliberately kept replaceable."},
+    {"id":"interface_only_plus_private_graph","public_tsg":false,"public_interface":true,"private_cache":true,"source_fallback":true,"notes":"Strong separate compilation boundary but insufficient for TSG-001, the primary interpreter, semantic explanation, and verified changes."},
+    {"id":"layered_typed_arena_public_projection_private_cache","public_tsg":true,"public_interface":true,"private_cache":true,"source_fallback":true,"notes":"One validated typed arena feeds build execution and bounded semantic projections; public interface, provenance, session overlay, cache, and transports remain distinct."}
+  ],
+  "hash_encoding_candidates": [
+    {"id":"raw_field_concatenation","unambiguous":false,"transport_independent":true,"dependency_cost":"none","notes":"Rejected unless every field is independently prefix-free; separator concatenation has boundary and nesting ambiguity."},
+    {"id":"canonical_json_object","unambiguous":true,"transport_independent":false,"dependency_cost":"implementation_or_dependency","notes":"Readable and standardized by RFC 8785, but number/string rules and object sorting add irrelevant complexity to a finite typed compiler transcript."},
+    {"id":"deterministic_cbor","unambiguous":true,"transport_independent":false,"dependency_cost":"implementation_or_dependency","notes":"Compact standardized bytes, but RFC 8949 still requires an application schema and exact float/profile rules and would prematurely choose transport."},
+    {"id":"typed_length_framed_transcript","unambiguous":true,"transport_independent":true,"dependency_cost":"none","notes":"Finite one-byte type tags plus big-endian lengths/counts and exact scalar bytes; hash domains and transport schemas version independently."}
+  ],
+  "recursive_identity_candidates": [
+    {"id":"naive_recursive_merkle","terminates_on_cycles":false,"order_independent":false,"complexity":"unbounded recursion","notes":"Valid for trees/DAGs only."},
+    {"id":"iterated_neighbor_hash","terminates_on_cycles":true,"order_independent":true,"complexity":"iteration bound required","notes":"May stabilize only by arbitrary round count and is not an exact canonical encoding."},
+    {"id":"general_canonical_graph_orbits","terminates_on_cycles":true,"order_independent":true,"complexity":"graph canonization worst case","notes":"Can model symmetry precisely but solves a harder problem than a name-bound language definition graph and may assign symmetric nodes the same orbit identity."},
+    {"id":"persistent_source_uuid","terminates_on_cycles":true,"order_independent":true,"complexity":"external identity store","notes":"Preserves rename identity but weakens source-only reproducibility and needs copy/forge/merge semantics and authority."},
+    {"id":"symbol_ordered_scc_local_references","terminates_on_cycles":true,"order_independent":true,"complexity":"bounded SCC plus sort","notes":"Partition dependencies, sort members by exact TSG-005 symbol, encode intra-component references by local ordinal and external references by exact subject descriptor, then hash component and member domain transcripts."}
+  ],
+  "rename_candidates": [
+    {"id":"name_insensitive_content_is_identity","nominally_safe":false,"rename_stable":true,"source_reproducible":true,"notes":"Collapses structurally identical nominal declarations or needs an unrecorded distinguisher."},
+    {"id":"name_bound_exact_subject_plus_successor_lineage","nominally_safe":true,"rename_stable":false,"source_reproducible":true,"notes":"Rename/move creates a new exact subject; an approved successor record may establish intended continuity and separately validated compatibility."},
+    {"id":"persistent_uuid_identity","nominally_safe":true,"rename_stable":true,"source_reproducible":false,"notes":"Requires persistent source metadata or an external store and policies for duplication, forks, imports, and hostile reuse."},
+    {"id":"dual_exact_subject_and_non_authoritative_similarity","nominally_safe":true,"rename_stable":false,"source_reproducible":true,"notes":"Keeps the name-bound exact subject and lineage, with an optional name-erased structural digest used only to propose candidate matches; it cannot discharge compatibility or authorize succession."}
+  ]
+}

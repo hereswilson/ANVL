@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-semantic-conformance-case/0.4.1",
+  "id": "semantic.projection-provenance",
+  "scenario": "projection_and_provenance",
+  "rust_tests": [
+    "checked_source_materializes_an_executable_graph_and_bounded_agent_view",
+    "node_identity_excludes_provenance_but_binds_semantics_and_authority"
+  ],
+  "expected": {
+    "outcome": "ok",
+    "invariants": [
+      "bounded projections carry exact subjects level limits completeness and provenance",
+      "provenance changes do not alter semantic content identity",
+      "process-local node identifiers are not serialized"
+    ]
+  }
+}

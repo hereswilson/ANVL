@@ -98,12 +98,22 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "semantics/independent/semantic-identity-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
 & cargo test --workspace --all-targets
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/semantic-schema-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -154,6 +164,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/type-conformance.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/semantic-conformance.ps1") -SkipRust
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

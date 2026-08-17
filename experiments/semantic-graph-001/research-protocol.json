@@ -1,0 +1,63 @@
+{
+  "schema": "anvl-research-protocol/1",
+  "experiment_id": "semantic-graph-001",
+  "frozen_on": "2026-08-16",
+  "source_policy": {
+    "minimum_sources": 42,
+    "minimum_sources_per_stratum": 3,
+    "minimum_primary_official_archival_or_local": 38,
+    "minimum_contrary_findings": 14,
+    "technical_claims_require_primary_or_official_sources": true,
+    "current_software_claims_rechecked_on_or_after": "2026-08-16"
+  },
+  "coverage_strata": [
+    "compiler semantic models and public API boundaries",
+    "separate compilation interfaces and private caches",
+    "semantic graph and code intelligence interchange",
+    "canonical deterministic encoding and fail-closed decoding",
+    "content addressing domain separation and hash agility",
+    "recursive definitions SCCs and directed graph identity",
+    "nominal identity renames moves aliases and lineage",
+    "source provenance desugaring and multi-origin mapping",
+    "incremental identity invalidation and deterministic resources",
+    "error-tolerant analysis versus executable build graphs",
+    "AI-agent semantic usability security and efficiency",
+    "local ANVL authority implementation seams and rollback"
+  ],
+  "queries": [
+    "Which production compilers separate portable imported interfaces, tool-facing semantic models, serialized implementation state, and private incremental caches, and where have those boundaries failed?",
+    "Which graph and code-intelligence formats preserve resolved identity and provenance without claiming to be executable compiler IR?",
+    "Which exact deterministic encodings and domain-separation constructions are suitable for stable hashes independent of transport and host representation?",
+    "How do content-addressed languages and graph-hashing research treat mutual recursion, symmetry, nominal declarations, renames, and evolution?",
+    "What is the smallest TSG surface that is complete for direct interpretation, agent explanation, semantic diff, and later SSA lowering while remaining bounded and independently reimplementable?"
+  ],
+  "comparison_rules": [
+    "Run every representation, hash, recursive-identity, and rename candidate against the same frozen transformations before adding post-freeze cases.",
+    "Reject any design that collapses distinct nominal declarations, admits ambiguous hash framing, hashes compiler-private/session/source-coordinate state into public semantic identity, or publishes incomplete executable graphs.",
+    "Do not combine hard constraints into a weighted score; report operations, bytes, invalidation, implementation surface, and context size only among hard-passing candidates.",
+    "Distinguish exact identity, equality evidence, similarity, compatibility, lineage, authority, cache validity, and transport integrity in every conclusion.",
+    "Treat current formats and compiler internals as evidence of tradeoffs, not ANVL authority; record contrary findings and migration costs."
+  ],
+  "mutations": [
+    "include-source-span-in-content-hash",
+    "include-node-id-in-content-hash",
+    "omit-rule-set-from-content-hash",
+    "omit-semantic-config-from-content-hash",
+    "raw-concatenation-framing",
+    "accept-unknown-node-field",
+    "publish-analysis-hole-as-build",
+    "collapse-equal-nominals",
+    "preserve-exact-subject-on-rename",
+    "recursive-hash-without-scc",
+    "scc-order-from-hash-map",
+    "private-body-changes-interface",
+    "public-effect-does-not-change-interface",
+    "reuse-node-after-resolution-change",
+    "drop-generated-operation-provenance",
+    "claim-elaboration-lossless",
+    "accept-unqualified-hash-algorithm",
+    "publish-partial-limit-graph",
+    "transport-bytes-define-semantic-hash",
+    "agent-proposal-authorizes-successor"
+  ]
+}

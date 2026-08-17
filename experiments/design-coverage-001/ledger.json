@@ -769,6 +769,16 @@
       "accessed_on": "2026-08-16",
       "supports": ["0026", "F-M1B-008-EFFECTS", "F-M1E-CAPABILITY-LINEAGE"],
       "caution": "The matrix records 48 primary, official, archival, or local sources and contrary evidence; its visible one-agent corpus, bounded abstract models, and exhaustive three-node explorer are not production proof, runtime validation, mechanized soundness, usability evidence, or optimized compiler benchmarks."
+    },
+    {
+      "id": "S077",
+      "kind": "local_evidence",
+      "title": "M1C-001 semantic graph and identity research matrix and executable comparison",
+      "url": "experiments/semantic-graph-001/research.json",
+      "pin": "sha256:e744bed21f2f5095b101914493f6d6b0d2cf370b47bcd697dcda353b5e7746bf",
+      "accessed_on": "2026-08-16",
+      "supports": ["0027", "F-M1C-001-TSG"],
+      "caution": "The matrix records 48 primary, official, archival, or local sources and 24 contrary findings; its visible one-agent corpus, abstract candidates, bounded framing probe, and exhaustive three-definition explorer are not a cryptographic proof, formal semantics, production benchmark, security proof, or usability study."
     }
   ],
   "decisions": [
@@ -1187,6 +1197,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0026 on 2026-08-16 after the frozen 48-source comparison evaluated 17 components in 15 combined configurations over 52 cases and 16 mutations and an independent exhaustive model reproduced the invariants over 32,768 three-node graphs. It authorizes only the private finite observation lattice, deterministic reverse worklist, bounded exact contract proof plus runtime checks, explicit allocation failure boundary, and recorded authority repairs."
+    },
+    {
+      "id": "0027",
+      "path": "spec/decisions/0027-layered-typed-semantic-graph-identities.md",
+        "content_hash": "sha256:c3981c030619e20989b1cf333e3022aa664c6020d77f3fdfc7a04db28ad2957d",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S001", "S016", "S017", "S077"],
+      "alternatives_reviewed": ["first-principles: layered typed arena with transport-independent framed identity", "source-only rechecking", "monolithic serialized compiler snapshot", "fully public compiler graph", "interface-only graph", "canonical JSON identity", "deterministic CBOR identity", "persistent UUID identity", "name-erased structural identity", "iterative recursive hashing", "general graph canonization"],
+      "executable_evidence": ["experiments/semantic-graph-001/check.ps1", "experiments/semantic-graph-001/results.json", "experiments/semantic-graph-001/model.ps1", "experiments/semantic-graph-001/independent-model.ps1", "experiments/semantic-graph-001/holdouts.json"],
+      "migration_and_rollback": "Version digest domains, graph/schema levels, and interface classes independently; retain source plus pinned authority as the fallback and remove public graph projections, interface persistence, and successor records without reinterpreting accepted Core-0 source.",
+      "revisit_triggers": ["The direct interpreter cannot consume the graph without compiler-private state.", "A valid recursive component cannot be represented within deterministic limits.", "An independent encoder disagrees on an exact transcript or subject.", "Public or private changes produce incorrect interface invalidation.", "M1C-003 finds no measurable correctness or workflow benefit.", "Representative measurements justify a different encoding, cache, compression, or query design.", "Security review finds substitution, downgrade, collision-domain, decoder, provenance, or authority confusion.", "A simpler design passes every frozen and production requirement."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+        "notes": "The repository owner approved Decision 0027 on 2026-08-16 after the frozen 48-source, five-representation, four-encoding, five-recursion, four-rename, 44-case, and 20-mutation comparison. Production then passed 15 focused tests, five conformance scenarios, 13 reviewed production mutants, an independent exact encoder, fail-closed graph/interface schema mutations, and identical structural identities on Windows plus locked/offline Ubuntu WSL."
     }
   ],
   "frontiers": [
@@ -1338,19 +1364,19 @@
       "id": "F-M1C-001-TSG",
       "scope": "Canonical typed semantic graph, public semantic interface, private compiler cache, domain-separated hashes, provenance, and versioning",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "During M1B-002 representation design and again after M1B exit",
       "latest_safe_point": "Before M1C-001 publishes TSG node or interface hashes",
       "activation_tasks": ["M1C-001"],
       "evidence_trigger": "Canonical checked types, symbols, effects, accesses, and semantic configuration all exist.",
       "review_depth": "competing_design_experiment",
-      "blocking_effect": "Do not stabilize a public interface hash over compiler-private caches or noncanonical serialization.",
+      "blocking_effect": "Satisfied by owner-approved Decision 0027: M1C-001 may implement only the bounded typed arena, transport-independent exact identity, classed source-interface fingerprint, provenance, inspection schemas, and projections recorded there.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S001", "S016", "S017"],
-      "alternatives_to_compare": ["one monolithic serialized compiler cache", "small public semantic interface plus private cache", "source-only dependency checking"],
+      "source_ids": ["S001", "S016", "S017", "S077"],
+      "alternatives_to_compare": ["first-principles: layered typed arena with transport-independent framed identity", "one monolithic serialized compiler cache", "small public semantic interface plus private cache", "source-only dependency checking", "interface-only semantic graph"],
       "experiment_required": true,
       "migration_and_rollback": "Version envelopes and domains independently; retain source rechecking as fallback while public interface compatibility is experimental.",
-      "notes": "Swift and GHC both support separating public imported facts from implementation storage, but ANVL must define its own canonical minimal surface."
+      "notes": "Decision 0027 was approved on 2026-08-16 after 48-source research, frozen alternatives and holdouts, 20 mutations, and independent framing plus recursive-graph exploration. It corrects rename-sensitive exact nominal identity, selects a minimal dependency-free production seam, and defers caches, transport, similarity, ABI, package, and protocol commitments."
     },
     {
       "id": "F-M1C-002-INTERPRETER",

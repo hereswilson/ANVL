@@ -1,0 +1,121 @@
+{
+  "schema": "anvl-semantic-graph-results/0.1",
+  "experiment_id": "semantic-graph-001",
+  "status": "approved_implemented_platform_reproduced",
+  "base_revision": "81ec7e702edf5fc2df12ae9cfce884cc9d5e44e4",
+  "input_hashes": {
+    "manifest.json": "sha256:aea2255c66362f29b76d586c3989b8a1ea2619bccd57b85e193d7ab82eb88270",
+    "audit.json": "sha256:c6c09337c79826c5ae291b298bdc24f1cefe76a000842608aab940cec6c6e2cc",
+    "research-protocol.json": "sha256:6cea7da3773a5342e6506af4a4e52ea84b382f56d7d88a44e48bd58c369b8cbd",
+    "candidates.json": "sha256:772b8fa4dd6e807831b7acd092bb53370b1a06261ed006c55555fb7a9a1dd4a0",
+    "cases.json": "sha256:b87901f2fa71eba6851f92465f7017baf35ccd22baf7e6f783d6d1b418c094d4",
+    "holdouts.json": "sha256:295a7a6bc1b8b0b5c2fd94767797ddf6accd0244c0c6112d096d5b795c5a149f",
+    "preregistration-metadata.json": "sha256:243b2c817af09528d0122554ea1e4d22852ba07d8eafb288de4cd510dc841c87",
+    "preregistration-correction-001.json": "sha256:7f9ecf6f374bcbbb1942145eb92af1c12a21071580984785d44d5d1dd8a60037",
+    "research.json": "sha256:e744bed21f2f5095b101914493f6d6b0d2cf370b47bcd697dcda353b5e7746bf",
+    "model.ps1": "sha256:4918fc8bbfafab837836c204ae55231ffef12a51c135e0b33bccc3b3c2444cc3",
+    "independent-model.ps1": "sha256:f631f87df405a9a33d43dad01112343606627ab27c690d3981c7c741d7805a99"
+  },
+  "research": {
+    "sources": 48,
+    "strata": 12,
+    "contrary_findings": 24,
+    "minimum_sources_per_stratum": 4,
+    "current_software_rechecked_on": "2026-08-16"
+  },
+  "comparison": {
+    "frozen_cases": 44,
+    "mutations_detected": 20,
+    "mutations_total": 20,
+    "representation_candidates": 5,
+    "hash_encoding_candidates": 4,
+    "recursive_identity_candidates": 5,
+    "rename_identity_candidates": 4,
+    "model_output_hash": "sha256:5cd6dbc3bca5aafe0ecd50cbe8f1696551f01222af726733ac6b0214babb81e7",
+    "independent_output_hash": "sha256:0bc4063180fd429af4d39d7f6172451bb534fec2dda5f05efb9dbf8b9665d839",
+    "independent_directed_graphs": 530,
+    "independent_input_permutations": 3106,
+    "independent_framing_pairs": 49,
+    "raw_concatenation_collisions": 18,
+    "typed_framing_collisions": 0
+  },
+  "observations": {
+    "typed_node_overlay_invariant": true,
+    "rule_set_sensitive": true,
+    "semantic_config_sensitive": true,
+    "hash_domains_distinct": true,
+    "recursive_component_input_order_invariant": true,
+    "structurally_equal_nominal_subjects_distinct": true,
+    "rename_changes_exact_subject": true,
+    "private_body_excluded_from_interface": true,
+    "public_effect_included_in_interface": true,
+    "unknown_node_field_rejected": true,
+    "analysis_hole_rejected_from_build": true
+  },
+  "selection": {
+    "representation": "layered_typed_arena_public_projection_private_cache",
+    "hash_encoding": "typed_length_framed_transcript",
+    "recursive_identity": "symbol_ordered_scc_local_references",
+    "rename_identity": "name_bound_exact_subject_plus_successor_lineage",
+    "optional_similarity": "defer_until_measured_workflow_need"
+  },
+  "owner_proposal": {
+    "V01-exact-subject-and-rename": "An exact declaration subject binds the semantic-hash schema, edition, authority hashes, exact TSG-005 symbol_id, declaration kind, canonical signature/body facts, and dependency subjects. Rename, move, kind, package, or arity change creates a new symbol and exact subject. A separately validated and owner-approved SuccessorEvidence record may preserve intended lineage; it does not assert exact equality or compatibility. This corrects Decision 0020's overbroad rename sentence and preserves distinct equal-shaped nominals.",
+    "V02-hash-transcript-and-agility": "Use SHA-256 over a typed length-framed transcript independent of JSON, future binary transport, and compiler memory. Each field has a one-byte type tag plus big-endian u32 byte length; lists additionally carry a checked u32 item count and preserve declared semantic order, while sets are sorted by their canonical element bytes. Every transcript begins with schema, domain, edition, semantic schema, rule-set hash, and semantic-configuration hash. Integers include signedness/width and fixed big-endian value bytes, usize includes target width, floats use exact IEEE bits, char uses its scalar value, and text uses UTF-8 semantic value bytes. A fail-closed DigestDescriptor carries schema, domain, algorithm, and lowercase digest; unknown algorithms/domains/versions reject. SHA-256 is the sole v1 algorithm, but the descriptor permits a later separately governed migration.",
+    "V03-recursive-identity": "Build the definition dependency graph, compute SCCs under explicit node/edge/member limits, and process the condensation DAG dependency-first. Sort each component's members by exact symbol_id; encode intra-component references as checked local ordinals and external references as exact definition descriptors. Hash the component transcript, then each member subject from component descriptor, local ordinal, and symbol_id. No iterative neighbor hash, allocation/hash-map order, persistent UUID, or general graph-canonization/orbit machinery enters v1.",
+    "V04-tsg-shape-and-levels": "Add a dependency-free typed SemanticGraph arena with validated index references and separate Build and Analysis results. Build nodes are a closed generated SemanticKind registry and every executable expression carries canonical type, closed effects, value category, access transition, resolved identity where applicable, ordered children, explicit copy/move/drop/replacement-drop, checked arithmetic/index, propagation, contract-check, and allocation-boundary operations, plus provenance. Analysis may additionally contain typed hole/error nodes with completeness=false; they cannot convert to BuildGraph. M1C-001 implements surface and elaborated projections; only elaborated BuildGraph is executable. Core-SSA remains rejected/reserved until M1D.",
+    "V05-public-schema-boundary": "The Rust typed arena and validators define the production boundary. Replace the bootstrap open semantic-node schema with generated fail-closed graph, node, digest, provenance, interface, and completeness schemas using kind-specific payload alternatives. JSON is a deterministic inspection/conformance projection, not the hash transcript, cache representation, M1E protocol, or promised compact transport. Unknown fields, kinds, levels, algorithms, versions, indexes, or incomplete executable content reject before graph construction.",
+    "V06-interface-projection": "Publish a classed core0-source-interface-v1 fingerprint over sorted exported bindings and re-exports: public binding name, target symbol, declaration kind/arity, canonical type including parameter access/effects, public nominal stored shape/variants, expanded public aliases, public constant type/value, and ordered public contracts. Function bodies and private declarations are excluded; body changes use exact definition/module subjects instead. This fingerprint supports importer semantic checking only and makes no ABI, layout, behavioral-equivalence, inlining, package, or assurance compatibility claim.",
+    "V07-session-and-cache-seam": "Keep node_id opaque, process-local, and nonserialized. Reuse it only when semantic level, backing green allocation identity, and a private exact context fingerprint covering authority, module/package instance, resolution bindings, expected type, ownership/access entry state, and relevant callee/interface facts all match. M1C-001 adds no disk cache or persistent query framework; source plus pinned authority remains the fallback for every unknown/retired graph or hash version.",
+    "V08-provenance": "Use a bounded deduplicated provenance arena. Source origins hold document identity/version and authoritative byte span; derived origins hold exact rule_id, generated operation kind, and ordered input-origin indexes; multi-origin operations retain ordered unique inputs. Semantic nodes reference provenance indexes. Provenance, coordinates, diagnostics, and document version are excluded from semantic content hashes, and the representation claims explanation/derivation rather than lossless reverse elaboration.",
+    "V09-limits-and-failure": "SemanticLimits explicitly bounds source definitions, graph nodes, child/reference edges, property bytes, provenance records/edges, SCC members/edges, transcript bytes, decoder bytes/depth, diagnostics, and explanation output with checked arithmetic. Conformance passes explicit limits; representative production measurements select CLI defaults rather than inventing language constants. Exhaustion returns one deterministic incomplete/limit result and publishes no BuildGraph, digest, interface, executable artifact, or applying transaction.",
+    "V10-agent-and-efficiency": "Expose deterministic in-process whole-graph and one-definition-closure projections with exact subjects, provenance, requested level, limits, and a completeness record. Do not expose solver/worklist/cache state or stabilize M1E request payloads. M1C-003 must measure source-only versus semantic projection correctness, rejection, context bytes, round trips, wall time, memory, and review quality before adding similarity hashes, persistence, compression, binary transport, or agent-specific indexes."
+  },
+  "rejected_or_deferred": [
+    "Reject source-only rechecking as the only M1C representation: it cannot satisfy the normative TSG, direct interpreter, or semantic-change proof.",
+    "Reject a monolithic compiler snapshot and a fully public compiler graph: both freeze private state and create unsafe cache/public identity coupling.",
+    "Retain canonical JSON and deterministic CBOR as future transport candidates; neither is needed for v1 hash identity.",
+    "Reject name-insensitive content as exact nominal identity and persistent source UUIDs in Core-0.",
+    "Defer a name-erased similarity digest: it wins no M1C-001 correctness case and could be mistaken for equality or successor authority.",
+    "Defer persistent caches, interning, compression, query frameworks, protocol payloads, ABI/layout hashes, signatures, and alternate digest algorithms until their recorded evidence gates."
+  ],
+  "migration_and_rollback": {
+    "migration": "Version digest domains, graph/schema level, and interface class independently. A future hash migration may carry two fully qualified descriptors during a bounded transition but never compares bare digest bytes across algorithms. Later transports adapt the typed graph and preserve exact descriptors rather than redefining identity.",
+    "rollback": "Remove public graph serialization, interface persistence, and successor records while retaining source, syntax, resolver/type/ownership/access/effect validators, typed in-process observations, and full source rechecking. Because no disk cache, package, ABI, or protocol depends on M1C-001 yet, rollback does not alter Core-0 source behavior.",
+    "reopen_triggers": [
+      "The direct interpreter cannot consume the graph without importing compiler-private analysis state.",
+      "A valid Core-0 recursive component cannot be represented within deterministic SCC limits.",
+      "Independent semantics or a second encoder disagrees on an exact transcript or subject.",
+      "A public/private change has incorrect interface invalidation behavior.",
+      "M1C-003 shows that the public graph/projection adds no correctness, review, replay, or context benefit.",
+      "Representative measurements justify a different encoding, cache, compression, or query design.",
+      "Security review finds substitution, downgrade, collision-domain, decoder, provenance, or authority confusion.",
+      "A simpler design passes every frozen and production requirement."
+    ]
+  },
+  "production_evidence": {
+    "focused_tests_passed": 15,
+    "semantic_conformance_cases": 5,
+    "production_mutants_killed": 13,
+    "production_mutants_total": 13,
+    "independent_exact_vectors": 3,
+    "inspection_schema_mutations_rejected": 2,
+    "platforms": ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu via locked/offline Ubuntu WSL"],
+    "artifacts": [
+      "production-tdd.json",
+      "production-mutations.json",
+      "production-measurements.json",
+      "../../semantics/independent/semantic-identity-model.ps1",
+      "../../semantics/independent/fixtures/semantic-identity.expected.json"
+    ]
+  },
+  "validity_limits": [
+    "Architecture pass counts are executable proxy judgments over the frozen cases, not production compiler benchmarks.",
+    "JSON and CBOR remain serious standards-backed alternatives but were not implemented because both add transport coupling without winning a frozen correctness case.",
+    "The independent model exhausts directed graphs only through three named definitions and checks invariants rather than exact Rust digest bytes.",
+    "The selected SCC ordering deliberately makes rename/move change exact subjects; successor lineage requires separate validation and owner approval.",
+    "Production evidence covers the selected Stage-0 boundary and representative corpus; it is not exhaustive over future semantic kinds, targets, workloads, or hostile inputs.",
+    "One agent conducted the research and built both models. Separate code paths, primary sources, frozen transformations, mutations, and owner review reduce but do not eliminate correlated error.",
+    "No novelty, security proof, performance advantage, agent-productivity improvement, compatibility, or adoption claim follows from this checkpoint."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "anvl-affine-formal-results/1",
   "experiment_id": "affine-flow-001",
-  "model_hash": "sha256:2768aa5a6b53524b0c09306fa56b6531e607641ab1056f27a109c7391ad15c32",
+  "model_hash": "sha256:b655092f16e709234a5519a8a7c7685c02cffcc36fd09d828eaa9d81746704dd",
   "model_scope": {
     "bounded": true,
     "roots": 2,

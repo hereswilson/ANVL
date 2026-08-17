@@ -2,9 +2,9 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:4f8531cec3210c82df5e19de9f23293aa9497c680bca4119fd4b02458994317e";
+    "sha256:79679225002a72a19c009abef40a35c4afbbcf6d85aaf4ba1c5edae19e818bdf";
 pub const RULE_SET_HASH: &str =
-    "sha256:1672672842fe8293fb8d81bc7864becd682da3d1c9ffe3ddf563adc9d7e81697";
+    "sha256:67e0a2abf297648b2fe67d93a094e63514b9bc4c6e52ce00f3b10d32117ffc44";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
     "sha256:0af20af1ed1a56fe685cd5e72647ea6030a822051098fbbb02885c4e4cb3b383";
 pub const CORE_SOURCE_SEMANTICS: &str = "0.3.2";
@@ -2832,7 +2832,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "HASH-001",
         domain: "authority",
         section: "0.1.1 Machine-authoritative specification graph",
-        requirement_markdown: "Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes.",
+        requirement_markdown: "Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 117,
     },
@@ -3864,7 +3864,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "TSG-001",
         domain: "representation",
         section: "13. Typed semantic graph",
-        requirement_markdown: "Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly.",
+        requirement_markdown: "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1399,
     },
@@ -3872,7 +3872,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "TSG-002",
         domain: "representation",
         section: "13. Typed semantic graph",
-        requirement_markdown: "Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact.",
+        requirement_markdown: "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1403,
     },
@@ -3880,7 +3880,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "TSG-003",
         domain: "representation",
         section: "13. Typed semantic graph",
-        requirement_markdown: "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level.",
+        requirement_markdown: "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1407,
     },
@@ -3888,7 +3888,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "TSG-004",
         domain: "representation",
         section: "13. Typed semantic graph",
-        requirement_markdown: "Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded.",
+        requirement_markdown: "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1411,
     },
@@ -4072,7 +4072,7 @@ pub const RULES: &[RuleBinding] = &[
         id: "VIEW-002",
         domain: "representation",
         section: "13.1 Representation correspondence and reversibility",
-        requirement_markdown: "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms.",
+        requirement_markdown: "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
         source_path: "anvl_unified_development_guide_v0_4.md",
         source_line: 1433,
     },
@@ -5024,7 +5024,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "HASH-001",
         kind: "schema",
         milestone: "M0",
-        expectation: "Domain-separated semantic hashes. A semantic content hash MUST include the hash domain, language edition, semantic schema version, normative rule-set hash, semantic-configuration hash, node kind, resolved symbols, properties, and ordered child hashes.",
+        expectation: "Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed.",
     },
     ObligationBinding {
         id: "OBL-IMP-001",
@@ -5927,28 +5927,28 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "TSG-001",
         kind: "property",
         milestone: "M1D",
-        expectation: "Materialized semantics. Every expression node records its type, closed effects, value category, and access transition. Every name reference records symbol_id. Every implicit operation—copy, drop, checked arithmetic, Option/Result propagation, contract check—is represented explicitly.",
+        expectation: "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
     },
     ObligationBinding {
         id: "OBL-TSG-002",
         rule_id: "TSG-002",
         kind: "property",
         milestone: "M1D",
-        expectation: "Error-tolerant semantics. Analysis may produce error and hole nodes with partial types and constraints. Such nodes are never serialized into a build artifact.",
+        expectation: "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
     },
     ObligationBinding {
         id: "OBL-TSG-003",
         rule_id: "TSG-003",
         kind: "property",
         milestone: "M1D",
-        expectation: "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views, but must state the requested level.",
+        expectation: "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, or Core-SSA views and MUST state the requested level. M1C materializes surface and elaborated views; only complete elaborated build graphs are executable. Core-SSA remains reserved and rejected until M1D.",
     },
     ObligationBinding {
         id: "OBL-TSG-004",
         rule_id: "TSG-004",
         kind: "property",
         milestone: "M1D",
-        expectation: "Content hashes. `content_hash` is domain-separated SHA-256 over edition, semantic schema, rule-set hash, semantic-configuration hash, kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Session IDs, source coordinates, trivia, diagnostics, and document version are excluded.",
+        expectation: "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
     },
     ObligationBinding {
         id: "OBL-TSG-005",
@@ -6109,7 +6109,7 @@ pub const OBLIGATIONS: &[ObligationBinding] = &[
         rule_id: "VIEW-002",
         kind: "property",
         milestone: "M1D",
-        expectation: "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms.",
+        expectation: "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
     },
     ObligationBinding {
         id: "OBL-WASM-001",
@@ -6285,10 +6285,46 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         json: include_str!("../../../spec/schemas/rule-registry.schema.json"),
     },
     SchemaBinding {
-        id: "https://anvl.dev/schemas/anvl-semantic-node-envelope/0.4.1",
-        path: "spec/schemas/semantic-node-envelope.schema.json",
-        sha256: "sha256:be0b476fc66c71205a11833c42171a51bf5a6a4e2671ccdad8d2dd6e8cf86a80",
-        json: include_str!("../../../spec/schemas/semantic-node-envelope.schema.json"),
+        id: "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+        path: "spec/schemas/semantic-completeness.schema.json",
+        sha256: "sha256:432bbba322a0e7a425bd15e4571fcae1e1615544dfdbed6f38f1300e84596d49",
+        json: include_str!("../../../spec/schemas/semantic-completeness.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-conformance-case/0.4.1",
+        path: "spec/schemas/semantic-conformance-case.schema.json",
+        sha256: "sha256:df0ef5796d2b2f256aef02e2f7321d4a662e6436632791438beff1ea84dfea7b",
+        json: include_str!("../../../spec/schemas/semantic-conformance-case.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-digest/0.4.1",
+        path: "spec/schemas/semantic-digest.schema.json",
+        sha256: "sha256:7290b47021887acb91cae99effd5fd08626174350a0c8880f40ead1c7bac9e40",
+        json: include_str!("../../../spec/schemas/semantic-digest.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-graph/0.4.1",
+        path: "spec/schemas/semantic-graph.schema.json",
+        sha256: "sha256:a4a00d74bcb47da932a69749d8fe6c7380eac86bba838e5d207dd833ae334d71",
+        json: include_str!("../../../spec/schemas/semantic-graph.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-interface/0.4.1",
+        path: "spec/schemas/semantic-interface.schema.json",
+        sha256: "sha256:40a95609d451debb9c8f964f371b55a53fee25b101650433cd1fd8195ccbaa63",
+        json: include_str!("../../../spec/schemas/semantic-interface.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-node/0.4.1",
+        path: "spec/schemas/semantic-node.schema.json",
+        sha256: "sha256:01fb76141c56faf770165d6f28e2721fe93b5100efe83e05b847e56f5c5bc024",
+        json: include_str!("../../../spec/schemas/semantic-node.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-semantic-provenance/0.4.1",
+        path: "spec/schemas/semantic-provenance.schema.json",
+        sha256: "sha256:d053dfd29dd67cf8f9c21311995b9b880489217434dbf1d1034603d43d4b4da0",
+        json: include_str!("../../../spec/schemas/semantic-provenance.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-semantic-transaction-model/0.4.1",

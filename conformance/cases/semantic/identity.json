@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-semantic-conformance-case/0.4.1",
+  "id": "semantic.identity",
+  "scenario": "identity",
+  "rust_tests": [
+    "digest_descriptors_fail_closed",
+    "typed_framing_distinguishes_ambiguous_raw_fields",
+    "node_identity_excludes_provenance_but_binds_semantics_and_authority",
+    "recursive_subjects_are_permutation_stable_and_nominally_distinct",
+    "rename_changes_exact_subject",
+    "typed_integer_properties_bind_fixed_and_target_widths",
+    "source_trivia_and_equivalent_integer_spelling_do_not_change_exact_subject"
+  ],
+  "expected": {
+    "outcome": "ok",
+    "invariants": [
+      "typed domain-separated transcripts reject unknown descriptors",
+      "semantic equivalents remain stable while authority nominal and target changes invalidate exact identity",
+      "recursive subjects are independent of insertion order"
+    ]
+  }
+}

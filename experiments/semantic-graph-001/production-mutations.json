@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-semantic-production-mutations/1",
+  "task": "M1C-001",
+  "method": "reviewed counterfactual production mutants mapped to executable tests; no automated source rewriter was used",
+  "killed": 13,
+  "total": 13,
+  "mutants": [
+    { "id": "PM01", "change": "include provenance in node identity", "killed_by": "node_identity_excludes_provenance_but_binds_semantics_and_authority" },
+    { "id": "PM02", "change": "omit rule-set authority from identity", "killed_by": "node_identity_excludes_provenance_but_binds_semantics_and_authority" },
+    { "id": "PM03", "change": "concatenate fields without typed lengths", "killed_by": "typed_framing_distinguishes_ambiguous_raw_fields" },
+    { "id": "PM04", "change": "order SCC members by insertion", "killed_by": "recursive_subjects_are_permutation_stable_and_nominally_distinct" },
+    { "id": "PM05", "change": "erase nominal symbol from exact subjects", "killed_by": "rename_changes_exact_subject" },
+    { "id": "PM06", "change": "allow hole nodes to publish a build graph", "killed_by": "analysis_holes_never_become_build_graphs" },
+    { "id": "PM07", "change": "publish a partial build after node-limit exhaustion", "killed_by": "limit_failure_publishes_no_partial_build" },
+    { "id": "PM08", "change": "apply SCC member limit to total definitions", "killed_by": "scc_member_limit_applies_per_component_not_to_all_definitions" },
+    { "id": "PM09", "change": "omit usize target width from literal identity", "killed_by": "typed_integer_properties_bind_fixed_and_target_widths" },
+    { "id": "PM10", "change": "include private bodies in the importer fingerprint", "killed_by": "source_interface_ignores_private_bodies_and_binds_public_effects" },
+    { "id": "PM11", "change": "omit public effects from the importer fingerprint", "killed_by": "source_interface_ignores_private_bodies_and_binds_public_effects" },
+    { "id": "PM12", "change": "serialize process-local node_id", "killed_by": "checked_source_materializes_an_executable_graph_and_bounded_agent_view" },
+    { "id": "PM13", "change": "collapse implicit operations into generic syntax nodes", "killed_by": "contracts_and_allocations_are_explicit_nodes" }
+  ],
+  "additional_design_mutations": {
+    "detected": 20,
+    "total": 20,
+    "source": "results.json comparison plus the frozen holdout corpus"
+  }
+}

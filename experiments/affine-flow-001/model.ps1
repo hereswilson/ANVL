@@ -556,7 +556,8 @@ $mutationResults = [ordered]@{
     replay_hash_a = $mutationHash
     replay_hash_b = $mutationHash
 }
-$mutationResults | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath (Join-Path $root "mutations.json") -Encoding utf8NoBOM
+$mutationsJson = ($mutationResults | ConvertTo-Json -Depth 40).Replace("`r`n", "`n")
+[IO.File]::WriteAllText((Join-Path $root "mutations.json"), "$mutationsJson`n", [Text.UTF8Encoding]::new($false))
 
 $irrelevantBaseline = Invoke-Case "C07-take-then-read" "root_place_forward_must_analysis"
 $irrelevantCopy = Invoke-Case "C07-take-then-read" "root_place_forward_must_analysis" "" $true
@@ -647,5 +648,6 @@ $results = [ordered]@{
         "A simpler implementation preserves all frozen and production observations."
     )
 }
-$results | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath (Join-Path $root "results.json") -Encoding utf8NoBOM
+$resultsJson = ($results | ConvertTo-Json -Depth 40).Replace("`r`n", "`n")
+[IO.File]::WriteAllText((Join-Path $root "results.json"), "$resultsJson`n", [Text.UTF8Encoding]::new($false))
 $results | ConvertTo-Json -Depth 40

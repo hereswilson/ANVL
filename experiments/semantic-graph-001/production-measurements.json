@@ -1,0 +1,47 @@
+{
+  "schema": "anvl-semantic-production-measurements/1",
+  "task": "M1C-001",
+  "date": "2026-08-16",
+  "command": "cargo run -q -p anvl-semantic --bin anvl-semantic-measure",
+  "profile": "unoptimized development profile",
+  "timing_scope": "semantic_materialization_only_after_parse_resolve_and_type_check",
+  "corpus": {
+    "source_bytes": 212,
+    "definitions": 3,
+    "nodes": 13,
+    "provenance_records": 13,
+    "inspection_bytes": 8297,
+    "iterations": 101
+  },
+  "runs": [
+    {
+      "platform": "x86_64-pc-windows-msvc",
+      "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+      "median_elapsed_ns": 1129300,
+      "minimum_elapsed_ns": 684700,
+      "maximum_elapsed_ns": 2037900,
+      "add_subject": "87584e18faacafcb8738a422f9478c6f572e395cf77d4bf277e75e95939eba44"
+    },
+    {
+      "platform": "x86_64-unknown-linux-gnu via Ubuntu WSL",
+      "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+      "network": "CARGO_NET_OFFLINE=true",
+      "median_elapsed_ns": 911797,
+      "minimum_elapsed_ns": 596915,
+      "maximum_elapsed_ns": 3393259,
+      "add_subject": "87584e18faacafcb8738a422f9478c6f572e395cf77d4bf277e75e95939eba44"
+    }
+  ],
+  "reproducibility": {
+    "structural_metrics_equal": true,
+    "exact_subject_equal": true,
+    "sha2_version": "0.11.0 shared with the existing workspace",
+    "duplicate_sha2_versions": 0
+  },
+  "limits": [
+    "These are smoke baselines on one physical machine, not a benchmark or cross-language comparison.",
+    "Development-profile wall time includes allocator, scheduler, antivirus, filesystem, and WSL noise.",
+    "Inspection bytes are a deterministic structural-size proxy, not measured peak heap or RSS.",
+    "No performance, memory-efficiency, adoption, or superiority claim follows from these measurements."
+  ]
+}

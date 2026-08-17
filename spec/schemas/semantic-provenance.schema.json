@@ -1,0 +1,68 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-provenance/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "byte_end": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "byte_start": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "document": {
+          "type": "string"
+        },
+        "document_version": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "source"
+        }
+      },
+      "required": [
+        "kind",
+        "document",
+        "document_version",
+        "byte_start",
+        "byte_end"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "kind": {
+          "const": "derived"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "rule_id": {
+          "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "rule_id",
+        "operation",
+        "inputs"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "anvl-semantic-provenance"
+}

@@ -1,0 +1,63 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-conformance-case/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "invariants": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "outcome": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "outcome",
+        "invariants"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^semantic\\.[a-z0-9][a-z0-9._-]*$",
+      "type": "string"
+    },
+    "rust_tests": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "scenario": {
+      "enum": [
+        "materialization",
+        "identity",
+        "completeness_and_limits",
+        "source_interface",
+        "projection_and_provenance"
+      ]
+    },
+    "schema": {
+      "const": "anvl-semantic-conformance-case/0.4.1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "scenario",
+    "rust_tests",
+    "expected"
+  ],
+  "title": "anvl-semantic-conformance-case",
+  "type": "object"
+}

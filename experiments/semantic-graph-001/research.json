@@ -1,0 +1,495 @@
+{
+  "schema": "anvl-semantic-graph-research/0.1",
+  "experiment_id": "semantic-graph-001",
+  "accessed_on": "2026-08-16",
+  "sources": [
+    {
+      "id": "R001",
+      "kind": "local_authority",
+      "title": "ANVL v0.4.1 authority graph and TSG/HASH/VIEW rules",
+      "url": "../../spec/spec-graph.json",
+      "strata": ["local ANVL authority implementation seams and rollback", "compiler semantic models and public API boundaries"],
+      "finding": "ANVL already requires a separate typed semantic graph, exact authority inputs, explicit implicit operations, error/build separation, domain-separated content hashes, source mappings, and honest nonreversibility.",
+      "caution": "The generated bootstrap schema does not yet specify the kind-specific executable graph or recursive/public identity encodings.",
+      "contrary": false
+    },
+    {
+      "id": "R002",
+      "kind": "local_decision",
+      "title": "Decision 0018: bounded bidirectional type frontier",
+      "url": "../../spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+      "strata": ["local ANVL authority implementation seams and rollback", "canonical deterministic encoding and fail-closed decoding"],
+      "finding": "Canonical types already use fixed-order typed JSON arrays, stable symbols, declaration-ordinal parameters, sorted effects, and a domain prefix while inference, poison, holes, interners, and caches stay private.",
+      "caution": "Its name-sensitive nominal symbols and provisional interface fingerprint cannot settle definition, SCC, or TSG identity.",
+      "contrary": false
+    },
+    {
+      "id": "R003",
+      "kind": "local_decision",
+      "title": "Decision 0020: layered obligations and dual semantic identity",
+      "url": "../../spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md",
+      "strata": ["nominal identity renames moves aliases and lineage", "content addressing domain separation and hash agility", "local ANVL authority implementation seams and rollback"],
+      "finding": "Exact content, names, compiler-private identity, interface fingerprints, compatibility, and successor lineage must remain separate; exact encodings and SCCs were intentionally deferred to M1C-001.",
+      "caution": "Its statement that rename preserves exact content conflicts with TSG-004/005 and does not resolve equal-but-distinct nominal declarations.",
+      "contrary": true
+    },
+    {
+      "id": "R004",
+      "kind": "local_code",
+      "title": "ANVL resolver, checked graph, canonical type, ownership/access/effect seams",
+      "url": "../../crates/anvl-type/src/lib.rs",
+      "strata": ["local ANVL authority implementation seams and rollback", "incremental identity invalidation and deterministic resources", "error-tolerant analysis versus executable build graphs"],
+      "finding": "Existing phases provide stable symbols, canonical types, build acceptance, holes, diagnostics, constants, operators, green identities, and private semantic analyses that can be materialized without importing their container layouts.",
+      "caution": "CheckedGraph does not retain a typed result for every expression, so M1C-001 requires a deliberate observation boundary rather than serialization of current structs.",
+      "contrary": false
+    },
+    {
+      "id": "R005",
+      "kind": "local_evidence",
+      "title": "M1B-006 through M1B-008 evidence and independent models",
+      "url": "../../evidence/agent/M1B-008.json",
+      "strata": ["local ANVL authority implementation seams and rollback", "error-tolerant analysis versus executable build graphs", "incremental identity invalidation and deterministic resources"],
+      "finding": "Portable tests and independent models establish private move/access/effect/contract/resource observations while explicitly forbidding M1C from depending on worklists, summaries, or cache containers.",
+      "caution": "The evidence is one-agent and bounded; it establishes the handoff facts, not the future public graph or runtime oracle.",
+      "contrary": true
+    },
+    {
+      "id": "R006",
+      "kind": "official_documentation",
+      "title": "GHC separate compilation and interface fingerprints",
+      "url": "https://ghc.gitlab.haskell.org/ghc/doc/users_guide/separate_compilation.html",
+      "strata": ["separate compilation interfaces and private caches", "incremental identity invalidation and deterministic resources", "compiler semantic models and public API boundaries"],
+      "finding": "GHC emits importer-facing interface facts, declaration fingerprints, used-dependency fingerprints, and optional richer IDE information instead of requiring source rechecking for every import.",
+      "caution": "GHC fingerprints and binary interfaces are compiler-specific, include cross-module optimization dependencies, and currently use MD5; they are not public semantic identity standards.",
+      "contrary": true
+    },
+    {
+      "id": "R007",
+      "kind": "official_documentation",
+      "title": "Swift library evolution and module interfaces",
+      "url": "https://www.swift.org/blog/library-evolution/",
+      "strata": ["separate compilation interfaces and private caches", "nominal identity renames moves aliases and lineage"],
+      "finding": "Swift distinguishes source, ABI, module, and resilience promises and uses public module interfaces rather than exposing the compiler's complete internal graph.",
+      "caution": "Swift's ABI and resilience rules are platform commitments that ANVL must not inherit before it has an ABI or compatibility policy.",
+      "contrary": true
+    },
+    {
+      "id": "R008",
+      "kind": "official_documentation",
+      "title": "Go compiler pipeline and unified export data",
+      "url": "https://go.dev/src/cmd/compile/README",
+      "strata": ["separate compilation interfaces and private caches", "compiler semantic models and public API boundaries", "incremental identity invalidation and deterministic resources"],
+      "finding": "Go separates source/type checking, compiler IR, object code, and indexed lazy export data, and documents the deep-versus-shallow interface tradeoff for distributed builds and gopls.",
+      "caution": "Unified export data serializes compiler IR and changes with the toolchain; its deep summaries can duplicate large dependency APIs.",
+      "contrary": true
+    },
+    {
+      "id": "R009",
+      "kind": "official_documentation",
+      "title": "Clang precompiled header and module internals",
+      "url": "https://clang.llvm.org/docs/PCHInternals.html",
+      "strata": ["separate compilation interfaces and private caches", "canonical deterministic encoding and fail-closed decoding"],
+      "finding": "Clang's AST files optimize lazy loading through indexed blocks, version metadata, dependency records, and compiler-owned serialized AST structures.",
+      "caution": "The format is performance-driven compiler state with major-version incompatibility, full paths, target options, and preprocessor state; it is a warning against a public monolithic cache.",
+      "contrary": true
+    },
+    {
+      "id": "R010",
+      "kind": "official_documentation",
+      "title": "rust-analyzer architecture",
+      "url": "https://rust-analyzer.github.io/book/contributing/architecture.html",
+      "strata": ["compiler semantic models and public API boundaries", "incremental identity invalidation and deterministic resources", "error-tolerant analysis versus executable build graphs"],
+      "finding": "rust-analyzer separates immutable syntax, internal incremental HIR, a stable facade, build inputs, and source-to-semantics mappings; internal HIR is explicitly not an API boundary.",
+      "caution": "Its demand-driven IDE model is incomplete for a portable executable graph, and the implementation is deeply coupled to Rust features and Salsa.",
+      "contrary": true
+    },
+    {
+      "id": "R011",
+      "kind": "official_documentation",
+      "title": "Roslyn syntax and semantic model APIs",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/semantic-analysis",
+      "strata": ["compiler semantic models and public API boundaries", "error-tolerant analysis versus executable build graphs"],
+      "finding": "Roslyn presents immutable full-fidelity syntax separately from compilation-bound semantic models and exposes symbol, type, conversion, constant, control-flow, and data-flow queries.",
+      "caution": "A query facade does not by itself provide canonical serialized identity, executable semantics, bounded slices, or cross-version compatibility.",
+      "contrary": false
+    },
+    {
+      "id": "R012",
+      "kind": "official_documentation",
+      "title": "MLIR language and bytecode formats",
+      "url": "https://mlir.llvm.org/docs/BytecodeFormat/",
+      "strata": ["compiler semantic models and public API boundaries", "canonical deterministic encoding and fail-closed decoding", "source provenance desugaring and multi-origin mapping"],
+      "finding": "MLIR separates a generic operation model from a versioned bytecode container and gives dialects explicit version/upgrade hooks, sections, string tables, lazy loading, and locations.",
+      "caution": "Its stability promise assumes immutable dialect definitions; importing dialect/version machinery now would exceed Core-0 and conflate TSG with later SSA/transport.",
+      "contrary": true
+    },
+    {
+      "id": "R013",
+      "kind": "official_documentation",
+      "title": "LLVM bitcode format",
+      "url": "https://llvm.org/docs/BitCodeFormat.html",
+      "strata": ["canonical deterministic encoding and fail-closed decoding", "separate compilation interfaces and private caches"],
+      "finding": "LLVM separates a general bitstream container from its IR record schema and versions operand encodings independently while permitting abbreviations and wrapper formats.",
+      "caution": "Equivalent values may have different abbreviation choices, so compiler bitcode is not automatically a canonical content-hash transcript.",
+      "contrary": true
+    },
+    {
+      "id": "R014",
+      "kind": "official_specification",
+      "title": "Kythe schema and storage model",
+      "url": "https://kythe.io/docs/schema/",
+      "strata": ["semantic graph and code intelligence interchange", "source provenance desugaring and multi-origin mapping", "AI-agent semantic usability security and efficiency"],
+      "finding": "Kythe separates semantic nodes from source anchors and uses typed facts and ordinal edges for definitions, references, calls, parameters, aliases, generated code, and display projections.",
+      "caution": "Indexer-defined signatures need not remain stable across input versions, and the graph is for cross-reference/index services rather than executable language semantics.",
+      "contrary": true
+    },
+    {
+      "id": "R015",
+      "kind": "official_specification",
+      "title": "SCIP Code Intelligence Protocol schema",
+      "url": "https://github.com/scip-code/scip/blob/main/scip.proto",
+      "strata": ["semantic graph and code intelligence interchange", "AI-agent semantic usability security and efficiency", "source provenance desugaring and multi-origin mapping"],
+      "finding": "SCIP uses canonical project-relative documents, typed source ranges, package-qualified symbols, occurrences, relationships, diagnostics, and compact Protobuf indexes that can be produced by compiler-backed or heuristic indexers.",
+      "caution": "Its symbols are navigation identifiers and its producer precision varies; it neither captures full expression semantics nor authorizes execution or changes.",
+      "contrary": true
+    },
+    {
+      "id": "R016",
+      "kind": "official_specification",
+      "title": "Language Server Protocol 3.18",
+      "url": "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/",
+      "strata": ["semantic graph and code intelligence interchange", "AI-agent semantic usability security and efficiency"],
+      "finding": "LSP standardizes document-versioned bounded requests and capabilities while leaving compiler semantics and internal storage language-specific.",
+      "caution": "LSP positions use negotiated encodings and many partial result conventions; it is a transport precedent, not a canonical TSG or authority format.",
+      "contrary": false
+    },
+    {
+      "id": "R017",
+      "kind": "official_specification",
+      "title": "W3C PROV Data Model",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "strata": ["source provenance desugaring and multi-origin mapping", "nominal identity renames moves aliases and lineage"],
+      "finding": "PROV distinguishes immutable entities, activities, derivation, generation, usage, attribution, and specialization rather than storing one overloaded origin field.",
+      "caution": "The full generic model is far larger than an expression-level compiler origin set and should inform vocabulary without becoming the TSG representation.",
+      "contrary": true
+    },
+    {
+      "id": "R018",
+      "kind": "official_documentation",
+      "title": "MLIR location and fused-location implementation",
+      "url": "https://mlir.llvm.org/doxygen/Location_8cpp_source.html",
+      "strata": ["source provenance desugaring and multi-origin mapping", "compiler semantic models and public API boundaries"],
+      "finding": "MLIR represents file/line/column, call-site, named, opaque, and fused locations and deduplicates fused origin sets while retaining metadata.",
+      "caution": "Line/column locations are not ANVL's authoritative byte spans, and deduplicated sets alone may lose evaluation/source order needed for explanations.",
+      "contrary": false
+    },
+    {
+      "id": "R019",
+      "kind": "official_documentation",
+      "title": "Kythe generated-code indexing",
+      "url": "https://kythe.io/docs/schema/indexing-generated-code.html",
+      "strata": ["source provenance desugaring and multi-origin mapping", "semantic graph and code intelligence interchange"],
+      "finding": "Kythe models generated-to-source relationships explicitly with mapping metadata and post-processing rather than overwriting generated nodes with one source location.",
+      "caution": "Its mappings target navigation and cross-language indexing, not proof that a desugaring or lowering preserves behavior.",
+      "contrary": false
+    },
+    {
+      "id": "R020",
+      "kind": "internet_standard",
+      "title": "RFC 8785 JSON Canonicalization Scheme",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "strata": ["canonical deterministic encoding and fail-closed decoding", "content addressing domain separation and hash agility"],
+      "finding": "JCS defines repeatable JSON bytes through I-JSON constraints, ECMAScript primitive serialization, no insignificant whitespace, and deterministic property sorting.",
+      "caution": "It is informational, constrains numbers to JSON/ECMAScript behavior, and adds object-key machinery unnecessary for a finite compiler-owned typed transcript.",
+      "contrary": true
+    },
+    {
+      "id": "R021",
+      "kind": "internet_standard",
+      "title": "RFC 8949 deterministic CBOR",
+      "url": "https://www.rfc-editor.org/rfc/rfc8949.html",
+      "strata": ["canonical deterministic encoding and fail-closed decoding", "content addressing domain separation and hash agility"],
+      "finding": "CBOR supplies self-delimiting bytes, shortest integer encodings, definite-length requirements, deterministic map ordering, and explicit protocol obligations for unexpected data and floats.",
+      "caution": "Deterministic CBOR still needs an application schema and profile and would tie the first semantic hashes to a transport implementation not otherwise needed in M1C-001.",
+      "contrary": true
+    },
+    {
+      "id": "R022",
+      "kind": "internet_standard",
+      "title": "RFC 9380 domain separation",
+      "url": "https://www.rfc-editor.org/rfc/rfc9380.html#section-2.2.5",
+      "strata": ["content addressing domain separation and hash agility", "canonical deterministic encoding and fail-closed decoding"],
+      "finding": "Distinct hash purposes require injectively encoded domain tags; raw concatenation of variable messages and tags is insufficient without prefix/suffix-free framing.",
+      "caution": "The RFC's concrete constructions target hashing to elliptic curves, so ANVL adopts the injective transcript principle rather than its ciphersuite algorithms.",
+      "contrary": false
+    },
+    {
+      "id": "R023",
+      "kind": "government_standard",
+      "title": "NIST hash-function guidance and FIPS 180 SHA-2",
+      "url": "https://csrc.nist.gov/Projects/hash-functions",
+      "strata": ["content addressing domain separation and hash agility", "canonical deterministic encoding and fail-closed decoding"],
+      "finding": "NIST identifies SHA-256 as an approved collision/preimage-resistant SHA-2 function and describes named-function domain separation in SHA-3 derivatives.",
+      "caution": "A strong digest does not make a noncanonical or ambiguously framed semantic encoding correct and does not prove semantic equivalence.",
+      "contrary": false
+    },
+    {
+      "id": "R024",
+      "kind": "official_implementation",
+      "title": "RustCrypto SHA-2 0.11",
+      "url": "https://github.com/RustCrypto/hashes",
+      "strata": ["content addressing domain separation and hash agility", "local ANVL authority implementation seams and rollback"],
+      "finding": "The existing pure-Rust SHA-2 dependency is no_std-capable, dual-licensed, portable, and sufficient for M1C-001 transcripts without another dependency.",
+      "caution": "The library deliberately provides hash primitives rather than canonical framing, versioning, or identity policy.",
+      "contrary": false
+    },
+    {
+      "id": "R025",
+      "kind": "official_specification",
+      "title": "IPFS Content Identifier specification",
+      "url": "https://specs.ipfs.tech/cid/",
+      "strata": ["content addressing domain separation and hash agility", "nominal identity renames moves aliases and lineage"],
+      "finding": "CID makes version, codec, and multihash algorithm explicit so a digest is interpreted only in a named content domain.",
+      "caution": "CID identifies encoded blocks; it does not define ANVL semantic canonicalization, nominal identity, compatibility, authority, or executable validity.",
+      "contrary": false
+    },
+    {
+      "id": "R026",
+      "kind": "official_specification",
+      "title": "OCI image content descriptors",
+      "url": "https://specs.opencontainers.org/image-spec/descriptor/",
+      "strata": ["content addressing domain separation and hash agility", "canonical deterministic encoding and fail-closed decoding"],
+      "finding": "OCI descriptors bind media type, digest, and size and treat descriptor verification separately from interpretation of referenced bytes.",
+      "caution": "A descriptor provides integrity, not semantic correctness, compatibility, provenance, or authorization.",
+      "contrary": false
+    },
+    {
+      "id": "R027",
+      "kind": "official_documentation",
+      "title": "Git hash-function transition",
+      "url": "https://git-scm.com/docs/hash-function-transition/2.40.0.html",
+      "strata": ["content addressing domain separation and hash agility", "nominal identity renames moves aliases and lineage"],
+      "finding": "Git's SHA transition documents dual object names, conversion tables, compatibility boundaries, and the operational cost of making one bare digest permanent.",
+      "caution": "Git hashes typed byte objects rather than language semantics and its dual-hash migration machinery would be premature for ANVL M1C-001 storage.",
+      "contrary": true
+    },
+    {
+      "id": "R028",
+      "kind": "official_documentation",
+      "title": "Nix derivation and store path model",
+      "url": "https://releases.nixos.org/nix/nix-2.29.3/manual/store/derivation/index.html",
+      "strata": ["content addressing domain separation and hash agility", "incremental identity invalidation and deterministic resources"],
+      "finding": "Nix canonical derivations make declared build inputs and outputs explicit and derive immutable store identities rather than hashing compiler process memory.",
+      "caution": "Build derivation identity is not expression semantics, and Nix store paths deliberately include build/environment policy beyond a TSG node.",
+      "contrary": false
+    },
+    {
+      "id": "R029",
+      "kind": "official_documentation",
+      "title": "Dhall semantic integrity and normalization",
+      "url": "https://docs.dhall-lang.org/discussions/Safety-guarantees.html",
+      "strata": ["content addressing domain separation and hash agility", "nominal identity renames moves aliases and lineage"],
+      "finding": "Dhall hashes a standardized semantic normal form so integrity is independent of many surface differences.",
+      "caution": "Dhall is total, pure, and strongly normalizing; whole-program semantic normalization does not transfer to an effectful general-purpose language.",
+      "contrary": true
+    },
+    {
+      "id": "R030",
+      "kind": "official_documentation",
+      "title": "Unison content-addressed code model",
+      "url": "https://www.unison-lang.org/docs/the-big-idea/",
+      "strata": ["nominal identity renames moves aliases and lineage", "content addressing domain separation and hash agility", "recursive definitions SCCs and directed graph identity"],
+      "finding": "Unison separates names from nameless content-addressed definitions and stores AST content so renames do not require recompilation or reference rewrites.",
+      "caution": "Unison's language and storage model is designed around content-addressed definitions; importing it would change ANVL nominal identity and source/package workflows rather than merely encode the existing language.",
+      "contrary": true
+    },
+    {
+      "id": "R031",
+      "kind": "official_implementation",
+      "title": "Unison compiler and codebase recursive components",
+      "url": "https://github.com/unisonweb/unison",
+      "strata": ["recursive definitions SCCs and directed graph identity", "nominal identity renames moves aliases and lineage"],
+      "finding": "Unison persists mutually recursive term and declaration components as content-addressed units and resolves names separately from references.",
+      "caution": "Its component hashing, alpha-equivalence, storage, and update semantics are coupled and substantially broader than ANVL's name-bound Core-0 declarations.",
+      "contrary": true
+    },
+    {
+      "id": "R032",
+      "kind": "research_paper",
+      "title": "Directed Graph Hashing",
+      "url": "https://arxiv.org/abs/2002.06653",
+      "strata": ["recursive definitions SCCs and directed graph identity", "content addressing domain separation and hash agility"],
+      "finding": "Naive Merkle hashing fails on cycles; condensation into SCCs plus canonical graph labeling can hash cyclic graphs and identify symmetric vertex orbits.",
+      "caution": "General graph canonization solves symmetry ANVL need not erase, may assign symmetric nodes the same orbit identity, and has greater complexity than symbol-ordered SCC encoding.",
+      "contrary": true
+    },
+    {
+      "id": "R033",
+      "kind": "research_paper",
+      "title": "Tarjan: Depth-First Search and Linear Graph Algorithms",
+      "url": "https://doi.org/10.1137/0201010",
+      "strata": ["recursive definitions SCCs and directed graph identity", "incremental identity invalidation and deterministic resources"],
+      "finding": "Strongly connected components can be computed in linear graph time with explicit indices, lowlinks, and a stack, producing a finite condensation DAG.",
+      "caution": "SCC partitioning alone does not define canonical member order, hash framing, nominal identity, or resource/publication policy.",
+      "contrary": false
+    },
+    {
+      "id": "R034",
+      "kind": "official_documentation",
+      "title": "rustc incremental compilation stable hashing",
+      "url": "https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html",
+      "strata": ["incremental identity invalidation and deterministic resources", "separate compilation interfaces and private caches"],
+      "finding": "rustc maps unstable compiler data to stable forms, fingerprints query results, compares prior/current dependency graphs, and acknowledges collision and hashing cost.",
+      "caution": "These fingerprints are private cache reconciliation, not public semantic identities; stable mapping is costly and compiler-version-sensitive.",
+      "contrary": true
+    },
+    {
+      "id": "R035",
+      "kind": "official_documentation",
+      "title": "Salsa incremental recomputation framework",
+      "url": "https://salsa-rs.github.io/salsa/",
+      "strata": ["incremental identity invalidation and deterministic resources", "compiler semantic models and public API boundaries"],
+      "finding": "Salsa tracks inputs, derived queries, dependencies, revisions, and memoized outputs for incremental recomputation while query keys and caches remain application internals.",
+      "caution": "Adding a persistent query framework before production measurements would expand dependencies and freeze invalidation boundaries not required for M1C-001 correctness.",
+      "contrary": true
+    },
+    {
+      "id": "R036",
+      "kind": "official_documentation",
+      "title": "Go types2 organization and invalid operands",
+      "url": "https://go.dev/src/cmd/compile/internal/types2/README",
+      "strata": ["error-tolerant analysis versus executable build graphs", "compiler semantic models and public API boundaries"],
+      "finding": "Go's checker reports errors while carrying explicitly invalid operands and maintains separate backward-compatible public go/types and internal compiler typecheckers.",
+      "caution": "Invalid operands support continued analysis but do not define a serializable executable graph; build acceptance still requires rejecting errors.",
+      "contrary": false
+    },
+    {
+      "id": "R037",
+      "kind": "research_project",
+      "title": "Hazel live functional programming with typed holes",
+      "url": "https://hazel.org/",
+      "strata": ["error-tolerant analysis versus executable build graphs", "AI-agent semantic usability security and efficiency"],
+      "finding": "Hazel gives typed holes and incomplete programs a disciplined dynamic and static meaning, showing that incomplete semantic structures can remain internally coherent.",
+      "caution": "ANVL currently permits holes only in analysis and explicitly forbids them from build artifacts; adopting live-hole execution would change Core-0.",
+      "contrary": true
+    },
+    {
+      "id": "R038",
+      "kind": "research_paper",
+      "title": "Complete and Easy Bidirectional Typechecking",
+      "url": "https://arxiv.org/abs/1306.6032",
+      "strata": ["error-tolerant analysis versus executable build graphs", "local ANVL authority implementation seams and rollback"],
+      "finding": "Bidirectional checking separates synthesized and checked judgments and localizes annotation/expected-type boundaries, matching ANVL's existing canonical-type handoff.",
+      "caution": "The calculus does not provide error recovery, ownership/effects, graph serialization, identity, or executable materialization.",
+      "contrary": false
+    },
+    {
+      "id": "R039",
+      "kind": "official_specification",
+      "title": "SLSA provenance v1.1",
+      "url": "https://slsa.dev/spec/v1.1/provenance",
+      "strata": ["AI-agent semantic usability security and efficiency", "content addressing domain separation and hash agility"],
+      "finding": "SLSA binds subjects to builder, invocation, materials, and provenance predicates while separating artifact digest integrity from trust policy.",
+      "caution": "Build provenance is not expression provenance or semantic correctness and belongs at a composition boundary, not every TSG node.",
+      "contrary": false
+    },
+    {
+      "id": "R040",
+      "kind": "official_specification",
+      "title": "The Update Framework specification 1.0.28",
+      "url": "https://theupdateframework.github.io/specification/v1.0.28/",
+      "strata": ["AI-agent semantic usability security and efficiency", "content addressing domain separation and hash agility"],
+      "finding": "TUF separates content hashes from delegated roles, thresholds, expiration, version, rollback, and freeze protections, demonstrating that a digest cannot authorize an update.",
+      "caution": "TUF secures repository metadata and does not define language semantic compatibility or source refactoring authority.",
+      "contrary": false
+    },
+    {
+      "id": "R041",
+      "kind": "official_specification",
+      "title": "in-toto Attestation Framework statement layer",
+      "url": "https://github.com/in-toto/attestation/blob/v1.2.0/spec/v1/statement.md",
+      "strata": ["AI-agent semantic usability security and efficiency", "content addressing domain separation and hash agility"],
+      "finding": "in-toto statements bind typed predicates to exact subjects and keep payload interpretation separate from envelope authentication.",
+      "caution": "Attestation envelopes are composition records and would be wasteful and misleading as the hot-path in-memory TSG representation.",
+      "contrary": false
+    },
+    {
+      "id": "R042",
+      "kind": "official_documentation",
+      "title": "SCIP indexer guidance",
+      "url": "https://sourcegraph.com/docs/code-navigation/writing-an-indexer",
+      "strata": ["AI-agent semantic usability security and efficiency", "semantic graph and code intelligence interchange"],
+      "finding": "A useful semantic index can begin with minimal occurrences and symbols, add richer facts progressively, and validate stable snapshots with a CLI.",
+      "caution": "Progressive optional richness is appropriate for navigation but an executable build graph must be complete for its declared schema and level.",
+      "contrary": false
+    },
+    {
+      "id": "R043",
+      "kind": "official_documentation",
+      "title": "Kythe MarkedSource presentation model",
+      "url": "https://www.kythe.io/docs/schema/marked-source.html",
+      "strata": ["AI-agent semantic usability security and efficiency", "semantic graph and code intelligence interchange"],
+      "finding": "Kythe uses a separate structured presentation tree so clients can choose compact or expanded signatures without confusing display strings with semantic nodes.",
+      "caution": "Nested presentation lookup has size/speed costs and must not become ANVL's canonical type or execution representation.",
+      "contrary": false
+    },
+    {
+      "id": "R044",
+      "kind": "official_documentation",
+      "title": "Swift module-interface verification issue SR-14195",
+      "url": "https://github.com/swiftlang/swift/issues/56573",
+      "strata": ["separate compilation interfaces and private caches", "nominal identity renames moves aliases and lineage"],
+      "finding": "A name-qualified textual module interface can become unparsable when module and declaration names collide; Swift added emitted-interface verification and fallback checks.",
+      "caution": "This is one historical bug, but it concretely shows that pretty-printed source is not automatically a canonical or unambiguous interface encoding.",
+      "contrary": true
+    },
+    {
+      "id": "R045",
+      "kind": "official_documentation",
+      "title": "Semantic Versioning 2.0.0",
+      "url": "https://semver.org/spec/v2.0.0.html",
+      "strata": ["nominal identity renames moves aliases and lineage", "separate compilation interfaces and private caches"],
+      "finding": "SemVer defines version precedence and declares compatibility intent relative to a public API rather than deriving compatibility from content hashes.",
+      "caution": "A version number is publisher metadata and cannot substitute for an independently checked interface fingerprint or migration judgment.",
+      "contrary": false
+    },
+    {
+      "id": "R046",
+      "kind": "official_specification",
+      "title": "Git object model",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "strata": ["content addressing domain separation and hash agility", "nominal identity renames moves aliases and lineage"],
+      "finding": "Git hashes a type-and-length header with content, keeps names in trees/refs, and models history through separate commit parent relations.",
+      "caution": "Git content identity is byte identity; it deliberately treats semantically equal but byte-different source as different objects.",
+      "contrary": false
+    },
+    {
+      "id": "R047",
+      "kind": "research_paper",
+      "title": "PLDI 2025 type-constrained code generation",
+      "url": "https://dl.acm.org/doi/10.1145/3729298",
+      "strata": ["AI-agent semantic usability security and efficiency", "error-tolerant analysis versus executable build graphs"],
+      "finding": "Compiler-derived type constraints can reduce invalid generated continuations, supporting compact exact semantic context as an optional agent aid.",
+      "caution": "Task/model results do not prove that a full serialized TSG, a particular hash design, or agent authority improves ANVL productivity or safety.",
+      "contrary": true
+    },
+    {
+      "id": "R048",
+      "kind": "official_specification",
+      "title": "ANVL semantic transaction model",
+      "url": "../../spec/semantic-transaction-model.json",
+      "strata": ["AI-agent semantic usability security and efficiency", "local ANVL authority implementation seams and rollback"],
+      "finding": "ANVL fixes the separation of proposer, deterministic validation, exact subjects, evidence, approval, atomic apply, and rollback before M1C-003 tests exact payloads.",
+      "caution": "It is a research architecture baseline, not authorization to publish transaction or semantic-node wire formats during M1C-001.",
+      "contrary": false
+    }
+  ],
+  "synthesis": {
+    "strongest_common_result": "Production compilers consistently separate at least some combination of lossless syntax, resolved semantic state, importer-facing interfaces, tool/index projections, executable IR, provenance, and private incremental caches. Systems that serialize internal graphs gain load speed but pay tight version and implementation coupling.",
+    "encoding_result": "Stable semantic identity needs an application-owned typed canonical transcript and explicit domain/version/algorithm qualification. JSON and CBOR are viable future transports, but neither removes schema decisions; hashing a small typed length-framed transcript avoids adopting a transport and reuses the existing SHA-256 implementation.",
+    "recursive_result": "Cycles require SCC treatment. General graph canonization is necessary only when arbitrary node symmetry must be erased. ANVL already has exact, unique, reproducible name-bound declaration symbols, so symbol-sorted SCC members and local ordinal references are simpler, bounded, nominally safe, and honest that rename/move creates a new exact subject.",
+    "identity_correction": "The earlier claim that rename preserves exact content cannot simultaneously satisfy TSG-004/005 and nominal distinction without persistent external identity or general name-erased graph identity. The safest Core-0 rule is that an exact declaration subject binds symbol identity and canonical semantic content; rename/move creates a new subject, while successor evidence and a separate compatibility judgment may preserve intended lineage.",
+    "representation_result": "Neither source-only rechecking, one monolithic cache, an interface-only file, nor exposure of the complete compiler graph satisfies all M1C requirements. A validated typed arena with explicit operations, a build/analysis split, source provenance, a minimal exported interface projection, an opaque session overlay, and reconstructible private caches matches both compiler and agent needs with the smallest stable surface.",
+    "validity_limit": "The sources support individual design components and failure modes, not the novelty, formal soundness, performance, usability, adoption, or superiority of the combined ANVL proposal. Those require the frozen executable comparison, production TDD, independent model, two-host replay, M1C-003 study, and later independent semantics."
+  }
+}

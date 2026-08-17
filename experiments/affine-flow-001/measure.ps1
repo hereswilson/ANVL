@@ -117,5 +117,6 @@ $measurement = [ordered]@{
     ubuntu_wsl_production = $ubuntuWslProduction
     interpretation = "PowerShell timings characterize the executable capability model; production timings and peak working set characterize one release inspector process over a representative affine source. They are local observations, not runtime-program performance or hardware-independent guarantees."
 }
-$measurement | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $measurementPath -Encoding utf8NoBOM
+$measurementJson = ($measurement | ConvertTo-Json -Depth 20).Replace("`r`n", "`n")
+[IO.File]::WriteAllText($measurementPath, "$measurementJson`n", [Text.UTF8Encoding]::new($false))
 Write-Host "Affine flow measured: $($samples.Count) model samples and $($productionTimes.Count) production samples; production median $($measurement.production.wall_time_ms.median) ms."

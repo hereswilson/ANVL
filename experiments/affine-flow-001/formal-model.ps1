@@ -207,5 +207,6 @@ $results = [ordered]@{
         "Control constructs are represented by an executed must-join function rather than a source parser or CFG."
     )
 }
-$results | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath (Join-Path $root "formal-results.json") -Encoding utf8NoBOM
+$resultsJson = ($results | ConvertTo-Json -Depth 30).Replace("`r`n", "`n")
+[IO.File]::WriteAllText((Join-Path $root "formal-results.json"), "$resultsJson`n", [Text.UTF8Encoding]::new($false))
 $results | ConvertTo-Json -Depth 30

@@ -1,0 +1,26 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "complete": {
+      "type": "boolean"
+    },
+    "level": {
+      "enum": [
+        "surface",
+        "elaborated"
+      ]
+    },
+    "schema": {
+      "const": "anvl-semantic-completeness/1"
+    }
+  },
+  "required": [
+    "schema",
+    "level",
+    "complete"
+  ],
+  "title": "anvl-semantic-completeness",
+  "type": "object"
+}

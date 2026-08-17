@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-semantic-conformance-case/0.4.1",
+  "id": "semantic.completeness-limits",
+  "scenario": "completeness_and_limits",
+  "rust_tests": [
+    "analysis_holes_never_become_build_graphs",
+    "incomplete_analysis_preserves_the_first_limit_reason",
+    "limit_failure_publishes_no_partial_build",
+    "scc_member_limit_applies_per_component_not_to_all_definitions"
+  ],
+  "expected": {
+    "outcome": "ok",
+    "invariants": [
+      "incomplete analysis cannot publish a build graph",
+      "the first deterministic limit reason is retained",
+      "SCC member limits apply to each component"
+    ]
+  }
+}

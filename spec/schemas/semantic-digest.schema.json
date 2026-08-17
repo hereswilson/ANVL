@@ -1,0 +1,36 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-digest/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "algorithm": {
+      "const": "sha256"
+    },
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "node-v1",
+        "definition-v1",
+        "recursive-component-v1",
+        "core0-source-interface-v1",
+        "anvl-rule-set-v1",
+        "anvl-semantic-configuration-v1",
+        "agent-projection-v1"
+      ]
+    },
+    "schema": {
+      "const": "anvl-digest/1"
+    }
+  },
+  "required": [
+    "schema",
+    "domain",
+    "algorithm",
+    "digest"
+  ],
+  "title": "anvl-semantic-digest",
+  "type": "object"
+}
