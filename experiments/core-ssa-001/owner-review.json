@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-core-ssa-owner-review/1",
+  "task": "M1D-001",
+  "proposal_hash": "sha256:bd28788ed87da21d3dc44f96e2bf9eb660d570ab56b15e298f1611f59ab28b89",
+  "review_packet_hash": "sha256:7e1d05910954279c06aeae20287b2774c2f9a06078f1a90b6020fb2828202b81",
+  "reviewer": "hereswilson",
+  "approval": "approved",
+  "decision": "Approve Decision 0030 exactly within the reviewed M1D-001 boundary: closed private anvl-core-ssa/0.1, typed block arguments, sealed-block construction, ordered fail-closed verification, Cooper-RPO production dominance with an independent iterative oracle, explicit ownership/effect/panic operations, dense local ordinals plus exact TSG subjects, separate report provenance, caller-supplied dimensional limits, safe dependency-free Rust, and the recorded rollback, deferrals, and reopen triggers.",
+  "scope": "Decision 0030 and production M1D-001 only; no optimizer, SSA interpreter, stable wire/ABI, backend, or broader Core-0 semantics.",
+  "requested_on": "2026-08-17",
+  "approved_on": "2026-08-17"
+}

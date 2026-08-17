@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-ssa-production-measurements/1",
+  "task": "M1D-001",
+  "date": "2026-08-17",
+  "command": "cargo run -q -p anvl-ssa --bin anvl-ssa-measure",
+  "profile": "unoptimized development profile",
+  "timing_scope": "Core SSA verification over already constructed in-memory functions",
+  "corpus": {
+    "iterations": 101,
+    "ordinary": {
+      "blocks": 8,
+      "values": 8,
+      "edges": 7,
+      "shape": "linear typed block-argument chain"
+    },
+    "hostile_bounded": {
+      "blocks": 64,
+      "values": 64,
+      "edges": 126,
+      "shape": "chain of branches whose two distinct successor ordinals share one target",
+      "independent_dominator_sets": 64
+    }
+  },
+  "runs": [
+    {
+      "platform": "x86_64-pc-windows-msvc",
+      "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+      "ordinary_minimum_elapsed_ns": 21000,
+      "ordinary_median_elapsed_ns": 24200,
+      "ordinary_maximum_elapsed_ns": 80200,
+      "hostile_minimum_elapsed_ns": 299900,
+      "hostile_median_elapsed_ns": 349000,
+      "hostile_maximum_elapsed_ns": 534600,
+      "independent_dominance_elapsed_ns": 1677500
+    },
+    {
+      "platform": "x86_64-unknown-linux-gnu via Ubuntu WSL",
+      "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+      "network": "CARGO_NET_OFFLINE=true",
+      "ordinary_minimum_elapsed_ns": 17204,
+      "ordinary_median_elapsed_ns": 18454,
+      "ordinary_maximum_elapsed_ns": 85226,
+      "hostile_minimum_elapsed_ns": 243830,
+      "hostile_median_elapsed_ns": 285546,
+      "hostile_maximum_elapsed_ns": 746449,
+      "independent_dominance_elapsed_ns": 1507940
+    }
+  ],
+  "reproducibility": {
+    "canonical_conformance_artifact_equal": true,
+    "focused_tests_equal": true,
+    "structural_metrics_equal": true,
+    "dependencies_added": 0,
+    "duplicate_workspace_dependency_versions_added": 0
+  },
+  "upgrade_trigger": "Instrument production phase timing and recompare Lengauer-Tarjan or checked certificates if dominance exceeds 25 percent of total verification time on the accepted representative corpus or valid functions outgrow this 64-block/126-edge hostile smoke envelope.",
+  "limits": [
+    "These are smoke baselines on one physical machine, not a benchmark or cross-language comparison.",
+    "Development-profile wall time includes allocator, scheduler, antivirus, filesystem, and WSL noise.",
+    "Block, value, edge, and dominator-set counts are deterministic complexity and retained-IR proxies, not measured peak heap or RSS.",
+    "The independent iterative-set oracle is intentionally different from and slower than the production Cooper-RPO implementation; its timing is not production dominance phase timing.",
+    "No performance, memory-efficiency, security, adoption, or superiority claim follows from these measurements."
+  ]
+}

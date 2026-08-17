@@ -53,6 +53,15 @@ name = "anvl-spec"
 version = "0.0.0"
 
 [[package]]
+name = "anvl-ssa"
+version = "0.0.0"
+dependencies = [
+ "anvl-runtime",
+ "anvl-semantic",
+ "anvl-type",
+]
+
+[[package]]
 name = "anvl-syntax"
 version = "0.0.0"
 dependencies = [

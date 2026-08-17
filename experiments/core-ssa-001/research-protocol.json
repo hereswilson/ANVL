@@ -1,0 +1,70 @@
+{
+  "schema": "anvl-core-ssa-research-protocol/1",
+  "experiment_id": "core-ssa-001",
+  "frozen_on": "2026-08-17",
+  "source_policy": {
+    "minimum_sources": 42,
+    "minimum_external_primary_or_official": 32,
+    "minimum_research_or_mechanized": 10,
+    "minimum_contrary_findings": 16,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_and_existing_ir",
+    "phi_block_argument_and_functional_correspondence",
+    "non_ssa_structured_and_regional_alternatives",
+    "ssa_construction_algorithms",
+    "dominance_algorithms_and_certification",
+    "verifier_ordering_and_untrusted_input",
+    "typing_effects_and_explicit_operations",
+    "ownership_access_drop_and_panic_paths",
+    "semantic_refinement_and_translation_validation",
+    "resource_limits_and_denial_of_service",
+    "identity_provenance_and_versioning",
+    "portability_reproducibility_and_supply_chain",
+    "agent_explanation_review_and_backend_diversity"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"Typed block arguments satisfy the required SSA semantics with fewer verifier and transformation special cases than operation phi nodes while remaining representationally equivalent."},
+    {"id":"H02","statement":"A flat target-neutral CFG with block arguments is smaller and easier to verify for Core-0 than CPS/expression, RVSDG, sea-of-nodes, or nested-region forms without foreclosing future lowering to those forms."},
+    {"id":"H03","statement":"Direct structured lowering plus sealed-block completion handles the validated Core-0 TSG with less construction machinery than global dominance-frontier insertion while still producing pruned deterministic SSA."},
+    {"id":"H04","statement":"An ordered fail-closed verifier that rebuilds derived facts before dominance/path checking is safer than trusting builder indexes or monolithic assertions."},
+    {"id":"H05","statement":"A simple bounded iterative or RPO dominance implementation is clearer and competitive at Core-0 graph sizes; a measured threshold can defer Lengauer-Tarjan complexity."},
+    {"id":"H06","statement":"Explicit copy/move/drop/access/effect/resource operations plus path-state verification preserve existing Core-0 authority better than ownership tokens, memory SSA, or implicit backend conventions."},
+    {"id":"H07","statement":"Ordinal SSA identities combined with exact TSG semantic subjects and separate provenance provide deterministic diagnostics without content-addressing every transient entity."},
+    {"id":"H08","statement":"The selected builder and verifier can remain dependency-free safe Rust while producing deterministic bounded failures and identical cross-host artifacts."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"semantic_clarity","weight":5},
+      {"id":"fail_closed_verifiability","weight":5},
+      {"id":"ownership_effect_and_panic_fit","weight":5},
+      {"id":"independent_checkability","weight":5},
+      {"id":"construction_simplicity","weight":4},
+      {"id":"backend_and_interpreter_diversity","weight":4},
+      {"id":"bounded_security","weight":4},
+      {"id":"implementation_and_dependency_size","weight":3},
+      {"id":"runtime_and_memory_efficiency","weight":2},
+      {"id":"migration_and_agent_explanation","weight":2}
+    ],
+    "sensitivity": "A selected candidate must remain first under every single soft-axis weight removed; a hard-constraint failure cannot be offset by a score."
+  },
+  "required_evidence": [
+    "authority and implementation audit",
+    "primary-source research with contrary/non-transferable findings",
+    "candidate hard-pass matrix and tradeoff synthesis",
+    "bounded construction and verifier models over frozen cases",
+    "separately written CFG/dominance/path checker",
+    "seeded mutation detection",
+    "hostile-graph resource and panic-safety evidence",
+    "representation size and construction/verification cost measurements",
+    "version migration and rollback plan",
+    "security and supply-chain review",
+    "Windows and locked/offline Linux deterministic reproduction",
+    "repository-owner decision before production promotion"
+  ]
+}

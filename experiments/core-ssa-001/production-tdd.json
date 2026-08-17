@@ -1,0 +1,89 @@
+{
+  "schema": "anvl-ssa-production-tdd/1",
+  "task": "M1D-001",
+  "strategy": "fail_first_tdd",
+  "governing_command": "cargo test -p anvl-ssa --test core_ssa",
+  "red": [
+    {
+      "expected_failure": "the production Core SSA crate and public representation did not exist",
+      "exit_code": 101,
+      "output_sha256": "sha256:f52300b3b089d75d57dc0873f178be0c308169853c5c4d4800dd649882023ce9"
+    },
+    {
+      "expected_failure": "the fail-closed verifier safety layer did not exist",
+      "exit_code": 101,
+      "output_sha256": "sha256:8d284439251174e71cbab32e3b31ee0df64c557a9f9681644cef173705d52f6e"
+    },
+    {
+      "expected_failure": "the typed TSG-to-SSA lowering boundary did not exist",
+      "exit_code": 101,
+      "output_sha256": "sha256:283e4f3b41efe705e1f7f2bb16b047db3b2a0ccb1e8bea2bb942c65af1a44c30"
+    },
+    {
+      "expected_failure": "nested control was not canonically renumbered",
+      "exit_code": 101,
+      "output_sha256": "sha256:357ccc22c24ac59695d63fd3791ead9d2c2609c2701c7b3de8d3ace2f73cc2f0"
+    },
+    {
+      "expected_failure": "valued loop exits and carried values were not lowered",
+      "exit_code": 101,
+      "output_sha256": "sha256:2eb425c1f95e008a9a45cab29812e37302d18360fa33691a1b8b3309939b4ef6"
+    },
+    {
+      "expected_failure": "while backedges were not represented",
+      "exit_code": 101,
+      "output_sha256": "sha256:aefd1f786c05ba94d538004c98c6164da7983835ced92c11d44059fa5569804e"
+    },
+    {
+      "expected_failure": "reachable infinite SCCs were rejected or given a fabricated exit",
+      "exit_code": 101,
+      "output_sha256": "sha256:88e850e3ce115e411d2f3dedec96a0d39d1969ec0b203746d63def060a4d53c9"
+    },
+    {
+      "expected_failure": "sealed joins did not eliminate trivial parameters",
+      "exit_code": 101,
+      "output_sha256": "sha256:6f154521f3d55e93fa38a94ab3c15cdf1c1b74b70e8aaf0a4e0d8a5ca9a486ac"
+    },
+    {
+      "expected_failure": "ordered match lowering was absent",
+      "exit_code": 101,
+      "output_sha256": "sha256:1cd195c4a25e17223eb513bbbf4db489bc4f47499023a35a1a62d9a7ffed61f6"
+    },
+    {
+      "expected_failure": "inout calls lacked explicit access operations",
+      "exit_code": 101,
+      "output_sha256": "sha256:da92d18757a6fb6170931f27e665afaf3e2a52bd893a7cc141c27c00e9fe9340"
+    },
+    {
+      "expected_failure": "checked calls did not transfer access tokens through both cleanup paths",
+      "exit_code": 101,
+      "output_sha256": "sha256:9a6f318ee37701f24d0bd5e2787f00a65ea14702137c91c0f234de3d6fab92a6"
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test core_ssa lowering_emits_affine_scope_cleanup_on_normal_and_panic_paths",
+      "expected_failure": "affine let ownership was ignored and neither normal nor panic cleanup emitted a drop",
+      "exit_code": 101,
+      "observed": "assertion failed: emitted drops 0, required drops 2"
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test core_ssa rejects_affine_to_copy_edge_binding",
+      "expected_failure": "edge type checking did not preserve affine versus Copy ownership",
+      "exit_code": 101,
+      "observed": "the malformed affine-to-Copy edge was promoted to VerifiedFunction"
+    }
+  ],
+  "green": {
+    "command": "cargo test -p anvl-ssa --test core_ssa",
+    "passed": 28,
+    "failed": 0,
+    "conformance_command": "pwsh -NoProfile -File tools/ssa-conformance.ps1"
+  },
+  "metamorphics": [
+    "repeated lowering produces structurally equal Core SSA",
+    "canonical value and edge ordinals are independent of temporary construction order",
+    "increasing a nonbinding dimensional limit preserves verified structure",
+    "same-target successor ordinals remain distinct edges",
+    "the independent iterative dominator sets agree with production Cooper-RPO immediate dominators"
+  ],
+  "note": "Early API cycles used the governing command. Later focused cycles used a test-name filter while preserving the same test binary and implementation boundary; they are not represented as identical full-suite commands."
+}

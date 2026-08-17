@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-ssa-production-mutations/1",
+  "task": "M1D-001",
+  "method": "reviewed counterfactual production mutants mapped to executable tests; no automated source rewriter was used",
+  "killed": 28,
+  "total": 28,
+  "mutants": [
+    {"id":"PM01","change":"collapse two same-target successors into one edge","killed_by":"accepts_typed_block_arguments_and_distinct_same_target_edges"},
+    {"id":"PM02","change":"accept an unknown Core SSA schema","killed_by":"rejects_unknown_schema_before_graph_work"},
+    {"id":"PM03","change":"ignore successor arity or type","killed_by":"rejects_successor_arity_and_type_mismatches"},
+    {"id":"PM04","change":"trust unreachable blocks or non-dominating uses","killed_by":"rejects_unreachable_blocks_and_non_dominating_uses"},
+    {"id":"PM05","change":"allow same-block use before definition","killed_by":"rejects_same_block_use_before_definition"},
+    {"id":"PM06","change":"trust declared effects instead of recomputing them","killed_by":"recomputes_effects_and_rejects_underdeclaration"},
+    {"id":"PM07","change":"classify deterministic limit exhaustion as invalid input","killed_by":"reports_limit_exhaustion_as_incomplete_not_invalid"},
+    {"id":"PM08","change":"permit a checked operation without its immediate success/panic switch","killed_by":"checked_arithmetic_has_immediate_success_and_panic_edges"},
+    {"id":"PM09","change":"copy affine values or consume one twice","killed_by":"enforces_affine_move_drop_and_copy_rules"},
+    {"id":"PM10","change":"allow an access token to escape a block without transfer or end","killed_by":"access_tokens_must_end_before_control_leaves_the_block"},
+    {"id":"PM11","change":"reuse production immediate dominators as the independent oracle","killed_by":"independent_dominator_sets_match_production_idoms"},
+    {"id":"PM12","change":"drop exact TSG subjects or make lowering nondeterministic","killed_by":"lowers_a_typed_tsg_if_deterministically_with_exact_subjects"},
+    {"id":"PM13","change":"retain temporary construction value ordinals","killed_by":"nested_control_is_canonically_renumbered_by_final_block_order"},
+    {"id":"PM14","change":"omit valued loop exit arguments","killed_by":"lowers_loop_break_to_header_and_exit_block_arguments"},
+    {"id":"PM15","change":"lower while without a reachable header/body/exit backedge","killed_by":"lowers_while_to_a_reachable_header_body_and_exit"},
+    {"id":"PM16","change":"invent an unreachable exit for an infinite SCC","killed_by":"accepts_an_infinite_loop_scc_without_inventing_an_unreachable_exit"},
+    {"id":"PM17","change":"materialize block parameters for unchanged locals","killed_by":"sealed_lowering_creates_join_parameters_only_for_changed_locals"},
+    {"id":"PM18","change":"reorder match arms or leak bindings across an arm","killed_by":"lowers_ordered_match_arms_to_explicit_tests_and_join_edges"},
+    {"id":"PM19","change":"omit begin/end access around an inout call","killed_by":"inout_call_lowering_has_explicit_balanced_access_operations"},
+    {"id":"PM20","change":"clean an inout token on only the successful checked-call path","killed_by":"checked_call_transfers_access_tokens_to_both_cleanup_paths"},
+    {"id":"PM21","change":"treat floating arithmetic as a panicking integer operation","killed_by":"lowers_non_panicking_binary_operations_without_checked_control"},
+    {"id":"PM22","change":"forward one affine value twice on one edge","killed_by":"rejects_duplicate_affine_transfer_on_one_edge"},
+    {"id":"PM23","change":"accept a semantic node subject owned by another definition","killed_by":"rejects_semantic_subjects_owned_by_another_definition"},
+    {"id":"PM24","change":"allow caller-selected work limits to bypass the safe recursive-lowering depth guard","killed_by":"rejects_excessive_recursive_lowering_depth_as_incomplete"},
+    {"id":"PM25","change":"ignore affine let cleanup on normal and checked-panic paths","killed_by":"lowering_emits_affine_scope_cleanup_on_normal_and_panic_paths"},
+    {"id":"PM26","change":"erase affine ownership while binding a successor parameter","killed_by":"rejects_affine_to_copy_edge_binding"},
+    {"id":"PM27","change":"accept duplicate or unsorted switch cases","killed_by":"validates_closed_sorted_switch_cases"},
+    {"id":"PM28","change":"panic on malformed public graph shapes instead of returning a verification error","killed_by":"malformed_public_graphs_return_errors_without_panicking"}
+  ],
+  "additional_design_mutations": {
+    "detected": 30,
+    "total": 30,
+    "source": "frozen holdouts.json and results.json"
+  }
+}

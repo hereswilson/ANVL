@@ -789,6 +789,16 @@
       "accessed_on": "2026-08-16",
       "supports": ["0028", "F-M1C-002-INTERPRETER"],
       "caution": "The matrix records 52 primary, official, mechanized, research, and local sources with 46 contrary findings; its visible one-agent corpus, ordinal comparison, bounded 203-program dual evaluator, and mutations are not a formal proof, full Core-0 implementation, sandbox, total host-OOM proof, production benchmark, or usability study."
+    },
+    {
+      "id": "S079",
+      "kind": "local_evidence",
+      "title": "M1D-001 Core SSA research matrix and executable comparison",
+      "url": "experiments/core-ssa-001/research.json",
+      "pin": "sha256:7b4614ae8547f15c71bc7a1577f0f433cea77252106f2816e122f452706e2849",
+      "accessed_on": "2026-08-17",
+      "supports": ["0030", "F-M1D-SSA"],
+      "caution": "The matrix records 48 primary, official, mechanized, research, and local sources with 29 contrary findings; its visible one-agent corpus, ordinal comparison, exhaustive four-node dominance probe, production implementation, and frozen mutations are not a formal proof, optimized benchmark, security proof, differential interpreter result, or usability study."
     }
   ],
   "decisions": [
@@ -1255,6 +1265,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0029 on 2026-08-16 after the frozen 42-source comparison evaluated six component axes over 48 cases and 20 holdouts, two independent models agreed over 2,048 stage scenarios and 256 capability replays, and all 30 distinct mutations were detected. Approval authorizes only the bounded disposable M1C-003 vertical; production correctness, review value, portability, and stopping-rule evidence remain active gates."
+    },
+    {
+      "id": "0030",
+      "path": "spec/decisions/0030-bounded-block-argument-core-ssa.md",
+      "content_hash": "sha256:1992a104fe8c1abbc6a910a33a0a008c74527eda006e19b337ffaaa0fcc1c606",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S018", "S019", "S020", "S025", "S027", "S079"],
+      "alternatives_reviewed": ["traditional phi nodes", "typed block arguments", "continuation or expression-form IR", "first-principles: bounded regional value/state graph", "typed non-SSA control", "sealed-block lazy construction", "dominance-frontier construction", "Cooper reverse-postorder dominance", "Lengauer-Tarjan dominance", "iterative full dominator sets", "implicit ownership and cleanup", "explicit ownership, access, and checked-outcome operations", "stable public wire format", "closed disposable in-memory contract"],
+      "executable_evidence": ["experiments/core-ssa-001/check.ps1", "experiments/core-ssa-001/results.json", "experiments/core-ssa-001/model.ps1", "experiments/core-ssa-001/independent-model.ps1", "experiments/core-ssa-001/cases.json", "experiments/core-ssa-001/holdouts.json", "experiments/core-ssa-001/production-tdd.json", "experiments/core-ssa-001/production-mutations.json", "experiments/core-ssa-001/production-measurements.json", "crates/anvl-ssa/src/lib.rs", "crates/anvl-ssa/tests/core_ssa.rs", "tools/ssa-conformance.ps1"],
+      "migration_and_rollback": "Keep source, the typed semantic graph, and primary reference interpreter authoritative; delete the dependency-free private anvl-ssa crate and regenerate no Core SSA if production obligations fail. Version a later private schema independently and reject rather than reinterpret unknown forms.",
+      "revisit_triggers": ["A simpler representation and verifier pass every production obligation.", "The independent dominance oracle disagrees or dominance exceeds 25 percent of verification time on the accepted representative corpus.", "Sealed construction needs hidden state, guesses, or nondeterministic repair.", "The checked-outcome encoding dominates measured whole-system cost.", "A concrete optimizer or backend cannot safely express a required transformation.", "Resource charging, ownership, effects, panic cleanup, or exact TSG refinement admits a counterexample.", "Security, portability, mutation, or differential evidence finds a counterexample."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0030 on 2026-08-17 after a frozen 48-source comparison evaluated seven component axes over 64 cases and 30 holdouts, selection survived removal of every soft-score axis, and independent Cooper-RPO and iterative-set dominance models agreed over all 4,096 directed non-self-edge four-node graphs. M1D-001 then implemented the closed private representation, deterministic construction, ordered verifier, exact call and source subjects, explicit ownership/access/effect/panic operations, dimensional limits, 28 focused tests, 28 reviewed production mutants, conformance, measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. SSA interpretation, stable wire/ABI, optimizer, backend, and superiority claims remain separately gated."
     }
   ],
   "frontiers": [
@@ -1442,7 +1468,7 @@
       "id": "F-M1D-SSA",
       "scope": "Core SSA shape, block arguments versus phi operations, verifier invariants, serialization, interpreter, and lowering contracts",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After the primary interpreter establishes source behavior",
       "latest_safe_point": "Before M1D-001 freezes SSA construction and verifier APIs",
       "activation_tasks": ["M1D-001", "M1D-002"],
@@ -1450,11 +1476,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "No backend may consume Core SSA until its verifier rejects dominance, typing, control-flow, effect, and resource violations.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S018", "S019", "S020"],
-      "alternatives_to_compare": ["operation phi nodes", "MLIR-style block arguments", "continuation or expression-form intermediate representation"],
+      "source_ids": ["S018", "S019", "S020", "S079"],
+      "alternatives_to_compare": ["operation phi nodes", "MLIR-style block arguments", "continuation or expression-form intermediate representation", "first-principles: bounded regional value/state graph or synthesized explicit block-argument design"],
       "experiment_required": true,
       "migration_and_rollback": "Version Core SSA independently and keep TSG-to-SSA regeneration deterministic; reject rather than upgrade unknown invalid forms.",
-      "notes": "Block arguments remove special cases, but the experiment must measure verifier simplicity and lowering fit on ANVL programs."
+      "notes": "M1D-001 satisfied this frontier on 2026-08-17. The frozen core-ssa-001 experiment compared phi operations, typed block arguments, continuation/expression form, a regional graph, and typed non-SSA control; the repository owner approved Decision 0030 after the independent dominance replay and frozen mutation checks passed. Production construction, fail-closed verification, exact identity, mutation, measurement, deterministic conformance, and Windows plus locked/offline Ubuntu/WSL reproduction now pass. M1D-002 SSA interpretation and differential execution remain the next separately scoped gate."
     },
     {
       "id": "F-M1E-DIAGNOSTICS",

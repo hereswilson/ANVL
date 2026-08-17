@@ -578,7 +578,8 @@ pub enum SemanticOp {
 }
 
 impl SemanticOp {
-    fn child_indexes(&self) -> Box<[NodeIndex]> {
+    /// Returns the direct child nodes in source evaluation order.
+    pub fn child_indexes(&self) -> Box<[NodeIndex]> {
         match self {
             Self::Literal(_)
             | Self::LocalRead { .. }

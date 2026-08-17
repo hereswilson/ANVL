@@ -58,7 +58,7 @@
   "orphan_obligation_ids": [],
   "registration_complete": true,
   "rule_count": 296,
-  "rule_set_hash": "sha256:10ac5b481a4052e8111c393db05779c304b9506a412448582871fe05ac045a62",
+  "rule_set_hash": "sha256:72c72d027592b821808c6fed93446e3fda3544a2c12caa10d14e7998fb8d6292",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

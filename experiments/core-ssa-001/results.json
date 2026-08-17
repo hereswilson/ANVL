@@ -1,0 +1,92 @@
+{
+  "schema": "anvl-core-ssa-results/1",
+  "experiment_id": "core-ssa-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:1d10f1dddefa0e625307153674587696d7d27c247c2c7605891d71d1b52a03e1",
+    "audit.json": "sha256:0855eb23532a8c90c0c70779c096e3f7d704604fd52c48603b93c5b6619e496b",
+    "candidates.json": "sha256:c38594e2ade0ab67638af59a252ea7f1db72e66dc15340b87252e91c9f5c0092",
+    "research-protocol.json": "sha256:fe6f9dd12fb3b9bb2b59fbcb1131e49aef455f29086fab5965d68e1ac75eced2",
+    "cases.json": "sha256:f839480acac0de4567c80a51f0d1877598a81118f8ec9aa510a7ef378129b285",
+    "holdouts.json": "sha256:fb2251157cc8cd6f96aaa227a3c2cce7c3e18dc5934fc2bb78865af68afe5ae9",
+    "preregistration-metadata.json": "sha256:523c32c28f4a85e7133a415416dc69901a8fddf707d4bd3023a2bc7849182101",
+    "research.json": "sha256:7b4614ae8547f15c71bc7a1577f0f433cea77252106f2816e122f452706e2849",
+    "model.ps1": "sha256:9e563d0728cb176b08f7662247782c4e85805e3fff179af8581685ec644df31b",
+    "independent-model.ps1": "sha256:366bd07bc14149daecc6257cdde659f3d7fe559fa71e758567092bc4d5973843"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:e26f0853f484aea2958dfd0384bccbfa64cc96cf10811fe8a684a1ca5f403c76",
+    "independent_output_hash": "sha256:eccfe38f65d33baa58097a09f6fb212d0c5ada9f7f5cbf6fce2cc9876b1aedbc",
+    "frozen_cases": 64,
+    "frozen_mutations": 30,
+    "research_sources": 48,
+    "external_primary_or_official": 40,
+    "research_or_mechanized": 15,
+    "contrary_findings": 29,
+    "dominance_graphs": 4096,
+    "fully_reachable_dominance_graphs": 2432,
+    "dominance_relation_hash": "sha256:00f4a7ca3aa2f0421e8c786fa3f88b40d65af5ab22d1f0220f89b1738bcaff7b",
+    "dominance_disagreements": 0,
+    "mutation_survivors": 0
+  },
+  "selection": {
+    "representation": "typed_block_arguments",
+    "construction": "sealed_block_lazy_ssa using structured predecessor knowledge and deterministic trivial-parameter elimination",
+    "verification": "ordered_recompute",
+    "dominance": "cooper_rpo with independent iterative-set recomputation in conformance",
+    "ownership": "explicit copy/move/drop/access operations with bounded path-state verification",
+    "panic": "total checked outcomes immediately switched to success or explicit cleanup/panic control; ResourceAbort remains a distinct host-abrupt outcome with no cleanup promise",
+    "identity": "dense function-local ordinals plus exact TSG semantic subjects and separate report provenance",
+    "versioning": "closed anvl-core-ssa/0.1 in-memory contract; unknown content rejects; stable serialization and ABI are deferred"
+  },
+  "graph_policy": {
+    "entry": "first block; typed parameters exactly match the function signature; no predecessors",
+    "successor_arguments": "typed, exact arity, bound in parallel; each successor ordinal is a distinct edge even when targets repeat",
+    "critical_edges": "accepted and represented directly; later consumers may split them with verified provenance",
+    "unreachable_blocks": "rejected from a promoted VerifiedSsa function; construction omits unreachable TSG tails deterministically",
+    "infinite_sccs": "accepted because validity does not imply termination; construction and checking remain bounded",
+    "effects": "recomputed closed effect set must be a subset of the declared upper bound; unused declarations remain a later lint",
+    "resource_limits": "caller-supplied nonzero dimensional limits are charged before growth; exhaustion yields incomplete checking, never a verified or ordinary language result"
+  },
+  "verifier_order": [
+    "schema, dimensions, entity domains, closed indexes, and checked allocation",
+    "block layout, terminator completeness, successor closure, edge identity, arity, and type",
+    "definition uniqueness, instruction signatures, operand/result types, and same-block order",
+    "reachability and deterministic CFG reconstruction",
+    "reverse postorder and immediate dominators",
+    "definition dominance including edge-use positions",
+    "ownership, initialization, access, drop, panic-cleanup, and path fixed points",
+    "closed effects, allocation/host/contract/resource rules, and declared upper bounds",
+    "exact TSG subjects, provenance separation, and lowering-refinement coverage"
+  ],
+  "sensitivity": "Every selected component remains first when any one of the ten soft-axis weights is removed. Hard failures are never offset by scores.",
+  "upgrade_triggers": [
+    "Recompare Lengauer-Tarjan or checked dominance certificates if measured dominance exceeds 25 percent of total verification time on the accepted representative corpus or valid functions exceed the measured Cooper-RPO envelope.",
+    "Reopen explicit checked-outcome encoding if measured IR expansion or M1D-002 execution cost makes abrupt-control blocks dominate whole-system cost.",
+    "Reopen regional/graph IR only after a concrete optimizer or domain backend demonstrates a transformation that cannot be expressed safely and competitively over verified Core SSA.",
+    "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
+  ],
+  "production": {
+    "implementation_hash": "sha256:ad43ae713e32d5c89ad0d66a33a0e87448dbc24984644d75de86ea1e2a0ac478",
+    "test_hash": "sha256:7ebb97516aff1fbd40bf46a5a05d1c62aa272c057f1257db587155d3affbb8b6",
+    "conformance_binary_hash": "sha256:874375cc12fd2f434e964d23ef01a7207dcbbea9014abe79821aaf2aafa8ae69",
+    "measurement_binary_hash": "sha256:d974bdfe7472db09d51b48aee42af78bbd6388fcd6ed751c53e6d60d9ad9eff5",
+    "conformance_tool_hash": "sha256:52cbe86378b90cbe5e1b89ff77f7a88a8995aa951cfd234f6f947dc88b74d24c",
+    "conformance_fixture_hash": "sha256:7ced0beb7df528945f1262d1fc2cfdb5fd363195ad487457b6713e91ba8ab301",
+    "tdd_hash": "sha256:b6101671ad79701f485f5d2e85059929573602e5f6147f8f24b0bb315deb73aa",
+    "mutation_hash": "sha256:9bfd0917a407a5c00336f7bac7cd80c56265c346eb6d398e588091231289b966",
+    "measurement_hash": "sha256:f0e4a63542dd4415307f528270ffb5491e16a539606b80c27571d108fb8d994d",
+    "focused_tests": 28,
+    "reviewed_production_mutations": 28,
+    "windows_and_locked_offline_wsl_equal": true,
+    "third_party_dependencies_added": 0
+  },
+  "not_promoted": [
+    "Decision 0030 or production code before repository-owner approval",
+    "optimizer or out-of-SSA lowering",
+    "SSA interpreter or SSA-004 behavioral equivalence",
+    "stable text/binary interchange, ABI, cache, or backend format",
+    "LLVM poison/undef/fast-math/target semantics",
+    "formal proof, unbounded correctness, security, or performance superiority"
+  ]
+}

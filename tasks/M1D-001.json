@@ -1,0 +1,71 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1D-001",
+  "status": "complete",
+  "objective": "Research, owner-approve, specify, and implement a bounded typed Core SSA representation, TSG-to-SSA construction boundary, and fail-closed verifier that preserves Core-0 source authority, explicit effects and resource operations, ownership and drop obligations, panic edges, provenance, determinism, security, and future backend independence.",
+  "non_goals": [
+    "No optimizer, SSA interpreter, native/WebAssembly backend, register allocation, machine ABI, physical layout, target intrinsics, unsafe code, broad FFI, concurrency, or public interchange-format stability claim.",
+    "No reuse of the primary reference interpreter as the SSA verifier or future SSA execution engine, and no weakening of M1C as the independent source-level oracle.",
+    "No adoption of LLVM poison, undef, target attributes, physical addresses, or backend-specific undefined behavior as Core-0 semantics.",
+    "No M1D-002 differential-execution claim before the separate SSA interpreter exists."
+  ],
+  "rules": [
+    "ACC-001", "AGENT-001", "AGENT-004", "AGENT-SEC-001", "DYN-001", "DYN-002", "DYN-003",
+    "EFF-001", "ENG-001", "ENG-002", "ENG-003", "HASH-001", "IMP-003", "OWN-001", "OWN-002",
+    "OWN-003", "OWN-004", "OWN-005", "PAN-001", "PAN-002", "REPRO-001", "SSA-001", "SSA-002",
+    "SSA-003", "SUPPLY-001", "TSG-001", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "TST-001",
+    "TST-002", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004",
+    "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1C-001", "M1C-002", "M1C-003", "M1B-008", "PROCESS-007", "PROCESS-008"],
+  "allowed_paths": [
+    "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+    "conformance/**", "crates/anvl-runtime/**", "crates/anvl-semantic/**", "crates/anvl-spec/**",
+    "crates/anvl-ssa/**", "crates/anvl-type/**", "evidence/agent/M1D-001.json",
+    "experiments/constant-engine-001/results.json", "experiments/core-ssa-001/**",
+    "experiments/design-coverage-001/**", "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+    "semantics/independent/**", "spec/**", "tasks/M1D-001.json", "tools/**"
+  ],
+  "acceptance": [
+    "A preregistered critical-frontier experiment compares traditional phi nodes, typed block arguments, continuation/expression-form IR, and serious non-SSA controls before production promotion.",
+    "Current primary/official and research sources cover representation, construction, dominance, verification, ownership, effects, panic, resource bounds, correctness validation, portability, supply-chain cost, and contrary evidence; claims do not exceed those sources.",
+    "The repository owner approves the exact representation, construction, verifier, identity/provenance, versioning, limit, migration, and rollback boundaries before the production schema or behavior is promoted.",
+    "Core SSA has typed functions, blocks, parameters, instructions, values, explicit successor arguments or an owner-approved equivalent, and complete return/jump/branch/switch/panic terminators without target ABI or optimization semantics.",
+    "Copy, move, drop, checked integer operations, bounds checks, allocations, host effects, contract checks, access boundaries, and panic control are explicit and retain exact TSG semantic subjects plus report-only provenance where required.",
+    "The dependency-free safe-Rust builder rejects unknown versions, kinds, fields, identities, indexes, types, signatures, effects, limits, or provenance relations before constructing verified SSA.",
+    "The verifier checks structural closure before graph algorithms, then CFG and edge signatures, unique definitions and types, reachability and dominance, ownership/access/drop path state, effects/resources, terminator completeness, and source-to-SSA refinement facts without panicking on malformed input.",
+    "Positive, negative, adversarial, metamorphic, mutation, deterministic-limit, and construction cases cover diamonds, loops, backedges, switches, unreachable blocks, duplicate edges, critical edges, malformed graphs, affine paths, panic cleanup, effects, allocation, host calls, contracts, and provenance.",
+    "An independently implemented check recomputes CFG/dominance or validates a certificate and detects seeded verifier and construction mutations; production behavior is fail-first TDD with identical governing red/green commands.",
+    "Representative construction and verification runtime, memory/size, diagnostic determinism, and complexity proxies are measured on ordinary and hostile bounded graphs with an explicit upgrade trigger rather than an unsupported performance claim.",
+    "The selected design adds no dependency without measured necessity, remains optional-agent and offline capable, and reproduces identical canonical artifacts on Windows and locked/offline Ubuntu/WSL.",
+    "Task, evidence, guide, decision, frontier, experiment, conformance, generated authority, schema, status, hashes, claims, cases, and aggregate checks reconcile before commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0030-bounded-block-argument-core-ssa.md",
+    "experiments/core-ssa-001/manifest.json",
+    "experiments/core-ssa-001/audit.json",
+    "experiments/core-ssa-001/research-protocol.json",
+    "experiments/core-ssa-001/candidates.json",
+    "experiments/core-ssa-001/cases.json",
+    "experiments/core-ssa-001/holdouts.json",
+    "experiments/core-ssa-001/preregistration-metadata.json",
+    "experiments/core-ssa-001/research.json",
+    "experiments/core-ssa-001/model.ps1",
+    "experiments/core-ssa-001/independent-model.ps1",
+    "experiments/core-ssa-001/check.ps1",
+    "experiments/core-ssa-001/results.json",
+    "experiments/core-ssa-001/production-tdd.json",
+    "experiments/core-ssa-001/production-mutations.json",
+    "experiments/core-ssa-001/production-measurements.json",
+    "crates/anvl-ssa/src/lib.rs",
+    "crates/anvl-ssa/tests/core_ssa.rs",
+    "tools/ssa-conformance.ps1",
+    "evidence/agent/M1D-001.json"
+  ],
+  "constraints": {"semantic_change": true, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "SSA construction and rejection behavior are observable compiler semantics. Authority-derived malformed and valid cases must fail before the production builder and verifier exist."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1D-001",
+  "base_revision": "8cc1efeac1b3f9cc7c0311d965ccc925db6675af",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, owner-approved Decision 0030, frozen broad-and-deep research, dependency-free safe Rust, bounded fail-closed verification, exact semantic subjects, independent dominance recomputation, reviewed mutations, honest measurements, and locked/offline two-host reproduction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "ACC-001", "AGENT-001", "AGENT-004", "AGENT-SEC-001", "DYN-001", "DYN-002", "DYN-003",
+      "EFF-001", "ENG-001", "ENG-002", "ENG-003", "HASH-001", "IMP-003", "OWN-001", "OWN-002",
+      "OWN-003", "OWN-004", "OWN-005", "PAN-001", "PAN-002", "REPRO-001", "SSA-001", "SSA-002",
+      "SSA-003", "SUPPLY-001", "TSG-001", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "TST-001",
+      "TST-002", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004",
+      "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:1992a104fe8c1abbc6a910a33a0a008c74527eda006e19b337ffaaa0fcc1c606"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/ssa/**", "conformance/implementations/stage0.json",
+      "crates/anvl-runtime/src/lib.rs", "crates/anvl-spec/src/generated.rs", "crates/anvl-ssa/**", "evidence/agent/M1D-001.json",
+      "experiments/constant-engine-001/results.json", "experiments/core-ssa-001/**",
+      "experiments/design-coverage-001/**", "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/checksums.sha256", "spec/decisions/0030-bounded-block-argument-core-ssa.md", "spec/rule-coverage.json",
+      "spec/rules.json", "spec/spec-graph.json", "tasks/M1D-001.json", "tools/**"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "core_ssa"],
+      "exit_code": 0,
+      "output_hash": "sha256:51a353cd1e3b93c93bcae46005236484fe9bf433ba3a1154208f2b1639cbf896"
+    },
+    {
+      "argv": ["cargo", "clippy", "-p", "anvl-ssa", "--all-targets", "--", "-D", "warnings"],
+      "exit_code": 0,
+      "output_hash": "sha256:5ae8538c41ca89cb41ea724cdc8905887bc80da072be62eeb20debae170f8feb"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/ssa-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:098798145bef9e9a388d191987eb5fb2de5f63757b320dd6df9b65f6a9f0dc7e"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:24de7f8fd3604e257305f0cf0ee79f0f8779fc233c26908edce386b986b12228"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:fc83fc4ee776be3bccea186a67955d3a2367fbf98baaa6df0403141ded3e506a"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "core_ssa"],
+      "exit_code": 101,
+      "output_hash": "sha256:f52300b3b089d75d57dc0873f178be0c308169853c5c4d4800dd649882023ce9",
+      "expected_failure": "The production Core SSA crate and public typed representation did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "core_ssa"],
+      "exit_code": 0,
+      "output_hash": "sha256:51a353cd1e3b93c93bcae46005236484fe9bf433ba3a1154208f2b1639cbf896"
+    }
+  },
+  "results": {
+    "tests_passed": 28,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Core SSA 0.1 is a closed compiler-private in-memory contract, not a stable text or binary interchange format, cache format, public ABI, optimizer contract, or backend interface.",
+    "M1D-001 proves construction and verification properties; behavioral equivalence against the independent M1C source semantics awaits the separately implemented SSA interpreter in M1D-002.",
+    "Ownership is derived from the current typed semantic graph's explicit affine declarations, parameter ownership, call modes, and move/drop/access operations; broader surface ownership features require their own lowering cases.",
+    "The verifier combines structural closure, dominance, explicit path-state ownership/access checks, effect recomputation, and exact semantic-subject coverage; it is tested and independently checked but is not a formal proof.",
+    "Lowering has a fixed safe recursion-depth guard of 256 in addition to caller work limits; exhaustion is reported as incomplete rather than invalid or verified.",
+    "Measurements are development-profile smoke baselines on one physical machine, use structural proxies instead of portable peak-RSS or energy readings, and establish no performance or superiority claim.",
+    "Windows and locked/offline Ubuntu/WSL reproduce the same canonical conformance artifact and focused behavior, but this does not cover every OS, architecture, allocator, compiler version, or hostile resource condition.",
+    "No third-party dependency, unsafe code, optimizer, out-of-SSA lowering, native/WebAssembly backend, machine ABI, live host effect, concurrency feature, or broad FFI is authorized by Decision 0030."
+  ],
+  "review": {
+    "reviewer": "hereswilson authority approval; Codex implementation, evidence, and reconciliation review",
+    "status": "decision_0030_approved_and_m1d_001_implemented"
+  }
+}

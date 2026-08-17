@@ -1773,6 +1773,21 @@ semantic graph bytes as optional hashed machine evidence. This does not publish
 an M1E schema, authenticate actors, cover live package/build/deploy authority,
 or establish population usability, productivity, performance, or superiority.
 
+Decision 0030 and M1D-001 implement a closed compiler-private
+`anvl-core-ssa/0.1` over typed block arguments, sealed-block construction, and
+an ordered fail-closed verifier. Production uses Cooper reverse-postorder
+dominance with an independently implemented iterative-set conformance oracle;
+explicit ownership, access, effect, checked-outcome, cleanup, and resource
+operations; dense checked local ordinals; exact TSG semantic subjects; separate
+report provenance; and caller-supplied dimensional limits charged before
+growth. Twenty-eight focused tests, 28 reviewed production mutants, frozen
+conformance, bounded measurements, and identical canonical Windows plus
+locked/offline Ubuntu/WSL artifacts complete the M1D-001 production gate.
+M1D-002 remains responsible for the separately implemented SSA interpreter and
+differential semantic corpus. This decision does not publish a stable wire
+format or ABI and does not authorize an optimizer, backend, poison/undefined
+values, or performance-superiority claim.
+
 
 ## 19. Conformance model
 

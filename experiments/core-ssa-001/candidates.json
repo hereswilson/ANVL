@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-core-ssa-candidates/1",
+  "experiment_id": "core-ssa-001",
+  "representations": [
+    {"id":"traditional_phi_nodes","description":"flat CFG with leading phi operations keyed by predecessor edges","strengths":["classic SSA literature and LLVM correspondence","compact join notation"],"risks":["special placement and simultaneous semantics","edge/order bookkeeping","function arguments remain separate"]},
+    {"id":"typed_block_arguments","description":"flat CFG whose typed block parameters are bound in parallel by explicit successor operands","strengths":["uniform entry and join parameters","no phi operation special case","edge-dependent values explicit"],"risks":["all terminators need exact successor signatures","out-of-SSA still needs parallel-copy handling"]},
+    {"id":"continuation_expression_form","description":"typed continuations/functions represent blocks and value joins","strengths":["functional correspondence","explicit control transfer and parameters"],"risks":["larger semantic shift from required basic blocks","continuation scope/capture/closure distinctions","backend and debugging impedance"]},
+    {"id":"regional_value_state_graph","description":"regional acyclic value/state dependence graph with structural nodes for control and loops","strengths":["explicit data/state dependencies","optimization-friendly hierarchy"],"risks":["substantial representation and verifier complexity","less direct match to SSA-001 basic blocks","premature optimizer architecture"]},
+    {"id":"typed_non_ssa_cfg","description":"Rust-MIR-like typed locals/places with repeated assignments and dataflow analyses","strengths":["direct mutable-place lowering","mature ownership-check precedent"],"risks":["fails unique-definition and dominance requirements","weakens M1D differential/backend comparison point"]}
+  ],
+  "construction": [
+    {"id":"dominance_frontier_rename","description":"build non-SSA CFG, compute dominators/frontiers, insert joins, then rename","strengths":["general arbitrary-CFG algorithm","well-studied minimal/pruned variants"],"risks":["more global passes and intermediate state","join over-insertion unless liveness-aware"]},
+    {"id":"sealed_block_lazy_ssa","description":"read variables recursively, create incomplete parameters for unsealed blocks, finalize when predecessors are known, remove trivial parameters","strengths":["direct SSA construction","parameters only when needed","works incrementally"],"risks":["sealing discipline is an invariant","irreducible/late-edge cases need careful tests"]},
+    {"id":"structured_direct_block_arguments","description":"lower validated structured TSG control with explicit environments and block parameters known at each construct","strengths":["uses source structure","small deterministic implementation"],"risks":["may duplicate values or miss general join needs","must define escape for future unstructured transforms"]},
+    {"id":"local_slots_then_ssa","description":"lower all locals to mutable slots, then promote eligible values","strengths":["simple initial CFG","mirrors mem2reg pipelines"],"risks":["creates memory semantics and promotion pass not authorized by Core SSA","ownership/effect facts can be obscured"]}
+  ],
+  "verification": [
+    {"id":"ordered_recompute","description":"validate closed structure and limits, rebuild CFG/def-use facts, then check types, dominance, ownership/effects, provenance","strengths":["does not trust producer caches","safe phase prerequisites","precise failures"],"risks":["additional derived allocations","phase ordering is part of contract"]},
+    {"id":"monolithic_assertions","description":"walk producer objects and assert invariants in one pass","strengths":["short implementation"],"risks":["panic on hostile input","implicit dependencies","correlated with builder bugs"]},
+    {"id":"producer_certificate_checker","description":"builder emits dominance/path certificates checked by a small consumer","strengths":["potential proof boundary","fast repeated checking"],"risks":["certificate schema/size","more authority and complexity before measured need"]}
+  ],
+  "dominance": [
+    {"id":"bounded_iterative_sets","description":"fixed-point dominator sets in deterministic block order","strengths":["simple and independently auditable","natural resource accounting"],"risks":["quadratic space and potentially cubic work"]},
+    {"id":"cooper_rpo","description":"iterative immediate dominators over reverse postorder","strengths":["simple practical algorithm","low retained state"],"risks":["requires correct RPO/intersect implementation","worst-case iteration"]},
+    {"id":"lengauer_tarjan","description":"semidominator/link-eval algorithm","strengths":["strong asymptotic bound","large-graph precedent"],"risks":["complex implementation and audit surface","premature at bounded Core-0 scale"]}
+  ],
+  "ownership": [
+    {"id":"explicit_ops_path_state","description":"ordinary typed SSA values plus explicit copy/move/drop/access operations checked by deterministic forward path state","strengths":["matches existing authority","readable diagnostics","backend-neutral"],"risks":["path joins and loop fixed points require bounds"]},
+    {"id":"ownership_tokens","description":"linear tokens thread ownership and access authority through block parameters","strengths":["dependencies become SSA edges","local verification potential"],"risks":["token plumbing and IR inflation","changes Core ownership model without need"]},
+    {"id":"memory_ssa","description":"model ownership and state changes as versions of abstract memory","strengths":["alias-aware optimization precedent"],"risks":["alias/memory model is not frozen","over-scoped for Core-0 values"]}
+  ],
+  "panic": [
+    {"id":"explicit_terminator_edges","description":"potential failures resolve to explicit normal or panic control with a distinguished cleanup/panic path and exact PanicInfo construction","strengths":["verifiable control and cleanup","no backend trap inference"],"risks":["CFG expansion if every operation branches"]},
+    {"id":"implicit_trap","description":"instructions may abruptly stop without explicit CFG relation","strengths":["compact IR"],"risks":["violates explicit panic-edge requirement","cleanup and dominance/path semantics hidden"]}
+  ],
+  "identity": [
+    {"id":"ordinal_plus_semantic_subject","description":"bounded function-local ordinals identify SSA entities; each lowering-relevant operation maps to exact TSG subject and separate provenance","strengths":["compact deterministic identity","preserves semantic/report separation"],"risks":["ordinals can change after structural edits"]},
+    {"id":"content_address_every_entity","description":"hash every transient block, edge, instruction, and value recursively","strengths":["potential cache deduplication"],"risks":["cycles and renumbering complexity","hash cost and false stability promise","not needed before persistent cache"]}
+  ]
+}

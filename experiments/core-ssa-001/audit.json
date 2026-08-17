@@ -1,0 +1,61 @@
+{
+  "schema": "anvl-core-ssa-audit/1",
+  "experiment_id": "core-ssa-001",
+  "audited_on": "2026-08-17",
+  "authority_strengths": [
+    "SSA-001 fixes typed blocks, typed block parameters, typed SSA results, and the complete Core-0 terminator family.",
+    "SSA-002 fixes explicit copies, moves, drops, checked operations, bounds, allocation, host effects, contracts, panic edges, and source identities for effectful operations.",
+    "SSA-003 fixes the minimum verifier obligations; SSA-004 and IMP-003 keep optimization blocked until M1D-002 semantic equivalence.",
+    "Decisions 0024 through 0028 already fix affine flow, access, effects/contracts/resources, typed semantic identities, executable operations, runtime outcomes, and the independent M1C oracle.",
+    "The repository already enforces fail-first TDD, owner semantic gates, immutable evidence, locked/offline reproduction, and frontier timing."
+  ],
+  "conflicts": [
+    {
+      "id": "C01-block-parameters-unspecified",
+      "authority": ["SSA-001", "illustrative Core SSA", "F-M1D-SSA"],
+      "finding": "SSA-001 requires typed block parameters, while the guide and frontier still require a comparison with operation phi nodes and continuation/expression form. The representation is not owner-approved merely because the illustration resembles block arguments.",
+      "resolution_needed": "Compare the forms on frozen cases, verifier special cases, lowering fit, construction complexity, and backend diversity; obtain owner approval."
+    },
+    {
+      "id": "C02-panic-edge-shape",
+      "authority": ["SSA-001", "SSA-002", "PAN-001", "Decision 0028"],
+      "finding": "The guide lists panic as a terminator and also requires panic edges, but does not state whether every potentially panicking instruction has explicit success/panic successors, returns a tagged value, or transfers to one distinguished cleanup exit.",
+      "resolution_needed": "Freeze explicit normal/abrupt control and cleanup semantics without multiplying implicit exceptional CFG or changing PanicInfo."
+    },
+    {
+      "id": "C03-core-ssa-publicness",
+      "authority": ["TSG-003", "SSA-001", "cross-build publication contract"],
+      "finding": "Core SSA must support multiple consumers, but M1 does not authorize a stable external wire format, ABI, or indefinite backward compatibility.",
+      "resolution_needed": "Use a closed versioned in-memory contract with explicit rejection and migration/rollback, while deferring stable serialization."
+    }
+  ],
+  "gaps": [
+    {"id":"G01","finding":"No exact function, block, parameter, instruction, value, edge, terminator, or module schema/version exists."},
+    {"id":"G02","finding":"No decision selects block arguments, phi operations, CPS/expression form, or a regional dependence graph."},
+    {"id":"G03","finding":"No exact instruction signatures or result arities exist for Core-0 explicit operations."},
+    {"id":"G04","finding":"No policy exists for same-target branch edges with different arguments, critical edges, unreachable blocks, or infinite control-flow SCCs."},
+    {"id":"G05","finding":"No construction algorithm maps structured executable TSG locals, loops, matches, panic, and cleanup to SSA."},
+    {"id":"G06","finding":"No policy chooses pruned/minimal SSA or permits/removes trivial block parameters."},
+    {"id":"G07","finding":"No verifier phase order prevents malformed CFG data from reaching dominance or path analysis."},
+    {"id":"G08","finding":"No dominance algorithm, root/reachability convention, independent check, or complexity/upgrade trigger is fixed."},
+    {"id":"G09","finding":"No exact same-block definition-before-use or edge-use position rule exists."},
+    {"id":"G10","finding":"No SSA-level ownership, initialization, access, drop completeness, or panic cleanup state model exists."},
+    {"id":"G11","finding":"No exact effect/resource declaration comparison or host/allocation/contract operation schema exists."},
+    {"id":"G12","finding":"No separation exists between semantic subject identities, SSA entity ordinals, and report-only provenance."},
+    {"id":"G13","finding":"No dimensional limits or invalid-versus-incomplete classification exists for SSA construction and verification."},
+    {"id":"G14","finding":"No deterministic diagnostic order, stable artifact order, or cross-host canonical observation exists."},
+    {"id":"G15","finding":"No version migration/rollback policy exists for cached or embedded SSA values."},
+    {"id":"G16","finding":"No independent model, mutation corpus, hostile-graph corpus, or time/memory/size evidence exists."},
+    {"id":"G17","finding":"No boundary says which lowering work belongs to M1D-001 versus execution/differential work in M1D-002."},
+    {"id":"G18","finding":"No explicit statement prevents backend poison, undef, ABI, or target attributes from leaking into Core SSA semantics."}
+  ],
+  "scope_boundary": {
+    "must_decide_now": ["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16","G17","G18"],
+    "defer": {
+      "SSA execution and source-versus-SSA observational equivalence": "M1D-002 supplies the interpreter and SSA-004 differential gate after M1D-001 verifies structure.",
+      "optimization and out-of-SSA": "IMP-003 blocks optimization; backend-specific phi elimination, register allocation, layout, and code generation wait for M2/M3.",
+      "stable public serialization": "M1D-001 may version an in-memory/data-test shape but does not publish a compatibility or ABI promise."
+    },
+    "not_in_scope": ["optimizer", "SSA interpreter", "native or WebAssembly backend", "ABI/layout", "unsafe/FFI", "concurrency", "package/cache wire formats", "proof applications"]
+  }
+}

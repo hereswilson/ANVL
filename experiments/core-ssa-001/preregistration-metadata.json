@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-preregistration-metadata/1",
+  "experiment_id": "core-ssa-001",
+  "task_id": "M1D-001",
+  "status": "protocol_frozen_after_exploratory_research_before_candidate_scoring_models_results_or_production",
+  "frozen_on": "2026-08-17",
+  "base_commit": "8cc1efeac1b3f9cc7c0311d965ccc925db6675af",
+  "exploratory_research_disclosure": "The local authority audit and initial primary-source scan of LLVM, MLIR, Swift SIL, Cranelift, GCC, Rust MIR, WebAssembly, classic SSA construction, dominance, CPS correspondence, regional IR, and verification work preceded this freeze. Candidate scoring, executable models, holdout execution, results, owner selection, Decision 0030, and production code remained unknown. This record does not claim a before-all-research preregistration.",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "candidates.json",
+    "research-protocol.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:1d10f1dddefa0e625307153674587696d7d27c247c2c7605891d71d1b52a03e1",
+    "audit.json": "sha256:0855eb23532a8c90c0c70779c096e3f7d704604fd52c48603b93c5b6619e496b",
+    "candidates.json": "sha256:c38594e2ade0ab67638af59a252ea7f1db72e66dc15340b87252e91c9f5c0092",
+    "research-protocol.json": "sha256:fe6f9dd12fb3b9bb2b59fbcb1131e49aef455f29086fab5965d68e1ac75eced2",
+    "cases.json": "sha256:f839480acac0de4567c80a51f0d1877598a81118f8ec9aa510a7ef378129b285",
+    "holdouts.json": "sha256:fb2251157cc8cd6f96aaa227a3c2cce7c3e18dc5934fc2bb78865af68afe5ae9"
+  },
+  "owner_variables": [
+    "typed block arguments versus phi, continuation, regional, or non-SSA control",
+    "construction algorithm and trivial-parameter policy",
+    "panic and resource-abort control-flow representation",
+    "critical-edge, duplicate-target-edge, unreachable-block, and infinite-SCC policy",
+    "verifier phase order and independent dominance/path-check boundary",
+    "ownership/access/drop representation and path joins",
+    "semantic subject, SSA ordinal, provenance, and diagnostic identity boundary",
+    "schema version, migration, rollback, and non-public stability boundary",
+    "dimensional limits and invalid-versus-incomplete classification",
+    "production promotion after experiment evidence"
+  ],
+  "change_policy": "Corrections after freeze require a numbered amendment retaining the original hashes and reason. Research findings may populate research.json and results.json but cannot rewrite frozen candidates, constraints, cases, or holdouts.",
+  "amendments": [],
+  "approval_required": true
+}
