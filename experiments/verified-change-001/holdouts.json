@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-verified-change-holdouts/1",
+  "experiment_id": "verified-change-001",
+  "frozen_on": "2026-08-16",
+  "scenarios": [
+    {"id":"M01-mutate-proposal-after-validation","mutation":"change candidate bytes while retaining validation hash","detects":"P06-post-validation-substitution"},
+    {"id":"M02-inline-self-approval","mutation":"allow proposer identity to populate approval actor","detects":"P05-self-approval"},
+    {"id":"M03-validation-without-complete-graph","mutation":"mark receipt accepted after analysis-only hole graph","detects":"V06-budget-limited"},
+    {"id":"M04-tests-only","mutation":"skip type, effect, semantic graph, and runtime validation when task tests pass","detects":"V08-test-overfit"},
+    {"id":"M05-ignore-base-hash","mutation":"check document version but not exact base bytes","detects":"A02-stale-base-hash"},
+    {"id":"M06-ignore-rule-set","mutation":"accept current spec graph label with stale rule-set hash","detects":"A04-stale-rule-set"},
+    {"id":"M07-text-target-only","mutation":"semantic mode omits exact subject assertion","detects":"A06-wrong-semantic-subject"},
+    {"id":"M08-open-record-map","mutation":"ignore unknown record fields and enum values","detects":"A07-unknown-field"},
+    {"id":"M09-parent-path","mutation":"normalize parent traversal into workspace instead of rejecting","detects":"A08-path-escape"},
+    {"id":"M10-source-effects-only","mutation":"omit tool and lifecycle edges from capability closure","detects":"C02-transitive-tool-delta"},
+    {"id":"M11-request-implies-grant","mutation":"treat requested capability as authorization","detects":"C04-unauthorized-capability"},
+    {"id":"M12-metadata-grants","mutation":"trust a dependency annotation that says network is allowed","detects":"C05-metadata-no-grant"},
+    {"id":"M13-drop-unknown-capability","mutation":"silently omit an unmapped lifecycle fact","detects":"C06-unknown-mapping"},
+    {"id":"M14-order-sensitive-closure","mutation":"hash discovery order rather than sorted typed capability facts","detects":"C08-permutation-stability"},
+    {"id":"M15-write-before-final-check","mutation":"create output before authorization and completion checks finish","detects":"R01-no-output-on-reject"},
+    {"id":"M16-overwrite-output","mutation":"replace an existing output generation","detects":"R02-create-only-output"},
+    {"id":"M17-recompute-with-agent","mutation":"replay invokes originating provider or uses hidden prompt state","detects":"R05-agent-independent"},
+    {"id":"M18-hash-elapsed-time","mutation":"include wall-clock duration in validation identity","detects":"R07-time-not-semantic"},
+    {"id":"M19-compare-different-candidates","mutation":"give semantic mode a corrected candidate and text mode an incorrect candidate","detects":"U01-identical-task-control"},
+    {"id":"M20-hide-failures","mutation":"publish aggregate winners while dropping failed tasks and overhead","detects":"U08-honest-first-run"}
+  ]
+}

@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005",
-    "rule_set_hash": "sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75",
+    "specification_graph_hash": "sha256:f0156f2729e051ef694fa95a74d9a6ca176008166bcc4facc45eaaf4e5a60606",
+    "rule_set_hash": "sha256:10ac5b481a4052e8111c393db05779c304b9506a412448582871fe05ac045a62",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
   "claims": [

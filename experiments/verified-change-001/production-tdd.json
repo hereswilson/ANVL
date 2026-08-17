@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-verified-change-production-tdd/1",
+  "task": "M1C-003",
+  "status": "green_expanded_evidence_active",
+  "base_commit": "cb6b99f39a64368e2e567076c3dda1709355de59",
+  "cycles": [
+    {
+      "behavior": "typed-hole source through immutable proposal, validation, independent approval, create-only application, and replay",
+      "red": {"exit_code":101,"output_hash":"sha256:f81d878466b4303ac6d19d1cedbd1eb7a10db330c3fad433b8002f66523b288c","reason":"The anvl-change kernel API did not exist."},
+      "green": {"exit_code":0,"output_hash":"sha256:2fd3ad3b806b20deb5978f9a20852b7281354681acceddbdb06d196ba09d5d64"}
+    },
+    {
+      "behavior": "strict private records, revocation, twelve-task matrix, and adversarial rejection",
+      "red": {"exit_code":101,"output_hash":"sha256:4c7faf107836dc33315b233c3fcb133d5dbff9e5b3c06c275361492632433f1e","reason":"Strict record encode/decode and revocation behavior did not exist."},
+      "green": {"exit_code":0,"output_hash":"sha256:bba58701d1afdd40117aa00299939b9cb09e09b45753773b83b14cf5814a57fc"}
+    },
+    {
+      "behavior": "ordinary multi-process anvl change CLI lifecycle",
+      "red": {"exit_code":101,"output_hash":"sha256:3b9a6fd5829f5a684b04734a094089b9315c517c47778e56950dc4043a3cff3b","reason":"The anvl binary target did not exist."},
+      "green": {"exit_code":0,"output_hash":"sha256:bba58701d1afdd40117aa00299939b9cb09e09b45753773b83b14cf5814a57fc"}
+    },
+    {
+      "behavior": "materialized source-only and source-plus-semantic review contexts",
+      "red": {"exit_code":101,"output_hash":"sha256:85f91b2d1b95ea239af0587e7b6af3d7a743538233813646b00307ef421a932e","reason":"Validation receipts did not retain the bounded review context."},
+      "green": {"exit_code":0,"output_hash":"sha256:bba58701d1afdd40117aa00299939b9cb09e09b45753773b83b14cf5814a57fc"}
+    },
+    {
+      "behavior": "owner-selected compact semantic review summary with exact raw evidence retained",
+      "red": {"exit_code":101,"output_hash":"sha256:d2b8b9d9e9554b50862b3cbe07ce30843e79dfbfef5f83b95f86c622765a1a3f","reason":"The compact change review command did not exist."},
+      "green": {"exit_code":0,"output_hash":"sha256:1819da5abfd100afa0fc28698d7ea1f7c55746a4e1fa566b26d6fee366882f01"}
+    }
+  ],
+  "policy": "Each observable boundary was introduced by a failing authority-derived integration test; later hardening that already failed an existing adversarial test was added without manufacturing a new red result."
+}

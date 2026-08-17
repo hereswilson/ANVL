@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-verified-change-production-mutations/1",
+  "task": "M1C-003",
+  "status": "reviewed_counterfactuals_detected",
+  "mutations": [
+    {"id":"P01-ignore-task-identity","fault":"Accept a proposal for another frozen task.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P02-ignore-workspace-version","fault":"Accept an ABA-stale workspace version with identical bytes.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P03-ignore-base-hash","fault":"Validate against a substituted base.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P04-ignore-candidate-hash","fault":"Decode candidate bytes that do not match their content hash.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true},
+    {"id":"P05-ignore-semantic-subject","fault":"Accept an asserted definition subject that differs from compiler materialization.","detector":"underdeclared_and_unsupported_candidates_fail_closed","detected":true},
+    {"id":"P06-ignore-effect-declaration","fault":"Accept a candidate whose checked effects exceed its declaration.","detector":"underdeclared_and_unsupported_candidates_fail_closed","detected":true},
+    {"id":"P07-budget-authorizes","fault":"Treat incomplete or over-proposal-budget validation as authority to apply.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P08-allow-self-approval","fault":"Let the proposer approve its own change.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P09-ignore-capability-underdeclaration","fault":"Treat missing required capability metadata as a grant.","detector":"underdeclared_and_unsupported_candidates_fail_closed","detected":true},
+    {"id":"P10-ignore-missing-grant","fault":"Apply without the complete positive capability delta.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P11-ignore-excess-grant","fault":"Allow an unrelated broader capability in the bounded grant.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P12-ignore-revocation","fault":"Apply through a revoked approval artifact.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P13-stage-substitution","fault":"Link validation from another proposal into apply.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P14-overwrite-output","fault":"Replace a pre-existing output generation.","detector":"stale_budget_authority_stage_and_output_failures_do_not_apply","detected":true},
+    {"id":"P15-accept-unsupported-lowering","fault":"Guess how to lower an unsupported but compiler-valid if expression.","detector":"underdeclared_and_unsupported_candidates_fail_closed","detected":true},
+    {"id":"P16-ignore-record-magic","fault":"Accept an unknown private record family.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true},
+    {"id":"P17-ignore-record-stage","fault":"Interpret one immutable artifact stage as another.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true},
+    {"id":"P18-ignore-field-identity","fault":"Accept an unknown, renamed, missing, or count-mismatched authority field.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true},
+    {"id":"P19-ignore-trailing-or-truncated-data","fault":"Accept ambiguous trailing bytes or a truncated field.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true},
+    {"id":"P20-ignore-context-substitution","fault":"Accept review context that does not match its bound content hash.","detector":"private_records_round_trip_and_fail_closed_on_trailing_data","detected":true}
+  ],
+  "summary": {"reviewed":20,"detected":20,"survivors":0},
+  "limit": "These are reviewed production counterfactuals mapped to executable tests, not an automated source mutation engine or proof of completeness."
+}

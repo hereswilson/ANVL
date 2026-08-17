@@ -1239,6 +1239,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0028 on 2026-08-16 after 52-source research, 63 frozen cases, 22 mutations, seven component-axis comparisons, sensitivity analysis, and independently written recursive and iterative evaluators agreeing on 203 bounded programs and deterministic replays. M1C-002 then supplied fail-first production tests, 29 focused tests, eight deterministic conformance scenarios, reviewed production mutations, explicit target-width capacity checks, measurements, fail-closed schemas, and Windows plus locked/offline Ubuntu/WSL replay."
+    },
+    {
+      "id": "0029",
+      "path": "spec/decisions/0029-immutable-verified-change-capsules.md",
+      "content_hash": "sha256:5059377ffc3d5f0b514bba47296877432108b54306b13bc5be6fcc1b650a1b41",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S002", "S022", "S023", "S024", "S048", "S053", "S057", "S058"],
+      "alternatives_reviewed": ["plain text patch plus post-hoc tests", "mutable transaction record", "separate feature-specific proposal records", "one public universal semantic transaction", "first-principles: immutable stage-linked private capsules with semantic assertions and source fallback", "in-place workspace replacement", "create-only immutable output generation", "source-only review context", "bounded definition closure plus source"],
+      "executable_evidence": ["experiments/verified-change-001/check.ps1", "experiments/verified-change-001/results.json", "experiments/verified-change-001/model.ps1", "experiments/verified-change-001/independent-model.ps1", "experiments/verified-change-001/cases.json", "experiments/verified-change-001/holdouts.json", "experiments/verified-change-001/mutations.json"],
+      "migration_and_rollback": "Keep source, complete compiler checks, typed semantic graphs, the reference interpreter, local obligations, and the text-patch control authoritative; delete the disposable private capsules, CLI, source-to-executable proof subset, and task corpus if the common format adds no value or fails an obligation.",
+      "revisit_triggers": ["A simpler design passes every production obligation.", "Linked stages permit substitution, stale-state, self-approval, incomplete-validation, replay, or capability confusion.", "Immutable outputs fail to provide a portable one-output-or-none boundary.", "The source-to-executable proof slice needs hidden compiler state or guesses about accepted semantics.", "Semantic context adds no useful evidence or increases review burden.", "Security, portability, representative-user, or multi-agent evidence finds a counterexample.", "M1E payload work requires a different public model."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0029 on 2026-08-16 after the frozen 42-source comparison evaluated six component axes over 48 cases and 20 holdouts, two independent models agreed over 2,048 stage scenarios and 256 capability replays, and all 30 distinct mutations were detected. Approval authorizes only the bounded disposable M1C-003 vertical; production correctness, review value, portability, and stopping-rule evidence remain active gates."
     }
   ],
   "frontiers": [
@@ -1696,19 +1712,19 @@
       "id": "F-M1E-SEMANTIC-TRANSACTIONS",
       "scope": "Exact propose/validate/apply records, semantic diff, authority preconditions, impacts, obligations, evidence, approvals, rollback, atomicity, replay, and why/why-not queries",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "Use the M1C-003 CLI vertical proof before fixing JSON-RPC payloads",
       "latest_safe_point": "Before M1E-002 publishes request/result schemas or M1E-003 accepts authority-bearing change operations",
       "activation_tasks": ["M1C-003", "M1E-002", "M1E-003"],
       "evidence_trigger": "The same frozen repair, refactor, hole, dependency, and adversarial tasks can compare text patches, feature-local records, and semantic transactions.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "The bootstrap method registry may not be cited as payload conformance, and patch apply remains unimplemented until complete validation, atomicity, authority, and replay holdouts pass.",
+      "blocking_effect": "Decision 0029 permits only a disposable compiler-private vertical. It cannot be cited as M1E payload conformance, and M1C-003 cannot complete until validation, create-only application, authority, replay, and adversarial holdouts pass.",
       "owner_gate": "repository_owner",
       "source_ids": ["S002", "S022", "S048", "S053"],
       "alternatives_to_compare": ["text patch plus post-hoc tests", "separate feature-specific proposal records", "one universal transaction payload", "first-principles: typed multi-payload semantic transaction composed from content-addressed obligations and authority capabilities"],
       "experiment_required": true,
       "migration_and_rollback": "Keep the protocol registry at bootstrap status and version exact payload schemas independently; if the common format fails, retain propose/validate/apply behavior through smaller feature-specific records.",
-      "notes": "The current semantic-transaction-model registry is an experiment boundary, not a final wire schema."
+      "notes": "Decision 0029 and completed M1C-003 validate four immutable stage-linked capsules for the bounded proof while keeping source authoritative. Twelve paired workflows, strict/adversarial tests, independent replay, mutations, measurements, and two-platform reproduction passed. The private v0 bytes and method registry remain experiment boundaries, not final M1E wire schemas."
     },
     {
       "id": "F-M1E-CAPABILITY-LINEAGE",
@@ -1726,7 +1742,7 @@
       "alternatives_to_compare": ["separate per-tool permission models", "source-level effects only", "deployment policy only", "first-principles: one content-addressed capability lineage with scoped grants, composition, attenuation, revocation, and lifecycle adapters"],
       "experiment_required": true,
       "migration_and_rollback": "Preserve each subsystem's native policy as the enforcement source and layer lineage reporting over explicit adapters; fail closed when a capability cannot be mapped.",
-      "notes": "Capability metadata describes required authority; it never grants that authority. M1B-008 activates only the source-effect input seam; the transitive lineage experiment remains blocked until M1C-003 supplies transaction facts and the frozen hostile dependency/build/deploy corpus exists."
+      "notes": "Decision 0029 and completed M1C-003 validate a typed requirement plus independent scoped grant for the bounded create-only workspace-write seam, including missing, excess, self, and revoked authority rejection. Metadata never grants authority. Live dependency, build, publication, signing, deployment, credential, service, and genuinely transitive adapters remain active behind the future hostile integration corpus."
     },
     {
       "id": "F-MIG-FSG-ARCHITECTURE",
@@ -1768,7 +1784,7 @@
       "id": "F-M1E-HUMAN-AGENT-USABILITY",
       "scope": "Paired human and agent comprehension, completion, repair, review, token/context efficiency, error recovery, accessibility, trust calibration, and provider/model diversity",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "Begin with the M1C-003 twelve-task vertical proof and expand after exact M1E schemas exist",
       "latest_safe_point": "Before claiming ergonomic, AI-native, token-efficiency, review, or productivity superiority",
       "activation_tasks": ["M1C-003", "M1E-004"],
@@ -1780,7 +1796,7 @@
       "alternatives_to_compare": ["source-only human workflow", "source-only agent workflow", "semantic-slice and transaction workflow for both", "first-principles: adaptive explanation/obligation views selected by measured task state while preserving identical authority"],
       "experiment_required": true,
       "migration_and_rollback": "Keep human-readable source and ordinary CLI operations primary; semantic views are optional and may be simplified when they increase review burden or hide relevant context.",
-      "notes": "One-agent proxy measurements remain development evidence, not user or market evidence."
+      "notes": "Completed M1C-003 records the first paired source-only versus bounded semantic-context review under Decision 0029. The owner selected a compact source-first summary because raw semantic context was disproportionate for the tiny tasks; exact graph evidence remains optional and hashed. This one owner observation and one-agent proxy remain development evidence, not population, productivity, token-efficiency, accessibility, market, or superiority evidence."
     },
     {
       "id": "F-ADOPT-EARLY-VERTICAL",
@@ -1798,7 +1814,7 @@
       "alternatives_to_compare": ["self-hosting first", "broad proof-application portfolio in parallel", "verified-change CLI first", "migration/maintenance wedge first", "first-principles: capability-safe portable plugin workflow combining early adoption, migration, and transaction evidence"],
       "experiment_required": true,
       "migration_and_rollback": "The twelve-task proof is bounded and disposable; publish a failed result, retain the compiler foundations, and choose a different wedge before expanding the portfolio.",
-      "notes": "The first proof must establish a baseline and may pass without outperforming it; success is honest end-to-end evidence, not a predetermined win."
+      "notes": "Completed M1C-003 establishes the verified-change CLI as the first bounded proof with published correctness, rejection, determinism, authority, efficiency proxies, owner review, portability, and failure evidence. It did not outperform source-only on the tiny corpus, so the default review was simplified and broad traction or best-for-any-job claims remain blocked while the next proof-product gate can use this result."
     }
   ]
 }

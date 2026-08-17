@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-verified-change-independent-summary/1",
+  "model_output_hash": "sha256:011daf13c9e1b7f3bb38c2811c5ab8ac94fb4f2232f742975d203a9e7abb1fff",
+  "state_scenarios": 2048,
+  "accepted_state_scenarios": 2,
+  "state_disagreements": 0,
+  "capability_replays": 256,
+  "capability_disagreements": 0,
+  "mutation_counterexamples": 10,
+  "mutation_survivors": 0
+}

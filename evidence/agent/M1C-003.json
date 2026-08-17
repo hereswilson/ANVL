@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1C-003",
+  "base_revision": "cb6b99f39a64368e2e567076c3dda1709355de59",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, owner-approved Decision 0029, frozen broad-and-deep research, dependency-minimal safe Rust, strict private records, complete existing compiler checks, M1C-001 exact semantic subjects, M1C-002 reference execution, independent lifecycle replay, reviewed mutations, honest whole-workflow measurements, create-only output, and locked/offline two-host reproduction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "SCHEMA-001", "AGENT-001", "AGENT-004", "AGENT-005", "AGENT-010", "AGENT-013", "AGENT-014",
+      "AGENT-SEC-002", "TSG-002", "SER-004", "PAT-001", "PAT-002", "PAT-003", "REPRO-001",
+      "SUPPLY-001", "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "LAB-001",
+      "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001", "AGENT-LIFE-001",
+      "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-005", "AGENT-LIFE-006"
+    ],
+    "context_hash": "sha256:f0156f2729e051ef694fa95a74d9a6ca176008166bcc4facc45eaaf4e5a60606"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/cases/change/**", "conformance/cases/index.json",
+      "crates/anvl-change/**", "crates/anvl-spec/src/generated.rs", "evidence/agent/M1C-003.json", "experiments/design-coverage-001/**",
+      "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/verified-change-001/**", "scripts/check.ps1", "semantics/independent/**",
+      "spec/decisions/0029-immutable-verified-change-capsules.md", "tasks/M1C-003.json",
+      "tools/change-conformance.ps1", "tools/change-measure.ps1", "tools/change-review.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-change", "--test", "verified_change"],
+      "exit_code": 0,
+      "output_hash": "sha256:7970afc7aeb7f4144145bdf465d1377075a9c1d6967c08200e4d77815c474528"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "semantics/independent/verified-change.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:7233de32472ec2cf7fa69d01f1c6746f01fb5bd37a2aaf26fabde1833e481603"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/change-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:55acec77d8ae9409e978f95da8f97efcb7bae1322b87cfe0f082e31f21083a5e"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true pwsh -NoProfile -File tools/change-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:55acec77d8ae9409e978f95da8f97efcb7bae1322b87cfe0f082e31f21083a5e"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5963cabfbcb31ba78f9de7e9cd51138e22d37436c7ee58f4e10ad63a240567ac"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:69e7d17819b13d7b6245af0bbc71d546eb8600d49c2036eefa027150dd51f59a"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-change", "--test", "verified_change"],
+      "exit_code": 101,
+      "output_hash": "sha256:f81d878466b4303ac6d19d1cedbd1eb7a10db330c3fad433b8002f66523b288c",
+      "expected_failure": "The compiler-private verified-change kernel API did not exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-change", "--test", "verified_change"],
+      "exit_code": 0,
+      "output_hash": "sha256:7970afc7aeb7f4144145bdf465d1377075a9c1d6967c08200e4d77815c474528"
+    }
+  },
+  "results": {
+    "tests_passed": 6,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The four-stage binary encoding is compiler-private disposable v0. It is not a public M1E payload, JSON-RPC schema, compatibility promise, signature, or authentication mechanism.",
+    "The source-to-executable projection accepts only one pure no-argument u8 main definition with bounded literal, grouping, additive, multiplicative, division, and remainder expressions; every other shape rejects after complete compiler checking.",
+    "The capability graph exercises the single explicit create-only workspace-write adapter. Package, dependency, build, publication, signing, credential, service, network, deployment, and live-host adapters remain gated on a hostile integration corpus.",
+    "Create-only publication uses a synced temporary file plus same-filesystem hard-link to an absent output. It does not claim arbitrary multi-file crash consistency, support filesystems without hard links, replace live source, or authenticate the caller.",
+    "The twelve tasks are tiny pure known-candidate programs. They establish the end-to-end boundary and failure behavior, not general lowering, language speed, migration quality, AI generation accuracy, or real-application usefulness.",
+    "Windows measurements include process startup and file IO. Peak RSS and energy were not portably measured; semantic nodes, runtime transitions, bytes, binary size, and elapsed process time are bounded proxies.",
+    "One implementing agent reviewed both modes after candidates were known. No blinded multi-model, representative-user, accessibility, token, productivity, or population claim follows.",
+    "The raw semantic review context was about 51 times the source-only context for the median tiny task and showed no correctness or round-trip advantage in this corpus; the owner selected a compact source-first default while retaining exact raw graph evidence on demand.",
+    "Windows and locked/offline Ubuntu/WSL produced the same aggregate artifact hash, but this is not every OS, architecture, filesystem, failure mode, or native target.",
+    "Decision 0029 does not authorize M1E schemas, live lifecycle authority, package/build/deploy behavior, general semantic patches, SSA, ABI, caches, superiority claims, or expansion of the proof-application portfolio."
+  ],
+  "review": {
+    "reviewer": "hereswilson bounded source-versus-semantic review; Codex implementation and reconciliation review",
+    "status": "approved_compact_summary_default_exact_raw_evidence_retained"
+  }
+}

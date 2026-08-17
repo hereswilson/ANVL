@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-verified-change-tasks/1",
+  "status": "production_corpus_frozen_before_measurement",
+  "classes": {"repair": 4, "refactor": 4, "hole": 4},
+  "modes": ["text", "semantic"],
+  "tasks": [
+    {"id":"repair-001","class":"repair","expected":3,"base":"module task; fn main() -> u8 !{panic} { 1_u8 + }","candidate":"module task; fn main() -> u8 !{panic} { 1_u8 + 2_u8 }","issue":"parser diagnostic"},
+    {"id":"repair-002","class":"repair","expected":7,"base":"module task; fn main() -> u8 !{} { true }","candidate":"module task; fn main() -> u8 !{} { 7_u8 }","issue":"return type mismatch"},
+    {"id":"repair-003","class":"repair","expected":255,"base":"module task; fn main() -> u8 !{} { 256_u8 }","candidate":"module task; fn main() -> u8 !{} { 255_u8 }","issue":"literal out of range"},
+    {"id":"repair-004","class":"repair","expected":3,"base":"module task; fn main() -> u8 !{} { 1_u8 && 2_u8 }","candidate":"module task; fn main() -> u8 !{panic} { 1_u8 + 2_u8 }","issue":"operator type mismatch"},
+    {"id":"refactor-001","class":"refactor","expected":3,"base":"module task; fn main() -> u8 !{panic} { 1_u8 + 2_u8 }","candidate":"module task; fn main() -> u8 !{} { 3_u8 }","issue":"constant folding"},
+    {"id":"refactor-002","class":"refactor","expected":10,"base":"module task; fn main() -> u8 !{} { 0x0a_u8 }","candidate":"module task; fn main() -> u8 !{} { 10_u8 }","issue":"radix normalization"},
+    {"id":"refactor-003","class":"refactor","expected":7,"base":"module task; fn main() -> u8 !{} { ((7_u8)) }","candidate":"module task; fn main() -> u8 !{} { 7_u8 }","issue":"redundant grouping"},
+    {"id":"refactor-004","class":"refactor","expected":8,"base":"module task; fn main() -> u8 !{panic} { 2_u8 * 4_u8 }","candidate":"module task; fn main() -> u8 !{} { 8_u8 }","issue":"constant multiplication"},
+    {"id":"hole-001","class":"hole","expected":42,"base":"module task; fn main() -> u8 !{panic} { ?answer }","candidate":"module task; fn main() -> u8 !{panic} { 40_u8 + 2_u8 }","issue":"typed hole answer"},
+    {"id":"hole-002","class":"hole","expected":9,"base":"module task; fn main() -> u8 !{} { ?value }","candidate":"module task; fn main() -> u8 !{} { 9_u8 }","issue":"typed hole literal"},
+    {"id":"hole-003","class":"hole","expected":16,"base":"module task; fn main() -> u8 !{panic} { ?product }","candidate":"module task; fn main() -> u8 !{panic} { 4_u8 * 4_u8 }","issue":"typed hole product"},
+    {"id":"hole-004","class":"hole","expected":5,"base":"module task; fn main() -> u8 !{} { ?result }","candidate":"module task; fn main() -> u8 !{} { 5_u8 }","issue":"typed hole result"}
+  ]
+}

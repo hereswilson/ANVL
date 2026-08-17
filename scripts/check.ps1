@@ -73,6 +73,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/verified-change-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -114,6 +119,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "semantics/independent/reference-interpreter.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "semantics/independent/verified-change.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -194,6 +204,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/runtime-conformance.ps1") -SkipRust
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/change-conformance.ps1") -SkipRust
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

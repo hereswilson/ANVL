@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1C-003",
+  "status": "complete",
+  "objective": "Implement and honestly measure the owner-approved bounded verified-change CLI vertical: immutable propose, validate, approve, create-only apply, and replay stages; typed transitive capability requirements; a fail-closed pure Core-0 source-to-reference-execution slice; and identical text-patch and semantic-capsule workflows over twelve frozen tasks.",
+  "non_goals": [
+    "No public M1E request/result or JSON-RPC schema, stable capsule compatibility, cryptographic actor identity, package/build/deploy/signing adapter, general patch language, live multi-file workspace replacement, SSA, ABI, optimizer, or native execution.",
+    "No ambient AI or network dependency and no productivity, token, usability, adoption, novelty, performance, security-proof, or best-for-any-job claim.",
+    "No source-language semantic change; unsupported source-to-executable shapes reject rather than guessing."
+  ],
+  "rules": [
+    "SCHEMA-001", "AGENT-001", "AGENT-004", "AGENT-005", "AGENT-010", "AGENT-013", "AGENT-014",
+    "AGENT-SEC-002", "TSG-002", "SER-004", "PAT-001", "PAT-002", "PAT-003", "REPRO-001",
+    "SUPPLY-001", "TST-001", "TST-002", "TST-004", "TST-005", "TST-006", "LAB-001",
+    "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001", "AGENT-LIFE-001",
+    "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-005", "AGENT-LIFE-006"
+  ],
+  "depends_on": ["M1C-002", "M1C-001", "M1B-008", "PROCESS-007", "PROCESS-008"],
+  "allowed_paths": [
+    "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+    "conformance/**", "crates/anvl-change/**", "crates/anvl-runtime/**", "crates/anvl-semantic/**", "crates/anvl-spec/**",
+    "evidence/agent/M1C-003.json", "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**", "experiments/pattern-usefulness-001/results.json", "experiments/verified-change-001/**",
+    "scripts/check.ps1", "semantics/independent/**", "spec/**", "tasks/M1C-003.json", "tools/**"
+  ],
+  "acceptance": [
+    "Decision 0029 is owner-approved and binds the private four-stage lifecycle, source fallback, local obligations, capability lineage, create-only apply boundary, private encoding, source-to-executable subset, comparison, stopping rule, rollback, and deferred scope before production behavior.",
+    "Proposal, ValidationReceipt, ApprovalGrant, and ApplicationReceipt are immutable domain-separated SHA-256 records whose strict bounded private v0 decoder rejects unknown versions, fields, stages, malformed lengths, substitution, trailing data, and stale links.",
+    "Validation independently rechecks exact task, workspace version, base and candidate hashes, complete compiler acceptance, typed class preconditions, semantic assertions, effect/capability declaration, task oracle, reference observation, deterministic limits, and every required obligation; incomplete or rejected validation cannot authorize apply.",
+    "A sorted typed transitive requirement graph explains the bounded source and workspace-write requirements; metadata cannot grant them, proposer and approver differ, and unknown mappings, underdeclaration, missing/excess/revoked grants, child-scope expansion, and self-approval reject.",
+    "Apply rechecks the complete chain and publishes the candidate to one previously absent immutable output generation or no final output, never overwrites or mutates the base, and has tested failure cleanup and replay behavior on Windows and locked/offline Ubuntu/WSL.",
+    "The pure source-to-executable subset first passes the complete parse, resolve, type, effect, and M1C-001 materialization pipeline, reuses the accepted exact definition subject and M1C-002 executable operations/reference machine, and fails closed on unsupported shapes.",
+    "Four diagnostic repair, four semantics-preserving refactor, and four typed-hole tasks run in identical text-patch and semantic-capsule modes; accepted candidates pass compiler and task oracles while invalid, stale, unauthorized, substituted, output-conflicting, and budget-limited cases reject.",
+    "Published evidence records all outcomes and failures plus bytes, context, round trips, analysis and runtime proxies, memory/size/dependency costs, security cases, deterministic replay, mutation results, human review observation, one-agent limitations, and established source-only control without requiring an advantage.",
+    "Focused fail-first tests, an independently implemented lifecycle/capability replay, reviewed production mutations, fail-closed schema checks, and the aggregate repository gate pass on Windows and locked/offline Ubuntu/WSL without adding a duplicate dependency version.",
+    "Task, evidence, guide, decision, frontier, experiment, status, hashes, claims, task counts, measurements, stopping-rule outcome, and aggregate checks reconcile before commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0029-immutable-verified-change-capsules.md",
+    "experiments/verified-change-001/results.json",
+    "experiments/verified-change-001/production-tdd.json",
+    "experiments/verified-change-001/production-mutations.json",
+    "experiments/verified-change-001/production-measurements.json",
+    "experiments/verified-change-001/tasks/**",
+    "crates/anvl-change/src/lib.rs",
+    "crates/anvl-change/src/main.rs",
+    "crates/anvl-change/tests/verified_change.rs",
+    "conformance/cases/change/index.json",
+    "semantics/independent/verified-change.ps1",
+    "tools/change-conformance.ps1",
+    "evidence/agent/M1C-003.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Artifact linkage, fail-closed decoding, compiler completion, task oracles, authority separation, capability closure, create-only publication, replay, and the source-to-reference path are observable compiler behavior. Authority-derived vertical and adversarial tests must fail before the private kernel exists."
+  }
+}

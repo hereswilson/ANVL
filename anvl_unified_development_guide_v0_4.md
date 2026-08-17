@@ -1760,6 +1760,19 @@ primary oracle only; it does not publish an M1E wire protocol, live-host
 adapter, SSA, ABI, package, cache, sandbox, total host-OOM guarantee, or
 performance-superiority claim.
 
+M1C-003 implements the Decision 0029 bounded vertical in dependency-minimal
+safe Rust. Four immutable compiler-private stages bind proposal, complete
+validation, independent scoped approval, create-only application, and replay
+over four repair, four refactor, and four typed-hole tasks. Text and semantic
+modes produce matching results on Windows and locked/offline Ubuntu/WSL; an
+independent lifecycle model, reviewed mutations, strict record decoding, and
+failure cases exercise stale state, substitution, authority, limits, conflicts,
+and rollback. The bounded owner review found source sufficient for these tiny
+tasks and selected a compact source-first review summary while retaining exact
+semantic graph bytes as optional hashed machine evidence. This does not publish
+an M1E schema, authenticate actors, cover live package/build/deploy authority,
+or establish population usability, productivity, performance, or superiority.
+
 
 ## 19. Conformance model
 

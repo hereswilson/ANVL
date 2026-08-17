@@ -73,6 +73,9 @@ if ($reportedCurrent -ceq "M1B-008") {
         }
         $reportedCurrent = "M1C-$($m1cMilestones[-1].ToString('000'))"
         $next = "M1C-$(($m1cMilestones[-1] + 1).ToString('000'))"
+        if ($reportedCurrent -ceq "M1C-003") {
+            $next = "M1D-001"
+        }
     }
 }
 $claimCount = @($implementation.claims).Count

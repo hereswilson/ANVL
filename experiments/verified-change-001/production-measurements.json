@@ -1,0 +1,65 @@
+{
+  "schema": "anvl-verified-change-production-measurements/1",
+  "task": "M1C-003",
+  "status": "windows_and_locked_offline_linux_reproduced_owner_review_recorded",
+  "task_corpus_hash": "sha256:7322e11c84479dd6ada4615bf182cfaf0467b436e34a70f4502fce3a232147c6",
+  "environment": {
+    "os": "Microsoft Windows NT 10.0.26200.0",
+    "host": "x86_64-pc-windows-msvc",
+    "cpu": "Intel(R) Core(TM) Ultra 9 185H; 22 logical processors",
+    "physical_memory_bytes": 34013044736,
+    "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+    "cargo": "1.96.0 (30a34c682 2026-05-25)",
+    "profile": "development",
+    "base_commit": "cb6b99f39a64368e2e567076c3dda1709355de59"
+  },
+  "method": {
+    "iterations": 3,
+    "tasks": 12,
+    "modes": 2,
+    "workflow_observations": 72,
+    "fresh_processes_per_workflow": 5,
+    "timing_scope": "propose, validate, approve, apply, and replay in fresh CLI processes including startup and file IO on one development machine",
+    "command": "pwsh -NoProfile -File tools/change-measure.ps1 -Iterations 3"
+  },
+  "modes": [
+    {"mode":"text","successful_workflows":36,"failed_workflows":0,"median_elapsed_microseconds":156362,"median_source_bytes":42,"median_context_bytes":42,"median_private_record_bytes":1354,"maximum_semantic_nodes":4,"maximum_runtime_transitions":3,"round_trips_per_workflow":5},
+    {"mode":"semantic","successful_workflows":36,"failed_workflows":0,"median_elapsed_microseconds":156548,"median_source_bytes":42,"median_context_bytes":2137,"median_private_record_bytes":3554,"maximum_semantic_nodes":4,"maximum_runtime_transitions":3,"round_trips_per_workflow":5}
+  ],
+  "comparison": {
+    "correctness_difference": 0,
+    "failure_difference": 0,
+    "round_trip_difference": 0,
+    "semantic_minus_text_median_elapsed_microseconds": 186,
+    "semantic_elapsed_overhead_percent": 0.12,
+    "semantic_minus_text_median_context_bytes": 2095,
+    "semantic_context_size_ratio": 50.88,
+    "semantic_minus_text_median_private_record_bytes": 2200,
+    "semantic_record_overhead_percent": 162.48,
+    "semantic_specific_value": "The receipt carries exact compiler-checked source, definition subject, typed semantic nodes, effects, provenance, and content hashes for independent inspection; the tiny known-candidate corpus did not need that extra information to reach the correct result."
+  },
+  "whole_system": {
+    "debug_cli_bytes": 7727616,
+    "duplicate_dependency_versions": 0,
+    "new_external_dependency_versions": 0,
+    "peak_memory": "not measured portably",
+    "bounded_proxies": ["semantic node count", "reference-machine transitions", "source bytes", "review-context bytes", "private-record bytes", "debug CLI bytes", "process elapsed time"],
+    "agent_proxy": "One implementing agent inspected both modes after the candidates were already known. Both were sufficient; semantic context supplied exact audit facts but was substantially larger. This was not blinded and provides no comparative accuracy, token, productivity, or model-generalization claim."
+  },
+  "portability": {
+    "windows": "Microsoft Windows NT 10.0.26200.0; x86_64-pc-windows-msvc",
+    "linux": "Ubuntu under Linux 6.18.33.2-microsoft-standard-WSL2 x86_64; locked/offline Cargo",
+    "toolchains": "rustc/cargo 1.96.0 on both hosts; PowerShell 7.6.4 on Linux",
+    "accepted_workflows_each_host": 24,
+    "cross_host_artifact_hash": "sha256:55acec77d8ae9409e978f95da8f97efcb7bae1322b87cfe0f082e31f21083a5e",
+    "difference": 0
+  },
+  "stopping_rule_outcome": "The owner found source sufficient for the tiny tasks and the raw semantic graph disproportionately verbose. Keep semantic evidence exact in the receipt, make a compact source-first summary the default review surface, and do not promote this private format as a common public semantic payload.",
+  "limits": [
+    "The corpus is intentionally tiny, pure, single-module, no-input, and known-candidate; it cannot establish general compiler, runtime, agent, or human performance.",
+    "Elapsed measurements include process startup and filesystem IO and are not a language-speed comparison.",
+    "Peak RSS, energy, model tokens, generation accuracy, accessibility, population usability, and established-language migration cost were not measured.",
+    "A debug binary size is an implementation snapshot, not a shipped-size claim.",
+    "Semantic context is intentionally verbose readable JSON; compression, binary transport, persistence, and indexes remain deferred."
+  ]
+}

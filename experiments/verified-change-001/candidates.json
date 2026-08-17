@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-verified-change-candidates/1",
+  "experiment_id": "verified-change-001",
+  "transaction_architectures": [
+    {
+      "id": "text_patch_posthoc_tests",
+      "shape": "exact-base source diff plus compiler and task tests",
+      "strengths": ["smallest control", "ubiquitous review tooling", "source remains complete truth"],
+      "risks": ["validation and approval are not reusable identities", "semantic target and capability intent remain implicit", "test passing can overfit"]
+    },
+    {
+      "id": "feature_specific_records",
+      "shape": "separate repair, rename, and hole proposal/validation records",
+      "strengths": ["locally typed", "small per-feature implementation", "easy feature-specific diagnostics"],
+      "risks": ["duplicated lifecycle and authority logic", "weak cross-change queries", "capability and evidence composition diverge"]
+    },
+    {
+      "id": "mutable_universal_envelope",
+      "shape": "one transaction object mutated from proposed through validated and applied",
+      "strengths": ["one query surface", "compact storage", "simple state display"],
+      "risks": ["post-validation mutation hazard", "hash identity changes by phase", "one schema pressures unrelated payloads into optional fields"]
+    },
+    {
+      "id": "immutable_stage_linked_capsules",
+      "shape": "immutable Proposal, ValidationReceipt, ApprovalGrant, and ApplicationReceipt, each binding exact prior hashes",
+      "strengths": ["stage and actor separation", "content-addressed replay", "post-approval substitution fails", "feature payloads remain typed", "rollback and evidence are exact"],
+      "risks": ["more artifact bytes", "more explicit stage types", "requires garbage collection only if later persisted at scale"]
+    }
+  ],
+  "payloads": [
+    {"id":"whole_candidate_source","strengths":["minimal edit decoder","natural immutable generation"],"risks":["large outputs","weak edit intent","semantic target implicit"]},
+    {"id":"versioned_byte_edits","strengths":["small","exact","compatible with source tools"],"risks":["offset stale","semantic relation implicit","multi-edit overlap rules needed"]},
+    {"id":"syntax_tree_operations","strengths":["structured syntax intent","avoids some offset drift"],"risks":["green-node identity is session-local","not enough for resolved rename/effect/ownership claims","premature public AST format"]},
+    {"id":"semantic_assertions_plus_versioned_edits","strengths":["source edit remains fallback","exact subjects and obligations detect wrong targets","payload stays private and bounded"],"risks":["both text and semantic facts must agree","exact subject changes require successor evidence","not a general structural patch language"]}
+  ],
+  "capability_models": [
+    {"id":"source_effects_only","strengths":["already checked","small"],"risks":["misses tests, tools, dependencies, deploy, credentials, and external state"]},
+    {"id":"flat_requested_set","strengths":["simple review","easy subset check"],"risks":["no derivation path","misses transitive growth","untrusted metadata can appear authoritative"]},
+    {"id":"transitive_typed_lineage","strengths":["explains every requirement edge","closure and deltas deterministic","adapters fail closed","grant remains separate"],"risks":["adapter coverage must remain explicit","large graphs need later compression","revocation needs live policy state"]}
+  ],
+  "apply_models": [
+    {"id":"in_place_edits","strengths":["familiar","few files"],"risks":["partial writes","rollback copy needed","multi-edit and crash behavior platform-specific"]},
+    {"id":"temporary_replacement","strengths":["common single-file pattern","old bytes can survive until commit"],"risks":["replace-existing behavior differs by platform","filesystem crash guarantees vary","not multi-file atomic"]},
+    {"id":"git_index_patch","strengths":["mature stale and path safety","atomic patch failure by default"],"risks":["external tool and repository dependency","index/worktree side effects","Git identity is not ANVL semantic authority"]},
+    {"id":"immutable_output_generation","strengths":["new path can be create-only","base is rollback","failed validation publishes nothing","portable standard-library boundary"],"risks":["caller must select the new generation","disk cleanup is external","live workspace replacement deferred"]}
+  ],
+  "context_models": [
+    {"id":"source_only","strengths":["human canonical input","zero graph coupling"],"risks":["repeated resolution/type work for agents","semantic dependencies implicit"]},
+    {"id":"whole_semantic_graph","strengths":["complete compiler facts"],"risks":["large context","private state exposure pressure","irrelevant nodes hurt review"]},
+    {"id":"bounded_definition_closure_plus_source","strengths":["complete exact local semantics","bounded bytes","source stays visible"],"risks":["may add no value on tiny tasks","closure selection and completeness must be reported"]}
+  ],
+  "adoption_wedges": [
+    {"id":"self_hosting_first","strengths":["strong dogfood","bootstrapping proof"],"risks":["large prerequisite chain","late user value","poor early transaction falsification"]},
+    {"id":"broad_portfolio_parallel","strengths":["many domains explored"],"risks":["splits effort","compounds unfinished foundations","can hide lack of a useful wedge"]},
+    {"id":"migration_first","strengths":["incremental adoption","real maintenance tasks"],"risks":["FSG and foreign-language fidelity not ready","cross-language errors confound Core-0 proof"]},
+    {"id":"verified_change_cli_first","strengths":["uses current parser through interpreter","tests core AI-native thesis","bounded disposable corpus","no AI service required"],"risks":["small synthetic corpus","not yet a standalone market product","must resist overclaiming"]}
+  ]
+}

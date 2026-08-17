@@ -1,0 +1,9 @@
+{
+  "schema": "anvl-verified-change-mutations/1",
+  "frozen_mutations": 20,
+  "candidate_model_detected": 20,
+  "independent_transition_mutations": 10,
+  "independent_transition_detected": 10,
+  "survivors": 0,
+  "scope": "Architecture and state-model mutations only; production mutation evidence begins after owner approval and fail-first implementation."
+}

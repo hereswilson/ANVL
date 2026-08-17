@@ -3,6 +3,19 @@
 version = 4
 
 [[package]]
+name = "anvl-change"
+version = "0.0.0"
+dependencies = [
+ "anvl-resolve",
+ "anvl-runtime",
+ "anvl-semantic",
+ "anvl-spec",
+ "anvl-syntax",
+ "anvl-type",
+ "sha2",
+]
+
+[[package]]
 name = "anvl-resolve"
 version = "0.0.0"
 dependencies = [

@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-verified-change-research-protocol/1",
+  "experiment_id": "verified-change-001",
+  "frozen_on": "2026-08-16",
+  "source_policy": {
+    "minimum_sources": 36,
+    "minimum_external_primary_or_official": 26,
+    "minimum_research_or_mechanized": 8,
+    "minimum_contrary_findings": 12,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "versioned_text_edits_and_diagnostics",
+    "semantic_patch_and_program_repair",
+    "plan_validate_apply_and_rollback",
+    "content_addressing_and_immutable_evidence",
+    "capability_security_and_authorization",
+    "supply_chain_provenance_and_policy",
+    "hermeticity_reproducibility_and_replay",
+    "typed_holes_and_compiler_feedback",
+    "agent_benchmark_validity_and_overfitting",
+    "human_review_and_change_understanding",
+    "atomicity_failure_and_portability",
+    "adoption_wedge_and_whole_system_cost"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"Immutable stage-linked proposal, validation, approval, and application capsules eliminate post-validation mutation and make authority/replay failures easier to localize than a mutable universal envelope or feature-local records."},
+    {"id":"H02","statement":"A common header plus typed change-class payload and content-addressed local-domain obligations preserves uniform lifecycle queries without imposing one universal proof solver."},
+    {"id":"H03","statement":"Semantic subject assertions layered over exact versioned source edits preserve source as fallback while rejecting more stale, wrong-target, underdeclared-effect, and authority-confused changes than text plus post-hoc tests."},
+    {"id":"H04","statement":"A typed transitive capability DAG with explicit adapters and independent grants detects lifecycle authority growth that source effects or a flat requested set miss."},
+    {"id":"H05","statement":"Applying into a new immutable workspace generation gives the strongest dependency-free cross-platform one-output-or-none and rollback boundary available to the M1C single-file proof."},
+    {"id":"H06","statement":"Bounded definition closure plus source is a better optional context candidate than source alone or the whole graph, but must win measured correctness, rejection, bytes, round trips, and review quality before optimization."},
+    {"id":"H07","statement":"The verified-change CLI is a lower-cost and earlier falsification point for ANVL's thesis than self-hosting or parallel large proof products."},
+    {"id":"H08","statement":"The selected private design can remain safe Rust and add no third-party dependency beyond the already pinned workspace closure."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"authority_and_security","weight":5},
+      {"id":"correctness_and_complete_validation","weight":5},
+      {"id":"deterministic_replay","weight":5},
+      {"id":"review_and_explanation","weight":4},
+      {"id":"implementation_simplicity","weight":4},
+      {"id":"migration_and_rollback","weight":4},
+      {"id":"context_and_runtime_efficiency","weight":3},
+      {"id":"future_extensibility","weight":2}
+    ],
+    "sensitivity": "A selected candidate must remain first when any single soft-axis weight is removed; hard failures cannot be offset by scores."
+  },
+  "required_evidence": [
+    "authority and implementation audit",
+    "candidate hard-pass matrix and tradeoff synthesis",
+    "forty-or-more primary, official, research, and local sources with contrary evidence",
+    "frozen positive, negative, adversarial, usability, and portability cases",
+    "independent exhaustive stage-linkage model",
+    "independent transitive capability-closure model",
+    "seeded mutations and fail-closed record probes",
+    "migration, rollback, security, supply-chain, and stopping rules",
+    "repository-owner decision before production promotion"
+  ]
+}

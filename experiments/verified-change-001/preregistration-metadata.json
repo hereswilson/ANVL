@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-verified-change-preregistration/1",
+  "experiment_id": "verified-change-001",
+  "task_id": "M1C-003",
+  "base_commit": "cb6b99f39a64368e2e567076c3dda1709355de59",
+  "frozen_on": "2026-08-16",
+  "status": "protocol_and_holdouts_frozen_before_scoring_models_results_or_production",
+  "exploratory_research_disclosure": "Local authority, compiler seams, and representative external sources were inspected to identify the problem and construct candidates before freezing. Candidate scoring, executable models, holdout execution, results, owner selection, and production code began only after the listed inputs were frozen; the visible holdouts are not independently sealed.",
+  "frozen_files": ["manifest.json", "audit.json", "research-protocol.json", "candidates.json", "cases.json", "holdouts.json"],
+  "frozen_hashes": {
+    "manifest.json": "sha256:1100aeffafcbd37a44327d4aeb35c569b7fbaf22ceb8cfce48ab86d66f6ed828",
+    "audit.json": "sha256:25baaa93cc48e3149892ae1ed73424d458fa991d696d7bebaba098bffd056032",
+    "research-protocol.json": "sha256:5cf59cc0576e52f919e4661c9f59553b748a34e1cd09bb656d942fe3612d3272",
+    "candidates.json": "sha256:ee3a417036935ab754b9607650fc12daccdb1e5cf8774693614b643a43f23018",
+    "cases.json": "sha256:3cd544b76fa61bf1b36662e3a0067e538b12aaf9de486413cb2e22305cf928c0",
+    "holdouts.json": "sha256:a9fc694c365da67fa00137c3a623707fd949f1e38ecf4afe99333210f8a12d5d"
+  },
+  "owner_variables": [
+    "immutable linked capsules versus a mutable universal transaction or feature-specific records",
+    "semantic assertions plus exact versioned source edits versus source, byte, or syntax operations alone",
+    "content-addressed shared obligation envelopes with local domain validators",
+    "typed transitive capability lineage separated from independent scoped grants",
+    "create-only immutable output generations versus overwrite-based application",
+    "a disposable compiler-private record v0 with no M1E compatibility claim",
+    "a reject-by-default source-to-executable subset limited to the frozen vertical",
+    "bounded semantic closure plus source as an optional measured context, with source-only retained as control"
+  ],
+  "approval_required": true
+}

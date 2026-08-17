@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-change-conformance-cases/1",
+  "task_corpus": "experiments/verified-change-001/tasks/index.json",
+  "task_count": 12,
+  "mode_count": 2,
+  "accepted_workflows": 24,
+  "required_rejections": [
+    "invalid candidate",
+    "stale base",
+    "substituted stage",
+    "incomplete budget",
+    "underdeclared capability",
+    "missing grant",
+    "excess grant",
+    "self approval",
+    "revoked approval",
+    "existing output",
+    "unsupported source shape",
+    "unknown or trailing record data"
+  ]
+}

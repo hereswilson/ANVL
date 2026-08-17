@@ -13,16 +13,17 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005` |
-| Rule set | `sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75` |
+| Specification graph | `sha256:f0156f2729e051ef694fa95a74d9a6ca176008166bcc4facc45eaaf4e5a60606` |
+| Rule set | `sha256:10ac5b481a4052e8111c393db05779c304b9506a412448582871fe05ac045a62` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 296/296 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
 `conformance/implementations/stage0.json`; Stage-0 currently claims 102/296
-obligations. The conformance runners cover 96 executable source, lexer, tree,
-parser, formatter, incremental-reparse, resolver, type, semantic, and runtime cases.
+obligations. The conformance runners cover 97 executable source, lexer, tree,
+parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
+verified-change cases.
 
 ## Local foundation check
 
@@ -239,7 +240,16 @@ independent PowerShell model, fail-closed schema mutations, reviewed production
 mutants, and matching Windows plus locked/offline Ubuntu/WSL structural and
 semantic measurements cover the boundary. This is a clarity and correctness
 oracle, not a performance claim, public wire protocol, live-host adapter, SSA,
-ABI, package, or cache format. The next guide task is M1C-003.
+ABI, package, or cache format. Accepted Decision 0029 and M1C-003 now add a
+bounded verified-change CLI with immutable proposal, validation, independent
+approval, create-only application, and replay receipts. Four repair, four
+refactor, and four typed-hole tasks pass in both source-only and semantic modes,
+with adversarial rejection, reviewed mutations, independent lifecycle replay,
+and identical Windows plus locked/offline Ubuntu/WSL artifacts. The owner review
+selected a compact source-first summary while retaining the exact semantic graph
+as optional hashed evidence. These compiler-private records are disposable and
+make no public protocol, authentication, broad usability, or superiority claim.
+The next guide task is M1D-001.
 
 ## Governance
 

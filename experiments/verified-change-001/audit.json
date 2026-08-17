@@ -1,0 +1,76 @@
+{
+  "schema": "anvl-verified-change-audit/1",
+  "experiment_id": "verified-change-001",
+  "audited_on": "2026-08-16",
+  "authority_strengths": [
+    "Decision 0019 fixes the optional-agent trust boundary, propose/validate/apply lifecycle, stopping rule, and twelve-task minimum without fixing a wire payload.",
+    "Decisions 0020 and 0027 provide content-addressed obligation and exact semantic-subject concepts, bounded provenance, semantic projections, and source fallback.",
+    "M1B-008 provides closed source effects, contracts, resources, and a first capability-fact seam.",
+    "M1C-002 provides a closed executable graph, deterministic reference machine, exact observable effects, limits, and cross-platform replay.",
+    "The repository already pins authority, schemas, dependencies, Windows checks, and locked/offline Linux reproduction."
+  ],
+  "conflicts": [
+    {
+      "id": "C01-proof-before-public-payload",
+      "authority": ["Decision 0019", "F-M1E-SEMANTIC-TRANSACTIONS", "PRO-001"],
+      "finding": "M1C-003 must exercise ordinary records, but exact M1E request/result schemas are explicitly deferred. Treating an experiment record as the protocol would violate both gates.",
+      "resolution_needed": "Use a compiler-private disposable record version with no compatibility claim and preserve independent M1E schema selection."
+    },
+    {
+      "id": "C02-apply-versus-portable-atomicity",
+      "authority": ["PAT-002", "Decision 0019", "safe Rust and Windows portability"],
+      "finding": "Portable standard-library code cannot promise crash-consistent atomic replacement of an arbitrary existing multi-file workspace on every filesystem.",
+      "resolution_needed": "Apply into a new immutable generation at an absent output path, publish no output on validation failure, retain the base for rollback, and defer live multi-file commit machinery."
+    },
+    {
+      "id": "C03-human-agent-measurement",
+      "authority": ["AGENT-LIFE-005", "PROOF-004", "F-M1E-HUMAN-AGENT-USABILITY"],
+      "finding": "One agent and one repository owner cannot establish population-level productivity, provider diversity, or statistically meaningful human review time.",
+      "resolution_needed": "Publish compiler and byte/round-trip measurements, a deterministic review rubric, one-agent development observations, and any explicit owner review observation as a pilot only; keep the usability frontier active."
+    },
+    {
+      "id": "C04-capability-lineage-scope",
+      "authority": ["F-M1E-CAPABILITY-LINEAGE", "M1C-003 source-only vertical", "SUPPLY-002"],
+      "finding": "Full source-to-deployment lineage needs package, build, deployment, credential, revocation, and hostile integration surfaces that Core-0 does not yet implement.",
+      "resolution_needed": "Implement the typed transitive closure kernel and source/test adapters, exercise synthetic hostile lifecycle graphs, and leave live package/build/deploy adapters owner-gated."
+    },
+    {
+      "id": "C05-source-to-executable-gap",
+      "authority": ["M1C-002 evidence", "TSG-002", "TSG-003", "IMP-002"],
+      "finding": "The complete compiler can materialize elaborated v1 graphs and the interpreter can execute v2 graphs, but no source-to-v2 projection exists.",
+      "resolution_needed": "Implement only the frozen pure expression/call slice needed by the twelve tasks, reject all unsupported source shapes, and keep general lowering as later work."
+    }
+  ],
+  "gaps": [
+    {"id":"G01","finding":"No immutable proposal identity or exact private encoding exists."},
+    {"id":"G02","finding":"No validation receipt binds proposal, complete compiler state, limits, obligations, impact, capability delta, tests, and runtime evidence."},
+    {"id":"G03","finding":"No approval record binds an independent actor to one exact validated proposal."},
+    {"id":"G04","finding":"No application receipt binds base, proposal, validation, approval, output, and rollback."},
+    {"id":"G05","finding":"No transaction state machine prevents mutable post-approval substitution."},
+    {"id":"G06","finding":"No private fail-closed record decoder or deterministic hash transcript exists."},
+    {"id":"G07","finding":"No exact workspace-version and base-content stale check exists for change application."},
+    {"id":"G08","finding":"No isolated candidate compiler pipeline aggregates all completed M1A-M1C validation layers."},
+    {"id":"G09","finding":"No source-to-executable projection connects accepted source to the primary interpreter."},
+    {"id":"G10","finding":"No change-class payload distinguishes diagnostic repair, refactor, and typed-hole completion obligations."},
+    {"id":"G11","finding":"No semantic-impact record compares diagnostic, hole, interface, definition-subject, graph-node, effect, runtime, and source deltas."},
+    {"id":"G12","finding":"No common obligation instances bind domain validators and evidence without replacing their local state."},
+    {"id":"G13","finding":"No transitive capability graph separates descriptive requirements from independent grants."},
+    {"id":"G14","finding":"No underdeclared, unknown-mapping, revocation, or hostile-metadata capability rejection corpus exists."},
+    {"id":"G15","finding":"No one-output-or-none apply boundary works identically on Windows and Linux."},
+    {"id":"G16","finding":"No ordinary-input replay recomputes the complete chain without the proposer or agent."},
+    {"id":"G17","finding":"No identical twelve-task text-versus-semantic corpus or expected behavior oracle exists."},
+    {"id":"G18","finding":"No review packet or rubric exposes why a change can or cannot apply."},
+    {"id":"G19","finding":"No complete efficiency, failure, dependency, security, portability, or review baseline exists."},
+    {"id":"G20","finding":"No owner-approved stopping rule decides whether to keep, simplify, or abandon the common transaction thesis after the first run."}
+  ],
+  "scope_boundary": {
+    "must_decide_now": ["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16","G17","G18","G19","G20"],
+    "defer": {
+      "live_multi_file_apply": "Use immutable single-module workspace generations now; M1E must decide live multi-file locking, journaling, crash recovery, and authentication.",
+      "public_transport": "The M1C private record is disposable and does not select JSON, CBOR, JSON-RPC payloads, or backward compatibility.",
+      "population_usability": "Retain one-agent and owner-review pilot evidence only; M1E-004 requires participant and provider diversity.",
+      "full_lifecycle_adapters": "The closure kernel and synthetic hostile graphs land now; real package, build, deploy, credential, and external-state adapters wait for their implementation gates."
+    },
+    "not_in_scope": ["M1D SSA", "M1E server or payload schemas", "cryptographic identity", "package manager", "network service", "AI runtime", "persistent cache", "multi-file crash consistency", "productivity or adoption superiority"]
+  }
+}

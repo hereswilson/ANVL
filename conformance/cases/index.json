@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:c1b8897c1755acb83560ef29bde0352f27e1385838d76a6d32320e08f9fa6005",
-    "rule_set_hash": "sha256:c86213e18d41e7380f63f82a81064453dc89a2927a4c4a278f14f154a5959b75",
+    "specification_graph_hash": "sha256:f0156f2729e051ef694fa95a74d9a6ca176008166bcc4facc45eaaf4e5a60606",
+    "rule_set_hash": "sha256:10ac5b481a4052e8111c393db05779c304b9506a412448582871fe05ac045a62",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
   "cases": [
@@ -485,6 +485,11 @@
       "id": "runtime.reference-machine",
       "path": "conformance/cases/runtime/index.json",
       "rules": ["ALC-001", "ALC-002", "ALC-004", "DYN-001", "DYN-002", "DYN-003", "DYN-005", "DYN-006", "DYN-007", "ERR-004", "FLT-001", "FLT-002", "FLT-003", "IMP-002", "IMP-005", "PAN-001", "PAN-002", "TSG-003", "TSG-006"]
+    },
+    {
+      "id": "change.verified-private-vertical",
+      "path": "conformance/cases/change/index.json",
+      "rules": ["AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-005", "AGENT-LIFE-006", "PAT-001", "PAT-002", "PAT-003", "SER-004", "TSG-002"]
     }
   ]
 }

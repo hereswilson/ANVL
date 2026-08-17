@@ -1,0 +1,88 @@
+{
+  "schema": "anvl-verified-change-result/1",
+  "experiment_id": "verified-change-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:1100aeffafcbd37a44327d4aeb35c569b7fbaf22ceb8cfce48ab86d66f6ed828",
+    "audit.json": "sha256:25baaa93cc48e3149892ae1ed73424d458fa991d696d7bebaba098bffd056032",
+    "research-protocol.json": "sha256:5cf59cc0576e52f919e4661c9f59553b748a34e1cd09bb656d942fe3612d3272",
+    "candidates.json": "sha256:ee3a417036935ab754b9607650fc12daccdb1e5cf8774693614b643a43f23018",
+    "cases.json": "sha256:3cd544b76fa61bf1b36662e3a0067e538b12aaf9de486413cb2e22305cf928c0",
+    "holdouts.json": "sha256:a9fc694c365da67fa00137c3a623707fd949f1e38ecf4afe99333210f8a12d5d",
+    "research.json": "sha256:4e6309012449d973caa9c174b3702970b904aab15c2c5ea72a97d00d10b0afa9",
+    "model.ps1": "sha256:5d439db15e195a310f41b2333b88f1c1ec3c1ada57e039005ed904c5ecdf07ac",
+    "independent-model.ps1": "sha256:35b8fc8a324b1b056628e57835b05474c640ba2fc6b69f78de05478775e47c9a"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:40578a8dd92f3ad8c04e40836de75da28dbbaff66ddef9c1c861f25414ea00d7",
+    "independent_output_hash": "sha256:011daf13c9e1b7f3bb38c2811c5ab8ac94fb4f2232f742975d203a9e7abb1fff",
+    "frozen_cases": 48,
+    "frozen_mutations": 20,
+    "research_sources": 42,
+    "external_primary_or_official_sources": 34,
+    "research_or_mechanized_sources": 13,
+    "contrary_findings": 27,
+    "independent_state_scenarios": 2048,
+    "independent_capability_replays": 256,
+    "disagreements": 0,
+    "mutation_survivors": 0
+  },
+  "selected": {
+    "transaction": "immutable_stage_linked_capsules",
+    "payload": "semantic_assertions_plus_versioned_edits",
+    "obligations": "content_addressed_envelopes_with_local_domain_validators",
+    "capability": "transitive_typed_lineage_with_independent_scoped_grants",
+    "apply": "create_only_immutable_output_generation",
+    "context": "bounded_definition_closure_plus_source_measured_against_source_only",
+    "review_view": "compact_source_first_summary_with_optional_exact_raw_semantic_evidence",
+    "wedge": "verified_change_cli_first",
+    "record_status": "compiler_private_disposable_v0_not_m1e_protocol"
+  },
+  "approval": {
+    "decision": "0029",
+    "owner": "hereswilson",
+    "date": "2026-08-16",
+    "scope": "bounded_private_m1c_003_implementation"
+  },
+  "production_evidence": {
+    "status": "windows_and_linux_complete_owner_review_recorded",
+    "task_corpus": "sha256:7322e11c84479dd6ada4615bf182cfaf0467b436e34a70f4502fce3a232147c6",
+    "tdd": "sha256:34e52929457f08fff666ca23e202c5ab767fae820b50a2bea5324586c86e502f",
+    "mutations": "sha256:429bc5b23198680cc9906ac978e0a9f06df6d743d91dae81e49ca1351b73b1df",
+    "measurements": "sha256:ed55ec3f6879546526a44801b462b09a4168bc7bc3508af0f569ac01949e0c06",
+    "portability": "sha256:15f3ae7506ab986b3e98aacdbf674c991a6659738525eed6ee5a7c9fe2062007",
+    "independent_model": "sha256:7f2da3c3a7775df5c31008da49172f62d7e568f567a0075505407c955d3ecb41",
+    "conformance_tool": "sha256:4587529f078afd2dfc006fab5cdffe9fc6ac52a874ff46ef302ea412efd5ca31",
+    "review_packet": "sha256:36922154153e87397aef8a7ced1f6bf93921d119b6f090e5860d6a8e2ca08c6a",
+    "owner_review": "sha256:5afe60187c14d741a05682c06621f298cc0340195f2a21327fe7fb2cd091f260"
+  },
+  "owner_proposal": {
+    "V01-stage-capsules": "Represent a change as four immutable hash-linked compiler-private artifacts: Proposal, ValidationReceipt, ApprovalGrant, and ApplicationReceipt. Each later artifact binds exact earlier hashes. The proposer cannot be the approver, a changed proposal invalidates every later stage, and a complete receipt cannot be mutated into an applying state.",
+    "V02-payload": "Carry exact workspace version and base hash, deterministic versioned source edits, typed change class, affected exact subjects or hole/diagnostic identities, declared effects/capabilities, expected impact, limits, and rollback preimage. Source remains the fallback; no public AST, semantic-patch, JSON-RPC, or graph-edit format is selected.",
+    "V03-obligations": "Use Decision 0020 content-addressed obligation envelopes only as lifecycle carriers. Parsing, types, ownership, access, effects, contracts, resources, semantic graphs, runtime observations, task tests, authority, capability, and review remain local deterministic validators with explicit discharged/open/rejected state and evidence.",
+    "V04-capability-lineage": "Compute a sorted typed transitive requirement graph from source effects and declared lifecycle adapters. Metadata only describes requirements. An independent ApprovalGrant must cover the complete positive delta; unknown mappings, underdeclaration, self-approval, excess child scope, and revoked or missing grants reject. Live package/build/deploy adapters remain gated.",
+    "V05-apply-and-rollback": "For the M1C single-module proof, apply creates one new immutable workspace generation at an absent output path after rechecking every hash, stage, completion, obligation, and grant, or creates no final output. The unchanged base is rollback. This does not claim crash-consistent replacement of an arbitrary existing multi-file workspace.",
+    "V06-private-format": "Use one strict, bounded, fail-closed compiler-private v0 record encoding with domain-separated SHA-256 identities and a separate human inspection view. Unknown fields and versions reject. The format is disposable and cannot be cited as M1E-002 protocol conformance or compatibility.",
+    "V07-source-execution-slice": "Add only the fail-closed pure Core-0 source-to-executable operations required by the frozen twelve tasks, using M1C-001 subjects and M1C-002 operations. Unsupported shapes reject rather than guessing; general lowering, SSA, ABI, packages, host adapters, and optimization stay deferred.",
+    "V08-context-and-adoption": "Run identical text-patch and semantic-capsule modes for all tasks. Measure source-only against bounded definition closure plus source; publish correctness, rejection, bytes, round trips, analysis/runtime/memory proxies, review packet results, dependencies, security, portability, and failures. Keep source-only if the semantic view adds no measured value, and do not expand major proof products on an unhelpful result."
+  },
+  "migration_and_rollback": {
+    "migration": "Private record stages, payload variants, obligation versions, capability fact adapters, and evidence kinds have separate explicit version domains. A later M1E protocol adapts from the typed in-process model and must not treat private bytes as stable transport.",
+    "rollback": "Delete the private capsule encoder, CLI, source-to-v2 subset, and twelve-task corpus while retaining source, complete compiler checks, typed semantic graphs, the reference interpreter, local obligations, and text-patch control. A failed first run is published and selects another wedge rather than weakening Core-0.",
+    "reopen_triggers": [
+      "A mutable or feature-specific design passes every frozen and production requirement with less review or implementation cost.",
+      "Linked capsules do not prevent a substitution, stale-state, self-approval, incomplete-validation, or capability-confusion case.",
+      "Immutable output generations cannot supply a truthful portable one-output-or-none boundary.",
+      "The source-to-executable subset needs compiler-private state or guesses about accepted Core-0 behavior.",
+      "The semantic mode adds no measured correctness, authority, explanation, replay, context, or workflow value.",
+      "The semantic view increases error rate, review burden, or context cost enough to prefer source-only.",
+      "Security review finds path escape, record substitution, hash-domain, evidence, approval, capability, rollback, or replay confusion.",
+      "Representative users or agents show a simpler design is safer and more useful."
+    ]
+  },
+  "validity": {
+    "supported": "Across 48 frozen architecture cases, 20 mutation-linked holdouts, 42 sources, six component comparisons, 2,048 exhaustive two-mode stage scenarios, 256 capability-order replays, and 30 distinct mutations, the linked-capsule combination is the only candidate that satisfies the complete M1C authority boundary without fixing an M1E wire format. It remains the soft-score winner with every single axis removed.",
+    "not_supported": "No formal proof, cryptographic authentication, live package/build/deploy enforcement, crash-consistent multi-file transaction, population human study, multi-model benchmark, productivity or token advantage, market adoption, novelty priority, or superiority claim follows. Production may falsify the recommendation.",
+    "next_gate": "M1C-003 passes its Windows and locked/offline Linux twelve-task, adversarial, mutation, independent, measurement, identical-artifact, and bounded owner-review gates. M1D-001 is next; public M1E formats, live authority adapters, population usability, and broader claims remain blocked."
+  }
+}

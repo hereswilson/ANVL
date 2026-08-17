@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-verified-change-owner-review/1",
+  "task": "M1C-003",
+  "reviewer": "hereswilson",
+  "date": "2026-08-16",
+  "scope": "bounded_source_only_versus_semantic_context_review",
+  "observation": {
+    "source_view": "The tiny accepted tasks were understandable from their source without dumping the raw semantic graph.",
+    "semantic_view": "Exact types, effects, provenance, subjects, and content hashes remain useful machine evidence, but the approximately 51-times-larger raw context increased human review burden for this corpus.",
+    "correctness_difference": "none_observed",
+    "workflow_difference": "none_observed"
+  },
+  "decision": "compact_summary_default_exact_raw_evidence_retained",
+  "implementation": {
+    "default": "anvl change review <proposal.cap> <validation.cap>",
+    "raw_evidence": "anvl change context <validation.cap>",
+    "summary_fields": [
+      "source",
+      "validation identity and disposition",
+      "observed value",
+      "context identity and byte counts",
+      "semantic node and runtime transition counts",
+      "required capability and cause"
+    ]
+  },
+  "approval": "approved",
+  "limits": "One repository-owner observation over tiny known-candidate tasks does not establish population usability, accessibility, productivity, token efficiency, adoption, or superiority."
+}

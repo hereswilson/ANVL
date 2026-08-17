@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1c_002_implemented_platform_reproduced",
+  "status": "m1c_003_approved_implementation_active",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine"],
-    "applied_by": "M1B-001A through M1B-008 and M1C-001 through M1C-002; Decisions 0027 and 0028 are implemented with fail-first tests, exact independent models, conformance, measurements, and two-platform replay while retaining later SSA, protocol, ABI, package, cache, alternate-digest, live-host, and migration gates",
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules"],
+    "applied_by": "M1B-001A through M1B-008 and M1C-001 through M1C-003 are complete; Decision 0029 is applied to the bounded private vertical while retaining later public protocol, live lifecycle adapter, population usability, SSA, ABI, package, cache, alternate-digest, live-host, and migration gates",
     "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, SSA, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:7b30eb6b7dbfcc640dc858c8e6e1a62cb0518242857e0e182d2843be3e3906ab"
+    "ledger": "sha256:4a6ce1f725f9cd6ef31b83069845e254587d73d06a8f06ccb728b768a35bbe2f"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0028",
-    "count": 28,
+    "scope": "Decisions 0001 through accepted 0029",
+    "count": 29,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 23,
+      "sufficient_with_trigger": 24,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -244,6 +244,12 @@
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
         "basis": "The repository owner approved the closed executable graph and explicit direct machine after a 52-source, 63-case, 22-mutation comparison and independent 203-program dual-evaluator replay. Production adds fail-first tests, exact cleanup and transcript cases, fail-closed schemas, measurements, and identical Windows plus locked/offline Ubuntu/WSL observations while later SSA, protocol, ABI, package, cache, and live-host behavior remain gated."
+      },
+      {
+        "id": "0029",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved four immutable hash-linked private stages, semantic assertions plus source fallback, local content-addressed obligations, typed transitive requirements with independent grants, create-only output, and a bounded pure execution slice after a 42-source, 48-case, 20-holdout comparison and independent replay over 2,048 stage scenarios and 256 capability orders. Public M1E schemas, live lifecycle adapters, production validity, and superiority claims remain gated."
       }
     ]
   },
@@ -251,7 +257,7 @@
     "count": 31,
     "owner_decision_required": [],
     "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER"],
-    "active_now": ["F-ADOPT-EARLY-VERTICAL", "F-MODE-PROFILE-RUNTIME", "F-M1E-CAPABILITY-LINEAGE"],
+    "active_now": ["F-ADOPT-EARLY-VERTICAL", "F-MODE-PROFILE-RUNTIME", "F-M1E-CAPABILITY-LINEAGE", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-HUMAN-AGENT-USABILITY"],
     "researched_and_deferred_to_recorded_trigger": [
       "F-M1D-SSA",
       "F-M1E-DIAGNOSTICS",
@@ -265,11 +271,9 @@
       "F-M7-PACKAGE-ECOSYSTEM",
       "F-M7-PROOF-APPLICATIONS",
       "F-M1E-INCOMPLETE-PROGRAMS",
-      "F-M1E-SEMANTIC-TRANSACTIONS",
-      "F-MIG-FSG-ARCHITECTURE",
-      "F-M1E-HUMAN-AGENT-USABILITY"
+      "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "Repository-owner approval through Decision 0028 and the completed M1C-002 implementation satisfy the executable-graph and primary-reference-interpreter frontier. The selected direct machine now has fail-first, independent, mutation, schema, dimensional-limit, measurement, and two-platform evidence. Broader capability-lineage work remains blocked on M1C-003 and a future hostile integration corpus. F-MODE-PROFILE-RUNTIME remains active because exact runtime composition, closure, footprint, compatibility, and production mechanisms stay gated."
+    "finding": "Repository-owner approval through Decision 0029 and completed M1C-003 establish the first bounded verified-change vertical over the semantic graph and reference interpreter. Correctness, rejection, replay, authority, mutation, measurement, owner-review, and two-platform gates pass; the raw semantic review view was simplified to a compact source-first summary while exact evidence remains available. Public M1E payloads, live lifecycle adapters, population claims, broader capability lineage, and F-MODE-PROFILE-RUNTIME composition remain separately gated."
   },
   "holdout_results": [
     {
@@ -312,7 +316,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0028 at their recorded scopes. M1B-001A through M1C-002 applied the activated designs with bounded tests and replay, while exact downstream SSA, protocol, ABI, envelope, package, cache, live-host, and ecosystem choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0029 at their recorded scopes. M1B-001A through M1C-003 applied the activated designs with bounded tests, replay, measurements, and review, while exact downstream SSA, public protocol, ABI, envelope, package, cache, live-host, and ecosystem choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

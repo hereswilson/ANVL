@@ -1,0 +1,24 @@
+{
+  "schema": "anvl-verified-change-production-portability/1",
+  "task": "M1C-003",
+  "status": "reproduced",
+  "corpus_hash": "sha256:7322e11c84479dd6ada4615bf182cfaf0467b436e34a70f4502fce3a232147c6",
+  "conformance_tool_hash": "sha256:4587529f078afd2dfc006fab5cdffe9fc6ac52a874ff46ef302ea412efd5ca31",
+  "windows": {
+    "host": "x86_64-pc-windows-msvc",
+    "rustc": "1.96.0",
+    "accepted_workflows": 24,
+    "rejection_classes": 12,
+    "artifact_hash": "sha256:55acec77d8ae9409e978f95da8f97efcb7bae1322b87cfe0f082e31f21083a5e"
+  },
+  "linux": {
+    "host": "Ubuntu; Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux",
+    "rustc": "1.96.0",
+    "cargo_network": "locked_offline",
+    "accepted_workflows": 24,
+    "rejection_classes": 12,
+    "artifact_hash": "sha256:55acec77d8ae9409e978f95da8f97efcb7bae1322b87cfe0f082e31f21083a5e"
+  },
+  "result": "All private record bytes, stage identities, replay values, and output content hashes in the twelve-task two-mode corpus are identical across the supported development hosts.",
+  "limit": "This is Windows plus Ubuntu/WSL development-host evidence, not a claim for every filesystem, architecture, operating system, native target, or crash model."
+}
