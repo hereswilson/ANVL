@@ -1,0 +1,91 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1E-001",
+  "base_revision": "7a43cddfe9d2f29cc2271653da07a2f81284cfb6",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, owner-approved Decision 0032, frozen broad-and-deep primary research, safe Rust with no new third-party dependency, closed types and checked limits, exact snapshot-bound repair evidence, one-way lossy adapters, reviewed mutations, honest measurements, and locked/offline two-platform reproduction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-004", "AGENT-SEC-001", "DIA-001", "DIA-002", "DIA-003", "DIA-004",
+      "ENG-001", "ENG-002", "ENG-003", "ERR-004", "HASH-001", "IMP-003", "REPRO-001",
+      "SUPPLY-001", "TSG-001", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "TST-001",
+      "TST-002", "TST-003", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002",
+      "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:036dca96e95cd8a8c5c29b178c078eb811c53c3c19481fc1569ecfdb927f5c3c"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "conformance/cases/diagnostic-report/index.json",
+      "conformance/cases/index.json", "conformance/implementations/stage0.json", "crates/anvl-diagnostic/**",
+      "crates/anvl-resolve/**", "crates/anvl-semantic/**", "crates/anvl-spec/**", "crates/anvl-ssa/**",
+      "crates/anvl-syntax/**", "crates/anvl-type/**", "evidence/agent/M1E-001.json",
+      "experiments/constant-engine-001/results.json", "experiments/core-ssa-001/results.json",
+      "experiments/design-coverage-001/**", "experiments/diagnostic-envelope-001/**",
+      "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add*.json", "spec/**", "tasks/M1E-001.json",
+      "tools/diagnostic-conformance.ps1", "tools/schema-check.ps1",
+      "tools/specgen.ps1", "tools/status-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/diagnostic-envelope-001/owner-review.json"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-diagnostic", "--test", "diagnostic_report"],
+      "exit_code": 0,
+      "output_hash": "sha256:dc03b7e9f8a8e09a4ffaf44c7034bec1b13892faa3c418926c86870981d67cca"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/diagnostic-conformance.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3f50f612647013c373927581a0fa9289d17d793631b02a0b819f5029c4ddf041"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-diagnostic", "--test", "diagnostic_report"],
+      "exit_code": 101,
+      "output_hash": "sha256:e81acea8ee2e282ded5270de13c9382c9e3996b2e0a1a07154b66a1fc18614bd",
+      "expected_failure": "The frozen governing test was compiled against a deliberate compile_error before the bounded diagnostic report implementation existed."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-diagnostic", "--test", "diagnostic_report"],
+      "exit_code": 0,
+      "output_hash": "sha256:dc03b7e9f8a8e09a4ffaf44c7034bec1b13892faa3c418926c86870981d67cca"
+    }
+  },
+  "results": {
+    "tests_passed": 11,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The report is an in-memory compiler and authority contract, not a stable public wire protocol, LSP server, JSON-RPC lifecycle, cache, package, ABI, telemetry, or workspace transaction format.",
+    "Repair readiness proves the declared checks against exact snapshots and authority; it does not grant user permission, execute a patch, establish global correctness, or replace M1E-003 capability and atomicity gates.",
+    "LSP and SARIF outputs are intentionally lossy one-way projections. Their position, data, and fix fields cannot reconstruct ANVL authority or make a repair safe.",
+    "Producer adapters normalize representative stable facts while existing phase-local errors remain authoritative; richer phase facts can be added only as closed schema-compatible variants.",
+    "The frozen corpus covers 48 named cases, 30 reviewed counterfactual mutations, five designs, and 144 applicability states; it is not exhaustive verification or formal proof.",
+    "Production mutants are reviewed mappings to executable tests or architecture checks, not an automated source-to-source mutation system.",
+    "Measurements cover one small warm release report and include process startup. They do not establish peak RSS, throughput, energy, production stability, or superiority.",
+    "Windows and locked/offline Ubuntu/WSL reproduce the bounded canonical artifact, but this does not cover every OS, architecture, compiler, allocator, workload, editor, or hostile input.",
+    "Decision 0032 was approved by repository owner hereswilson on 2026-08-18; M1E-002 protocol behavior, M1E-003 application authority, M1E-004 usability claims, and independent M1F semantics retain their separate gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner approval; Codex implementation, hardening, evidence, and reconciliation review",
+    "status": "decision_0032_approved_and_m1e_001_implemented_platform_reproduced"
+  }
+}

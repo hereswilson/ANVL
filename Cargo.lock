@@ -16,9 +16,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "anvl-diagnostic"
+version = "0.0.0"
+dependencies = [
+ "anvl-spec",
+ "sha2",
+]
+
+[[package]]
 name = "anvl-resolve"
 version = "0.0.0"
 dependencies = [
+ "anvl-diagnostic",
  "anvl-spec",
  "anvl-syntax",
  "sha2",
@@ -41,6 +50,7 @@ dependencies = [
 name = "anvl-semantic"
 version = "0.0.0"
 dependencies = [
+ "anvl-diagnostic",
  "anvl-resolve",
  "anvl-spec",
  "anvl-syntax",
@@ -56,6 +66,7 @@ version = "0.0.0"
 name = "anvl-ssa"
 version = "0.0.0"
 dependencies = [
+ "anvl-diagnostic",
  "anvl-runtime",
  "anvl-semantic",
  "anvl-type",
@@ -65,6 +76,7 @@ dependencies = [
 name = "anvl-syntax"
 version = "0.0.0"
 dependencies = [
+ "anvl-diagnostic",
  "anvl-spec",
  "unicode-ident",
  "unicode-normalization",
@@ -74,6 +86,7 @@ dependencies = [
 name = "anvl-type"
 version = "0.0.0"
 dependencies = [
+ "anvl-diagnostic",
  "anvl-resolve",
  "anvl-spec",
  "anvl-syntax",

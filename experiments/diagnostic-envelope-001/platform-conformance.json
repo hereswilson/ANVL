@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-diagnostic-envelope-platform-conformance/1",
+  "task": "M1E-001",
+  "canonical_result_sha256": "sha256:3f50f612647013c373927581a0fa9289d17d793631b02a0b819f5029c4ddf041",
+  "windows": {
+    "command": "cargo test -p anvl-diagnostic --test diagnostic_report; pwsh -NoProfile -File tools/diagnostic-conformance.ps1",
+    "aggregate_command": "pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "focused_tests_passed": 11,
+    "report_id": "sha256:8449e4af5213d4f470b7c5e8a66f20ea422a764579864e77507565b7eaabd436",
+    "diagnostic_id": "sha256:467dd9107cd6c976b0184c31a12b8faa99e83d9eca8f22d290da6e01b314fc56",
+    "repair_id": "sha256:45253df71f4c1ebd92c8d12ccf78dd36f2e8b96f681357fd788277a07cebeb99",
+    "canonical_result_matches": true
+  },
+  "ubuntu_wsl": {
+    "command": "CARGO_NET_OFFLINE=true cargo test -q -p anvl-diagnostic --test diagnostic_report; CARGO_NET_OFFLINE=true cargo run -q -p anvl-diagnostic --bin anvl-diagnostic-conformance",
+    "aggregate_command": "CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "network": "locked_offline",
+    "focused_tests_passed": 11,
+    "report_id": "sha256:8449e4af5213d4f470b7c5e8a66f20ea422a764579864e77507565b7eaabd436",
+    "diagnostic_id": "sha256:467dd9107cd6c976b0184c31a12b8faa99e83d9eca8f22d290da6e01b314fc56",
+    "repair_id": "sha256:45253df71f4c1ebd92c8d12ccf78dd36f2e8b96f681357fd788277a07cebeb99",
+    "canonical_result_matches": true
+  },
+  "claim_boundary": "Two-platform deterministic reproduction covers the checked-in bounded corpus and canonical artifact only; it is not evidence for every OS, architecture, compiler, allocator, workload, editor, hostile input, or production environment."
+}

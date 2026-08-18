@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-diagnostic-envelope-candidates/1",
+  "experiment_id": "diagnostic-envelope-001",
+  "candidates": [
+    {
+      "id": "lsp_only_diagnostic_and_code_action",
+      "description": "Use LSP Diagnostic, relatedInformation, data, pull reports, and CodeAction/WorkspaceEdit as the canonical model.",
+      "strengths": ["broad editor support", "standard severity, ranges, related information, versions, and code actions", "low adapter work"],
+      "risks": ["editor positions are not ANVL byte authority", "opaque data would have to contain the missing ANVL model", "no standard causal completeness, rule authority, repair applicability proof, or redaction contract", "transport lifecycle becomes semantic authority"]
+    },
+    {
+      "id": "sarif_native_result_and_fix",
+      "description": "Use SARIF result, locations, code flows, fingerprints, provenance, redaction tokens, and fixes as the canonical model.",
+      "strengths": ["rich static-analysis interchange", "strong result provenance, related paths, fingerprints, and redactable fields", "multi-artifact fixes and ecosystem support"],
+      "risks": ["run-oriented interchange is heavy for incremental compiler feedback", "no ANVL snapshot/applicability/validation semantics", "optional property bags weaken fail-closed authority", "fix presence is not proof of machine safety"]
+    },
+    {
+      "id": "anvl_native_flat_record_with_adapters",
+      "description": "Extend the existing flat diagnostic item with the missing arrays and project it to LSP and SARIF.",
+      "strengths": ["small migration", "transport neutral", "preserves current code and schema names"],
+      "risks": ["duplicates document and authority metadata per item", "causal references and completeness remain ambiguous across a report", "hard to make aggregate truncation and ordering honest", "repairs still tempt embedded unverified edits"]
+    },
+    {
+      "id": "first_principles_claim_evidence_graph",
+      "description": "Represent every failure, cause, omission, repair, precondition, and validation as nodes and typed evidence edges; render diagnostics as graph projections.",
+      "strengths": ["unifies provenance, obligations, explanations, and repairs", "supports novel adaptive human/agent views", "could generalize across build, supply-chain, and deployment failures"],
+      "risks": ["premature universal ontology", "large schemas and context burden", "more validation and migration surface than current evidence justifies", "duplicates the separately gated obligation-fabric and transaction work"]
+    },
+    {
+      "id": "bounded_native_report_with_causal_arena_and_verified_repair_claims",
+      "description": "Use one immutable ANVL report for snapshot, authority, limits, completeness, a compact origin/causal arena, ordered diagnostics, and separately classified repair claims; provide explicit lossy LSP and SARIF adapters.",
+      "strengths": ["exact authority and stale-state boundary", "honest aggregate incompleteness", "deduplicated bounded causes and origins", "machine safety requires evidence rather than confidence", "adapters stay replaceable"],
+      "risks": ["new report and item schema versions", "emitters need normalization adapters", "some duplication with future transaction validation", "more explicit fields than editor protocols expose"]
+    }
+  ],
+  "recommended_composition": {
+    "record": "bounded_native_report_with_causal_arena_and_verified_repair_claims",
+    "editor_adapter": "LSP 3.18 projection with ANVL identity in data and server-side resolution",
+    "analysis_adapter": "SARIF 2.1.0 export with explicit loss metadata and no authority import",
+    "future_extension": "claim/evidence graph only after M1E-003 and obligation-fabric measurements demonstrate repeated cross-domain structure"
+  }
+}

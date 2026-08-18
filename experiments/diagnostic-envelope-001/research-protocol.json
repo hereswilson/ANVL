@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-diagnostic-envelope-research-protocol/1",
+  "experiment_id": "diagnostic-envelope-001",
+  "frozen_on": "2026-08-17",
+  "source_policy": {
+    "minimum_sources": 30,
+    "minimum_external_primary_or_official": 18,
+    "minimum_research": 9,
+    "minimum_contrary_findings": 12,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_and_current_producers",
+    "LSP_diagnostics_pull_reports_code_actions_and_position_mapping",
+    "SARIF_results_provenance_redaction_fingerprints_and_fixes",
+    "rustc_clang_gcc_and_other_compiler_structured_diagnostics",
+    "causal_error_suppression_and_type_error_localization",
+    "partial_programs_holes_recovery_and_completeness",
+    "repair_applicability_validation_and_overfitting",
+    "snapshot_preconditions_identity_and_atomicity",
+    "provenance_redaction_privacy_and_injection",
+    "determinism_resource_limits_portability_and_supply_chain",
+    "human_and_agent_explanation_evidence_and_contrary_results",
+    "first_principles_claim_evidence_and_adaptive_view_designs"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"LSP and SARIF are valuable projections but neither can be ANVL's authority-bearing canonical diagnostic without an opaque ANVL extension that recreates a native model."},
+    {"id":"H02","statement":"A report-level snapshot, authority context, limits, ordering, and completeness envelope prevents false absence and stale-repair claims more directly than independent flat items."},
+    {"id":"H03","statement":"A compact deduplicated origin and causal arena covers current compiler facts without the complexity of a universal claim/evidence graph."},
+    {"id":"H04","statement":"Machine safety must be a checked claim over exact preconditions and complete validations, not a probability, rank, wording choice, or presence of a text edit."},
+    {"id":"H05","statement":"Separating typed authority facts from localizable presentation and explicit redacted views reduces leakage and identity instability without weakening human rendering."},
+    {"id":"H06","statement":"Safe Rust and the standard library are sufficient for a bounded in-memory model, canonical validation, deterministic hashing inputs, and adapter fixtures."},
+    {"id":"H07","statement":"The full claim/evidence graph is promising but should remain a measured extension trigger rather than M1E-001's trusted core."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"authority_and_staleness","weight":5},
+      {"id":"completeness_honesty","weight":5},
+      {"id":"repair_safety","weight":5},
+      {"id":"causal_fidelity","weight":4},
+      {"id":"security_and_redaction","weight":4},
+      {"id":"adapter_utility","weight":4},
+      {"id":"bounded_determinism","weight":4},
+      {"id":"implementation_simplicity","weight":3},
+      {"id":"human_agent_context_cost","weight":3},
+      {"id":"dependency_and_supply_chain_cost","weight":2}
+    ],
+    "sensitivity": "The selected candidate must remain first when any single soft-axis weight is removed; hard failures cannot be offset by scores."
+  },
+  "required_evidence": [
+    "authority and producer gap audit",
+    "current primary/official and research sources with contrary and non-transferable findings",
+    "candidate hard-pass matrix and single-axis sensitivity",
+    "frozen multi-phase, stale-state, incomplete, repair, redaction, adapter, and hostile cases",
+    "separately written completeness and applicability state model",
+    "seeded schema, ordering, identity, cause, precondition, repair, redaction, adapter, and limit mutations",
+    "canonical size and operation proxies over representative and hostile reports",
+    "explicit LSP and SARIF retention/loss tables",
+    "safe-Rust dependency and supply-chain review",
+    "fail-first production TDD after owner approval",
+    "Windows and locked/offline Ubuntu/WSL deterministic reproduction",
+    "repository-owner decision before public schema or production promotion"
+  ]
+}

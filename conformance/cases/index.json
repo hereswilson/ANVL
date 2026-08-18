@@ -1,7 +1,7 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592",
+    "specification_graph_hash": "sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d",
     "rule_set_hash": "sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
@@ -500,6 +500,11 @@
       "id": "change.verified-private-vertical",
       "path": "conformance/cases/change/index.json",
       "rules": ["AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-005", "AGENT-LIFE-006", "PAT-001", "PAT-002", "PAT-003", "SER-004", "TSG-002"]
+    },
+    {
+      "id": "diagnostic.bounded-report",
+      "path": "conformance/cases/diagnostic-report/index.json",
+      "rules": ["DIA-001", "DIA-002", "DIA-003", "DIA-004"]
     },
     {
       "id": "process.external-completion-boundaries",

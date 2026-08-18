@@ -7,6 +7,7 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
+anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-resolve = { path = "../anvl-resolve" }
 anvl-spec = { path = "../anvl-spec" }
 anvl-syntax = { path = "../anvl-syntax" }

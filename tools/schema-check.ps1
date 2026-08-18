@@ -1,6 +1,30 @@
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $hash = "sha256:$('0' * 64)"
+$completionFixture = [ordered]@{
+    schema = "anvl-semantic-completeness/2"; status = "complete"; reason = "finished"
+    minimality = "not_claimed"; certificate_kind = $null; limit_name = $null
+    limit_value = $null; used = $null; omissions = @()
+}
+$diagnosticAuthorityFixture = [ordered]@{
+    specification_graph_hash = $hash; rule_set_hash = $hash; diagnostic_registry_hash = $hash
+    schema_set_hash = $hash; edition = "core0-2026"
+}
+$documentFixture = [ordered]@{ identity = "test"; version = 1; content_hash = $hash; byte_length = 1 }
+$diagnosticFixture = [ordered]@{
+    schema = "anvl-diagnostic/1"; id = $hash; code = "L1001"; severity = "error"; phase = "lexer"
+    category = "invalid_utf8"; rules = @("SRC-001"); primary_origin = 0; related = @(); facts = @(); causes = @()
+    explanation = $completionFixture; repair_ids = @(); message = [ordered]@{ template_id = "invalid_utf8"; arguments = @() }
+}
+$repairFixture = [ordered]@{
+    schema = "anvl-repair-claim/1"; id = $hash; key = "insert_marker"; automation = "requires_choice"
+    semantic_impact = "behavior_change"; state = "ready"; authority = $diagnosticAuthorityFixture; target_origin = 0
+    operations = @([ordered]@{
+        kind = "replace_bytes"; document = $documentFixture
+        span = [ordered]@{ byte_start = 0; byte_end = 0 }; original_hash = $hash; replacement_utf8_hex = ""
+    })
+    required_validations = @(); receipts = @(); rank = 0
+}
 
 $cases = [ordered]@{
     "task" = [ordered]@{
@@ -182,6 +206,47 @@ $cases = [ordered]@{
         invalid_property = "rule_set_hash"
         invalid_value = "not-a-hash"
     }
+    "semantic-completeness" = [ordered]@{
+        value = $completionFixture
+        invalid_property = "status"
+        invalid_value = "unknown"
+    }
+    "diagnostic" = [ordered]@{
+        value = $diagnosticFixture
+        invalid_property = "severity"
+        invalid_value = "fatal"
+    }
+    "repair-claim" = [ordered]@{
+        value = $repairFixture
+        invalid_property = "automation"
+        invalid_value = "confidence_based"
+    }
+    "diagnostic-report" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-diagnostic-report/1"; id = $hash; authority = $diagnosticAuthorityFixture
+            documents = @($documentFixture)
+            scope = [ordered]@{ mode = "build"; semantic_view = "surface"; phases = @("lexer"); roots = @("test") }
+            limits = [ordered]@{
+                documents = 1; diagnostics = 1; origins = 1; edges = 1; suppressions = 1; facts = 1
+                repairs = 1; operations = 1; validations = 1; message_arguments = 1; nesting_depth = 1
+                canonical_bytes = 1024; projected_bytes = 1024
+            }
+            work_used = [ordered]@{
+                documents = 1; diagnostics = 1; origins = 1; edges = 0; suppressions = 0; facts = 0
+                repairs = 1; operations = 1; validations = 0; message_arguments = 0
+                maximum_nesting_depth = 1; canonical_bytes = 512
+            }
+            completeness = $completionFixture
+            origins = @([ordered]@{
+                kind = "primary"; document = "test"; span = [ordered]@{ byte_start = 0; byte_end = 1 }
+                anchor = [ordered]@{ kind = "none"; digest = $null; ordinal = $null }
+            })
+            diagnostics = @($diagnosticFixture); suppressions = @(); repairs = @($repairFixture)
+            export_policy = "canonical"; redactions = @()
+        }
+        invalid_property = "export_policy"
+        invalid_value = "authority_import"
+    }
     "slice-completeness" = [ordered]@{
         value = [ordered]@{
             complete = $true
@@ -222,6 +287,16 @@ function Assert-FailClosed([object]$Node, [string]$Path) {
     $items = $Node.PSObject.Properties["items"]
     if ($null -ne $items) {
         Assert-FailClosed $items.Value "$Path/items"
+    }
+    foreach ($keyword in @("oneOf", "anyOf", "allOf")) {
+        $branches = $Node.PSObject.Properties[$keyword]
+        if ($null -ne $branches) {
+            $index = 0
+            foreach ($branch in $branches.Value) {
+                Assert-FailClosed $branch "$Path/$keyword/$index"
+                $index++
+            }
+        }
     }
 }
 

@@ -809,6 +809,16 @@
       "accessed_on": "2026-08-17",
       "supports": ["0031", "F-M1D-SSA"],
       "caution": "The matrix records 30 primary, official, research, mechanized, and local sources with 17 contrary findings; its visible one-agent corpus, bounded models, 27 generated cases, reviewed mutations, and two-host replay are not a formal proof, independently authored M1F oracle, production benchmark, security certification, or usability study."
+    },
+    {
+      "id": "S081",
+      "kind": "local_evidence",
+      "title": "M1E-001 diagnostic envelope research matrix and executable comparison",
+      "url": "experiments/diagnostic-envelope-001/research.json",
+      "pin": "sha256:722f146538e75fe4757557ca4badbeb4fa49113c5ec8b9611db3da0026dc2cd0",
+      "accessed_on": "2026-08-18",
+      "supports": ["0032", "F-M1E-DIAGNOSTICS"],
+      "caution": "The matrix records 39 official, primary, research, and local sources with 23 contrary findings; its visible one-agent corpus, ordinal comparison, bounded applicability model, and frozen mutations are not a formal proof, production benchmark, security/privacy certification, accessibility study, or real-user productivity result."
     }
   ],
   "decisions": [
@@ -1307,6 +1317,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0031 on 2026-08-17 after a frozen 30-source comparison covered four component axes, 40 cases, 24 mutations, 17 contrary findings, stable sensitivity, and two independently written terminal-state models with zero disagreements. M1D-002 then implemented Core SSA 0.2 closure and modes, explicit contracts and inout state, a separate direct iterative dependency-free safe-Rust interpreter, 21 focused execution tests, 33 verifier tests, 27/27 generated source-versus-SSA agreements, deterministic reduction, bounded measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. Public formats, optimization, backends, independent M1F semantics, and superiority claims remain separately gated."
+    },
+    {
+      "id": "0032",
+      "path": "spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md",
+      "content_hash": "sha256:036dca96e95cd8a8c5c29b178c078eb811c53c3c19481fc1569ecfdb927f5c3c",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S021", "S023", "S081"],
+      "alternatives_reviewed": ["LSP-only diagnostics and code actions", "SARIF-native results and fixes", "ANVL-native flat records with adapters", "first-principles: universal claim/evidence graph", "first-principles: bounded native report with compact causal arena and verified repair claims"],
+      "executable_evidence": ["experiments/diagnostic-envelope-001/check.ps1", "experiments/diagnostic-envelope-001/results.json", "experiments/diagnostic-envelope-001/model.ps1", "experiments/diagnostic-envelope-001/independent-model.ps1", "experiments/diagnostic-envelope-001/cases.json", "experiments/diagnostic-envelope-001/holdouts.json", "experiments/diagnostic-envelope-001/production-tdd.json", "experiments/diagnostic-envelope-001/production-mutations.json", "experiments/diagnostic-envelope-001/production-measurements.json", "experiments/diagnostic-envelope-001/platform-conformance.json", "crates/anvl-diagnostic/src/lib.rs", "crates/anvl-diagnostic/tests/diagnostic_report.rs", "tools/diagnostic-conformance.ps1"],
+      "migration_and_rollback": "Retain stable diagnostic codes and phase-local producer surfaces; regenerate versioned authority bindings and adapters, or remove the diagnostic crate and restore bootstrap schemas while marking M1E-001 incomplete. Never invent missing completeness, causes, authority, or repair evidence during migration.",
+      "revisit_triggers": ["A simpler bounded design passes every frozen and production obligation.", "Report storage or context dominates representative compiler cost.", "Exact safe repairs are impractically rare.", "LSP or SARIF projection loses a required capability.", "Redaction prevents a necessary local diagnosis.", "A causal-cycle, stale-state, limit, adapter, or cross-host counterexample appears.", "M1E-003 must duplicate the repair-claim model.", "The universal claim/evidence graph becomes both smaller and more useful under measurement."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0032 on 2026-08-18 after a frozen 39-source comparison evaluated five serious designs over 48 cases and 30 mutations, selection remained stable when any single soft axis was removed, and an independent 144-state applicability model admitted exactly one fully current complete preserving validated state with zero unsafe, incomplete, or stale applications. M1E-001 now implements the approved safe-Rust report with no new third-party dependency, three-state completeness, compact causality, typed data minimization, exact verified repair claims, pure bounded LSP/SARIF projections, representative producer adapters, eleven focused tests including hostile public-input no-panic coverage, 30 reviewed production mutants, honest measurements, and identical Windows plus locked/offline Ubuntu/WSL canonical artifacts."
     }
   ],
   "frontiers": [
@@ -1512,7 +1538,7 @@
       "id": "F-M1E-DIAGNOSTICS",
       "scope": "Structured diagnostics, completeness metadata, repair applicability, provenance, redaction, and editor mapping",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "When checked semantic phases emit their first stable diagnostics",
       "latest_safe_point": "Before M1E-001 publishes diagnostic and repair schemas",
       "activation_tasks": ["M1E-001"],
@@ -1520,11 +1546,11 @@
       "review_depth": "competing_design_experiment",
       "blocking_effect": "Machine-safe repairs cannot be claimed without exact applicability, preconditions, authority hashes, and adversarial validation.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S021", "S023"],
-      "alternatives_to_compare": ["LSP diagnostics only", "SARIF-compatible result projection", "ANVL-native structured diagnostics with adapters"],
+      "source_ids": ["S021", "S023", "S081"],
+      "alternatives_to_compare": ["LSP diagnostics only", "SARIF-compatible result projection", "ANVL-native structured diagnostics with adapters", "first-principles: universal claim/evidence graph", "first-principles: bounded native report with a compact causal arena and verified repair claims"],
       "experiment_required": true,
       "migration_and_rollback": "Keep stable ANVL diagnostic identities and provide versioned adapters to editor and analysis formats.",
-      "notes": "Interchange formats inform transport; they do not replace ANVL's semantic facts or authority pins."
+      "notes": "diagnostic-envelope-001 activated this frontier on 2026-08-17. The protocol froze 48 multi-phase, completeness, repair, redaction, adapter, limit, and adversarial cases plus 30 mutations before scoring. Thirty-nine sources include 21 external primary/official sources, 13 research papers, and 23 contrary findings. LSP-only, SARIF-native, and a flat ANVL record fail hard constraints. Both a universal claim/evidence graph and a bounded native report pass; the bounded report remains first under single-axis sensitivity because it preserves exact authority, honest completeness, repair proof, adapter utility, data minimization, and deterministic limits without prematurely freezing the wider obligation ontology. An independent 144-state applicability model permits exactly the fully current, complete, preserving, validated state and permits zero unsafe, incomplete, or stale states. The repository owner approved Decision 0032 on 2026-08-18, and M1E-001 reproduced the exact boundary with versioned schemas, safe-Rust checked builders, producer adapters, pure bounded projections, focused TDD, reviewed mutants, honest measurements, and identical Windows plus locked/offline Ubuntu/WSL artifacts. M1E-002 server behavior and M1E-003 application authority remain separately gated."
     },
     {
       "id": "F-M1E-AGENT-PROTOCOL",

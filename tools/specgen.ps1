@@ -1595,12 +1595,216 @@ function Build-Bundle([string]$OutputRoot) {
     $schemas["capability.schema.json"] = New-StrictSchema "anvl-capability" @("schema", "name", "version", "effects", "authority") ([ordered]@{
         schema = [ordered]@{ const = "anvl-capability/$releaseVersion" }; name = $string; version = $string; effects = $stringArray; authority = $stringArray
     })
-    $schemas["diagnostic.schema.json"] = New-StrictSchema "anvl-diagnostic" @("schema", "id", "code", "severity", "phase", "category", "message", "primary", "facts", "repairs") ([ordered]@{
-        schema = [ordered]@{ const = "anvl-diagnostic/$releaseVersion" }; id = $string; code = [ordered]@{ type = "string"; pattern = '^[A-Z][0-9]{4}$' }; severity = $string; phase = $string; category = $string; message = $string
-        primary = [ordered]@{ type = "object"; additionalProperties = $false; required = @("node_id", "span"); properties = [ordered]@{ node_id = $string; span = [ordered]@{ type = "object"; additionalProperties = $false; required = @("document", "byte_start", "byte_end"); properties = [ordered]@{ document = $string; byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 } } } } }
-        facts = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "value"); properties = [ordered]@{ kind = $string; value = @{} } } }
-        repairs = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "title", "applicability", "semantic_impact"); properties = [ordered]@{ id = $string; title = $string; applicability = [ordered]@{ enum = @("machine_safe", "requires_choice", "unsafe", "none") }; semantic_impact = [ordered]@{ enum = @("preserving", "interface_change", "behavior_change", "authority_change") } } } }
-    })
+    $safeToken = [ordered]@{ type = "string"; pattern = '^[A-Za-z0-9_.:/-]{1,256}$' }
+    $diagnosticCode = [ordered]@{ type = "string"; pattern = '^[A-Z][0-9]{4}$' }
+    $ruleId = [ordered]@{ type = "string"; pattern = '^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$' }
+    $diagnosticAuthority = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("specification_graph_hash", "rule_set_hash", "diagnostic_registry_hash", "schema_set_hash", "edition")
+        properties = [ordered]@{
+            specification_graph_hash = $hashString; rule_set_hash = $hashString
+            diagnostic_registry_hash = $hashString; schema_set_hash = $hashString; edition = $safeToken
+        }
+    }
+    $diagnosticCompletion = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "status", "reason", "minimality", "certificate_kind", "limit_name", "limit_value", "used", "omissions")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-semantic-completeness/2" }
+            status = [ordered]@{ enum = @("complete", "approximate", "budget_limited") }
+            reason = $safeToken
+            minimality = [ordered]@{ enum = @("not_claimed", "locally_sufficient", "certified") }
+            certificate_kind = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $safeToken) }
+            limit_name = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $safeToken) }
+            limit_value = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 1 }) }
+            used = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            omissions = [ordered]@{ type = "array"; uniqueItems = $true; items = $safeToken }
+        }
+    }
+    $documentSnapshot = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("identity", "version", "content_hash", "byte_length")
+        properties = [ordered]@{
+            identity = $safeToken; version = [ordered]@{ type = "integer"; minimum = 0 }
+            content_hash = $hashString; byte_length = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $byteSpan = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("byte_start", "byte_end")
+        properties = [ordered]@{ byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 } }
+    }
+    $semanticAnchor = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "digest", "ordinal")
+        properties = [ordered]@{
+            kind = [ordered]@{ enum = @("none", "syntax", "expression", "binder", "declaration", "symbol", "subject", "verified_operation") }
+            digest = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $hashString) }
+            ordinal = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+        }
+    }
+    $primaryOrigin = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "document", "span", "anchor")
+        properties = [ordered]@{ kind = [ordered]@{ const = "primary" }; document = $safeToken; span = $byteSpan; anchor = $semanticAnchor }
+    }
+    $derivedOrigin = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "rule_id", "inputs")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "derived" }; rule_id = $ruleId
+            inputs = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "integer"; minimum = 0 } }
+        }
+    }
+    $origin = [ordered]@{ oneOf = @($primaryOrigin, $derivedOrigin) }
+    $factValue = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("kind", "boolean", "integer", "token", "digest", "origin", "resource", "limit", "used", "items")
+        properties = [ordered]@{
+            kind = [ordered]@{ enum = @("boolean", "integer", "stable_token", "diagnostic_code", "token_kind", "canonical_type", "effect_set", "access_mode", "place", "symbol", "subject", "origin", "variant_witness", "limit", "list") }
+            boolean = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "boolean" }) }
+            integer = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer" }) }
+            token = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $string) }
+            digest = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $hashString) }
+            origin = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            resource = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, $safeToken) }
+            limit = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            used = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            items = [ordered]@{
+                type = "array"
+                items = [ordered]@{
+                    type = "object"; additionalProperties = $false; required = @("kind", "token")
+                    properties = [ordered]@{
+                        kind = [ordered]@{ enum = @("stable_token", "diagnostic_code", "token_kind", "canonical_type", "access_mode", "place", "variant_witness") }
+                        token = [ordered]@{ type = "string" }
+                    }
+                }
+            }
+        }
+    }
+    $fact = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind", "value")
+        properties = [ordered]@{
+            kind = [ordered]@{ enum = @("complete", "parameter_ordinal", "causal_count", "expected_type", "actual_type", "expected_token", "found_token", "effect_excess", "access_mode", "place", "symbol", "subject", "related_origin", "variant_witness", "limit", "incident", "reason") }
+            value = $factValue
+        }
+    }
+    $message = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("template_id", "arguments")
+        properties = [ordered]@{ template_id = $safeToken; arguments = [ordered]@{ type = "array"; items = $factValue } }
+    }
+    $relatedOrigin = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("role", "origin")
+        properties = [ordered]@{ role = $safeToken; origin = [ordered]@{ type = "integer"; minimum = 0 } }
+    }
+    $diagnosticRecord = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "id", "code", "severity", "phase", "category", "rules", "primary_origin", "related", "facts", "causes", "explanation", "repair_ids", "message")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-diagnostic/1" }; id = $hashString; code = $diagnosticCode
+            severity = [ordered]@{ enum = @("error", "warning", "information", "hint") }
+            phase = [ordered]@{ enum = @("source", "lexer", "parser", "resolver", "type", "constant", "pattern", "ownership", "access", "effect", "contract", "semantic", "lowering", "verifier", "internal") }
+            category = $safeToken; rules = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $ruleId }
+            primary_origin = [ordered]@{ type = "integer"; minimum = 0 }; related = [ordered]@{ type = "array"; items = $relatedOrigin }
+            facts = [ordered]@{ type = "array"; items = $fact }; causes = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+            explanation = $diagnosticCompletion; repair_ids = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }; message = $message
+        }
+    }
+    $schemas["diagnostic.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-diagnostic/1"
+        title = "anvl-diagnostic"; type = $diagnosticRecord.type; additionalProperties = $false
+        required = $diagnosticRecord.required; properties = $diagnosticRecord.properties
+    }
+
+    $replacement = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("kind", "document", "span", "original_hash", "replacement_utf8_hex")
+        properties = [ordered]@{
+            kind = [ordered]@{ const = "replace_bytes" }; document = $documentSnapshot; span = $byteSpan
+            original_hash = $hashString; replacement_utf8_hex = [ordered]@{ type = "string"; pattern = '^(?:[0-9a-f]{2})*$' }
+        }
+    }
+    $validationReceipt = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("id", "kind", "authority", "documents", "outcome", "completeness")
+        properties = [ordered]@{
+            id = $hashString; kind = $safeToken; authority = $diagnosticAuthority
+            documents = [ordered]@{ type = "array"; minItems = 1; items = $documentSnapshot }
+            outcome = [ordered]@{ enum = @("accepted", "rejected") }; completeness = $diagnosticCompletion
+        }
+    }
+    $repairClaim = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "id", "key", "automation", "semantic_impact", "state", "authority", "target_origin", "operations", "required_validations", "receipts", "rank")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-repair-claim/1" }; id = $hashString; key = $safeToken
+            automation = [ordered]@{ enum = @("machine_safe", "requires_choice", "unsafe") }
+            semantic_impact = [ordered]@{ enum = @("preserving", "interface_change", "behavior_change", "authority_change") }
+            state = [ordered]@{ enum = @("ready", "stale", "unvalidated", "unavailable") }; authority = $diagnosticAuthority
+            target_origin = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "integer"; minimum = 0 }) }
+            operations = [ordered]@{ type = "array"; minItems = 1; items = $replacement }
+            required_validations = [ordered]@{ type = "array"; uniqueItems = $true; items = $safeToken }
+            receipts = [ordered]@{ type = "array"; items = $validationReceipt }; rank = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $schemas["repair-claim.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-repair-claim/1"
+        title = "anvl-repair-claim"; type = $repairClaim.type; additionalProperties = $false
+        required = $repairClaim.required; properties = $repairClaim.properties
+    }
+
+    $reportCounter = [ordered]@{ type = "integer"; minimum = 0 }
+    $reportLimits = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("documents", "diagnostics", "origins", "edges", "suppressions", "facts", "repairs", "operations", "validations", "message_arguments", "nesting_depth", "canonical_bytes", "projected_bytes")
+        properties = [ordered]@{
+            documents = [ordered]@{ type = "integer"; minimum = 1 }; diagnostics = [ordered]@{ type = "integer"; minimum = 1 }
+            origins = [ordered]@{ type = "integer"; minimum = 1 }; edges = [ordered]@{ type = "integer"; minimum = 1 }
+            suppressions = [ordered]@{ type = "integer"; minimum = 1 }; facts = [ordered]@{ type = "integer"; minimum = 1 }
+            repairs = [ordered]@{ type = "integer"; minimum = 1 }; operations = [ordered]@{ type = "integer"; minimum = 1 }
+            validations = [ordered]@{ type = "integer"; minimum = 1 }; message_arguments = [ordered]@{ type = "integer"; minimum = 1 }
+            nesting_depth = [ordered]@{ type = "integer"; minimum = 1 }; canonical_bytes = [ordered]@{ type = "integer"; minimum = 1 }
+            projected_bytes = [ordered]@{ type = "integer"; minimum = 1 }
+        }
+    }
+    $workUsed = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("documents", "diagnostics", "origins", "edges", "suppressions", "facts", "repairs", "operations", "validations", "message_arguments", "maximum_nesting_depth", "canonical_bytes")
+        properties = [ordered]@{
+            documents = $reportCounter; diagnostics = $reportCounter; origins = $reportCounter; edges = $reportCounter
+            suppressions = $reportCounter; facts = $reportCounter; repairs = $reportCounter; operations = $reportCounter
+            validations = $reportCounter; message_arguments = $reportCounter; maximum_nesting_depth = $reportCounter; canonical_bytes = $reportCounter
+        }
+    }
+    $analysisScope = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("mode", "semantic_view", "phases", "roots")
+        properties = [ordered]@{
+            mode = [ordered]@{ enum = @("interactive", "build", "audit") }; semantic_view = [ordered]@{ enum = @("surface", "elaborated") }
+            phases = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $safeToken }
+            roots = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $safeToken }
+        }
+    }
+    $suppressedCascade = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("code", "origin", "cause_id")
+        properties = [ordered]@{ code = $diagnosticCode; origin = [ordered]@{ type = "integer"; minimum = 0 }; cause_id = $hashString }
+    }
+    $diagnosticReport = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "id", "authority", "documents", "scope", "limits", "work_used", "completeness", "origins", "diagnostics", "suppressions", "repairs", "export_policy", "redactions")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-diagnostic-report/1" }; id = $hashString; authority = $diagnosticAuthority
+            documents = [ordered]@{ type = "array"; minItems = 1; items = $documentSnapshot }; scope = $analysisScope
+            limits = $reportLimits; work_used = $workUsed; completeness = $diagnosticCompletion
+            origins = [ordered]@{ type = "array"; items = $origin }; diagnostics = [ordered]@{ type = "array"; items = $diagnosticRecord }
+            suppressions = [ordered]@{ type = "array"; items = $suppressedCascade }; repairs = [ordered]@{ type = "array"; items = $repairClaim }
+            export_policy = [ordered]@{ enum = @("canonical", "presentation", "redacted", "lsp", "sarif") }
+            redactions = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("field", "reason", "replay_lost"); properties = [ordered]@{ field = $safeToken; reason = $safeToken; replay_lost = [ordered]@{ type = "boolean" } } } }
+        }
+    }
+    $schemas["diagnostic-report.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-diagnostic-report/1"
+        title = "anvl-diagnostic-report"; type = $diagnosticReport.type; additionalProperties = $false
+        required = $diagnosticReport.required; properties = $diagnosticReport.properties
+    }
     $semanticDigest = [ordered]@{
         type = "object"
         additionalProperties = $false
@@ -1650,11 +1854,12 @@ function Build-Bundle([string]$OutputRoot) {
         oneOf = $semanticProvenance.oneOf
     }
 
-    $schemas["semantic-completeness.schema.json"] = New-StrictSchema "anvl-semantic-completeness" @("schema", "level", "complete") ([ordered]@{
-        schema = [ordered]@{ const = "anvl-semantic-completeness/1" }
-        level = [ordered]@{ enum = @("surface", "elaborated") }
-        complete = [ordered]@{ type = "boolean" }
-    })
+    $schemas["semantic-completeness.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-semantic-completeness/2"
+        title = "anvl-semantic-completeness"; type = $diagnosticCompletion.type; additionalProperties = $false
+        required = $diagnosticCompletion.required; properties = $diagnosticCompletion.properties
+    }
 
     $nonePayload = [ordered]@{
         type = "object"; additionalProperties = $false; required = @("kind")

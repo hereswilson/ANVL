@@ -4,17 +4,22 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 use std::{error::Error, fmt};
 
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError, Fact, FactKind,
+    FactValue, Message as DiagnosticMessage, Phase as DiagnosticPhase,
+    Severity as DiagnosticSeverity,
+};
 use anvl_resolve::{
     DeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule, normalize_identifier,
 };
 use anvl_spec::{
     CONST_MAX_CAUSAL_PATH_ENTRIES, CONST_MAX_DEPENDENCY_EDGES, CONST_MAX_EXPRESSION_DEPTH,
     CONST_MAX_MATERIALIZED_VALUE_NODES, CONST_MAX_OPERATION_STEPS, CONST_TARGET_POINTER_WIDTHS,
-    EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint, OperatorBinding,
-    PATTERN_MAX_DEPTH, PATTERN_MAX_LIVE_MATRIX_CELLS, PATTERN_MAX_SPECIALIZATION_STEPS,
-    PATTERN_MAX_WITNESS_NODES, PATTERN_MAX_WITNESSES_PER_MATCH, PRELUDE_FUNCTIONS,
-    PRELUDE_INTEGER_CONSTANTS, PRELUDE_NOMINAL_TYPES, PreludeNominalKind, PreludeVariantShape,
-    ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
+    DIAGNOSTICS, EvaluationMode, FAILURE_MODES, FailureMode, OPERATORS, OperandConstraint,
+    OperatorBinding, PATTERN_MAX_DEPTH, PATTERN_MAX_LIVE_MATRIX_CELLS,
+    PATTERN_MAX_SPECIALIZATION_STEPS, PATTERN_MAX_WITNESS_NODES, PATTERN_MAX_WITNESSES_PER_MATCH,
+    PRELUDE_FUNCTIONS, PRELUDE_INTEGER_CONSTANTS, PRELUDE_NOMINAL_TYPES, PreludeNominalKind,
+    PreludeVariantShape, ResultConstraint, SyntaxKind, TYPE_FAMILIES, TokenKind, TypeFamily,
 };
 use anvl_syntax::{
     LeafKind, LexLimits, LexicalKind, NodeKind, NormalizedValue, SourceText, SyntaxElement,
@@ -810,6 +815,75 @@ impl TypeDiagnostic {
         self.effect_detail
             .as_ref()
             .map(|detail| detail.causal_path.as_ref())
+    }
+
+    pub fn diagnostic_draft(
+        &self,
+        key: &str,
+        origin: usize,
+        rule_id: &str,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let category = DIAGNOSTICS
+            .iter()
+            .find(|diagnostic| diagnostic.code == self.code)
+            .map(|diagnostic| diagnostic.category)
+            .ok_or_else(|| DiagnosticError::producer("unknown_diagnostic_code"))?;
+        let mut facts = vec![Fact::new(
+            FactKind::Complete,
+            FactValue::Boolean(self.complete),
+        )?];
+        for (kind, ty) in [
+            (FactKind::ExpectedType, self.expected.as_ref()),
+            (FactKind::ActualType, self.actual.as_ref()),
+        ] {
+            if let Some(ty) = ty {
+                let bytes = ty
+                    .canonical_bytes(128)
+                    .map_err(|_| DiagnosticError::producer("canonical_type_failed"))?;
+                let text = String::from_utf8(bytes)
+                    .map_err(|_| DiagnosticError::producer("canonical_type_not_utf8"))?;
+                facts.push(Fact::new(
+                    kind,
+                    FactValue::CanonicalType(text.into_boxed_str()),
+                )?);
+            }
+        }
+        if let Some(ordinal) = self.parameter_ordinal {
+            facts.push(Fact::new(
+                FactKind::ParameterOrdinal,
+                FactValue::Integer(i64::from(ordinal)),
+            )?);
+        }
+        facts.push(Fact::new(
+            FactKind::CausalCount,
+            FactValue::Integer(
+                i64::try_from(self.causes.len())
+                    .map_err(|_| DiagnosticError::producer("cause_count_overflow"))?,
+            ),
+        )?);
+        DiagnosticDraft::new(
+            key,
+            self.code,
+            DiagnosticSeverity::Error,
+            match self.code.as_bytes().first() {
+                Some(b'K') => DiagnosticPhase::Constant,
+                Some(b'O') if self.code == "O4004" || self.code == "O4005" => {
+                    DiagnosticPhase::Access
+                }
+                Some(b'O') => DiagnosticPhase::Ownership,
+                Some(b'E') => DiagnosticPhase::Effect,
+                Some(b'C') => DiagnosticPhase::Contract,
+                _ if self.code == "T3020" || self.code == "T3021" => DiagnosticPhase::Pattern,
+                _ => DiagnosticPhase::Type,
+            },
+            category,
+            [rule_id],
+            origin,
+            DiagnosticMessage::new(category, [])?,
+            completeness,
+        )
+        .map(|draft| draft.with_facts(facts))
     }
 }
 
@@ -4796,5 +4870,22 @@ mod internal_tests {
             Some(term)
         );
         assert!(checker.diagnostics().is_empty());
+    }
+
+    #[test]
+    fn type_diagnostics_normalize_typed_causal_facts() {
+        let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
+        let recursive = InferenceTerm::Tuple(vec![InferenceTerm::Variable(0)].into_boxed_slice());
+        assert!(bind_inference_variable(0, &recursive, &mut checker, "e:recursive").is_none());
+        assert!(
+            checker.diagnostics()[0]
+                .diagnostic_draft(
+                    "recursive",
+                    0,
+                    "TYP-009",
+                    DiagnosticCompleteness::complete("type_check_finished").unwrap(),
+                )
+                .is_ok()
+        );
     }
 }

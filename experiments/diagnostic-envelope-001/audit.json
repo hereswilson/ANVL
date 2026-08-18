@@ -1,0 +1,78 @@
+{
+  "schema": "anvl-diagnostic-envelope-audit/1",
+  "experiment_id": "diagnostic-envelope-001",
+  "audited_on": "2026-08-17",
+  "authority_strengths": [
+    "DIA-001 through DIA-004 already require origin-first ordering, bounded causal explanation, explicit completeness, and no invented intent.",
+    "TYP-009 already ties error poison to an emitted primary diagnostic token and suppresses dependent cascades.",
+    "PAT-001 already requires document version, target node, and expected content hash before patching.",
+    "HASH-001, VIEW-002, AGENT-SEC-001, TOOL-001, TOOL-002, and TSG-002 already separate semantic identity, provenance, authority, presentation, and incomplete analysis.",
+    "Stable diagnostic codes and existing phase-local facts provide a representative multi-phase corpus."
+  ],
+  "conflicts": [
+    {
+      "id": "C01-completeness-vocabulary",
+      "authority": ["DIA-004", "spec/schemas/semantic-completeness.schema.json"],
+      "finding": "DIA-004 requires complete, approximate, or budget_limited, while the schema records only a boolean complete field and surface/elaborated levels.",
+      "resolution_needed": "Define one closed completeness outcome with reason, scope, limits, work used, omissions, and minimality claim."
+    },
+    {
+      "id": "C02-primary-node",
+      "authority": ["SRC-001", "SRC-011", "spec/schemas/diagnostic.schema.json"],
+      "finding": "The diagnostic schema requires primary.node_id even for invalid UTF-8, BOM, bare CR, and early lexical limit diagnostics that precede semantic nodes.",
+      "resolution_needed": "Use a closed origin union in which the authoritative document byte span is required and semantic node, expression, declaration, or exact subject anchors are optional typed refinements."
+    },
+    {
+      "id": "C03-required-fields-missing",
+      "authority": ["Guide 16.1", "DIA-001", "DIA-002", "TYP-009"],
+      "finding": "The schema omits related origins, causal_chain, suppresses, causal completeness, and bounded minimality even though the guide requires them.",
+      "resolution_needed": "Add a bounded causal arena and explicit report/chain status instead of encoding causes in prose or arbitrary facts."
+    },
+    {
+      "id": "C04-repair-applicability",
+      "authority": ["DIA-003", "PAT-001", "Guide 16.2", "spec/schemas/diagnostic.schema.json"],
+      "finding": "The schema conflates intent classification with applicability and carries no authority hash, document version/hash, target hash, operations, validation state, or stale reason.",
+      "resolution_needed": "Separate classification from availability and require exact closed preconditions plus complete validation evidence before machine application."
+    },
+    {
+      "id": "C05-redaction-and-transport",
+      "authority": ["AGENT-SEC-001", "TOOL-001", "F-M1E-DIAGNOSTICS"],
+      "finding": "Free-form message and arbitrary fact values have no sensitivity or redaction policy, while LSP and SARIF projections can lose byte, authority, completeness, and repair facts.",
+      "resolution_needed": "Keep authority-bearing typed facts separate from presentation, make redaction explicit, and publish versioned one-way adapter loss reports."
+    }
+  ],
+  "producer_inventory": [
+    {"phase":"source_lexical","types":["SourceDiagnostic"],"facts":"code, severity, byte span; no semantic node or document identity in producer"},
+    {"phase":"parser","types":["ParseDiagnostic"],"facts":"code, expected/found token, byte span, recovery state"},
+    {"phase":"resolver","types":["ResolveDiagnostic"],"facts":"code, severity, module path, byte span; related declaration detail is not public"},
+    {"phase":"type_and_const","types":["TypeDiagnostic"],"facts":"expression, canonical expected/actual, declaration, parameter, causes, poison, cycles, witnesses, limits, access conflicts, effect paths"},
+    {"phase":"semantic_and_ssa","types":["SemanticError","SsaError"],"facts":"closed structural and limit errors, currently not unified as source diagnostics"},
+    {"phase":"verified_change","types":["ChangeError","ValidationReceipt"],"facts":"authority/base hashes and validation results exist but are not linked to diagnostic repairs"}
+  ],
+  "gaps": [
+    {"id":"G01","finding":"No report envelope defines requested scope, document snapshot, authority pins, ordering, limits, or whole-result completeness."},
+    {"id":"G02","finding":"No canonical diagnostic identity distinguishes stable causal identity from per-report emission identity."},
+    {"id":"G03","finding":"No origin union covers byte-only, syntax, expression, declaration, symbol, and exact-subject anchors."},
+    {"id":"G04","finding":"No typed bounded causal edge arena or cycle validation exists."},
+    {"id":"G05","finding":"No explicit record of suppressed cascades or why they were suppressed exists."},
+    {"id":"G06","finding":"No complete/approximate/budget_limited outcome carries reason, work, omission summaries, or minimality scope."},
+    {"id":"G07","finding":"No distinction exists between repair intent class, current availability, and validation state."},
+    {"id":"G08","finding":"No repair binds specification graph, rule set, diagnostic registry, schema, document version/content, or target identity."},
+    {"id":"G09","finding":"No repair can record non-overlapping operations and required parse/analyze/effect/API/test checks without preempting M1E-003 atomic apply."},
+    {"id":"G10","finding":"No data-minimization or redaction policy prevents source, path, credential, environment, prompt, or log-injection leakage."},
+    {"id":"G11","finding":"No deterministic LSP byte-to-negotiated-position adapter or explicit loss ledger exists."},
+    {"id":"G12","finding":"No SARIF projection policy distinguishes exportable fixes from ANVL-authorized applicable repairs."},
+    {"id":"G13","finding":"No canonical byte/size limits, checked counters, or hostile-input validation exist for diagnostic aggregation."},
+    {"id":"G14","finding":"No cross-phase normalization tests, mutation corpus, measurement, or two-host artifact exists."}
+  ],
+  "scope_boundary": {
+    "must_decide_now": ["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14"],
+    "defer": {
+      "protocol request and response schemas": "M1E-002 owns initialization, transport, synchronization, and LSP method conformance.",
+      "structural transaction and atomic application": "M1E-003 owns validation and application; M1E-001 defines only repair claims and preconditions.",
+      "universal obligation graph": "Retain a compact causal arena now and revisit the broader obligation fabric at its existing frontier.",
+      "localization and prose quality superiority": "M1E-004 and real-user studies are required before human or agent usability claims."
+    },
+    "not_in_scope": ["new source features", "M1E-002 protocol implementation", "workspace write authority", "automatic owner approval", "telemetry collection", "cloud service", "performance or usability superiority"]
+  }
+}

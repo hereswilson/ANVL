@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-diagnostic-envelope-production-tdd/1",
+  "task": "M1E-001",
+  "strategy": "fail_first_tdd",
+  "governing_command": "cargo test -p anvl-diagnostic --test diagnostic_report",
+  "red": {
+    "expected_failure": "The frozen governing test was compiled against a deliberate compile_error before the bounded report implementation existed.",
+    "exit_code": 101,
+    "normalized_output_sha256": "sha256:e81acea8ee2e282ded5270de13c9382c9e3996b2e0a1a07154b66a1fc18614bd"
+  },
+  "green": {
+    "command": "cargo test -p anvl-diagnostic --test diagnostic_report",
+    "exit_code": 0,
+    "normalized_output_sha256": "sha256:dc03b7e9f8a8e09a4ffaf44c7034bec1b13892faa3c418926c86870981d67cca",
+    "passed": 11,
+    "failed": 0
+  },
+  "hardening_red": {
+    "command": "cargo test -p anvl-diagnostic --test diagnostic_report hostile_dynamic_tokens_never_panic",
+    "exit_code": 101,
+    "expected_failure": "Caller-controlled completeness, origin, cause, and repair tokens panicked in convenience constructors instead of returning closed validation errors."
+  },
+  "governing_behaviors": [
+    "byte-only origins without invented semantic nodes",
+    "scoped three-state completeness and deterministic limits",
+    "causal ordering, suppression, typed facts, and stable identity",
+    "exact repair preconditions, validation receipts, and stale-state rejection",
+    "data-minimized rendering and closed tokens",
+    "one-way snapshot-pinned LSP and safe-fix-only SARIF projection"
+  ],
+  "note": "The first red and final green use the identical governing command and production test boundary. The red hash records the stronger frozen-test compile failure, not the earlier missing-crate discovery failure."
+}

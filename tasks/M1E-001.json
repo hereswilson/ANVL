@@ -1,0 +1,81 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1E-001",
+  "status": "complete",
+  "objective": "Research, owner-approve, specify, implement, and reproduce a bounded transport-neutral diagnostic report with honest scoped completeness, causal ordering and suppression, typed data-minimized facts, exact verified repair applicability, and pure one-way LSP 3.18 and SARIF 2.1.0 projections.",
+  "non_goals": [
+    "No LSP or JSON-RPC server, document synchronization protocol, workspace patch application, capability grant, telemetry, agent authority, or source-language feature.",
+    "No import of LSP or SARIF records as ANVL authority and no interpretation of rank, confidence, editor metadata, prose, or external fix presence as application safety.",
+    "No formal-proof, global-minimality, exhaustive-repair, security/privacy-certification, real-user-benefit, production-stability, or performance-superiority claim."
+  ],
+  "rules": [
+    "AGENT-001", "AGENT-004", "AGENT-SEC-001", "DIA-001", "DIA-002", "DIA-003", "DIA-004",
+    "ENG-001", "ENG-002", "ENG-003", "ERR-004", "HASH-001", "IMP-003", "REPRO-001",
+    "SUPPLY-001", "TSG-001", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "TST-001",
+    "TST-002", "TST-003", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002",
+    "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1D-002", "M1C-003", "M1B-008", "PROCESS-007", "PROCESS-008", "PROCESS-009"],
+  "allowed_paths": [
+    "Cargo.lock", "Cargo.toml", "README.md", "conformance/**", "crates/anvl-diagnostic/**",
+    "crates/anvl-resolve/**", "crates/anvl-semantic/**", "crates/anvl-spec/**", "crates/anvl-ssa/**",
+    "crates/anvl-syntax/**", "crates/anvl-type/**", "evidence/agent/M1E-001.json",
+    "experiments/constant-engine-001/results.json", "experiments/core-ssa-001/results.json",
+    "experiments/design-coverage-001/**", "experiments/diagnostic-envelope-001/**",
+    "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1",
+    "semantics/independent/fixtures/checked-i8-add*.json", "spec/**", "tasks/M1E-001.json",
+    "tools/diagnostic-conformance.ps1", "tools/schema-check.ps1",
+    "tools/specgen.ps1", "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "A preregistered critical-frontier experiment audits all current diagnostic producers, compares five serious native and standard-format designs, records broad current primary and research evidence plus contrary findings, and freezes 48 cases and 30 mutations before production implementation.",
+    "The repository owner approves Decision 0032's report, completeness, origin, identity, repair, redaction, adapter, migration, rollback, and reopen boundaries before promotion.",
+    "Versioned fail-closed authority schemas cover the report, diagnostics, repair claims, and three-state semantic completeness without requiring semantic nodes for byte-only failures.",
+    "The safe-Rust report builder adds no new third-party dependency and validates exact authority and document snapshots, requested scope, positive limits and checked work, acyclic origins and diagnostic causes, stable codes and rules, typed facts, suppressions, repair references, and deterministic causal ordering before publication.",
+    "Diagnostic and report identities are domain separated and independent of localized presentation, host paths, editor coordinates, allocation order, timestamps, and input iteration order.",
+    "A machine-safe repair is ready only when exact authority, document version and content, target, original bytes, non-overlapping operations, complete required validations, and complete containing analysis all agree; rank and confidence cannot grant safety.",
+    "Pure snapshot-pinned LSP UTF-8/UTF-16/UTF-32 and SARIF projections enforce deterministic byte limits, record information loss, expose only verified ready machine-safe fixes, and provide no authority import or workspace application API.",
+    "Source, parse, resolver, type/constant/pattern/ownership/access/effect/contract, semantic, and SSA-verifier producers normalize into the shared draft boundary while retaining existing phase-local surfaces.",
+    "The governing focused test fails before implementation and passes afterward through the identical command; all 48 frozen cases and 30 mutations have production detectors, adversarial and metamorphic checks pass, and representative timing, structure, response bytes, and hostile-limit behavior are honestly measured.",
+    "No third-party dependency, unsafe block, network service, telemetry path, or ambient workspace authority is added.",
+    "Task, evidence, decision, frontier, experiment, conformance, generated authority, schemas, status, hashes, claims, cases, and aggregate checks reconcile, and the canonical artifact reproduces on Windows and locked/offline Ubuntu/WSL before commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md",
+    "experiments/diagnostic-envelope-001/manifest.json",
+    "experiments/diagnostic-envelope-001/audit.json",
+    "experiments/diagnostic-envelope-001/research-protocol.json",
+    "experiments/diagnostic-envelope-001/candidates.json",
+    "experiments/diagnostic-envelope-001/cases.json",
+    "experiments/diagnostic-envelope-001/holdouts.json",
+    "experiments/diagnostic-envelope-001/preregistration-metadata.json",
+    "experiments/diagnostic-envelope-001/research.json",
+    "experiments/diagnostic-envelope-001/model.ps1",
+    "experiments/diagnostic-envelope-001/independent-model.ps1",
+    "experiments/diagnostic-envelope-001/check.ps1",
+    "experiments/diagnostic-envelope-001/results.json",
+    "experiments/diagnostic-envelope-001/production-tdd.json",
+    "experiments/diagnostic-envelope-001/production-mutations.json",
+    "experiments/diagnostic-envelope-001/production-measurements.json",
+    "experiments/diagnostic-envelope-001/platform-conformance.json",
+    "spec/schemas/diagnostic.schema.json",
+    "spec/schemas/diagnostic-report.schema.json",
+    "spec/schemas/repair-claim.schema.json",
+    "spec/schemas/semantic-completeness.schema.json",
+    "crates/anvl-diagnostic/src/lib.rs",
+    "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+    "conformance/cases/diagnostic-report/index.json",
+    "tools/diagnostic-conformance.ps1",
+    "evidence/agent/M1E-001.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Diagnostic completeness, ordering, projection, and repair readiness are observable compiler behavior. The frozen authority-derived report test must fail before the production contract exists and pass through the identical boundary after implementation."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": ["owner_decision"]
+  }
+}

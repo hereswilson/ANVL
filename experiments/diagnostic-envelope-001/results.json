@@ -1,0 +1,69 @@
+{
+  "schema": "anvl-diagnostic-envelope-results/1",
+  "experiment_id": "diagnostic-envelope-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:61d8a613b3860f01ff55a0fb1dd10cf354acc225396f7c339078f6b838d7c3ef",
+    "audit.json": "sha256:3c369406a9649bf62d7ce5e897552518fac5e25c640a44f9e9bf5421467cfc16",
+    "candidates.json": "sha256:e92cbe48830cac45ddff3fd9c5824e93498ff648565a3c1a00722c3a122f4d1a",
+    "research-protocol.json": "sha256:a46ceb4b3ea3aab0266864abda733d85641b6b31abb5ebf046d74444eebdc5d6",
+    "cases.json": "sha256:1a59e20a17da9d6a0f00e277af68526e8f8fb91a32ae9355d995fe7a916ae1ef",
+    "holdouts.json": "sha256:e77e1bf9d4fe4f516d2c28019f77e40a181b950d5b94cf04df0392dc43b7689c",
+    "preregistration-metadata.json": "sha256:7d884d7026dda26281995ccc58a862becb4b94c5b0f59190bff3f1e560a8cd6a",
+    "research.json": "sha256:722f146538e75fe4757557ca4badbeb4fa49113c5ec8b9611db3da0026dc2cd0",
+    "model.ps1": "sha256:1669d78d3592b3f51e1819f7838562139292a070fedc25af76aa3ab380a8d4e3",
+    "independent-model.ps1": "sha256:4eece0251de7562c0463d57a917f2f632b56666b4c8614a6d13afc303e028702",
+    "proposal.md": "sha256:b3624729db0e20d999ac1b39ad62f2401fdabf9d155764e17ab5bc80a2fc04d0",
+    "review-packet.md": "sha256:893f89cc07c7f7fef9f147b29020fd85207217df83c81215dc6219c4b81b0c70"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:025e5e54d4e8979e6890deefca15f2a60e6818ff9303c32edd426507ae7257d3",
+    "independent_output_hash": "sha256:54cd4fb7044685fae405abe93dad83854bc43c8b301824d259ac1a07bc5dfe8f",
+    "frozen_cases": 48,
+    "frozen_mutations": 30,
+    "research_sources": 39,
+    "external_primary_or_official": 21,
+    "research_sources_count": 13,
+    "contrary_findings": 23,
+    "full_designs": 5,
+    "hard_pass_designs": 2,
+    "sensitivity_winner_changes": 0,
+    "applicability_states": 144,
+    "unsafe_incomplete_or_stale_applicable_states": 0
+  },
+  "selection": {
+    "record": "immutable dependency-free anvl-diagnostic-report/1 with exact authority, document snapshot, requested scope, limits, work used, report completeness, compact deduplicated origin/causal arenas, ordered diagnostics, suppression, and typed facts",
+    "completeness": "closed complete, approximate, or budget_limited outcomes with reason, omissions, used limit, and not_claimed, locally_sufficient, or certified minimality",
+    "repair": "separate automation class, semantic impact, current state, exact authority/document/target/original-byte preconditions, bounded non-overlapping preview operations, required checks, and immutable complete validation receipts",
+    "presentation": "stable template identity plus typed arguments; localized prose and policy-scoped snippets are derived, excluded from identity and authority, and never parsed back",
+    "security": "source-minimal canonical data, typed facts, explicit redaction tokens and loss receipt, escaped renderers, and no default source, secret, path, environment, prompt, model, or process leakage",
+    "adapters": "one-way versioned LSP 3.18 and SARIF 2.1.0 projections with explicit loss ledgers and no authority import",
+    "future_graph": "defer the universal claim/evidence graph until M1E-003 and the obligation-fabric frontier measure repeated cross-domain benefit"
+  },
+  "weighted_scores": {
+    "lsp_only_diagnostic_and_code_action": 98,
+    "sarif_native_result_and_fix": 102,
+    "anvl_native_flat_record_with_adapters": 138,
+    "first_principles_claim_evidence_graph": 147,
+    "bounded_native_report_with_causal_arena_and_verified_repair_claims": 185
+  },
+  "hard_rejections": [
+    "LSP-only lacks ANVL report completeness, bounded causality, exact repair proof, redaction receipt, loss semantics, and authority separation; opaque data would recreate the native record.",
+    "SARIF-native lacks ANVL authority and snapshot applicability and makes an incremental compiler depend on a large run-oriented extensible interchange model.",
+    "A flat native item cannot honestly state whole-scope truncation or absence and still lacks a closed exact repair claim.",
+    "The universal claim/evidence graph passes the hard requirements but loses to the bounded arena on implementation simplicity, context cost, deterministic surface, adapter fit, and current supply-chain burden."
+  ],
+  "upgrade_triggers": [
+    "Promote the wider claim/evidence graph only if M1E-003 and obligation-fabric measurements show it reduces duplicated schema and context while passing every frozen diagnostic and repair obligation.",
+    "Simplify to a flat report only if it can preserve exact scope, ordering, aggregate incompleteness, causality, suppression, repair proof, and adapter loss without hidden state.",
+    "Add a JSON/LSP/SARIF dependency only if measured implementation and maintenance cost beats the dependency-free adapter while security and locked/offline gates remain satisfied.",
+    "Revise repair proof when representative safe repairs are blocked, but never by letting confidence, rank, model output, or editor metadata grant authority.",
+    "Revise data minimization only when a named diagnosis or accessibility task requires more context and a policy-scoped safe view passes leakage tests."
+  ],
+  "not_promoted": [
+    "M1E-002 LSP/JSON-RPC protocol behavior, initialization, synchronization, and request/result payloads before its own frozen experiment, authority, and owner gate",
+    "M1E-003 structural transactions, capability deltas, approval, atomic workspace application, or rollback",
+    "M1E-004 human/agent productivity, token-efficiency, accessibility, trust, or usability claims",
+    "source-language features, telemetry, external service dependence, universal obligation graph, formal proof, security/privacy certification, or performance superiority"
+  ]
+}

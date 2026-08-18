@@ -1,0 +1,62 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "diagnostic-envelope-001",
+  "human_gate": "required",
+  "question": "What is the smallest transport-neutral diagnostic and repair envelope that can honestly report causal and analysis completeness, prove repair applicability against exact authority and document state, avoid leaking source or secrets, and project usefully into LSP 3.18 and SARIF 2.1.0 without treating either adapter as semantic authority?",
+  "baseline": "Core-0 already fixes 55 stable codes, DIA-001 through DIA-004, causal type facts, byte-coordinate authority, and a preliminary anvl-diagnostic/0.4.1 schema, but the schema omits related causes, causal chains, suppression, three-state completeness, exact repair preconditions, validation evidence, redaction, report scope, and transport mapping. It also requires a semantic node for lexical diagnostics that cannot have one.",
+  "hard_constraints": [
+    "Stable ANVL diagnostic codes, normative UTF-8 byte spans, exact semantic subjects when available, rule identities, and authority hashes remain ANVL-owned facts rather than LSP or SARIF authority.",
+    "A lexical, parser, resolver, type, ownership, access, effect, contract, constant, pattern, semantic, lowering, verifier, or internal diagnostic can be represented without inventing a semantic node.",
+    "Every report names its exact document identity, document version, document content hash, authority context, requested scope, deterministic limits, and complete, approximate, or budget_limited outcome.",
+    "A budget-limited or approximate report identifies omitted or unresolved work and never implies absence of additional diagnostics, global minimality, build eligibility, or permission to apply a repair.",
+    "Causal ordering, related origins, bounded causal edges, minimality claims, and suppressed cascades are explicit, deterministic, caller-bounded, and cycle-checked.",
+    "A repair separates intent classification from current applicability and can be machine_safe only when behavior and public typing are preserved and exact authority, version, content, target, and validation preconditions are complete and current.",
+    "Requires-choice, unsafe, stale, incomplete, overlapping, unknown, or under-validated repairs cannot be represented as immediately machine-applicable.",
+    "Human text and machine output derive from one record, but free-form or source-derived presentation data never becomes authority, identity, a precondition, or an unredacted default export.",
+    "Redaction is explicit and deterministic; secrets, credentials, source snippets, absolute local paths, environment values, and model prompts are excluded or policy-redacted without pretending the redacted view is replay-complete.",
+    "LSP and SARIF projections are versioned one-way adapters. Unknown or lossy fields are reported; adapter output cannot be imported as an authority-bearing ANVL record or authorize a repair.",
+    "Diagnostic identities and ordering reproduce across Windows and locked/offline Ubuntu/WSL and exclude timestamps, allocation order, process identity, host paths, localized prose, and editor coordinates.",
+    "Schemas fail closed for authority-bearing fields, deterministic limits bound record, fact, edge, repair, operation, and byte growth, and validation rejects malformed or adversarial input without panic.",
+    "Production remains safe Rust and dependency-free unless measured evidence proves a dependency necessary and the owner separately approves it.",
+    "M1E-001 does not publish the M1E-002 protocol, apply patches, grant capabilities, complete typed-hole or slice queries, or silently expand Core-0.",
+    "Repository-owner approval is required before Decision 0032, public schema promotion, adapter claims, or production diagnostic behavior changes."
+  ],
+  "candidates": [
+    "lsp_only_diagnostic_and_code_action",
+    "sarif_native_result_and_fix",
+    "anvl_native_flat_record_with_adapters",
+    "first_principles_claim_evidence_graph",
+    "bounded_native_report_with_causal_arena_and_verified_repair_claims"
+  ],
+  "common_subset": "Frozen cases cover every implemented diagnostic phase, lexical diagnostics without semantic nodes, primary and related origins, poison/cascade suppression, cycles and bounded explanations, complete/approximate/budget-limited reports, safe and choice-bearing repairs, stale or substituted authority and document state, validation and overlap failures, redaction and injection, stable identity and ordering, and lossy LSP/SARIF projections.",
+  "metrics": [
+    "hard_constraint_survival",
+    "frozen case and mutation detection",
+    "authority and stale-state rejection",
+    "repair false-positive and false-negative classification",
+    "causal and completeness honesty",
+    "redaction and injection resistance",
+    "LSP and SARIF information-retention matrix",
+    "canonical bytes and deterministic replay",
+    "runtime, retained-size, response-byte, and adapter-cost proxies",
+    "implementation, dependency, and supply-chain surface",
+    "human and agent context burden"
+  ],
+  "holdouts": "cases.json and holdouts.json are frozen after the disclosed authority and implementation audit and exploratory standards/research scan, but before candidate scoring, executable models, results, owner selection, Decision 0032, production TDD, or implementation. They are visible and not independently sealed.",
+  "targets": [
+    "Core-0 compiler phase diagnostics",
+    "CLI and human renderers derived from one machine record",
+    "future M1E-002 LSP 3.18 service adapter",
+    "SARIF 2.1.0 static-analysis export",
+    "future M1E-003 verified repair validation",
+    "offline Windows and locked/offline Ubuntu/WSL validation"
+  ],
+  "models_or_agents": [
+    "dependency-free candidate hard-pass and weighted comparison over frozen cases",
+    "separately written state-space model for completeness and repair applicability",
+    "seeded schema, identity, causality, redaction, precondition, adapter, and limit mutations",
+    "single Codex research pass with repository-owner promotion; this is engineering review, not independent-person or real-user evidence"
+  ],
+  "search_method": "Follow research-protocol.json. Audit local authority and every current diagnostic producer, then compare current official LSP, SARIF, rustc, Clang, GCC, JSON Schema, HTTP/JSON Patch, provenance, and secure-logging precedents with compiler-diagnostic, error-localization, recovery, automated-repair, and contrary usability research. Record which properties do not transfer to ANVL.",
+  "selection": "Reject hard-constraint failures first. Prefer the smallest dependency-free design that preserves exact ANVL authority and honest incompleteness, makes unsafe automation unrepresentable, retains useful one-way LSP and SARIF adapters, stays first under single-axis sensitivity, and has explicit migration and reopen triggers. Owner approval is required before promotion."
+}

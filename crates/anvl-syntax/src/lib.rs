@@ -2,8 +2,13 @@
 
 use std::{error::Error, fmt};
 
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError,
+    Message as DiagnosticMessage, Phase as DiagnosticPhase, Severity as DiagnosticSeverity,
+};
 use anvl_spec::{
-    SOURCE_BARE_CR_DIAGNOSTIC, SOURCE_BOM_DIAGNOSTIC, SOURCE_INVALID_SEQUENCE_DIAGNOSTIC,
+    DIAGNOSTICS, SOURCE_BARE_CR_DIAGNOSTIC, SOURCE_BOM_DIAGNOSTIC,
+    SOURCE_INVALID_SEQUENCE_DIAGNOSTIC,
 };
 
 mod formatter;
@@ -42,6 +47,39 @@ pub struct SourceDiagnostic {
     pub code: &'static str,
     pub severity: Severity,
     pub span: ByteSpan,
+}
+
+impl SourceDiagnostic {
+    pub fn diagnostic_draft(
+        self,
+        key: &str,
+        origin: usize,
+        rule_id: &str,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        DiagnosticDraft::new(
+            key,
+            self.code,
+            match self.severity {
+                Severity::Error => DiagnosticSeverity::Error,
+                Severity::Warning => DiagnosticSeverity::Warning,
+            },
+            DiagnosticPhase::Source,
+            diagnostic_category(self.code)?,
+            [rule_id],
+            origin,
+            DiagnosticMessage::new(diagnostic_category(self.code)?, [])?,
+            completeness,
+        )
+    }
+}
+
+pub(crate) fn diagnostic_category(code: &str) -> Result<&'static str, DiagnosticError> {
+    DIAGNOSTICS
+        .iter()
+        .find(|diagnostic| diagnostic.code == code)
+        .map(|diagnostic| diagnostic.category)
+        .ok_or_else(|| DiagnosticError::producer("unknown_diagnostic_code"))
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -250,6 +288,53 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn source_diagnostics_normalize_without_inventing_nodes() {
+        let draft = SourceText::new([b'a', 0x80]).diagnostics()[0]
+            .diagnostic_draft(
+                "invalid_utf8",
+                0,
+                "SRC-001",
+                DiagnosticCompleteness::complete("source_scan_finished").unwrap(),
+            )
+            .unwrap();
+        let mut report = anvl_diagnostic::ReportBuilder::new(
+            anvl_diagnostic::AuthorityContext::new(
+                anvl_diagnostic::HashValue::of_bytes(b"graph"),
+                anvl_diagnostic::HashValue::of_bytes(b"rules"),
+                anvl_diagnostic::HashValue::of_bytes(b"diagnostics"),
+                anvl_diagnostic::HashValue::of_bytes(b"schemas"),
+                "core0-2026",
+            )
+            .unwrap(),
+            anvl_diagnostic::AnalysisScope::new(
+                anvl_diagnostic::AnalysisMode::Build,
+                anvl_diagnostic::SemanticView::Surface,
+                [DiagnosticPhase::Source],
+                ["test"],
+            )
+            .unwrap(),
+            [anvl_diagnostic::DocumentInput::new("test", 0, [b'a', 0x80]).unwrap()],
+            DiagnosticCompleteness::complete("source_scan_finished").unwrap(),
+            anvl_diagnostic::ReportLimits::uniform(16).unwrap(),
+            anvl_diagnostic::ExportPolicy::Canonical,
+        )
+        .unwrap();
+        let origin = report
+            .push_origin(
+                anvl_diagnostic::Origin::primary(
+                    "test",
+                    anvl_diagnostic::ByteSpan::new(1, 2).unwrap(),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        assert_eq!(origin, 0);
+        report.push_diagnostic(draft).unwrap();
+        assert_eq!(report.publish().unwrap().diagnostics()[0].code(), "L1001");
     }
 
     #[test]

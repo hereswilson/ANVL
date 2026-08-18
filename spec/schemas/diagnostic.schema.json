@@ -1,23 +1,288 @@
 {
-  "$id": "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-diagnostic/1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
     "category": {
+      "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
       "type": "string"
+    },
+    "causes": {
+      "items": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
     },
     "code": {
       "pattern": "^[A-Z][0-9]{4}$",
       "type": "string"
+    },
+    "explanation": {
+      "additionalProperties": false,
+      "properties": {
+        "certificate_kind": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+              "type": "string"
+            }
+          ]
+        },
+        "limit_name": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+              "type": "string"
+            }
+          ]
+        },
+        "limit_value": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 1,
+              "type": "integer"
+            }
+          ]
+        },
+        "minimality": {
+          "enum": [
+            "not_claimed",
+            "locally_sufficient",
+            "certified"
+          ]
+        },
+        "omissions": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reason": {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "anvl-semantic-completeness/2"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "approximate",
+            "budget_limited"
+          ]
+        },
+        "used": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "status",
+        "reason",
+        "minimality",
+        "certificate_kind",
+        "limit_name",
+        "limit_value",
+        "used",
+        "omissions"
+      ],
+      "type": "object"
     },
     "facts": {
       "items": {
         "additionalProperties": false,
         "properties": {
           "kind": {
-            "type": "string"
+            "enum": [
+              "complete",
+              "parameter_ordinal",
+              "causal_count",
+              "expected_type",
+              "actual_type",
+              "expected_token",
+              "found_token",
+              "effect_excess",
+              "access_mode",
+              "place",
+              "symbol",
+              "subject",
+              "related_origin",
+              "variant_witness",
+              "limit",
+              "incident",
+              "reason"
+            ]
           },
-          "value": {}
+          "value": {
+            "additionalProperties": false,
+            "properties": {
+              "boolean": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "digest": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "integer": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "stable_token",
+                        "diagnostic_code",
+                        "token_kind",
+                        "canonical_type",
+                        "access_mode",
+                        "place",
+                        "variant_witness"
+                      ]
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "token"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "enum": [
+                  "boolean",
+                  "integer",
+                  "stable_token",
+                  "diagnostic_code",
+                  "token_kind",
+                  "canonical_type",
+                  "effect_set",
+                  "access_mode",
+                  "place",
+                  "symbol",
+                  "subject",
+                  "origin",
+                  "variant_witness",
+                  "limit",
+                  "list"
+                ]
+              },
+              "limit": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              },
+              "origin": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              },
+              "resource": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "token": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "used": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "boolean",
+              "integer",
+              "token",
+              "digest",
+              "origin",
+              "resource",
+              "limit",
+              "used",
+              "items"
+            ],
+            "type": "object"
+          }
         },
         "required": [
           "kind",
@@ -28,91 +293,246 @@
       "type": "array"
     },
     "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
       "type": "string"
     },
     "message": {
-      "type": "string"
-    },
-    "phase": {
-      "type": "string"
-    },
-    "primary": {
       "additionalProperties": false,
       "properties": {
-        "node_id": {
-          "type": "string"
-        },
-        "span": {
-          "additionalProperties": false,
-          "properties": {
-            "byte_end": {
-              "minimum": 0,
-              "type": "integer"
+        "arguments": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "boolean": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "digest": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "integer": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "items": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "stable_token",
+                        "diagnostic_code",
+                        "token_kind",
+                        "canonical_type",
+                        "access_mode",
+                        "place",
+                        "variant_witness"
+                      ]
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "token"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "enum": [
+                  "boolean",
+                  "integer",
+                  "stable_token",
+                  "diagnostic_code",
+                  "token_kind",
+                  "canonical_type",
+                  "effect_set",
+                  "access_mode",
+                  "place",
+                  "symbol",
+                  "subject",
+                  "origin",
+                  "variant_witness",
+                  "limit",
+                  "list"
+                ]
+              },
+              "limit": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              },
+              "origin": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              },
+              "resource": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "token": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "used": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              }
             },
-            "byte_start": {
-              "minimum": 0,
-              "type": "integer"
-            },
-            "document": {
-              "type": "string"
-            }
+            "required": [
+              "kind",
+              "boolean",
+              "integer",
+              "token",
+              "digest",
+              "origin",
+              "resource",
+              "limit",
+              "used",
+              "items"
+            ],
+            "type": "object"
           },
-          "required": [
-            "document",
-            "byte_start",
-            "byte_end"
-          ],
-          "type": "object"
+          "type": "array"
+        },
+        "template_id": {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
         }
       },
       "required": [
-        "node_id",
-        "span"
+        "template_id",
+        "arguments"
       ],
       "type": "object"
     },
-    "repairs": {
+    "phase": {
+      "enum": [
+        "source",
+        "lexer",
+        "parser",
+        "resolver",
+        "type",
+        "constant",
+        "pattern",
+        "ownership",
+        "access",
+        "effect",
+        "contract",
+        "semantic",
+        "lowering",
+        "verifier",
+        "internal"
+      ]
+    },
+    "primary_origin": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "related": {
       "items": {
         "additionalProperties": false,
         "properties": {
-          "applicability": {
-            "enum": [
-              "machine_safe",
-              "requires_choice",
-              "unsafe",
-              "none"
-            ]
+          "origin": {
+            "minimum": 0,
+            "type": "integer"
           },
-          "id": {
-            "type": "string"
-          },
-          "semantic_impact": {
-            "enum": [
-              "preserving",
-              "interface_change",
-              "behavior_change",
-              "authority_change"
-            ]
-          },
-          "title": {
+          "role": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "title",
-          "applicability",
-          "semantic_impact"
+          "role",
+          "origin"
         ],
         "type": "object"
       },
       "type": "array"
     },
+    "repair_ids": {
+      "items": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "rules": {
+      "items": {
+        "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
     "schema": {
-      "const": "anvl-diagnostic/0.4.1"
+      "const": "anvl-diagnostic/1"
     },
     "severity": {
-      "type": "string"
+      "enum": [
+        "error",
+        "warning",
+        "information",
+        "hint"
+      ]
     }
   },
   "required": [
@@ -122,10 +542,14 @@
     "severity",
     "phase",
     "category",
-    "message",
-    "primary",
+    "rules",
+    "primary_origin",
+    "related",
     "facts",
-    "repairs"
+    "causes",
+    "explanation",
+    "repair_ids",
+    "message"
   ],
   "title": "anvl-diagnostic",
   "type": "object"

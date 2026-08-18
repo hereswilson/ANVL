@@ -7,7 +7,11 @@ use std::{
     sync::OnceLock,
 };
 
-use anvl_spec::{KEYWORDS, SyntaxKind, TokenKind};
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError,
+    Message as DiagnosticMessage, Phase as DiagnosticPhase, Severity as DiagnosticSeverity,
+};
+use anvl_spec::{DIAGNOSTICS, KEYWORDS, SyntaxKind, TokenKind};
 use anvl_syntax::{ByteSpan, LeafKind, NodeKind, Parsed, SyntaxNode};
 use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
@@ -319,6 +323,34 @@ impl ResolveDiagnostic {
 
     pub const fn span(&self) -> ByteSpan {
         self.span
+    }
+
+    pub fn diagnostic_draft(
+        &self,
+        key: &str,
+        origin: usize,
+        rule_id: &str,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let category = DIAGNOSTICS
+            .iter()
+            .find(|diagnostic| diagnostic.code == self.code)
+            .map(|diagnostic| diagnostic.category)
+            .ok_or_else(|| DiagnosticError::producer("unknown_diagnostic_code"))?;
+        DiagnosticDraft::new(
+            key,
+            self.code,
+            match self.severity {
+                Severity::Error => DiagnosticSeverity::Error,
+                Severity::Warning => DiagnosticSeverity::Warning,
+            },
+            DiagnosticPhase::Resolver,
+            category,
+            [rule_id],
+            origin,
+            DiagnosticMessage::new(category, [])?,
+            completeness,
+        )
     }
 }
 
@@ -1352,7 +1384,7 @@ fn security_data() -> Result<&'static SecurityData, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    use super::security_data;
+    use super::*;
 
     #[test]
     fn pinned_unicode_security_data_applies_uts39_internal_skeleton_steps() {
@@ -1360,5 +1392,25 @@ mod tests {
         assert_eq!(data.skeleton("scope"), data.skeleton("scοpe"));
         assert_eq!(data.skeleton("a\u{200c}b"), data.skeleton("ab"));
         assert_ne!(data.skeleton("scope"), data.skeleton("shape"));
+    }
+
+    #[test]
+    fn resolver_diagnostics_normalize_into_the_shared_contract() {
+        let diagnostic = ResolveDiagnostic {
+            code: "N2001",
+            severity: Severity::Error,
+            module_path: "main".into(),
+            span: ByteSpan { start: 0, end: 1 },
+        };
+        assert!(
+            diagnostic
+                .diagnostic_draft(
+                    "unresolved",
+                    0,
+                    "NAM-008",
+                    DiagnosticCompleteness::complete("resolution_finished").unwrap(),
+                )
+                .is_ok()
+        );
     }
 }

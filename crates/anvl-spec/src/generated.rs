@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592";
+    "sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d";
 pub const RULE_SET_HASH: &str =
     "sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -6311,9 +6311,15 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         json: include_str!("../../../spec/schemas/design-review-ledger.schema.json"),
     },
     SchemaBinding {
-        id: "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
+        id: "https://anvl.dev/schemas/anvl-diagnostic-report/1",
+        path: "spec/schemas/diagnostic-report.schema.json",
+        sha256: "sha256:f7e0b475f0dc87164c15ab7867dbfa64ea5130f2e0c1c57bf3a0ab2df4cb11bb",
+        json: include_str!("../../../spec/schemas/diagnostic-report.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-diagnostic/1",
         path: "spec/schemas/diagnostic.schema.json",
-        sha256: "sha256:a721fff5978d5f87530e35a719d03b4ae1fd12bef9baa3ea6cdb26c932c2d678",
+        sha256: "sha256:de0cfd6bebd6f690ed61b2367aa20389c47e921fc577320f429f4a48ce091f72",
         json: include_str!("../../../spec/schemas/diagnostic.schema.json"),
     },
     SchemaBinding {
@@ -6413,6 +6419,12 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         json: include_str!("../../../spec/schemas/protocol-methods.schema.json"),
     },
     SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-repair-claim/1",
+        path: "spec/schemas/repair-claim.schema.json",
+        sha256: "sha256:1730198bff911773c61efe820306145dadb2a93b483afc6da3ce6e09c8a6f3fb",
+        json: include_str!("../../../spec/schemas/repair-claim.schema.json"),
+    },
+    SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
         path: "spec/schemas/resolver-conformance-case.schema.json",
         sha256: "sha256:fc195b4ffdc126ef51730604d9933168d589842f8999fc4df073811d2946aacb",
@@ -6449,9 +6461,9 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         json: include_str!("../../../spec/schemas/runtime-value.schema.json"),
     },
     SchemaBinding {
-        id: "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+        id: "https://anvl.dev/schemas/anvl-semantic-completeness/2",
         path: "spec/schemas/semantic-completeness.schema.json",
-        sha256: "sha256:432bbba322a0e7a425bd15e4571fcae1e1615544dfdbed6f38f1300e84596d49",
+        sha256: "sha256:5c3ea690cae10f808cd2d156ea8ee5e8f643968467d6a292713f96fb1f3e8701",
         json: include_str!("../../../spec/schemas/semantic-completeness.schema.json"),
     },
     SchemaBinding {

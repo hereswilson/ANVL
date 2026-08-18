@@ -1,0 +1,1476 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-diagnostic-report/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "diagnostic_registry_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "edition": {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
+        },
+        "rule_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "specification_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "specification_graph_hash",
+        "rule_set_hash",
+        "diagnostic_registry_hash",
+        "schema_set_hash",
+        "edition"
+      ],
+      "type": "object"
+    },
+    "completeness": {
+      "additionalProperties": false,
+      "properties": {
+        "certificate_kind": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+              "type": "string"
+            }
+          ]
+        },
+        "limit_name": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+              "type": "string"
+            }
+          ]
+        },
+        "limit_value": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 1,
+              "type": "integer"
+            }
+          ]
+        },
+        "minimality": {
+          "enum": [
+            "not_claimed",
+            "locally_sufficient",
+            "certified"
+          ]
+        },
+        "omissions": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reason": {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "anvl-semantic-completeness/2"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "approximate",
+            "budget_limited"
+          ]
+        },
+        "used": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "status",
+        "reason",
+        "minimality",
+        "certificate_kind",
+        "limit_name",
+        "limit_value",
+        "used",
+        "omissions"
+      ],
+      "type": "object"
+    },
+    "diagnostics": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "causes": {
+            "items": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "code": {
+            "pattern": "^[A-Z][0-9]{4}$",
+            "type": "string"
+          },
+          "explanation": {
+            "additionalProperties": false,
+            "properties": {
+              "certificate_kind": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "limit_name": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "limit_value": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                ]
+              },
+              "minimality": {
+                "enum": [
+                  "not_claimed",
+                  "locally_sufficient",
+                  "certified"
+                ]
+              },
+              "omissions": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "reason": {
+                "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "anvl-semantic-completeness/2"
+              },
+              "status": {
+                "enum": [
+                  "complete",
+                  "approximate",
+                  "budget_limited"
+                ]
+              },
+              "used": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "schema",
+              "status",
+              "reason",
+              "minimality",
+              "certificate_kind",
+              "limit_name",
+              "limit_value",
+              "used",
+              "omissions"
+            ],
+            "type": "object"
+          },
+          "facts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "complete",
+                    "parameter_ordinal",
+                    "causal_count",
+                    "expected_type",
+                    "actual_type",
+                    "expected_token",
+                    "found_token",
+                    "effect_excess",
+                    "access_mode",
+                    "place",
+                    "symbol",
+                    "subject",
+                    "related_origin",
+                    "variant_witness",
+                    "limit",
+                    "incident",
+                    "reason"
+                  ]
+                },
+                "value": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "boolean": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "digest": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^sha256:[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "integer": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "stable_token",
+                              "diagnostic_code",
+                              "token_kind",
+                              "canonical_type",
+                              "access_mode",
+                              "place",
+                              "variant_witness"
+                            ]
+                          },
+                          "token": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "kind": {
+                      "enum": [
+                        "boolean",
+                        "integer",
+                        "stable_token",
+                        "diagnostic_code",
+                        "token_kind",
+                        "canonical_type",
+                        "effect_set",
+                        "access_mode",
+                        "place",
+                        "symbol",
+                        "subject",
+                        "origin",
+                        "variant_witness",
+                        "limit",
+                        "list"
+                      ]
+                    },
+                    "limit": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "origin": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "resource": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "token": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "used": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "boolean",
+                    "integer",
+                    "token",
+                    "digest",
+                    "origin",
+                    "resource",
+                    "limit",
+                    "used",
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "message": {
+            "additionalProperties": false,
+            "properties": {
+              "arguments": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "boolean": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "digest": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^sha256:[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "integer": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "items": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "stable_token",
+                              "diagnostic_code",
+                              "token_kind",
+                              "canonical_type",
+                              "access_mode",
+                              "place",
+                              "variant_witness"
+                            ]
+                          },
+                          "token": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "token"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "kind": {
+                      "enum": [
+                        "boolean",
+                        "integer",
+                        "stable_token",
+                        "diagnostic_code",
+                        "token_kind",
+                        "canonical_type",
+                        "effect_set",
+                        "access_mode",
+                        "place",
+                        "symbol",
+                        "subject",
+                        "origin",
+                        "variant_witness",
+                        "limit",
+                        "list"
+                      ]
+                    },
+                    "limit": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "origin": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "resource": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "token": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "used": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "boolean",
+                    "integer",
+                    "token",
+                    "digest",
+                    "origin",
+                    "resource",
+                    "limit",
+                    "used",
+                    "items"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "template_id": {
+                "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "template_id",
+              "arguments"
+            ],
+            "type": "object"
+          },
+          "phase": {
+            "enum": [
+              "source",
+              "lexer",
+              "parser",
+              "resolver",
+              "type",
+              "constant",
+              "pattern",
+              "ownership",
+              "access",
+              "effect",
+              "contract",
+              "semantic",
+              "lowering",
+              "verifier",
+              "internal"
+            ]
+          },
+          "primary_origin": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "related": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "origin": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "role": {
+                  "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "origin"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "repair_ids": {
+            "items": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "rules": {
+            "items": {
+              "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "schema": {
+            "const": "anvl-diagnostic/1"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "information",
+              "hint"
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "id",
+          "code",
+          "severity",
+          "phase",
+          "category",
+          "rules",
+          "primary_origin",
+          "related",
+          "facts",
+          "causes",
+          "explanation",
+          "repair_ids",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "documents": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_length": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "content_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "identity": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "identity",
+          "version",
+          "content_hash",
+          "byte_length"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "export_policy": {
+      "enum": [
+        "canonical",
+        "presentation",
+        "redacted",
+        "lsp",
+        "sarif"
+      ]
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "diagnostics": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "documents": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "edges": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "facts": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "message_arguments": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "nesting_depth": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "operations": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "origins": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "projected_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "repairs": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "suppressions": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "validations": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "documents",
+        "diagnostics",
+        "origins",
+        "edges",
+        "suppressions",
+        "facts",
+        "repairs",
+        "operations",
+        "validations",
+        "message_arguments",
+        "nesting_depth",
+        "canonical_bytes",
+        "projected_bytes"
+      ],
+      "type": "object"
+    },
+    "origins": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "anchor": {
+                "additionalProperties": false,
+                "properties": {
+                  "digest": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "pattern": "^sha256:[0-9a-f]{64}$",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "none",
+                      "syntax",
+                      "expression",
+                      "binder",
+                      "declaration",
+                      "symbol",
+                      "subject",
+                      "verified_operation"
+                    ]
+                  },
+                  "ordinal": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "digest",
+                  "ordinal"
+                ],
+                "type": "object"
+              },
+              "document": {
+                "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "primary"
+              },
+              "span": {
+                "additionalProperties": false,
+                "properties": {
+                  "byte_end": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "byte_start": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "byte_start",
+                  "byte_end"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "kind",
+              "document",
+              "span",
+              "anchor"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "inputs": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "kind": {
+                "const": "derived"
+              },
+              "rule_id": {
+                "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "rule_id",
+              "inputs"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "redactions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "reason": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "replay_lost": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field",
+          "reason",
+          "replay_lost"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "repairs": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "additionalProperties": false,
+            "properties": {
+              "diagnostic_registry_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "edition": {
+                "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                "type": "string"
+              },
+              "rule_set_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "schema_set_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "specification_graph_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "specification_graph_hash",
+              "rule_set_hash",
+              "diagnostic_registry_hash",
+              "schema_set_hash",
+              "edition"
+            ],
+            "type": "object"
+          },
+          "automation": {
+            "enum": [
+              "machine_safe",
+              "requires_choice",
+              "unsafe"
+            ]
+          },
+          "id": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "document": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byte_length": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "content_hash": {
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "identity": {
+                      "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                      "type": "string"
+                    },
+                    "version": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "identity",
+                    "version",
+                    "content_hash",
+                    "byte_length"
+                  ],
+                  "type": "object"
+                },
+                "kind": {
+                  "const": "replace_bytes"
+                },
+                "original_hash": {
+                  "pattern": "^sha256:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "replacement_utf8_hex": {
+                  "pattern": "^(?:[0-9a-f]{2})*$",
+                  "type": "string"
+                },
+                "span": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "byte_end": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "byte_start": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "byte_start",
+                    "byte_end"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "kind",
+                "document",
+                "span",
+                "original_hash",
+                "replacement_utf8_hex"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "rank": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "receipts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "authority": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "diagnostic_registry_hash": {
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "edition": {
+                      "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                      "type": "string"
+                    },
+                    "rule_set_hash": {
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "schema_set_hash": {
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "specification_graph_hash": {
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "specification_graph_hash",
+                    "rule_set_hash",
+                    "diagnostic_registry_hash",
+                    "schema_set_hash",
+                    "edition"
+                  ],
+                  "type": "object"
+                },
+                "completeness": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "certificate_kind": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "limit_name": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "limit_value": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      ]
+                    },
+                    "minimality": {
+                      "enum": [
+                        "not_claimed",
+                        "locally_sufficient",
+                        "certified"
+                      ]
+                    },
+                    "omissions": {
+                      "items": {
+                        "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                        "type": "string"
+                      },
+                      "type": "array",
+                      "uniqueItems": true
+                    },
+                    "reason": {
+                      "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                      "type": "string"
+                    },
+                    "schema": {
+                      "const": "anvl-semantic-completeness/2"
+                    },
+                    "status": {
+                      "enum": [
+                        "complete",
+                        "approximate",
+                        "budget_limited"
+                      ]
+                    },
+                    "used": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "schema",
+                    "status",
+                    "reason",
+                    "minimality",
+                    "certificate_kind",
+                    "limit_name",
+                    "limit_value",
+                    "used",
+                    "omissions"
+                  ],
+                  "type": "object"
+                },
+                "documents": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "byte_length": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "content_hash": {
+                        "pattern": "^sha256:[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "identity": {
+                        "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                        "type": "string"
+                      },
+                      "version": {
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "identity",
+                      "version",
+                      "content_hash",
+                      "byte_length"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "id": {
+                  "pattern": "^sha256:[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+                  "type": "string"
+                },
+                "outcome": {
+                  "enum": [
+                    "accepted",
+                    "rejected"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "authority",
+                "documents",
+                "outcome",
+                "completeness"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "required_validations": {
+            "items": {
+              "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "schema": {
+            "const": "anvl-repair-claim/1"
+          },
+          "semantic_impact": {
+            "enum": [
+              "preserving",
+              "interface_change",
+              "behavior_change",
+              "authority_change"
+            ]
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "stale",
+              "unvalidated",
+              "unavailable"
+            ]
+          },
+          "target_origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "id",
+          "key",
+          "automation",
+          "semantic_impact",
+          "state",
+          "authority",
+          "target_origin",
+          "operations",
+          "required_validations",
+          "receipts",
+          "rank"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "anvl-diagnostic-report/1"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "interactive",
+            "build",
+            "audit"
+          ]
+        },
+        "phases": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "roots": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "semantic_view": {
+          "enum": [
+            "surface",
+            "elaborated"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "semantic_view",
+        "phases",
+        "roots"
+      ],
+      "type": "object"
+    },
+    "suppressions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cause_id": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^[A-Z][0-9]{4}$",
+            "type": "string"
+          },
+          "origin": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "origin",
+          "cause_id"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "work_used": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "diagnostics": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "documents": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "edges": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "facts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maximum_nesting_depth": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "message_arguments": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "operations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "origins": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "repairs": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "suppressions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "validations": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "documents",
+        "diagnostics",
+        "origins",
+        "edges",
+        "suppressions",
+        "facts",
+        "repairs",
+        "operations",
+        "validations",
+        "message_arguments",
+        "maximum_nesting_depth",
+        "canonical_bytes"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "authority",
+    "documents",
+    "scope",
+    "limits",
+    "work_used",
+    "completeness",
+    "origins",
+    "diagnostics",
+    "suppressions",
+    "repairs",
+    "export_policy",
+    "redactions"
+  ],
+  "title": "anvl-diagnostic-report",
+  "type": "object"
+}

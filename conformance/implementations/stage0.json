@@ -2,7 +2,7 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592",
+    "specification_graph_hash": "sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d",
     "rule_set_hash": "sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
@@ -519,6 +519,22 @@
     {
       "obligation_id": "OBL-ORACLE-001",
       "case_ids": ["ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-DIA-001",
+      "case_ids": ["diagnostic.bounded-report"]
+    },
+    {
+      "obligation_id": "OBL-DIA-002",
+      "case_ids": ["diagnostic.bounded-report"]
+    },
+    {
+      "obligation_id": "OBL-DIA-003",
+      "case_ids": ["diagnostic.bounded-report"]
+    },
+    {
+      "obligation_id": "OBL-DIA-004",
+      "case_ids": ["diagnostic.bounded-report"]
     },
     {
       "obligation_id": "OBL-AGENT-015",

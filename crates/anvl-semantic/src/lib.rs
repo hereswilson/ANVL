@@ -5,6 +5,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, fmt};
 
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError, Fact, FactKind,
+    FactValue, HashValue as DiagnosticHash, Message as DiagnosticMessage, Phase as DiagnosticPhase,
+    Severity as DiagnosticSeverity,
+};
 use anvl_resolve::{
     DeclarationKind as ResolvedDeclarationKind, ModuleInput, ResolvedGraph, ResolvedModule,
 };
@@ -328,6 +333,47 @@ impl fmt::Display for SemanticError {
 }
 
 impl Error for SemanticError {}
+
+impl SemanticError {
+    pub fn diagnostic_draft(
+        &self,
+        key: &str,
+        origin: usize,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let incident = DiagnosticHash::of_bytes(self.to_string().as_bytes());
+        Ok(DiagnosticDraft::new(
+            key,
+            "I9001",
+            DiagnosticSeverity::Error,
+            DiagnosticPhase::Semantic,
+            "internal_compiler_error",
+            ["ENG-002"],
+            origin,
+            DiagnosticMessage::new("internal_compiler_error", [])?,
+            completeness,
+        )?
+        .with_facts([Fact::new(FactKind::Incident, FactValue::Subject(incident))?]))
+    }
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn semantic_failures_expose_only_a_stable_incident() {
+        assert!(
+            SemanticError::InvalidNode
+                .diagnostic_draft(
+                    "semantic_incident",
+                    0,
+                    DiagnosticCompleteness::complete("semantic_validation_finished").unwrap(),
+                )
+                .is_ok()
+        );
+    }
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SemanticLevel {

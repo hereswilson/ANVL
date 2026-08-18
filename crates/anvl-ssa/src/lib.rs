@@ -8,6 +8,11 @@ pub use interpreter::SsaInterpreter;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError, Fact, FactKind,
+    FactValue, HashValue as DiagnosticHash, Message as DiagnosticMessage, Phase as DiagnosticPhase,
+    Severity as DiagnosticSeverity,
+};
 use anvl_runtime::{
     AllocationOperation, BinaryOperator, BinderId, CheckedPattern, ContractPhase, DefinitionIndex,
     ExecutableGraph, MatchArm, NodeIndex, NodeSubject, PanicPayload,
@@ -19,6 +24,24 @@ use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
 pub const CORE_SSA_SCHEMA: &str = "anvl-core-ssa/0.2";
 const MAX_SAFE_LOWERING_DEPTH: usize = 256;
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn verifier_failures_expose_only_a_stable_incident() {
+        assert!(
+            VerificationError::Invalid(VerificationCode::Dominance)
+                .diagnostic_draft(
+                    "ssa_incident",
+                    0,
+                    DiagnosticCompleteness::complete("ssa_verification_finished").unwrap(),
+                )
+                .is_ok()
+        );
+    }
+}
 
 macro_rules! ordinal {
     ($name:ident) => {
@@ -889,6 +912,27 @@ impl VerificationError {
             Self::Invalid(code) => code.as_str(),
             Self::Incomplete(_) => "SSA-INCOMPLETE",
         }
+    }
+
+    pub fn diagnostic_draft(
+        &self,
+        key: &str,
+        origin: usize,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let incident = DiagnosticHash::of_bytes(self.code().as_bytes());
+        Ok(DiagnosticDraft::new(
+            key,
+            "I9001",
+            DiagnosticSeverity::Error,
+            DiagnosticPhase::Verifier,
+            "internal_compiler_error",
+            ["ENG-002"],
+            origin,
+            DiagnosticMessage::new("internal_compiler_error", [])?,
+            completeness,
+        )?
+        .with_facts([Fact::new(FactKind::Incident, FactValue::Subject(incident))?]))
     }
 }
 

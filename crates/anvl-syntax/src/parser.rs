@@ -1,5 +1,10 @@
 use std::{collections::HashMap, error::Error, fmt};
 
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError, Fact, FactKind,
+    FactValue, Message as DiagnosticMessage, Phase as DiagnosticPhase, SafeToken,
+    Severity as DiagnosticSeverity,
+};
 use anvl_spec::{
     PARSER_EXPECTED_TOKEN_DIAGNOSTIC, PARSER_RESOURCE_LIMIT_DIAGNOSTIC,
     PARSER_UNEXPECTED_TOKEN_DIAGNOSTIC, SyntaxKind, TokenKind,
@@ -41,6 +46,42 @@ pub struct ParseDiagnostic {
     pub span: ByteSpan,
     pub expected: Option<TokenKind>,
     pub found: Option<TokenKind>,
+}
+
+impl ParseDiagnostic {
+    pub fn diagnostic_draft(
+        self,
+        key: &str,
+        origin: usize,
+        rule_id: &str,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let mut facts = Vec::new();
+        if let Some(expected) = self.expected {
+            facts.push(Fact::new(
+                FactKind::ExpectedToken,
+                FactValue::TokenKind(SafeToken::new(expected.as_str())?),
+            )?);
+        }
+        if let Some(found) = self.found {
+            facts.push(Fact::new(
+                FactKind::FoundToken,
+                FactValue::TokenKind(SafeToken::new(found.as_str())?),
+            )?);
+        }
+        Ok(DiagnosticDraft::new(
+            key,
+            self.code,
+            DiagnosticSeverity::Error,
+            DiagnosticPhase::Parser,
+            crate::diagnostic_category(self.code)?,
+            [rule_id],
+            origin,
+            DiagnosticMessage::new(crate::diagnostic_category(self.code)?, [])?,
+            completeness,
+        )?
+        .with_facts(facts))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

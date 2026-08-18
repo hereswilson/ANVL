@@ -1,0 +1,46 @@
+{
+  "schema": "anvl-diagnostic-envelope-production-measurements/1",
+  "task": "M1E-001",
+  "profile": "optimized release smoke measurement",
+  "host": "Windows workspace host; release artifact warm",
+  "iterations": 20,
+  "workload": {
+    "reports_per_process": 1,
+    "documents": 1,
+    "origins": 1,
+    "diagnostics": 1,
+    "causal_edges": 0,
+    "repairs": 1,
+    "replacement_operations": 1,
+    "validation_receipts": 2,
+    "minimum_elapsed_ms": 9.1477,
+    "median_elapsed_ms": 9.9921,
+    "maximum_elapsed_ms": 11.4464
+  },
+  "response_bytes": {
+    "canonical_report": 751,
+    "lsp_projection": 193,
+    "sarif_projection": 261,
+    "agent_context_proxy": 751
+  },
+  "structural_proxies": {
+    "release_executable_bytes": 544768,
+    "diagnostic_library_source_bytes": 81030,
+    "focused_test_source_bytes": 18331,
+    "third_party_dependencies_added": 0,
+    "unsafe_blocks_added": 0
+  },
+  "hostile_limit_checks": [
+    "record and edge limits charge before growth",
+    "canonical report bytes fail before publication",
+    "LSP and SARIF projected bytes fail without partial projection",
+    "checked arithmetic rejects counter overflow"
+  ],
+  "interpretation": "This bounded measurement includes process startup and one small report. It is a regression baseline and context-size proxy, not a throughput, peak-RSS, energy, deployment, production-stability, or superiority claim.",
+  "upgrade_triggers": [
+    "Representative diagnostic reports make retained arenas or canonical bytes dominate compiler memory or agent context.",
+    "A flat design preserves every frozen obligation with materially smaller measured cost.",
+    "Pure adapters exceed the caller's deterministic projected-byte limits on representative editor or static-analysis workloads.",
+    "Verified machine-safe repairs are too rare to justify the proof surface without weakening safety."
+  ]
+}

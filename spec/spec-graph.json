@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:c6ed0bdc5c5b5495119aa849bdb672ec88f89f96da83ad64c17f9bc966e6a561",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:d4edb84210bcc945885327396d37423160070ef197d877e04ac85adece6233d5"
+    "tool_hash": "sha256:526ed8cba94fb400266a613cf1d82bbd7431614879882108eefc2a58fb0245c4"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -190,6 +190,11 @@
       "sha256": "sha256:5f57e5b54bf37329effe566ba45a15dd96ac1d0bfc9d4ab2812b5edc184663c3"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md",
+      "sha256": "sha256:036dca96e95cd8a8c5c29b178c078eb811c53c3c19481fc1569ecfdb927f5c3c"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
@@ -286,8 +291,13 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/diagnostic-report.schema.json",
+      "sha256": "sha256:f7e0b475f0dc87164c15ab7867dbfa64ea5130f2e0c1c57bf3a0ab2df4cb11bb"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/diagnostic.schema.json",
-      "sha256": "sha256:a721fff5978d5f87530e35a719d03b4ae1fd12bef9baa3ea6cdb26c932c2d678"
+      "sha256": "sha256:de0cfd6bebd6f690ed61b2367aa20389c47e921fc577320f429f4a48ce091f72"
     },
     {
       "kind": "schema",
@@ -371,6 +381,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/repair-claim.schema.json",
+      "sha256": "sha256:1730198bff911773c61efe820306145dadb2a93b483afc6da3ce6e09c8a6f3fb"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/resolver-conformance-case.schema.json",
       "sha256": "sha256:fc195b4ffdc126ef51730604d9933168d589842f8999fc4df073811d2946aacb"
     },
@@ -402,7 +417,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-completeness.schema.json",
-      "sha256": "sha256:432bbba322a0e7a425bd15e4571fcae1e1615544dfdbed6f38f1300e84596d49"
+      "sha256": "sha256:5c3ea690cae10f808cd2d156ea8ee5e8f643968467d6a292713f96fb1f3e8701"
     },
     {
       "kind": "schema",
@@ -513,7 +528,8 @@
     "https://anvl.dev/schemas/anvl-conformance-implementation/0.4.1",
     "https://anvl.dev/schemas/anvl-conversation-traceability/0.4.1",
     "https://anvl.dev/schemas/anvl-design-review-ledger/0.4.1",
-    "https://anvl.dev/schemas/anvl-diagnostic/0.4.1",
+    "https://anvl.dev/schemas/anvl-diagnostic-report/1",
+    "https://anvl.dev/schemas/anvl-diagnostic/1",
     "https://anvl.dev/schemas/anvl-evidence/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
     "https://anvl.dev/schemas/anvl-executable-semantic-graph/0.4.1",
@@ -529,6 +545,7 @@
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
     "https://anvl.dev/schemas/anvl-protocol-methods/0.4.1",
+    "https://anvl.dev/schemas/anvl-repair-claim/1",
     "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
@@ -536,7 +553,7 @@
     "https://anvl.dev/schemas/anvl-runtime-model/0.4.1",
     "https://anvl.dev/schemas/anvl-runtime-observation/0.4.1",
     "https://anvl.dev/schemas/anvl-runtime-value/0.4.1",
-    "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-completeness/2",
     "https://anvl.dev/schemas/anvl-semantic-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-digest/0.4.1",
     "https://anvl.dev/schemas/anvl-semantic-graph/0.4.1",

@@ -1,25 +1,92 @@
 {
-  "$id": "https://anvl.dev/schemas/anvl-semantic-completeness/0.4.1",
+  "$id": "https://anvl.dev/schemas/anvl-semantic-completeness/2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "complete": {
-      "type": "boolean"
-    },
-    "level": {
-      "enum": [
-        "surface",
-        "elaborated"
+    "certificate_kind": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
+        }
       ]
     },
+    "limit_name": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+          "type": "string"
+        }
+      ]
+    },
+    "limit_value": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "minimum": 1,
+          "type": "integer"
+        }
+      ]
+    },
+    "minimality": {
+      "enum": [
+        "not_claimed",
+        "locally_sufficient",
+        "certified"
+      ]
+    },
+    "omissions": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "reason": {
+      "pattern": "^[A-Za-z0-9_.:/-]{1,256}$",
+      "type": "string"
+    },
     "schema": {
-      "const": "anvl-semantic-completeness/1"
+      "const": "anvl-semantic-completeness/2"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "approximate",
+        "budget_limited"
+      ]
+    },
+    "used": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "minimum": 0,
+          "type": "integer"
+        }
+      ]
     }
   },
   "required": [
     "schema",
-    "level",
-    "complete"
+    "status",
+    "reason",
+    "minimality",
+    "certificate_kind",
+    "limit_name",
+    "limit_value",
+    "used",
+    "omissions"
   ],
   "title": "anvl-semantic-completeness",
   "type": "object"

@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-diagnostic-envelope-owner-review/1",
+  "task": "M1E-001",
+  "proposal_hash": "sha256:b3624729db0e20d999ac1b39ad62f2401fdabf9d155764e17ab5bc80a2fc04d0",
+  "review_packet_hash": "sha256:893f89cc07c7f7fef9f147b29020fd85207217df83c81215dc6219c4b81b0c70",
+  "reviewer": "hereswilson",
+  "approval": "approved",
+  "decision": "0032",
+  "scope": "Decision 0032 and production M1E-001 only; no LSP server, JSON-RPC protocol, workspace application, capability grant, automatic approval, typed-hole/slice service, telemetry, source-language change, universal obligation graph, formal-proof claim, real-user/productivity claim, or performance-superiority claim.",
+  "requested_on": "2026-08-17",
+  "approved_on": "2026-08-18"
+}

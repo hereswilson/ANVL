@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-diagnostic-conformance-cases/1",
+  "cases": [
+    {"id":"D01-D06","focus":"byte origins, parser recovery, related origins, typed facts, causal and semantic cycles"},
+    {"id":"D07-D15","focus":"budget and approximation honesty, effects and access causes, repair classes, and empty repairs"},
+    {"id":"D16-D25","focus":"stale authority/document/target preconditions, validation, edit overlap, response budgets, and minimality"},
+    {"id":"D26-D32","focus":"deterministic ordering and identity, localized presentation, redaction, injection, and source minimization"},
+    {"id":"D33-D40","focus":"LSP and SARIF projection loss, fail-closed schema and counters, replay, and one-record presentation"},
+    {"id":"D41-D48","focus":"agent non-authority, exact scope, cancellation, rank, multi-document preview, safe incidents, and diagnostic limits"}
+  ],
+  "frozen_case_count": 48,
+  "frozen_mutation_count": 30,
+  "authority_import_allowed": false,
+  "workspace_application_allowed": false
+}

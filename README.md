@@ -13,17 +13,17 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592` |
+| Specification graph | `sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d` |
 | Rule set | `sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 297/297 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 111/297
-obligations. The conformance runners cover 100 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 115/297
+obligations. The conformance runners cover 101 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
-verified-change, Core SSA, and SSA-execution cases.
+verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 ## Local foundation check
 
@@ -262,8 +262,18 @@ source-versus-SSA agreements pass. Canonical results match Windows and
 locked/offline Ubuntu/WSL with no added dependency or unsafe code. This remains
 a bounded correctness oracle, not a stable wire format, ABI, optimizer,
 backend, independent M1F semantics, production-performance, or superiority
-claim. The next guide task is M1E-001: structured diagnostics, completeness
-metadata, and repair applicability.
+claim. Accepted Decision 0032 and M1E-001 now add a safe-Rust, no-new-third-party
+diagnostic report with byte-authoritative origins, scoped three-state
+completeness, causal ordering and suppression, typed data-minimized facts, and
+verified repair claims tied to exact authority and document snapshots. Pure
+bounded LSP 3.18 and SARIF 2.1.0 projections record their losses and cannot be
+imported as authority or apply changes. Eleven focused report tests, adapters for
+the existing compiler phases, all 48 frozen cases and 30 reviewed mutations,
+fail-closed schemas, bounded measurements, and matching Windows plus
+locked/offline Ubuntu/WSL artifacts cover this contract without a new
+dependency or unsafe code. Eleven focused report tests include hostile public
+input that must return errors without panicking. This is not yet a server or patch-application
+authority; the next guide task is M1E-002: the versioned service protocol.
 
 ## Governance
 

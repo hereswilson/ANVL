@@ -1,0 +1,39 @@
+{
+  "schema": "anvl-preregistration-metadata/1",
+  "experiment_id": "diagnostic-envelope-001",
+  "task_id": "M1E-001",
+  "status": "protocol_frozen_after_authority_audit_and_exploratory_research_before_candidate_scoring_models_results_owner_decision_or_production",
+  "frozen_on": "2026-08-17",
+  "base_commit": "7a43cddfe9d2f29cc2271653da07a2f81284cfb6",
+  "exploratory_research_disclosure": "The local authority and diagnostic-producer audit plus an initial scan of LSP 3.18, SARIF 2.1.0 Errata 01, rustc, Clang, GCC, JSON Schema, secure logging, compiler error localization, partial-program recovery, and automatic repair preceded this freeze. Candidate scoring, executable models, holdout execution, results, owner selection, Decision 0032, fail-first production tests, and implementation remained unknown. This is not claimed as a before-all-research preregistration.",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "candidates.json",
+    "research-protocol.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:61d8a613b3860f01ff55a0fb1dd10cf354acc225396f7c339078f6b838d7c3ef",
+    "audit.json": "sha256:3c369406a9649bf62d7ce5e897552518fac5e25c640a44f9e9bf5421467cfc16",
+    "candidates.json": "sha256:e92cbe48830cac45ddff3fd9c5824e93498ff648565a3c1a00722c3a122f4d1a",
+    "research-protocol.json": "sha256:a46ceb4b3ea3aab0266864abda733d85641b6b31abb5ebf046d74444eebdc5d6",
+    "cases.json": "sha256:1a59e20a17da9d6a0f00e277af68526e8f8fb91a32ae9355d995fe7a916ae1ef",
+    "holdouts.json": "sha256:e77e1bf9d4fe4f516d2c28019f77e40a181b950d5b94cf04df0392dc43b7689c"
+  },
+  "owner_variables": [
+    "ANVL-native report authority versus LSP-only, SARIF-native, flat-item, or universal claim/evidence graph designs",
+    "report-level snapshot, authority, limits, scope, ordering, and completeness boundary",
+    "byte-only through exact-subject origin union and compact bounded causal arena",
+    "stable causal identity versus per-report emission identity",
+    "complete, approximate, and budget_limited semantics plus omission and minimality claims",
+    "repair classification, availability, preconditions, operations, and complete validation evidence",
+    "typed authority facts, presentation templates, data minimization, and redacted view semantics",
+    "one-way LSP 3.18 and SARIF 2.1.0 projections and explicit information-loss policy",
+    "dependency-free safe-Rust production boundary, migration, rollback, limits, and future obligation-graph trigger"
+  ],
+  "change_policy": "Corrections after freeze require a numbered amendment retaining original hashes and the reason. Research findings may populate research.json and results.json but cannot rewrite frozen candidates, constraints, cases, or holdouts.",
+  "amendments": [],
+  "approval_required": true
+}

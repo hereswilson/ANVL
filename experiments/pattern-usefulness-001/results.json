@@ -134,15 +134,15 @@
       "independent_mutation_classes": 6
     },
     "authority": {
-      "specification_graph_hash": "sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592",
+      "specification_graph_hash": "sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d",
       "rule_set_hash": "sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb",
       "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
       "pattern_authority_hash": "sha256:49c0659cf9080169468cc036f2c7ef9a391d994fba174277c90bb2e2f1ffac89",
-      "stage0_obligation_claims": 111,
-      "conformance_cases": 100
+      "stage0_obligation_claims": 115,
+      "conformance_cases": 101
     },
     "artifact_hashes": {
-      "type_library": "sha256:5caaf39fe38ed74a7c156e8ebfbba5f999f7777302bcfa46b40958c8c94a8c5e",
+      "type_library": "sha256:0170048664e4c6110556deecf5509c3972240acd0485b966e95f989352312fa5",
       "pattern_engine": "sha256:ceb5a20fa66a7f19d3206487da34819560cce567c38a78a270d380b55dbe3b45",
       "rust_tests": "sha256:9b9bc09a3e9f13b4995594f826ab49ae795163924f5883b33b8dfafdf1e14a22",
       "measurement_binary": "sha256:626edd81d45d71dbdfd8e88da6a761b04ff1cca27974712003e766404fcef896",
@@ -150,12 +150,12 @@
       "independent_inputs": "sha256:a058c5495ce5abf2024b9ac7124102f14a6b685dcfc9820e26f76f191f84d04d",
       "independent_expected": "sha256:cacc4a051a144df236fa19237030cac2247e6c36c67cded20363cbe1a6d991f2",
       "decision": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1",
-      "conformance_index": "sha256:ced3ebde376da6896909d77c8ff413f76bd4effc70cf3a887cf28becc3f90eb7",
-      "implementation_claims": "sha256:2cd118bd1061f5aec8fe3da69dde88f47e14fb07b124293b31dd6bf949a24590",
+      "conformance_index": "sha256:308e45723b990003c6eab650093e79fa51451c577525523a2fd95b1cc8c2017e",
+      "implementation_claims": "sha256:f7c2605b6d00103e385bc2d7a8abe20a03076090485b9dd76f0ac5fb6dd83c9e",
       "prelude_authority": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
       "diagnostic_authority": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89",
-      "resolver": "sha256:08a9f39c726cc8e438b0edd23cea8ee337d576ac7f35dfdcd5afd1396f25236f",
-      "parser": "sha256:0511905597fa871ff38dd927db28c8c5f034700dc2015d4fa34ae12390bf6c94"
+      "resolver": "sha256:776559c3e32e6b66e16f94fb250a0fd80b2ef941da16a3d634ec158ca9db82e9",
+      "parser": "sha256:979021376c8d57410c1e713c64ec0def7c59aeed3a7321f3fc19ad50da7b313c"
     },
     "windows_release_measurement": {
       "platform": "Win32NT x64",
