@@ -1,0 +1,112 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1D-002",
+  "base_revision": "4554165d1b8cfded11276a42cf6bb19113a8ba1b",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first fail-first TDD, owner-approved Decision 0031, frozen broad-and-deep primary research, separate dependency-free safe-Rust semantics, exact observations, semantic-path generation, independent state modeling, reviewed mutations, honest measurements, and locked/offline two-platform reproduction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "ACC-001", "ALC-001", "ALC-002", "ALC-004", "AGENT-001", "AGENT-004", "AGENT-SEC-001",
+      "CON-002", "DYN-001", "DYN-002", "DYN-003", "DYN-006", "DYN-007", "EFF-001",
+      "ENG-001", "ENG-002", "ENG-003", "ERR-004", "FLT-001", "FLT-002", "FLT-003",
+      "HASH-001", "IMP-002", "IMP-003", "IMP-005", "OWN-001", "OWN-002", "OWN-003",
+      "OWN-004", "OWN-005", "PAN-001", "PAN-002", "REPRO-001", "SSA-001", "SSA-002",
+      "SSA-003", "SSA-004", "SUPPLY-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004",
+      "TSG-005", "TSG-006", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005",
+      "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:5f57e5b54bf37329effe566ba45a15dd96ac1d0bfc9d4ab2812b5edc184663c3"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/cases/index.json",
+      "conformance/cases/ssa-execution/index.json", "conformance/implementations/stage0.json",
+      "crates/anvl-runtime/src/lib.rs", "crates/anvl-spec/src/generated.rs", "crates/anvl-ssa/**",
+      "evidence/agent/M1D-002.json", "experiments/design-coverage-001/**",
+      "experiments/ssa-execution-001/**", "scripts/check.ps1", "spec/**", "tasks/M1D-002.json",
+      "tools/ssa-differential.ps1", "tools/status-check.ps1"
+    ],
+    "semantic_change": true
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/ssa-execution-001/owner-review.json"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "ssa_execution"],
+      "exit_code": 0,
+      "output_hash": "sha256:12062836e81cc76cce8bc688f1b49669ef9f8a205882fcae3aacb6a8e31f7e78"
+    },
+    {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "core_ssa"],
+      "exit_code": 0,
+      "output_hash": "sha256:89e80bf33dc1ba57e4fbe779453dfdd1efe4d43c60e795de99b0816b6cc08fc5"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/ssa-differential.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:72d6013483f5c100386a1730fa9b049d6e2a65998cf1bb2b874c1aa5624910f5"
+    },
+    {
+      "argv": ["cargo", "clippy", "-p", "anvl-ssa", "--all-targets", "--", "-D", "warnings"],
+      "exit_code": 0,
+      "output_hash": "sha256:a41051563a4cb5fc1b1bcdd9aa0ba28ca80f7736d629d90cc138218756e8e3a9"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5792e4a3305061a6d9aeb633e05aee835eff6ba60e977d346f883b820f2afdd7"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:a0ad8d3bdd6ac982dc7587c846edfbbd81d2466eef112eaff98f75d34f410aaf"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "ssa_execution"],
+      "exit_code": 101,
+      "output_hash": "sha256:2d25c14dbe3c7c971b83f4af5c18595c3b73e067d4ba0ae17e6cd460b9eccf67",
+      "expected_failure": "Core SSA 0.1 had no closed program linker, SSA interpreter, explicit normal/panic inout update path, contract finalization, or SemanticObservation projection."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "ssa_execution"],
+      "exit_code": 0,
+      "output_hash": "sha256:12062836e81cc76cce8bc688f1b49669ef9f8a205882fcae3aacb6a8e31f7e78"
+    }
+  },
+  "results": {
+    "tests_passed": 55,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Core SSA 0.2 is a closed compiler-private in-memory execution contract, not a stable text or binary interchange format, cache, public ABI, optimizer contract, or backend interface.",
+    "The source and SSA interpreters are separately implemented but share immutable runtime values, transcripts, events, and the exact SemanticObservation data projection; M1F remains the genuinely independent executable or mechanized semantic-oracle gate.",
+    "The frozen and generated corpora cover named Core-0 semantic paths, 40 cases, 24 mutations, 22 feature pairs, and 27 generated programs; they are not exhaustive equivalence or a formal proof.",
+    "CommitEntryInout is private interpreter-observation bookkeeping verified for ordinal and type; it is not a source operation, mutable side-table authority, or public backend promise.",
+    "ResourceAbort preserves the last committed root entry state but intentionally does not perform cleanup or propagate mutations from the active callee, matching the accepted source-machine boundary.",
+    "Invalid and resource-incomplete runs expose deterministic observations and current root entry state but never count as semantic agreement.",
+    "The semantic-path generator is deterministic and high-yield but may miss unforeseen combinations; solver-backed semantic reification remains deferred until a named supported path or feature plateau is measured.",
+    "Production mutants are reviewed counterfactuals mapped to executable detectors, not an automated source-to-source mutation system.",
+    "Measurements are warm development-profile smoke timings and structural proxies on one physical machine; they do not establish peak RSS, energy, deployment throughput, production stability, or superiority.",
+    "Windows and locked/offline Ubuntu/WSL reproduce the bounded canonical artifact, but this does not cover every OS, architecture, allocator, compiler, workload, hostile resource condition, or external independent review.",
+    "Decision 0031 was approved by repository owner hereswilson on 2026-08-17; public M1E protocols, optimization, backends, ABI, package, cache, unsafe/FFI, concurrency, security certification, and market claims retain their recorded gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner approval; Codex implementation, hardening, evidence, and reconciliation review",
+    "status": "decision_0031_approved_and_m1d_002_implemented_platform_reproduced"
+  }
+}

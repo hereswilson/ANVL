@@ -1,0 +1,76 @@
+{
+  "schema": "anvl-ssa-execution-results/1",
+  "experiment_id": "ssa-execution-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:a23b745de4ecd864d03c62543317be42408b36791d431c98a71f609f9d17ca25",
+    "audit.json": "sha256:3067ab0ac43554b9921fe48b779be3559d67bf55072108a490739d097d1880fd",
+    "candidates.json": "sha256:9f7416885cd49c6a0b1dc1d38c4d725bc8b9e2b7215999fa0c6f4b14dbbbb6b7",
+    "research-protocol.json": "sha256:192d1df71931e386959f5555b7526c5385462e4e636033cea0f875a502a2fed2",
+    "cases.json": "sha256:0c24262f6c76699d816f734a18c28fe4b833779861f17b9413b61b13b6755185",
+    "holdouts.json": "sha256:81c53632d9cb48c0c210636f33b6fe8f741bc4ddf5089c34da1525315adcc830",
+    "preregistration-metadata.json": "sha256:25cd5573570109057d81475566f99d2e42e2e8f5d5fe385f120a990b56e199aa",
+    "research.json": "sha256:13c364fc63ccd34a9c12a492c8f3dae885c8b9bfbcb52434e9169532a759d0fc",
+    "model.ps1": "sha256:3639adcd8a3a3ac0ef21489a2bd786a1bc5fb0c2a4cd9f7effc085cbd7997be3",
+    "independent-model.ps1": "sha256:82288eb3b418aaf871043f2673f23166bcfae19b9a47dc5e3c8b7fbe764d74e8"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:f790cb64bc17d15197f0a1e5c23bc7f6dd6030d0dc9da61658ca084ed55f4f2e",
+    "independent_output_hash": "sha256:44f1b02574ce667315ee7cefcad9944e019d32263342b583f8efc86d9154c60f",
+    "terminal_state_signature_hash": "sha256:48d5003d093956e521eb68f1d1f895c4f8ca014061533d0d1aecf395de17cfc8",
+    "frozen_cases": 40,
+    "frozen_mutations": 24,
+    "research_sources": 30,
+    "external_primary_or_official": 22,
+    "research_or_mechanized": 8,
+    "contrary_findings": 17,
+    "component_comparisons": 4,
+    "sensitivity_winner_changes": 0,
+    "independent_state_disagreements": 0
+  },
+  "selection": {
+    "execution": "direct iterative dependency-free safe-Rust SSA machine with explicit block, instruction, value, call-frame, transcript, target, and limit state",
+    "representation": "compiler-private anvl-core-ssa/0.2 verified program with exact entry/callee subjects, target width, runtime nominals, explicit parameter modes, call access operands, dual-exit inout projections, terminal inout values, and explicit contracts",
+    "observation": "shared immutable data definitions and exact semantic-observation projection only; no shared executable semantic or control helper",
+    "generation": "authority-derived semantic-path templates plus bounded systematic values and feature combinations, feature/path/state coverage ledger, metamorphics, deterministic replay, and structural minimization",
+    "symbolic_generation": "deferred until a measured named coverage plateau",
+    "migration": "regenerate private 0.2 SSA from authoritative TSG; retain 0.1 only for existing representation tests and rollback"
+  },
+  "production": {
+    "decision": "0031",
+    "execution_tests_passed": 21,
+    "core_verifier_tests_passed": 33,
+    "library_tests_passed": 1,
+    "generated_cases": 27,
+    "generated_agreements": 27,
+    "generated_disagreements": 0,
+    "feature_pairs": 22,
+    "frozen_cases_accounted": 40,
+    "frozen_mutations_killed": 24,
+    "windows_and_locked_offline_ubuntu_wsl_canonical_match": true,
+    "canonical_result_sha256": "sha256:f3276622464f2d9b2eb71d3bb1961da0e427904a6fa95851b45ad2e7b23b8025",
+    "dependencies_added": 0,
+    "unsafe_blocks_added": 0
+  },
+  "hard_rejections": [
+    "Rust-recursive execution violates the explicit no-host-recursion machine boundary.",
+    "SSA-to-TSG reverse translation and a shared source/SSA execution kernel fail oracle independence.",
+    "JIT, LLVM, Cranelift-codegen, or WebAssembly execution preempts later backend gates and is target dependent.",
+    "Implicit mutable place state, ordinary language-tuple packing, and a no-inout corpus fail exact TST-003 representation.",
+    "Shared arithmetic/allocation/host/control helpers create correlated agreement.",
+    "Raw grammar-first case count cannot replace feature-sensitive and semantic-path coverage."
+  ],
+  "upgrade_triggers": [
+    "Add symbolic semantic reification only when a named supported semantic path or feature frontier remains unreachable after measured template and bounded-enumeration work.",
+    "Reopen checked-product layout if measured IR or execution expansion dominates accepted whole-system cost and a simpler explicit design passes every obligation.",
+    "Reopen generated or mechanized semantics in M1F without making both current engines share one executable algorithm.",
+    "Reopen public serialization only when external consumers and compatibility/migration evidence exist."
+  ],
+  "not_promoted": [
+    "M1E public protocol behavior, M1F independent-oracle completion, or any optimizer/backend agreement beyond the bounded M1D-002 source-versus-SSA corpus",
+    "optimizer, out-of-SSA lowering, JIT, native or WebAssembly backend",
+    "public SSA serialization, ABI, cache, package, or service protocol",
+    "unsafe code, FFI, concurrency, or shared executable semantic helpers",
+    "formal proof, exhaustive equivalence, external independent review, real-user evidence, security certification, production stability, or performance superiority"
+  ]
+}

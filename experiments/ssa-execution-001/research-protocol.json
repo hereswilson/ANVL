@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-ssa-execution-research-protocol/1",
+  "experiment_id": "ssa-execution-001",
+  "frozen_on": "2026-08-17",
+  "source_policy": {
+    "minimum_sources": 24,
+    "minimum_external_primary_or_official": 14,
+    "minimum_research_or_mechanized": 7,
+    "minimum_contrary_findings": 10,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_and_current_implementation",
+    "reference_ir_interpreter_architecture",
+    "call_frames_inout_and_abrupt_control",
+    "contracts_effects_allocation_and_host_transcripts",
+    "semantic_observation_and_oracle_independence",
+    "differential_and_cross_testing",
+    "typed_program_generation_and_valid_yield",
+    "semantic_path_and_feature_sensitive_coverage",
+    "metamorphic_testing_and_reduction",
+    "resource_limits_security_and_determinism",
+    "portability_supply_chain_and_future_backends",
+    "contrary_jit_shared_kernel_and_symbolic_designs"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"A direct iterative SSA machine with explicit frames is smaller, more independent, and easier to bound than reverse translation, a shared execution kernel, or JIT execution."},
+    {"id":"H02","statement":"A closed verified program plus explicit dual-exit inout projections is the smallest representation that can preserve calls, panic unwind, contracts, target width, and TST-003 observations."},
+    {"id":"H03","statement":"A common immutable data model and semantic-observation projection can be shared safely while execution algorithms and semantic computations remain separate."},
+    {"id":"H04","statement":"Named semantic-path templates plus bounded systematic combinations give higher valid yield and more reviewable coverage than grammar-first random SSA generation at Core-0 scale."},
+    {"id":"H05","statement":"Deterministic structural reduction and metamorphic variants can turn every disagreement into a stable minimal regression without a dependency."},
+    {"id":"H06","statement":"Symbolic semantic reification is promising but unnecessary until measured template coverage plateaus."},
+    {"id":"H07","statement":"Production and generation can remain safe Rust and dependency-free with identical canonical artifacts on Windows and locked/offline Ubuntu/WSL."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"semantic_completeness","weight":5},
+      {"id":"oracle_independence","weight":5},
+      {"id":"fail_closed_boundedness","weight":5},
+      {"id":"inout_contract_panic_fit","weight":5},
+      {"id":"coverage_and_counterexample_quality","weight":4},
+      {"id":"implementation_simplicity","weight":4},
+      {"id":"determinism_and_portability","weight":4},
+      {"id":"future_backend_neutrality","weight":3},
+      {"id":"dependency_and_supply_chain_cost","weight":3},
+      {"id":"runtime_and_memory_efficiency","weight":2}
+    ],
+    "sensitivity": "The selected composition must remain first when any single soft-axis weight is removed; hard failures cannot be offset by scores."
+  },
+  "required_evidence": [
+    "authority and executable-representation gap audit",
+    "primary-source research with contrary and non-transferable findings",
+    "candidate hard-pass matrix and sensitivity analysis",
+    "frozen exact-observation cases including inout-on-panic and contracts",
+    "separately written observation/path model",
+    "seeded representation, machine, transcript, differential, coverage, and minimizer mutations",
+    "generator valid-yield and semantic-path coverage measurements",
+    "interpreter time, retained-state, trace, and program-size proxies",
+    "security, limit, determinism, portability, and supply-chain review",
+    "fail-first production TDD with identical red and green command",
+    "Windows and locked/offline Ubuntu/WSL deterministic reproduction",
+    "repository-owner decision before production promotion"
+  ]
+}

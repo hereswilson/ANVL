@@ -1,0 +1,79 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1D-002",
+  "status": "complete",
+  "objective": "Research, owner-approve, specify, implement, and reproduce a closed executable Core SSA 0.2 program, separate direct iterative SSA interpreter, and semantic-path differential corpus that preserve the complete Core-0 source observation without sharing executable semantics with the primary interpreter.",
+  "non_goals": [
+    "No source-language change, optimizer, out-of-SSA lowering, JIT, native or WebAssembly backend, machine ABI, public SSA serialization, cache, package, or protocol format.",
+    "No unsafe code, FFI, concurrency, live host adapter, solver dependency, production-performance claim, formal proof, security certification, or external-independent M1F claim.",
+    "No semantic agreement credit for invalid or resource-incomplete runs and no comparison of implementation audit counters as language behavior."
+  ],
+  "rules": [
+    "ACC-001", "ALC-001", "ALC-002", "ALC-004", "AGENT-001", "AGENT-004", "AGENT-SEC-001",
+    "CON-002", "DYN-001", "DYN-002", "DYN-003", "DYN-006", "DYN-007", "EFF-001",
+    "ENG-001", "ENG-002", "ENG-003", "ERR-004", "FLT-001", "FLT-002", "FLT-003",
+    "HASH-001", "IMP-002", "IMP-003", "IMP-005", "OWN-001", "OWN-002", "OWN-003",
+    "OWN-004", "OWN-005", "PAN-001", "PAN-002", "REPRO-001", "SSA-001", "SSA-002",
+    "SSA-003", "SSA-004", "SUPPLY-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004",
+    "TSG-005", "TSG-006", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005",
+    "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1D-001", "M1C-002", "M1C-003", "M1B-008", "PROCESS-007", "PROCESS-008", "PROCESS-009"],
+  "allowed_paths": [
+    "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**",
+    "crates/anvl-runtime/**", "crates/anvl-semantic/**", "crates/anvl-spec/**", "crates/anvl-ssa/**",
+    "evidence/agent/M1D-002.json", "experiments/design-coverage-001/**",
+    "experiments/ssa-execution-001/**", "scripts/check.ps1", "spec/**", "tasks/M1D-002.json",
+    "tools/ssa-differential.ps1", "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "A preregistered critical-frontier experiment audits Core SSA 0.1 gaps; compares serious execution, call-state, generation, and observation alternatives; includes broad current primary and research evidence plus contrary findings; and freezes 40 cases and 24 linked mutations before production implementation.",
+    "The repository owner approves Decision 0031's exact private representation, interpreter-independence, generation, observation, migration, rollback, and reopen boundaries before production promotion.",
+    "Core SSA 0.2 closes the exact entry and callee subjects, target width, runtime nominals, parameter ownership and modes, call access relation, normal and panic inout projections, terminal entry inout values, and ordered requires/ensures without changing source semantics.",
+    "The ordered verifier rejects unknown or inconsistent program closure, modes, access tokens, checked projection shapes, terminal inout values, committed entry-state ordinals/types, effects, contracts, targets, and nominal configuration before execution.",
+    "The dependency-free safe-Rust SSA interpreter is a separate direct iterative machine with explicit frames, blocks, instructions, values, transcripts, target, entry-state commits, and dimensional limits; it does not call or reverse-translate through the primary interpreter or share executable operation/control helpers.",
+    "Differential comparison uses the exact SemanticObservation projection: complete return, PanicInfo, or ResourceAbort; ordered host and allocation events; and ordered entry inout outputs. Invalid and incomplete runs are explicit and never count as agreement.",
+    "Positive, rejection, adversarial, metamorphic, mutation, deterministic-limit, target, allocation, host, contract, call-mode, ownership, panic, ResourceAbort, parallel block-argument, replay, and reduction cases pass, including target-invalid host responses and committed root inout state across an active aborting call.",
+    "Semantic-path templates plus bounded deterministic enumeration account for every frozen case and mutation, record 22 required feature pairs, yield 27/27 valid generated agreements with zero disagreements, and reduce the seeded discrepancy deterministically.",
+    "Two separately written state models agree; representative timing and structural proxies are recorded without a superiority claim; no dependency or unsafe block is added; and canonical artifacts match Windows and locked/offline Ubuntu/WSL.",
+    "Task, evidence, guide, decisions, frontier, conformance, generated authority, status, hashes, claims, experiment records, and aggregate checks reconcile before commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0031-explicit-executable-core-ssa.md",
+    "experiments/ssa-execution-001/manifest.json",
+    "experiments/ssa-execution-001/audit.json",
+    "experiments/ssa-execution-001/research-protocol.json",
+    "experiments/ssa-execution-001/candidates.json",
+    "experiments/ssa-execution-001/cases.json",
+    "experiments/ssa-execution-001/holdouts.json",
+    "experiments/ssa-execution-001/preregistration-metadata.json",
+    "experiments/ssa-execution-001/research.json",
+    "experiments/ssa-execution-001/model.ps1",
+    "experiments/ssa-execution-001/independent-model.ps1",
+    "experiments/ssa-execution-001/check.ps1",
+    "experiments/ssa-execution-001/results.json",
+    "experiments/ssa-execution-001/production-tdd.json",
+    "experiments/ssa-execution-001/production-mutations.json",
+    "experiments/ssa-execution-001/production-measurements.json",
+    "experiments/ssa-execution-001/platform-conformance.json",
+    "crates/anvl-runtime/src/lib.rs",
+    "crates/anvl-ssa/src/lib.rs",
+    "crates/anvl-ssa/src/interpreter.rs",
+    "crates/anvl-ssa/src/bin/anvl-ssa-differential.rs",
+    "crates/anvl-ssa/tests/core_ssa.rs",
+    "crates/anvl-ssa/tests/ssa_execution.rs",
+    "conformance/cases/ssa-execution/index.json",
+    "tools/ssa-differential.ps1",
+    "evidence/agent/M1D-002.json"
+  ],
+  "constraints": {"semantic_change": true, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Program linking, contract and call lowering, SSA execution, transcript classification, terminal entry state, and semantic comparison are observable compiler behavior. Authority-derived focused cases must fail against Core SSA 0.1 and pass through the same production test boundary after implementation."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": ["owner_decision"]
+  }
+}

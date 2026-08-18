@@ -2,18 +2,22 @@
 
 //! Bounded compiler-private Core SSA for ANVL.
 
+mod interpreter;
+
+pub use interpreter::SsaInterpreter;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use anvl_runtime::{
     AllocationOperation, BinaryOperator, BinderId, CheckedPattern, ContractPhase, DefinitionIndex,
     ExecutableGraph, MatchArm, NodeIndex, NodeSubject, PanicPayload,
-    ParameterMode as RuntimeParameterMode, PropagationFamily, RuntimeValue, SemanticOp,
-    ShortCircuitOperator, UnaryOperator,
+    ParameterMode as RuntimeParameterMode, PropagationFamily, RuntimeNominalSubjects, RuntimeValue,
+    SemanticOp, ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
 };
 use anvl_semantic::DigestDescriptor;
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
-pub const CORE_SSA_SCHEMA: &str = "anvl-core-ssa/0.1";
+pub const CORE_SSA_SCHEMA: &str = "anvl-core-ssa/0.2";
 const MAX_SAFE_LOWERING_DEPTH: usize = 256;
 
 macro_rules! ordinal {
@@ -41,6 +45,10 @@ ordinal!(ValueId);
 pub enum SsaType {
     Language(CanonicalType),
     Checked(Box<SsaType>),
+    CheckedCall {
+        result: Box<SsaType>,
+        inout: Box<[SsaType]>,
+    },
     PanicInfo,
     AccessToken,
 }
@@ -256,9 +264,15 @@ pub enum Operation {
     EndAccess {
         token: ValueId,
     },
+    CommitEntryInout {
+        ordinal: u32,
+        value: ValueId,
+    },
     Checked {
         operation: CheckedOperation,
         arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
         result_type: SsaType,
         result_ownership: Ownership,
     },
@@ -275,6 +289,8 @@ pub enum Operation {
     Call {
         callee: DigestDescriptor,
         arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
         result_type: SsaType,
         effects: Box<[Effect]>,
     },
@@ -300,10 +316,22 @@ impl Operation {
             }
             Self::BeginAccess { root, .. } => Box::new([*root]),
             Self::EndAccess { token } => Box::new([*token]),
-            Self::Checked { arguments, .. } => arguments.clone(),
-            Self::Pure { arguments, .. }
-            | Self::Allocate { arguments, .. }
-            | Self::Call { arguments, .. } => arguments.clone(),
+            Self::CommitEntryInout { value, .. } => Box::new([*value]),
+            Self::Checked {
+                arguments,
+                access_tokens,
+                ..
+            }
+            | Self::Call {
+                arguments,
+                access_tokens,
+                ..
+            } => arguments
+                .iter()
+                .copied()
+                .chain(access_tokens.iter().flatten().copied())
+                .collect(),
+            Self::Pure { arguments, .. } | Self::Allocate { arguments, .. } => arguments.clone(),
             Self::MakePanic { message, .. } => message.iter().copied().collect(),
             Self::HostCall { arguments, .. } => arguments.clone(),
         }
@@ -329,6 +357,7 @@ impl Operation {
             Self::HostCall { .. }
                 | Self::Checked { .. }
                 | Self::BeginAccess { .. }
+                | Self::CommitEntryInout { .. }
                 | Self::Allocate { .. }
                 | Self::Call { .. }
                 | Self::MakePanic { .. }
@@ -381,6 +410,8 @@ pub enum EdgeArgument {
     Value(ValueId),
     CheckedSuccess(ValueId),
     CheckedPanic(ValueId),
+    CheckedSuccessAt { outcome: ValueId, index: u32 },
+    CheckedPanicAt { outcome: ValueId, index: u32 },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -425,6 +456,10 @@ pub struct SwitchCase {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Terminator {
     Return(ValueId),
+    ReturnWithInout {
+        result: ValueId,
+        inout: Box<[ValueId]>,
+    },
     Jump(Edge),
     Branch {
         condition: ValueId,
@@ -442,12 +477,19 @@ pub enum Terminator {
         panic: Edge,
     },
     Panic(ValueId),
+    PanicWithInout {
+        info: ValueId,
+        inout: Box<[ValueId]>,
+    },
 }
 
 impl Terminator {
     fn edges(&self) -> Box<[&Edge]> {
         match self {
-            Self::Return(_) | Self::Panic(_) => Box::new([]),
+            Self::Return(_)
+            | Self::ReturnWithInout { .. }
+            | Self::Panic(_)
+            | Self::PanicWithInout { .. } => Box::new([]),
             Self::Jump(edge) => Box::new([edge]),
             Self::Branch {
                 then_edge,
@@ -475,6 +517,12 @@ impl Terminator {
                 scrutinee: value, ..
             }
             | Self::CheckedSwitch { outcome: value, .. } => Box::new([*value]),
+            Self::ReturnWithInout { result, inout } => std::iter::once(*result)
+                .chain(inout.iter().copied())
+                .collect(),
+            Self::PanicWithInout { info, inout } => std::iter::once(*info)
+                .chain(inout.iter().copied())
+                .collect(),
             Self::Jump(_) => Box::new([]),
         }
     }
@@ -527,15 +575,30 @@ impl Block {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FunctionSignature {
     parameters: Box<[SsaType]>,
+    parameter_modes: Box<[RuntimeParameterMode]>,
+    parameter_ownerships: Box<[Ownership]>,
     result: SsaType,
 }
 
 impl FunctionSignature {
     pub fn new(parameters: impl IntoIterator<Item = SsaType>, result: SsaType) -> Self {
+        let parameters = parameters.into_iter().collect::<Box<[_]>>();
         Self {
-            parameters: parameters.into_iter().collect(),
+            parameter_modes: Box::new([]),
+            parameter_ownerships: Box::new([]),
+            parameters,
             result,
         }
+    }
+
+    pub fn with_parameter_metadata(
+        mut self,
+        modes: impl IntoIterator<Item = RuntimeParameterMode>,
+        ownerships: impl IntoIterator<Item = Ownership>,
+    ) -> Self {
+        self.parameter_modes = modes.into_iter().collect();
+        self.parameter_ownerships = ownerships.into_iter().collect();
+        self
     }
 
     pub fn parameters(&self) -> &[SsaType] {
@@ -545,6 +608,14 @@ impl FunctionSignature {
     pub fn result(&self) -> &SsaType {
         &self.result
     }
+
+    pub fn parameter_modes(&self) -> &[RuntimeParameterMode] {
+        &self.parameter_modes
+    }
+
+    pub fn parameter_ownerships(&self) -> &[Ownership] {
+        &self.parameter_ownerships
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -552,6 +623,7 @@ pub struct LoweringParameter {
     binder: BinderId,
     ty: SsaType,
     ownership: Ownership,
+    mode: RuntimeParameterMode,
 }
 
 impl LoweringParameter {
@@ -560,7 +632,13 @@ impl LoweringParameter {
             binder,
             ty,
             ownership,
+            mode: RuntimeParameterMode::Read,
         }
+    }
+
+    pub const fn with_mode(mut self, mode: RuntimeParameterMode) -> Self {
+        self.mode = mode;
+        self
     }
 }
 
@@ -822,6 +900,38 @@ pub struct VerifiedFunction {
     inferred_effects: Box<[Effect]>,
 }
 
+#[derive(Clone, Debug)]
+pub struct VerifiedProgram {
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: Box<[VerifiedFunction]>,
+}
+
+impl VerifiedProgram {
+    pub fn entry(&self) -> &DigestDescriptor {
+        &self.entry
+    }
+
+    pub const fn target_pointer_width(&self) -> TargetPointerWidth {
+        self.target_pointer_width
+    }
+
+    pub fn runtime_nominals(&self) -> Option<&RuntimeNominalSubjects> {
+        self.runtime_nominals.as_ref()
+    }
+
+    pub fn functions(&self) -> &[VerifiedFunction] {
+        &self.functions
+    }
+
+    fn function(&self, subject: &DigestDescriptor) -> Option<&VerifiedFunction> {
+        self.functions
+            .iter()
+            .find(|function| function.function.subject() == subject)
+    }
+}
+
 impl VerifiedFunction {
     pub fn function(&self) -> &Function {
         &self.function
@@ -868,6 +978,13 @@ struct LoopContext {
     cleanup_depth: usize,
 }
 
+#[derive(Clone)]
+struct ReturnFinalizer {
+    block: BlockId,
+    result: ValueId,
+    inout: Box<[ValueId]>,
+}
+
 impl CompileFlow {
     fn open(self) -> Result<(BlockId, ValueId), LoweringError> {
         match self {
@@ -885,6 +1002,8 @@ struct Lowerer<'graph> {
     loops: Vec<LoopContext>,
     source_subjects: BTreeMap<u32, NodeSubject>,
     cleanup_scopes: Vec<BinderId>,
+    entry_inout: Box<[BinderId]>,
+    return_finalizer: Option<ReturnFinalizer>,
 }
 
 struct LoweredBody {
@@ -893,7 +1012,11 @@ struct LoweredBody {
 }
 
 impl<'graph> Lowerer<'graph> {
-    fn new(graph: &'graph ExecutableGraph, path_work: usize) -> Self {
+    fn new(
+        graph: &'graph ExecutableGraph,
+        path_work: usize,
+        entry_inout: impl IntoIterator<Item = BinderId>,
+    ) -> Self {
         Self {
             graph,
             blocks: vec![DraftBlock {
@@ -906,7 +1029,58 @@ impl<'graph> Lowerer<'graph> {
             loops: Vec::new(),
             source_subjects: BTreeMap::new(),
             cleanup_scopes: Vec::new(),
+            entry_inout: entry_inout.into_iter().collect(),
+            return_finalizer: None,
         }
+    }
+
+    fn terminal_inout(
+        &self,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Box<[ValueId]>, LoweringError> {
+        self.entry_inout
+            .iter()
+            .map(|binder| {
+                environment
+                    .get(binder)
+                    .copied()
+                    .ok_or(LoweringError::Signature)
+            })
+            .collect::<Result<Box<[_]>, _>>()
+    }
+
+    fn return_terminator(
+        &self,
+        result: ValueId,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Terminator, LoweringError> {
+        let inout = self.terminal_inout(environment)?;
+        if let Some(finalizer) = &self.return_finalizer {
+            return Ok(Terminator::Jump(Edge::new(
+                EdgeId::new(0),
+                finalizer.block,
+                std::iter::once(EdgeArgument::Value(result))
+                    .chain(inout.into_iter().map(EdgeArgument::Value)),
+            )));
+        }
+        Ok(if inout.is_empty() {
+            Terminator::Return(result)
+        } else {
+            Terminator::ReturnWithInout { result, inout }
+        })
+    }
+
+    fn panic_terminator(
+        &self,
+        info: ValueId,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Terminator, LoweringError> {
+        let inout = self.terminal_inout(environment)?;
+        Ok(if inout.is_empty() {
+            Terminator::Panic(info)
+        } else {
+            Terminator::PanicWithInout { info, inout }
+        })
     }
 
     fn charge(&mut self) -> Result<(), LoweringError> {
@@ -1114,6 +1288,32 @@ impl<'graph> Lowerer<'graph> {
         Ok(id)
     }
 
+    fn emit_results(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        operation: Operation,
+        results: impl IntoIterator<Item = (SsaType, Ownership)>,
+    ) -> Result<Box<[ValueId]>, LoweringError> {
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| self.graph.nodes().get(index))
+            .ok_or(LoweringError::InvalidNode)?;
+        let results = results
+            .into_iter()
+            .map(|(ty, ownership)| self.value(ty, ownership))
+            .collect::<Result<Vec<_>, _>>()?;
+        let ids = results.iter().map(ResultDef::id).collect();
+        let instruction = Instruction::new(
+            results,
+            operation,
+            Some(executable.subject().clone()),
+            executable.facts().provenance_ordinal(),
+        );
+        self.block_mut(block)?.instructions.push(instruction);
+        Ok(ids)
+    }
+
     fn emit_no_result(
         &mut self,
         block: BlockId,
@@ -1132,6 +1332,21 @@ impl<'graph> Lowerer<'graph> {
         );
         self.block_mut(block)?.instructions.push(instruction);
         Ok(())
+    }
+
+    fn commit_entry_inout(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        binder: &BinderId,
+        value: ValueId,
+    ) -> Result<(), LoweringError> {
+        let Some(ordinal) = self.entry_inout.iter().position(|entry| entry == binder) else {
+            return Ok(());
+        };
+        let ordinal =
+            u32::try_from(ordinal).map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+        self.emit_no_result(block, node, Operation::CommitEntryInout { ordinal, value })
     }
 
     fn compile(
@@ -1174,6 +1389,7 @@ impl<'graph> Lowerer<'graph> {
             SemanticOp::LocalWrite { binder, value } => {
                 let (current, value) = self.compile(*value, block, environment)?.open()?;
                 environment.insert(binder.clone(), value);
+                self.commit_entry_inout(current, node, binder, value)?;
                 let unit = self.emit(
                     current,
                     node,
@@ -1285,6 +1501,7 @@ impl<'graph> Lowerer<'graph> {
                 let previous = environment
                     .insert(binder.clone(), replacement)
                     .ok_or(LoweringError::Signature)?;
+                self.commit_entry_inout(current, node, binder, replacement)?;
                 self.emit_no_result(current, node, Operation::Drop { value: previous })?;
                 let unit = self.emit(
                     current,
@@ -1596,7 +1813,8 @@ impl<'graph> Lowerer<'graph> {
                     then_edge: Edge::new(EdgeId::new(0), success, []),
                     else_edge: Edge::new(EdgeId::new(0), failure, []),
                 });
-                self.block_mut(failure)?.terminator = Some(Terminator::Return(operand));
+                let terminator = self.return_terminator(operand, environment)?;
+                self.block_mut(failure)?.terminator = Some(terminator);
                 let payload = self.emit(
                     success,
                     node,
@@ -1623,15 +1841,22 @@ impl<'graph> Lowerer<'graph> {
                     .ok_or(LoweringError::UnknownDefinition)?;
                 let mut current = block;
                 let mut values = Vec::with_capacity(arguments.len());
-                let mut access_tokens = Vec::new();
+                let mut argument_modes = Vec::with_capacity(arguments.len());
+                let mut access_tokens = Vec::with_capacity(arguments.len());
+                let mut inout_places = Vec::new();
                 for argument in arguments {
                     let (next, mut value) = self
                         .compile(argument.value(), current, environment)?
                         .open()?;
                     current = next;
+                    argument_modes.push(argument.mode());
                     match argument.mode() {
-                        RuntimeParameterMode::Read => {}
+                        RuntimeParameterMode::Read => access_tokens.push(None),
                         RuntimeParameterMode::Take => {
+                            let place = argument.place().ok_or(LoweringError::Signature)?;
+                            if environment.remove(place) != Some(value) {
+                                return Err(LoweringError::Signature);
+                            }
                             let definition = self
                                 .value_definition(value)
                                 .cloned()
@@ -1643,11 +1868,11 @@ impl<'graph> Lowerer<'graph> {
                                 definition.ty,
                                 definition.ownership,
                             )?;
+                            access_tokens.push(None);
                         }
                         RuntimeParameterMode::Inout => {
-                            if argument.place().is_none() {
-                                return Err(LoweringError::Signature);
-                            }
+                            let place =
+                                argument.place().cloned().ok_or(LoweringError::Signature)?;
                             let token = self.emit(
                                 current,
                                 node,
@@ -1658,36 +1883,56 @@ impl<'graph> Lowerer<'graph> {
                                 SsaType::AccessToken,
                                 Ownership::Affine,
                             )?;
-                            access_tokens.push(token);
+                            access_tokens.push(Some(token));
+                            inout_places.push(place);
                         }
                     }
                     values.push(value);
                 }
                 let effects = executable.facts().effects().to_vec().into_boxed_slice();
                 if effects.contains(&Effect::Panic) {
-                    self.compile_checked_with_cleanup(
+                    self.compile_checked_call(
                         node,
                         current,
-                        CheckedOperation::Call { callee, effects },
+                        callee,
                         values,
-                        ty,
+                        argument_modes,
                         access_tokens,
+                        inout_places,
+                        ty,
+                        effects,
                         environment,
                     )
                 } else {
-                    let result = self.emit(
+                    let inout_results = values
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .map(|(value, _)| {
+                            self.value_definition(*value)
+                                .map(|definition| (definition.ty.clone(), definition.ownership))
+                                .ok_or(LoweringError::Signature)
+                        })
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let results = self.emit_results(
                         current,
                         node,
                         Operation::Call {
                             callee,
                             arguments: values.into_boxed_slice(),
+                            argument_modes: argument_modes.into_boxed_slice(),
+                            access_tokens: access_tokens.clone().into_boxed_slice(),
                             result_type: ty.clone(),
                             effects,
                         },
-                        ty,
-                        Ownership::Copy,
+                        std::iter::once((ty, Ownership::Copy)).chain(inout_results),
                     )?;
-                    for token in access_tokens {
+                    let result = results[0];
+                    for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
+                        self.commit_entry_inout(current, node, &place, *value)?;
+                        environment.insert(place, *value);
+                    }
+                    for token in access_tokens.into_iter().flatten() {
                         self.emit_no_result(current, node, Operation::EndAccess { token })?;
                     }
                     Ok(CompileFlow::Open(current, result))
@@ -1793,7 +2038,8 @@ impl<'graph> Lowerer<'graph> {
                     Ownership::Copy,
                 )?;
                 self.emit_scope_cleanup(block, node, environment, 0)?;
-                self.block_mut(block)?.terminator = Some(Terminator::Panic(panic));
+                let terminator = self.panic_terminator(panic, environment)?;
+                self.block_mut(block)?.terminator = Some(terminator);
                 Ok(CompileFlow::Terminated)
             }
             SemanticOp::PanicExplicit { message } => {
@@ -1809,13 +2055,15 @@ impl<'graph> Lowerer<'graph> {
                     Ownership::Copy,
                 )?;
                 self.emit_scope_cleanup(current, node, environment, 0)?;
-                self.block_mut(current)?.terminator = Some(Terminator::Panic(panic));
+                let terminator = self.panic_terminator(panic, environment)?;
+                self.block_mut(current)?.terminator = Some(terminator);
                 Ok(CompileFlow::Terminated)
             }
             SemanticOp::Return(value) => {
                 let (current, value) = self.compile(*value, block, environment)?.open()?;
                 self.emit_scope_cleanup(current, node, environment, 0)?;
-                self.block_mut(current)?.terminator = Some(Terminator::Return(value));
+                let terminator = self.return_terminator(value, environment)?;
+                self.block_mut(current)?.terminator = Some(terminator);
                 Ok(CompileFlow::Terminated)
             }
         }
@@ -2461,6 +2709,142 @@ impl<'graph> Lowerer<'graph> {
     }
 
     #[allow(clippy::too_many_arguments)]
+    fn compile_checked_call(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        callee: DigestDescriptor,
+        arguments: Vec<ValueId>,
+        argument_modes: Vec<RuntimeParameterMode>,
+        access_tokens: Vec<Option<ValueId>>,
+        inout_places: Vec<BinderId>,
+        result_type: SsaType,
+        effects: Box<[Effect]>,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<CompileFlow, LoweringError> {
+        if arguments.len() != argument_modes.len()
+            || arguments.len() != access_tokens.len()
+            || argument_modes
+                .iter()
+                .filter(|mode| **mode == RuntimeParameterMode::Inout)
+                .count()
+                != inout_places.len()
+        {
+            return Err(LoweringError::Signature);
+        }
+        let inout_defs = arguments
+            .iter()
+            .zip(argument_modes.iter())
+            .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+            .map(|(value, _)| {
+                self.value_definition(*value)
+                    .cloned()
+                    .ok_or(LoweringError::Signature)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let outcome_type = SsaType::CheckedCall {
+            result: Box::new(result_type.clone()),
+            inout: inout_defs
+                .iter()
+                .map(|definition| definition.ty.clone())
+                .collect(),
+        };
+        let outcome = self.emit(
+            block,
+            node,
+            Operation::Checked {
+                operation: CheckedOperation::Call { callee, effects },
+                arguments: arguments.into_boxed_slice(),
+                argument_modes: argument_modes.into_boxed_slice(),
+                access_tokens: access_tokens.clone().into_boxed_slice(),
+                result_type: result_type.clone(),
+                result_ownership: Ownership::Copy,
+            },
+            outcome_type,
+            Ownership::Copy,
+        )?;
+        let success = self.new_block(None)?;
+        let panic = self.new_block(None)?;
+        let success_value = self.add_parameter(success, result_type, Ownership::Copy)?;
+        let panic_value = self.add_parameter(panic, SsaType::PanicInfo, Ownership::Copy)?;
+        let mut success_arguments = vec![EdgeArgument::CheckedSuccessAt { outcome, index: 0 }];
+        let mut panic_arguments = vec![EdgeArgument::CheckedPanicAt { outcome, index: 0 }];
+        let mut panic_environment = environment.clone();
+        for (ordinal, (place, definition)) in inout_places.iter().zip(inout_defs.iter()).enumerate()
+        {
+            let success_update =
+                self.add_parameter(success, definition.ty.clone(), definition.ownership)?;
+            let panic_update =
+                self.add_parameter(panic, definition.ty.clone(), definition.ownership)?;
+            let projection = u32::try_from(ordinal + 1)
+                .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+            success_arguments.push(EdgeArgument::CheckedSuccessAt {
+                outcome,
+                index: projection,
+            });
+            panic_arguments.push(EdgeArgument::CheckedPanicAt {
+                outcome,
+                index: projection,
+            });
+            self.commit_entry_inout(success, node, place, success_update)?;
+            self.commit_entry_inout(panic, node, place, panic_update)?;
+            environment.insert(place.clone(), success_update);
+            panic_environment.insert(place.clone(), panic_update);
+        }
+        let active_binders = self.cleanup_scopes.clone();
+        let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
+        for binder in active_binders {
+            let Some(value) = environment.get(&binder).copied() else {
+                continue;
+            };
+            let definition = self
+                .value_definition(value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if definition.ownership != Ownership::Affine {
+                continue;
+            }
+            let (success_transfer, panic_transfer) = if let Some(values) = transferred.get(&value) {
+                *values
+            } else {
+                let success_transfer =
+                    self.add_parameter(success, definition.ty.clone(), Ownership::Affine)?;
+                let panic_transfer = self.add_parameter(panic, definition.ty, Ownership::Affine)?;
+                success_arguments.push(EdgeArgument::Value(value));
+                panic_arguments.push(EdgeArgument::Value(value));
+                transferred.insert(value, (success_transfer, panic_transfer));
+                (success_transfer, panic_transfer)
+            };
+            environment.insert(binder.clone(), success_transfer);
+            panic_environment.insert(binder, panic_transfer);
+        }
+        for token in access_tokens.into_iter().flatten() {
+            let success_token =
+                self.add_parameter(success, SsaType::AccessToken, Ownership::Affine)?;
+            let panic_token = self.add_parameter(panic, SsaType::AccessToken, Ownership::Affine)?;
+            success_arguments.push(EdgeArgument::Value(token));
+            panic_arguments.push(EdgeArgument::Value(token));
+            self.emit_no_result(
+                success,
+                node,
+                Operation::EndAccess {
+                    token: success_token,
+                },
+            )?;
+            self.emit_no_result(panic, node, Operation::EndAccess { token: panic_token })?;
+        }
+        self.emit_scope_cleanup(panic, node, &panic_environment, 0)?;
+        self.block_mut(block)?.terminator = Some(Terminator::CheckedSwitch {
+            outcome,
+            success: Edge::new(EdgeId::new(0), success, success_arguments),
+            panic: Edge::new(EdgeId::new(0), panic, panic_arguments),
+        });
+        let terminator = self.panic_terminator(panic_value, &panic_environment)?;
+        self.block_mut(panic)?.terminator = Some(terminator);
+        Ok(CompileFlow::Open(success, success_value))
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn compile_checked_with_cleanup(
         &mut self,
         node: NodeIndex,
@@ -2477,6 +2861,8 @@ impl<'graph> Lowerer<'graph> {
             Operation::Checked {
                 operation,
                 arguments: arguments.into_iter().collect(),
+                argument_modes: Box::new([]),
+                access_tokens: Box::new([]),
                 result_type: result_type.clone(),
                 result_ownership: Ownership::Copy,
             },
@@ -2538,7 +2924,8 @@ impl<'graph> Lowerer<'graph> {
             success: Edge::new(EdgeId::new(0), success, success_arguments),
             panic: Edge::new(EdgeId::new(0), panic, panic_arguments),
         });
-        self.block_mut(panic)?.terminator = Some(Terminator::Panic(panic_value));
+        let terminator = self.panic_terminator(panic_value, &panic_environment)?;
+        self.block_mut(panic)?.terminator = Some(terminator);
         Ok(CompileFlow::Open(success, success_value))
     }
 
@@ -2622,10 +3009,26 @@ fn remap_operation(
         }
         Operation::BeginAccess { root, .. } => remapped(root, value_map)?,
         Operation::EndAccess { token } => remapped(token, value_map)?,
-        Operation::Checked { arguments, .. }
-        | Operation::Pure { arguments, .. }
+        Operation::CommitEntryInout { value, .. } => remapped(value, value_map)?,
+        Operation::Checked {
+            arguments,
+            access_tokens,
+            ..
+        }
+        | Operation::Call {
+            arguments,
+            access_tokens,
+            ..
+        } => {
+            for argument in arguments {
+                remapped(argument, value_map)?;
+            }
+            for token in access_tokens.iter_mut().flatten() {
+                remapped(token, value_map)?;
+            }
+        }
+        Operation::Pure { arguments, .. }
         | Operation::Allocate { arguments, .. }
-        | Operation::Call { arguments, .. }
         | Operation::HostCall { arguments, .. } => {
             for argument in arguments {
                 remapped(argument, value_map)?;
@@ -2654,6 +3057,18 @@ fn remap_terminator(
             scrutinee: value, ..
         }
         | Terminator::CheckedSwitch { outcome: value, .. } => remapped(value, value_map)?,
+        Terminator::ReturnWithInout { result, inout } => {
+            remapped(result, value_map)?;
+            for value in inout {
+                remapped(value, value_map)?;
+            }
+        }
+        Terminator::PanicWithInout { info, inout } => {
+            remapped(info, value_map)?;
+            for value in inout {
+                remapped(value, value_map)?;
+            }
+        }
         Terminator::Jump(_) => {}
     }
     for edge in terminator_edges_mut(terminator) {
@@ -2662,6 +3077,8 @@ fn remap_terminator(
                 EdgeArgument::Value(value)
                 | EdgeArgument::CheckedSuccess(value)
                 | EdgeArgument::CheckedPanic(value) => value,
+                EdgeArgument::CheckedSuccessAt { outcome, .. }
+                | EdgeArgument::CheckedPanicAt { outcome, .. } => outcome,
             };
             remapped(value, value_map)?;
         }
@@ -2689,22 +3106,100 @@ pub fn lower_definition(
             .parameters()
             .iter()
             .zip(signature.parameters.iter())
-            .any(|(actual, expected)| actual.binder() != &expected.binder)
+            .any(|(actual, expected)| {
+                actual.binder() != &expected.binder || actual.mode() != expected.mode
+            })
     {
         return Err(LoweringError::Signature);
     }
-    validate_lowering_depth(graph, definition.body(), limits.path_work)?;
-    let mut lowerer = Lowerer::new(graph, limits.path_work);
+    for root in definition
+        .requires()
+        .iter()
+        .copied()
+        .chain([definition.body()])
+        .chain(definition.ensures().iter().copied())
+    {
+        validate_lowering_depth(graph, root, limits.path_work)?;
+    }
+    let mut lowerer = Lowerer::new(
+        graph,
+        limits.path_work,
+        signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .map(|parameter| parameter.binder.clone()),
+    );
     let mut environment = BTreeMap::new();
     for parameter in &signature.parameters {
         let result = lowerer.value(parameter.ty.clone(), parameter.ownership)?;
         environment.insert(parameter.binder.clone(), result.id);
         lowerer.blocks[0].parameters.push(result);
     }
+    let entry_environment = environment.clone();
+    if !definition.ensures().is_empty() {
+        let block = lowerer.new_block(None)?;
+        let result = lowerer.add_parameter(block, signature.result.clone(), Ownership::Copy)?;
+        let inout = signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .map(|parameter| {
+                lowerer.add_parameter(block, parameter.ty.clone(), parameter.ownership)
+            })
+            .collect::<Result<Box<[_]>, _>>()?;
+        lowerer.return_finalizer = Some(ReturnFinalizer {
+            block,
+            result,
+            inout,
+        });
+    }
+
+    let mut current = BlockId::new(0);
+    for requires in definition.requires() {
+        let (next, _) = lowerer
+            .compile(*requires, current, &mut environment)?
+            .open()?;
+        current = next;
+    }
     if let CompileFlow::Open(final_block, value) =
-        lowerer.compile(definition.body(), BlockId::new(0), &mut environment)?
+        lowerer.compile(definition.body(), current, &mut environment)?
     {
-        lowerer.block_mut(final_block)?.terminator = Some(Terminator::Return(value));
+        let terminator = lowerer.return_terminator(value, &environment)?;
+        lowerer.block_mut(final_block)?.terminator = Some(terminator);
+    }
+
+    if let Some(finalizer) = lowerer.return_finalizer.clone() {
+        let result_binder = definition
+            .result_binder()
+            .cloned()
+            .ok_or(LoweringError::Signature)?;
+        let mut final_environment = entry_environment;
+        for (parameter, value) in signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .zip(finalizer.inout.iter().copied())
+        {
+            final_environment.insert(parameter.binder.clone(), value);
+        }
+        final_environment.insert(result_binder, finalizer.result);
+        let mut current = finalizer.block;
+        for ensures in definition.ensures() {
+            let (next, _) = lowerer
+                .compile(*ensures, current, &mut final_environment)?
+                .open()?;
+            current = next;
+        }
+        let inout = lowerer.terminal_inout(&final_environment)?;
+        lowerer.block_mut(current)?.terminator = Some(if inout.is_empty() {
+            Terminator::Return(finalizer.result)
+        } else {
+            Terminator::ReturnWithInout {
+                result: finalizer.result,
+                inout,
+            }
+        });
     }
     let lowered = lowerer.finish()?;
     let function = Function::new(
@@ -2715,12 +3210,231 @@ pub fn lower_definition(
                 .iter()
                 .map(|parameter| parameter.ty.clone()),
             signature.result,
+        )
+        .with_parameter_metadata(
+            signature.parameters.iter().map(|parameter| parameter.mode),
+            signature
+                .parameters
+                .iter()
+                .map(|parameter| parameter.ownership),
         ),
         signature.declared_effects,
     )
     .source_subjects_unverified(lowered.source_subjects)
     .blocks(lowered.blocks);
     verify(function, limits).map_err(LoweringError::Verification)
+}
+
+pub fn lower_program(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+) -> Result<VerifiedProgram, LoweringError> {
+    let mut signatures_by_index = BTreeMap::new();
+    for (index, signature) in signatures {
+        if signatures_by_index.insert(index.get(), signature).is_some() {
+            return Err(LoweringError::Signature);
+        }
+    }
+    if signatures_by_index.len() != graph.definitions().len()
+        || signatures_by_index
+            .keys()
+            .copied()
+            .ne(0..u32::try_from(graph.definitions().len())
+                .map_err(|_| LoweringError::Signature)?)
+    {
+        return Err(LoweringError::Signature);
+    }
+
+    let mut functions = Vec::with_capacity(graph.definitions().len());
+    for (index, signature) in signatures_by_index {
+        functions.push(lower_definition(
+            graph,
+            DefinitionIndex::new(index),
+            signature,
+            limits,
+        )?);
+    }
+    for (definition, function) in graph.definitions().iter().zip(functions.iter()) {
+        for contract in definition.requires().iter().chain(definition.ensures()) {
+            let subject = graph
+                .nodes()
+                .get(usize::try_from(contract.get()).map_err(|_| LoweringError::InvalidNode)?)
+                .ok_or(LoweringError::InvalidNode)?
+                .subject();
+            if !function.function().source_subjects().contains(subject) {
+                return Err(LoweringError::Signature);
+            }
+        }
+    }
+    let entry = graph
+        .definitions()
+        .get(usize::try_from(graph.entry().get()).map_err(|_| LoweringError::UnknownDefinition)?)
+        .ok_or(LoweringError::UnknownDefinition)?
+        .subject()
+        .clone();
+    link_program(
+        entry,
+        graph.target_pointer_width(),
+        graph.runtime_nominals().cloned(),
+        functions,
+    )
+}
+
+pub fn link_program(
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: impl IntoIterator<Item = VerifiedFunction>,
+) -> Result<VerifiedProgram, LoweringError> {
+    let mut functions = functions.into_iter().collect::<Vec<_>>();
+    functions.sort_by(|left, right| left.function().subject().cmp(right.function().subject()));
+    if functions.is_empty()
+        || functions
+            .windows(2)
+            .any(|pair| pair[0].function().subject() == pair[1].function().subject())
+        || functions
+            .iter()
+            .all(|function| function.function().subject() != &entry)
+    {
+        return Err(LoweringError::Signature);
+    }
+    let uses_fallible_allocation = functions.iter().any(|function| {
+        function.function().blocks_ref().iter().any(|block| {
+            block.instructions().iter().any(|instruction| {
+                matches!(
+                    instruction.operation(),
+                    Operation::Allocate { operation, .. } if operation.is_fallible()
+                )
+            })
+        })
+    });
+    if runtime_nominals.is_some() != uses_fallible_allocation {
+        return Err(LoweringError::Signature);
+    }
+    verify_program_calls(&functions)?;
+    Ok(VerifiedProgram {
+        entry,
+        target_pointer_width,
+        runtime_nominals,
+        functions: functions.into_boxed_slice(),
+    })
+}
+
+fn verify_program_calls(functions: &[VerifiedFunction]) -> Result<(), LoweringError> {
+    let signatures = functions
+        .iter()
+        .map(|function| {
+            (
+                function.function.subject().clone(),
+                (
+                    function.function.signature(),
+                    function.function.declared_effects(),
+                ),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    for verified in functions {
+        let function = verified.function();
+        let definitions = function
+            .blocks_ref()
+            .iter()
+            .flat_map(|block| {
+                block
+                    .parameters()
+                    .iter()
+                    .chain(block.instructions().iter().flat_map(Instruction::results))
+            })
+            .map(|definition| (definition.id(), definition))
+            .collect::<BTreeMap<_, _>>();
+        for instruction in function.blocks_ref().iter().flat_map(Block::instructions) {
+            match instruction.operation() {
+                Operation::Call {
+                    callee,
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    result_type,
+                    effects,
+                } => {
+                    let Some((signature, declared_effects)) = signatures.get(callee) else {
+                        return Err(LoweringError::Signature);
+                    };
+                    if *declared_effects != effects.as_ref()
+                        || effects.contains(&Effect::Panic)
+                        || !call_shape_matches(
+                            arguments,
+                            argument_modes,
+                            access_tokens,
+                            signature,
+                            &definitions,
+                        )
+                        || result_type != signature.result()
+                    {
+                        return Err(LoweringError::Signature);
+                    }
+                }
+                Operation::Checked {
+                    operation: CheckedOperation::Call { callee, effects },
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    result_type,
+                    ..
+                } => {
+                    let Some((signature, declared_effects)) = signatures.get(callee) else {
+                        return Err(LoweringError::Signature);
+                    };
+                    if *declared_effects != effects.as_ref()
+                        || !effects.contains(&Effect::Panic)
+                        || !call_shape_matches(
+                            arguments,
+                            argument_modes,
+                            access_tokens,
+                            signature,
+                            &definitions,
+                        )
+                        || result_type != signature.result()
+                    {
+                        return Err(LoweringError::Signature);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+fn call_shape_matches(
+    arguments: &[ValueId],
+    modes: &[RuntimeParameterMode],
+    access_tokens: &[Option<ValueId>],
+    signature: &FunctionSignature,
+    definitions: &BTreeMap<ValueId, &ResultDef>,
+) -> bool {
+    arguments.len() == signature.parameters().len()
+        && modes == signature.parameter_modes()
+        && access_tokens.len() == arguments.len()
+        && arguments
+            .iter()
+            .zip(signature.parameters())
+            .all(|(argument, expected)| {
+                definitions
+                    .get(argument)
+                    .is_some_and(|definition| definition.ty() == expected)
+            })
+        && access_tokens
+            .iter()
+            .zip(modes)
+            .all(|(token, mode)| match mode {
+                RuntimeParameterMode::Inout => token.is_some_and(|token| {
+                    definitions
+                        .get(&token)
+                        .is_some_and(|definition| definition.ty() == &SsaType::AccessToken)
+                }),
+                RuntimeParameterMode::Read | RuntimeParameterMode::Take => token.is_none(),
+            })
 }
 
 fn validate_lowering_depth(
@@ -2924,7 +3638,10 @@ fn pattern_value(value: &RuntimeValue) -> Option<PatternValue> {
 
 fn terminator_edges_mut(terminator: &mut Terminator) -> Box<[&mut Edge]> {
     match terminator {
-        Terminator::Return(_) | Terminator::Panic(_) => Box::new([]),
+        Terminator::Return(_)
+        | Terminator::ReturnWithInout { .. }
+        | Terminator::Panic(_)
+        | Terminator::PanicWithInout { .. } => Box::new([]),
         Terminator::Jump(edge) => Box::new([edge]),
         Terminator::Branch {
             then_edge,
@@ -3145,13 +3862,59 @@ pub fn verify(
             _ => None,
         })
         .collect::<BTreeMap<_, _>>();
+    let mut checked_call_inout_ownership = BTreeMap::<(ValueId, u32), Ownership>::new();
+    for instruction in function
+        .blocks
+        .iter()
+        .flat_map(|block| block.instructions.iter())
+    {
+        let Operation::Checked {
+            operation: CheckedOperation::Call { .. },
+            arguments,
+            argument_modes,
+            ..
+        } = &instruction.operation
+        else {
+            continue;
+        };
+        let Some(outcome) = instruction.results.first().map(ResultDef::id) else {
+            continue;
+        };
+        for (ordinal, argument) in arguments
+            .iter()
+            .zip(argument_modes.iter())
+            .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+            .map(|(argument, _)| argument)
+            .enumerate()
+        {
+            let index = u32::try_from(ordinal + 1)
+                .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+            let ownership = definitions
+                .get(argument)
+                .map(|definition| definition.0.ownership)
+                .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+            checked_call_inout_ownership.insert((outcome, index), ownership);
+        }
+    }
 
-    if function.blocks[0].parameters.len() != function.signature.parameters.len()
+    let legacy_signature = function.signature.parameter_modes.is_empty()
+        && function.signature.parameter_ownerships.is_empty();
+    if (!legacy_signature
+        && (function.signature.parameter_modes.len() != function.signature.parameters.len()
+            || function.signature.parameter_ownerships.len()
+                != function.signature.parameters.len()))
+        || function.blocks[0].parameters.len() != function.signature.parameters.len()
         || function.blocks[0]
             .parameters
             .iter()
             .zip(function.signature.parameters.iter())
             .any(|(parameter, ty)| parameter.ty != *ty)
+        || (!legacy_signature
+            && function.blocks[0]
+                .parameters
+                .iter()
+                .zip(function.signature.parameter_ownerships.iter())
+                .any(|(parameter, ownership)| parameter.ownership != *ownership))
         || !predecessors[0].is_empty()
     {
         return Err(invalid(VerificationCode::Signature));
@@ -3204,6 +3967,20 @@ pub fn verify(
                         .copied()
                         .ok_or_else(|| invalid(VerificationCode::CheckedControl))?,
                     EdgeArgument::CheckedPanic(_) => Ownership::Copy,
+                    EdgeArgument::CheckedSuccessAt { outcome, index } if *index == 0 => {
+                        checked_result_ownership
+                            .get(outcome)
+                            .copied()
+                            .ok_or_else(|| invalid(VerificationCode::CheckedControl))?
+                    }
+                    EdgeArgument::CheckedPanicAt { index, .. } if *index == 0 => Ownership::Copy,
+                    EdgeArgument::CheckedSuccessAt { outcome, index }
+                    | EdgeArgument::CheckedPanicAt { outcome, index } => {
+                        checked_call_inout_ownership
+                            .get(&(*outcome, *index))
+                            .copied()
+                            .ok_or_else(|| invalid(VerificationCode::CheckedControl))?
+                    }
                 };
                 if argument_ownership != parameter.ownership {
                     return Err(invalid(VerificationCode::Ownership));
@@ -3447,15 +4224,68 @@ fn verify_instruction(
                 return Err(invalid(VerificationCode::Operation));
             }
         }
+        Operation::CommitEntryInout { ordinal, value } => {
+            let expected = usize::try_from(*ordinal).ok().and_then(|ordinal| {
+                function
+                    .signature
+                    .parameters
+                    .iter()
+                    .zip(function.signature.parameter_modes.iter())
+                    .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                    .nth(ordinal)
+                    .map(|(ty, _)| ty)
+            });
+            if !instruction.results.is_empty()
+                || expected.is_none_or(|expected| {
+                    definitions
+                        .get(value)
+                        .is_none_or(|definition| &definition.0.ty != expected)
+                })
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
         Operation::Checked {
             operation,
             arguments,
+            argument_modes,
+            access_tokens,
             result_type,
-            ..
+            result_ownership,
         } => {
-            if !valid_checked_operation(operation, arguments, result_type, definitions)
-                || result_types.as_slice()
-                    != [&SsaType::Checked(Box::new(result_type.clone()))].as_slice()
+            let legacy_call = matches!(operation, CheckedOperation::Call { .. })
+                && argument_modes.is_empty()
+                && access_tokens.is_empty();
+            let expected = match operation {
+                CheckedOperation::Call { .. } if !legacy_call => SsaType::CheckedCall {
+                    result: Box::new(result_type.clone()),
+                    inout: arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .filter_map(|(argument, _)| {
+                            definitions
+                                .get(argument)
+                                .map(|definition| definition.0.ty.clone())
+                        })
+                        .collect(),
+                },
+                _ => SsaType::Checked(Box::new(result_type.clone())),
+            };
+            let metadata_valid = match operation {
+                CheckedOperation::Call { .. } if !legacy_call => call_metadata_matches_local(
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    definitions,
+                ),
+                _ => argument_modes.is_empty() && access_tokens.is_empty(),
+            };
+            if !metadata_valid
+                || !valid_checked_operation(operation, arguments, result_type, definitions)
+                || result_types.as_slice() != [&expected].as_slice()
+                || instruction.results[0].ownership != Ownership::Copy
+                || *result_ownership != Ownership::Copy
             {
                 return Err(invalid(VerificationCode::Operation));
             }
@@ -3490,14 +4320,51 @@ fn verify_instruction(
         }
         Operation::Call {
             arguments,
+            argument_modes,
+            access_tokens,
             result_type,
             effects,
             ..
         } => {
+            let expected_types = std::iter::once(result_type)
+                .chain(
+                    arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .filter_map(|(argument, _)| {
+                            definitions.get(argument).map(|definition| &definition.0.ty)
+                        }),
+                )
+                .collect::<Vec<_>>();
+            let expected_ownerships = std::iter::once(Ownership::Copy)
+                .chain(
+                    arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .filter_map(|(argument, _)| {
+                            definitions
+                                .get(argument)
+                                .map(|definition| definition.0.ownership)
+                        }),
+                )
+                .collect::<Vec<_>>();
             if arguments
                 .iter()
                 .any(|argument| !definitions.contains_key(argument))
-                || result_types.as_slice() != [result_type].as_slice()
+                || !call_metadata_matches_local(
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    definitions,
+                )
+                || result_types != expected_types
+                || instruction
+                    .results
+                    .iter()
+                    .map(ResultDef::ownership)
+                    .ne(expected_ownerships)
                 || !result_type.is_language()
                 || !effects.windows(2).all(|pair| pair[0] < pair[1])
                 || effects.contains(&Effect::Panic)
@@ -3538,6 +4405,27 @@ fn verify_instruction(
         _ => return Err(invalid(VerificationCode::Operation)),
     }
     Ok(())
+}
+
+fn call_metadata_matches_local(
+    arguments: &[ValueId],
+    modes: &[RuntimeParameterMode],
+    access_tokens: &[Option<ValueId>],
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> bool {
+    arguments.len() == modes.len()
+        && arguments.len() == access_tokens.len()
+        && access_tokens
+            .iter()
+            .zip(modes)
+            .all(|(token, mode)| match mode {
+                RuntimeParameterMode::Inout => token.is_some_and(|token| {
+                    definitions
+                        .get(&token)
+                        .is_some_and(|definition| definition.0.ty == SsaType::AccessToken)
+                }),
+                RuntimeParameterMode::Read | RuntimeParameterMode::Take => token.is_none(),
+            })
 }
 
 fn valid_pure_operation(
@@ -3703,6 +4591,8 @@ fn edge_argument_id(argument: &EdgeArgument) -> ValueId {
         EdgeArgument::Value(value)
         | EdgeArgument::CheckedSuccess(value)
         | EdgeArgument::CheckedPanic(value) => *value,
+        EdgeArgument::CheckedSuccessAt { outcome, .. }
+        | EdgeArgument::CheckedPanicAt { outcome, .. } => *outcome,
     }
 }
 
@@ -3724,6 +4614,24 @@ fn edge_argument_type(
             SsaType::Checked(_) => SsaType::PanicInfo,
             _ => return Err(invalid(VerificationCode::EdgeType)),
         },
+        EdgeArgument::CheckedSuccessAt { index, .. } => match &source.0.ty {
+            SsaType::CheckedCall { result, inout } if *index == 0 => (**result).clone(),
+            SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
+                .ok()
+                .and_then(|index| inout.get(index))
+                .cloned()
+                .ok_or_else(|| invalid(VerificationCode::EdgeType))?,
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
+        EdgeArgument::CheckedPanicAt { index, .. } => match &source.0.ty {
+            SsaType::CheckedCall { .. } if *index == 0 => SsaType::PanicInfo,
+            SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
+                .ok()
+                .and_then(|index| inout.get(index))
+                .cloned()
+                .ok_or_else(|| invalid(VerificationCode::EdgeType))?,
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
     };
     Ok((id, ty))
 }
@@ -3739,8 +4647,35 @@ fn verify_terminator_types(
             .map(|entry| &entry.0.ty)
             .ok_or_else(|| invalid(VerificationCode::ValueDefinition))
     };
+    let inout_types = signature
+        .parameters
+        .iter()
+        .zip(signature.parameter_modes.iter())
+        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+        .map(|(ty, _)| ty)
+        .collect::<Vec<_>>();
+    let matches_inout = |values: &[ValueId]| -> Result<bool, VerificationError> {
+        if values.len() != inout_types.len() {
+            return Ok(false);
+        }
+        for (value, expected) in values.iter().zip(inout_types.iter()) {
+            if type_of(value)? != *expected {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
     match &block.terminator {
-        Terminator::Return(value) if type_of(value)? == &signature.result => Ok(()),
+        Terminator::Return(value)
+            if inout_types.is_empty() && type_of(value)? == &signature.result =>
+        {
+            Ok(())
+        }
+        Terminator::ReturnWithInout { result, inout }
+            if type_of(result)? == &signature.result && matches_inout(inout)? =>
+        {
+            Ok(())
+        }
         Terminator::Branch { condition, .. }
             if type_of(condition)?
                 == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)) => Ok(()),
@@ -3748,10 +4683,22 @@ fn verify_terminator_types(
             if is_integer_type(type_of(scrutinee)?)
                 && cases.windows(2).all(|pair| pair[0].value < pair[1].value) => Ok(()),
         Terminator::CheckedSwitch { outcome, success, panic }
-            if matches!(type_of(outcome)?, SsaType::Checked(_))
+            if (matches!(type_of(outcome)?, SsaType::Checked(_))
                 && success.arguments.iter().any(|argument| matches!(argument, EdgeArgument::CheckedSuccess(value) if value == outcome))
-                && panic.arguments.iter().any(|argument| matches!(argument, EdgeArgument::CheckedPanic(value) if value == outcome)) => Ok(()),
-        Terminator::Panic(value) if type_of(value)? == &SsaType::PanicInfo => Ok(()),
+                && panic.arguments.iter().any(|argument| matches!(argument, EdgeArgument::CheckedPanic(value) if value == outcome)))
+                || (matches!(type_of(outcome)?, SsaType::CheckedCall { .. })
+                    && success.arguments.iter().any(|argument| matches!(argument, EdgeArgument::CheckedSuccessAt { outcome: value, index: 0 } if value == outcome))
+                    && panic.arguments.iter().any(|argument| matches!(argument, EdgeArgument::CheckedPanicAt { outcome: value, index: 0 } if value == outcome))) => Ok(()),
+        Terminator::Panic(value)
+            if inout_types.is_empty() && type_of(value)? == &SsaType::PanicInfo =>
+        {
+            Ok(())
+        }
+        Terminator::PanicWithInout { info, inout }
+            if type_of(info)? == &SsaType::PanicInfo && matches_inout(inout)? =>
+        {
+            Ok(())
+        }
         Terminator::Jump(_) => Ok(()),
         _ => Err(invalid(VerificationCode::Signature)),
     }
@@ -3820,6 +4767,31 @@ fn verify_ownership_and_access(
                     }
                     live.remove(token);
                 }
+                Operation::Call {
+                    arguments,
+                    argument_modes,
+                    ..
+                }
+                | Operation::Checked {
+                    arguments,
+                    argument_modes,
+                    ..
+                } => {
+                    for argument in arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode != RuntimeParameterMode::Read)
+                        .map(|(argument, _)| argument)
+                    {
+                        if definitions.get(argument).is_some_and(|definition| {
+                            definition.1.block == block_index
+                                && definition.0.ownership == Ownership::Affine
+                        }) && !live.remove(argument)
+                        {
+                            return Err(invalid(VerificationCode::Ownership));
+                        }
+                    }
+                }
                 _ => {}
             }
             for result in &instruction.results {
@@ -3852,6 +4824,12 @@ fn verify_ownership_and_access(
         }
         let terminal_transfers = match &block.terminator {
             Terminator::Return(value) | Terminator::Panic(value) => BTreeSet::from([*value]),
+            Terminator::ReturnWithInout { result, inout } => std::iter::once(*result)
+                .chain(inout.iter().copied())
+                .collect(),
+            Terminator::PanicWithInout { info, inout } => std::iter::once(*info)
+                .chain(inout.iter().copied())
+                .collect(),
             Terminator::Jump(edge) => transfers(edge),
             Terminator::Branch {
                 then_edge,

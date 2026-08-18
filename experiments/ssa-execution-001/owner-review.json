@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-ssa-execution-owner-review/1",
+  "task": "M1D-002",
+  "proposal_hash": "sha256:ae5d9068de278c80f4859ca3b9d9bba381fc0e4fe6036c82115b1f3e50631415",
+  "review_packet_hash": "sha256:4d85e30d40afff5772c5b30f0dd1e2375660e310bd96b947ac596b4e945eabfd",
+  "reviewer": "hereswilson",
+  "approval": "approved",
+  "decision": "Approve Decision 0031 exactly within the reviewed M1D-002 boundary: compiler-private anvl-core-ssa/0.2 with a closed exact-subject program, explicit parameter/call modes and access relation, updated inout values on normal and panic exits, terminal inout outputs, explicit requires and ensures, target width and runtime nominal configuration, a separate direct iterative dependency-free safe-Rust SSA interpreter, exact semantic-observation comparison, semantic-path templates plus bounded enumeration, deterministic reduction, and the recorded migration, rollback, evidence, and reopen triggers.",
+  "scope": "Decision 0031 and production M1D-002 only; no source-language change, optimizer, public SSA wire format, JIT/backend, ABI, unsafe/FFI, concurrency, formal-proof claim, M1F completion, or performance-superiority claim.",
+  "requested_on": "2026-08-17",
+  "approved_on": "2026-08-17"
+}

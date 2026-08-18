@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-preregistration-metadata/1",
+  "experiment_id": "ssa-execution-001",
+  "task_id": "M1D-002",
+  "status": "protocol_frozen_after_authority_audit_and_exploratory_research_before_candidate_scoring_models_results_owner_decision_or_production",
+  "frozen_on": "2026-08-17",
+  "base_commit": "4554165d1b8cfded11276a42cf6bb19113a8ba1b",
+  "exploratory_research_disclosure": "The local authority and implementation audit plus an initial primary-source scan of Cranelift, Wasmtime fuzzing, WebAssembly execution, Miri, LLVM lli, differential testing, semantic-path generation, feature-sensitive coverage, and reduction preceded this freeze. Candidate scoring, executable models, holdout execution, results, owner selection, Decision 0031, fail-first production tests, and implementation remained unknown. This record does not claim a before-all-research preregistration.",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "candidates.json",
+    "research-protocol.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:a23b745de4ecd864d03c62543317be42408b36791d431c98a71f609f9d17ca25",
+    "audit.json": "sha256:3067ab0ac43554b9921fe48b779be3559d67bf55072108a490739d097d1880fd",
+    "candidates.json": "sha256:9f7416885cd49c6a0b1dc1d38c4d725bc8b9e2b7215999fa0c6f4b14dbbbb6b7",
+    "research-protocol.json": "sha256:192d1df71931e386959f5555b7526c5385462e4e636033cea0f875a502a2fed2",
+    "cases.json": "sha256:0c24262f6c76699d816f734a18c28fe4b833779861f17b9413b61b13b6755185",
+    "holdouts.json": "sha256:81c53632d9cb48c0c210636f33b6fe8f741bc4ddf5089c34da1525315adcc830"
+  },
+  "owner_variables": [
+    "direct iterative SSA machine versus recursion, reverse translation, shared kernel, JIT/backend, or generated semantics",
+    "compiler-private Core SSA 0.2 program, function mode, call operand, checked outcome, terminal inout, target, and nominal representation",
+    "success, panic, and ResourceAbort inout propagation boundary",
+    "requires, ensures, explicit return, and result-binder lowering",
+    "shared immutable data and semantic-observation projection versus prohibited shared execution logic",
+    "semantic-path templates and bounded systematic enumeration versus grammar-first or symbolic generation",
+    "coverage, minimization, discrepancy, incomplete-run, mutation, measurement, and portability gates",
+    "version migration, rollback, dependency, and future symbolic/optimizer/backend reopen triggers"
+  ],
+  "change_policy": "Corrections after freeze require a numbered amendment retaining original hashes and the reason. Research findings may populate research.json and results.json but cannot rewrite frozen candidates, constraints, cases, or holdouts.",
+  "amendments": [],
+  "approval_required": true
+}

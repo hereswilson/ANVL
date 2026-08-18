@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-ssa-execution-production-mutations/1",
+  "task": "M1D-002",
+  "method": "frozen counterfactual implementation mutants mapped to executable tests, canonical differential replay, or an explicit architecture review; no automated source rewriter was used",
+  "killed": 24,
+  "total": 24,
+  "mutants": [
+    {"id":"M01-share-primary-binary-helper","killed_by":"oracle-independence source review: interpreter.rs separately implements checked_binary and imports no primary operation helper"},
+    {"id":"M02-hide-inout-side-table","killed_by":"Core SSA checked-call products plus inout_call_requires_an_access_token_and_terminal_value"},
+    {"id":"M03-drop-success-inout","killed_by":"nonpanicking_inout_call_returns_result_and_updated_place"},
+    {"id":"M04-drop-panic-inout","killed_by":"source_and_ssa_agree_when_inout_mutates_before_panic and nested_inout_updates_propagate_through_panic_unwind"},
+    {"id":"M05-swap-inout-order","killed_by":"terminal signature verification and source_and_ssa_agree_when_inout_mutates_before_panic"},
+    {"id":"M06-skip-requires","killed_by":"requires_execute_in_declared_ordinal_order"},
+    {"id":"M07-skip-early-return-ensures","killed_by":"explicit_return_runs_ensures_with_the_result_binder"},
+    {"id":"M08-bind-wrong-result","killed_by":"explicit_return_runs_ensures_with_the_result_binder"},
+    {"id":"M09-host-width","killed_by":"target_pointer_width_mismatch_is_rejected_by_both_engines, host_response_target_mismatch_is_invalid_not_a_value_limit, and target_extent_is_not_derived_from_the_host"},
+    {"id":"M10-default-nominals","killed_by":"fallible_allocation_success_failure_and_nominal_result_agree"},
+    {"id":"M11-subject-prefix-call","killed_by":"closed_program_rejects_an_unknown_exact_callee"},
+    {"id":"M12-ignore-call-mode","killed_by":"call_modes_must_match_the_exact_callee_signature"},
+    {"id":"M13-serial-edge-binding","killed_by":"block_arguments_bind_in_parallel_on_both_diamond_paths"},
+    {"id":"M14-reorder-host-effects","killed_by":"host_request_response_and_event_order_agree"},
+    {"id":"M15-consume-wrong-allocation-entry","killed_by":"fallible_allocation_success_failure_and_nominal_result_agree and transcript request comparison"},
+    {"id":"M16-resourceabort-unwind","killed_by":"infallible_allocation_failure_is_an_immediate_resource_abort and resource_abort_preserves_committed_entry_inout_state_across_active_call"},
+    {"id":"M17-count-incomplete-as-pass","killed_by":"transition_limit_is_explicit_and_deterministic plus conformance completion invariants"},
+    {"id":"M18-no-transition-charge-on-loop","killed_by":"transition_limit_is_explicit_and_deterministic and explicit loop-top charge"},
+    {"id":"M19-recursive-call-host-stack","killed_by":"frame_and_value_limits_are_explicit_and_deterministic plus iterative Continuation stack architecture review"},
+    {"id":"M20-random-generation-order","killed_by":"byte-identical repeated anvl-ssa-differential output"},
+    {"id":"M21-case-count-only","killed_by":"22-pair feature/path ledger validation in tools/ssa-differential.ps1"},
+    {"id":"M22-discard-divergence","killed_by":"conformance requires zero unexplained disagreements and seeded disagreement remains reducible"},
+    {"id":"M23-nondeterministic-minimizer","killed_by":"repeated ordered seeded structural minimization"},
+    {"id":"M24-compare-audit-counters","killed_by":"SemanticObservation-only comparison in generated and focused differentials"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-ssa-execution-candidates/1",
+  "experiment_id": "ssa-execution-001",
+  "execution": [
+    {"id":"direct_iterative_ssa_machine","description":"Walk verified blocks and instructions with explicit value tables, call frames, transcript cursors, and outcome propagation.","strengths":["independent control algorithm","direct instruction coverage","bounded without host recursion","no backend dependency"],"risks":["duplicates semantic computations intentionally","needs careful frame and abrupt-exit state"]},
+    {"id":"recursive_ssa_evaluator","description":"Evaluate blocks and calls with Rust function recursion.","strengths":["short initial implementation","direct mapping for small graphs"],"risks":["host-stack exposure","limit and unwind behavior harder to control","loops still need an explicit machine"]},
+    {"id":"translate_ssa_back_to_tsg","description":"Reverse-lower verified SSA and run the primary source interpreter.","strengths":["reuses mature runtime","small apparent code size"],"risks":["fails oracle independence","reverse translation becomes another unverified compiler","can hide the same lowering defect"]},
+    {"id":"shared_source_ssa_execution_kernel","description":"Refactor both interpreters over common semantic operation helpers and machine state.","strengths":["less duplicate code","consistent utilities"],"risks":["correlated semantic bugs","weakens TST-003 and ORACLE-001 evidence","large rework"]},
+    {"id":"jit_or_backend_execution","description":"Lower SSA to host code, LLVM, Cranelift, or WebAssembly and execute it.","strengths":["future throughput","exercises a backend"],"risks":["preempts M2/M3","host and target dependence","large supply chain","not a clarity-first reference"]},
+    {"id":"generated_operational_semantics","description":"Generate both an executable evaluator and rules from a single formal semantics source.","strengths":["potential traceability","future mechanization path"],"risks":["shared generator mistakes correlate outputs","new metalanguage and build dependency","preempts M1F"]}
+  ],
+  "call_state": [
+    {"id":"explicit_dual_exit_inout_results","description":"Function signatures name modes; Return and Panic carry ordered inout values; calls project updated inouts on both success and panic.","strengths":["matches primary semantics","local verifier checks","no hidden mutation","backend-neutral"],"risks":["more result projections and edge operands","requires private SSA version bump"]},
+    {"id":"implicit_mutable_place_state","description":"Calls mutate an interpreter-side place table through access tokens.","strengths":["compact call syntax"],"risks":["hidden state outside SSA def-use","harder verifier and backend mapping","aliases can bypass explicit results"]},
+    {"id":"language_tuple_packing","description":"Pack result and inout updates into ordinary tuple values.","strengths":["uses current one-result operations"],"risks":["confuses internal control product with language tuples","changes allocation/value accounting","weakens exact signature checks"]},
+    {"id":"restricted_no_inout_corpus","description":"Interpret only functions without inout or contracts.","strengths":["fastest demo"],"risks":["fails TST-003","creates a false M1D completion claim"]}
+  ],
+  "generation": [
+    {"id":"semantic_path_templates","description":"Construct small typed source graphs from named rule/path templates with chosen inputs and expected path tags.","strengths":["valid by construction","reviewable intent","direct rare-path targeting"],"risks":["template omissions create blind spots"]},
+    {"id":"bounded_systematic_enumeration","description":"Enumerate bounded values, operator families, branch outcomes, call modes, and feature pairs around the templates.","strengths":["deterministic breadth","small-scope completeness statements"],"risks":["combinatorial growth requires explicit caps"]},
+    {"id":"grammar_first_random_graphs","description":"Generate syntax or SSA shapes then filter for typing and execution validity.","strengths":["high structural diversity"],"risks":["low valid yield","weak semantic intent","many duplicates and discarded cases"]},
+    {"id":"symbolic_path_synthesis","description":"Choose an execution path then solve constraints to construct a following program/input.","strengths":["strong rare-path steering","novel combinations"],"risks":["solver/tooling cost","model drift","unneeded before a measured coverage plateau"]}
+  ],
+  "observation": [
+    {"id":"exact_semantic_projection","description":"Share only immutable input/value/event types and compare complete semantic observations; keep execution algorithms separate.","strengths":["exact TST-003 scope","avoids audit-counter false mismatches","small shared surface"],"risks":["must document excluded implementation metrics"]},
+    {"id":"shared_runtime_observation_helpers","description":"Share arithmetic, allocation, transcript, and panic construction helpers between engines.","strengths":["less duplication"],"risks":["correlated wrong answers","agreement no longer independently meaningful"]}
+  ]
+}

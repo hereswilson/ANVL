@@ -1,14 +1,14 @@
 use anvl_runtime::{
     BinaryOperator, BinderId, CallArgument, CheckedPattern, DefinitionIndex,
     EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraphBuilder, ExecutableNodeFacts,
-    MatchArm, Parameter, ParameterMode, RuntimeValue, SemanticOp,
+    MatchArm, Parameter, ParameterMode, RuntimeValue, SemanticOp, TargetPointerWidth,
 };
 use anvl_semantic::{AccessTransition, DigestDescriptor, ValueCategory};
 use anvl_ssa::{
     AccessMode, Block, BlockId, CheckedOperation, Constant, Edge, EdgeArgument, EdgeId, Function,
     FunctionSignature, Instruction, LoweringError, LoweringParameter, LoweringSignature, Operation,
     Ownership, PureOperation, ResultDef, SsaLimit, SsaLimits, SsaType, Terminator, ValueId,
-    VerificationError, lower_definition, recompute_dominator_sets, verify,
+    VerificationError, link_program, lower_definition, recompute_dominator_sets, verify,
 };
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
@@ -18,6 +18,10 @@ fn ty(primitive: PrimitiveType) -> SsaType {
 
 fn subject() -> DigestDescriptor {
     DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"11".repeat(32)).unwrap()
+}
+
+fn other_subject() -> DigestDescriptor {
+    DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"22".repeat(32)).unwrap()
 }
 
 fn value(id: u32, ty: SsaType) -> ResultDef {
@@ -327,6 +331,8 @@ fn checked_arithmetic_has_immediate_success_and_panic_edges() {
                     Operation::Checked {
                         operation: CheckedOperation::Binary(BinaryOperator::Add),
                         arguments: Box::new([ValueId::new(0), ValueId::new(1)]),
+                        argument_modes: Box::new([]),
+                        access_tokens: Box::new([]),
                         result_type: i32_ty.clone(),
                         result_ownership: Ownership::Copy,
                     },
@@ -1132,11 +1138,10 @@ fn inout_call_lowering_has_explicit_balanced_access_operations() {
         &graph,
         DefinitionIndex::new(1),
         LoweringSignature::new(
-            [LoweringParameter::new(
-                entry_binder,
-                ty(PrimitiveType::I32),
-                Ownership::Copy,
-            )],
+            [
+                LoweringParameter::new(entry_binder, ty(PrimitiveType::I32), Ownership::Copy)
+                    .with_mode(ParameterMode::Inout),
+            ],
             ty(PrimitiveType::I32),
             [],
         ),
@@ -1153,7 +1158,11 @@ fn inout_call_lowering_has_explicit_balanced_access_operations() {
         operations[1],
         Operation::Call { callee, .. } if callee == &callee_owner
     ));
-    assert!(matches!(operations[2], Operation::EndAccess { .. }));
+    assert!(matches!(
+        operations[2],
+        Operation::CommitEntryInout { ordinal: 0, .. }
+    ));
+    assert!(matches!(operations[3], Operation::EndAccess { .. }));
 }
 
 #[test]
@@ -1187,6 +1196,8 @@ fn checked_call_transfers_access_tokens_to_both_cleanup_paths() {
                             effects: Box::new([Effect::Panic]),
                         },
                         arguments: Box::new([ValueId::new(0)]),
+                        argument_modes: Box::new([]),
+                        access_tokens: Box::new([]),
                         result_type: i32_ty.clone(),
                         result_ownership: Ownership::Copy,
                     },
@@ -1441,6 +1452,237 @@ fn rejects_excessive_recursive_lowering_depth_as_incomplete() {
             SsaLimit::PathWork
         )))
     ));
+}
+
+#[test]
+fn closed_program_rejects_an_unknown_exact_callee() {
+    let owner = subject();
+    let result_type = ty(PrimitiveType::Unit);
+    let function = Function::new(
+        owner.clone(),
+        FunctionSignature::new([], result_type.clone()),
+        [],
+    )
+    .source_subjects_unverified([anvl_runtime::NodeSubject::new(owner.clone(), 0)])
+    .blocks([Block::new(
+        BlockId::new(0),
+        [],
+        [Instruction::new(
+            [value(0, result_type.clone())],
+            Operation::Call {
+                callee: other_subject(),
+                arguments: Box::new([]),
+                argument_modes: Box::new([]),
+                access_tokens: Box::new([]),
+                result_type,
+                effects: Box::new([]),
+            },
+            Some(anvl_runtime::NodeSubject::new(owner.clone(), 0)),
+            None,
+        )],
+        Terminator::Return(ValueId::new(0)),
+    )]);
+    let verified = verify(function, limits()).unwrap();
+
+    assert!(matches!(
+        link_program(owner, TargetPointerWidth::W64, None, [verified]),
+        Err(LoweringError::Signature)
+    ));
+}
+
+#[test]
+fn call_modes_must_match_the_exact_callee_signature() {
+    let caller_subject = subject();
+    let callee_subject = other_subject();
+    let integer = ty(PrimitiveType::I32);
+    let callee = Function::new(
+        callee_subject.clone(),
+        FunctionSignature::new([integer.clone()], integer.clone())
+            .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
+        [],
+    )
+    .blocks([Block::new(
+        BlockId::new(0),
+        [value(0, integer.clone())],
+        [],
+        Terminator::ReturnWithInout {
+            result: ValueId::new(0),
+            inout: Box::new([ValueId::new(0)]),
+        },
+    )]);
+    let caller = Function::new(
+        caller_subject.clone(),
+        FunctionSignature::new([integer.clone()], integer.clone())
+            .with_parameter_metadata([ParameterMode::Read], [Ownership::Copy]),
+        [],
+    )
+    .source_subjects_unverified([anvl_runtime::NodeSubject::new(caller_subject.clone(), 0)])
+    .blocks([Block::new(
+        BlockId::new(0),
+        [value(0, integer.clone())],
+        [Instruction::new(
+            [value(1, integer.clone())],
+            Operation::Call {
+                callee: callee_subject,
+                arguments: Box::new([ValueId::new(0)]),
+                argument_modes: Box::new([ParameterMode::Read]),
+                access_tokens: Box::new([None]),
+                result_type: integer,
+                effects: Box::new([]),
+            },
+            Some(anvl_runtime::NodeSubject::new(caller_subject.clone(), 0)),
+            None,
+        )],
+        Terminator::Return(ValueId::new(1)),
+    )]);
+    let callee = verify(callee, limits()).unwrap();
+    let caller = verify(caller, limits()).unwrap();
+
+    assert!(matches!(
+        link_program(
+            caller_subject,
+            TargetPointerWidth::W64,
+            None,
+            [caller, callee],
+        ),
+        Err(LoweringError::Signature)
+    ));
+}
+
+#[test]
+fn inout_call_requires_an_access_token_and_terminal_value() {
+    let owner = subject();
+    let integer = ty(PrimitiveType::I32);
+    let missing_token = Function::new(
+        owner.clone(),
+        FunctionSignature::new([integer.clone()], integer.clone())
+            .with_parameter_metadata([ParameterMode::Read], [Ownership::Copy]),
+        [],
+    )
+    .source_subjects_unverified([anvl_runtime::NodeSubject::new(owner.clone(), 0)])
+    .blocks([Block::new(
+        BlockId::new(0),
+        [value(0, integer.clone())],
+        [Instruction::new(
+            [value(1, integer.clone()), value(2, integer.clone())],
+            Operation::Call {
+                callee: other_subject(),
+                arguments: Box::new([ValueId::new(0)]),
+                argument_modes: Box::new([ParameterMode::Inout]),
+                access_tokens: Box::new([None]),
+                result_type: integer.clone(),
+                effects: Box::new([]),
+            },
+            Some(anvl_runtime::NodeSubject::new(owner.clone(), 0)),
+            None,
+        )],
+        Terminator::Return(ValueId::new(1)),
+    )]);
+    assert_eq!(verify_error(missing_token).code(), "SSA-OPERATION");
+
+    let missing_terminal = Function::new(
+        owner,
+        FunctionSignature::new([integer.clone()], integer.clone())
+            .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
+        [],
+    )
+    .blocks([Block::new(
+        BlockId::new(0),
+        [value(0, integer)],
+        [],
+        Terminator::Return(ValueId::new(0)),
+    )]);
+    assert_eq!(verify_error(missing_terminal).code(), "SSA-SIGNATURE");
+}
+
+#[test]
+fn panic_terminal_rejects_the_wrong_inout_type() {
+    let owner = subject();
+    let integer = ty(PrimitiveType::I32);
+    let function = Function::new(
+        owner.clone(),
+        FunctionSignature::new([integer.clone()], integer)
+            .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
+        [Effect::Panic],
+    )
+    .source_subjects_unverified([anvl_runtime::NodeSubject::new(owner.clone(), 0)])
+    .blocks([Block::new(
+        BlockId::new(0),
+        [value(0, ty(PrimitiveType::I32))],
+        [
+            Instruction::new(
+                [value(1, ty(PrimitiveType::Unit))],
+                Operation::Constant(Constant::Unit),
+                None,
+                None,
+            ),
+            Instruction::new(
+                [value(2, SsaType::PanicInfo)],
+                Operation::MakePanic {
+                    payload: Some(anvl_runtime::PanicPayload::AssertionFailed),
+                    message: None,
+                },
+                Some(anvl_runtime::NodeSubject::new(owner, 0)),
+                None,
+            ),
+        ],
+        Terminator::PanicWithInout {
+            info: ValueId::new(2),
+            inout: Box::new([ValueId::new(1)]),
+        },
+    )]);
+
+    assert_eq!(verify_error(function).code(), "SSA-SIGNATURE");
+}
+
+#[test]
+fn entry_inout_commit_requires_a_valid_ordinal_and_type() {
+    let owner = subject();
+    let integer = ty(PrimitiveType::I32);
+    let source = anvl_runtime::NodeSubject::new(owner.clone(), 0);
+    let function = |instructions| {
+        Function::new(
+            owner.clone(),
+            FunctionSignature::new([integer.clone()], integer.clone())
+                .with_parameter_metadata([ParameterMode::Inout], [Ownership::Copy]),
+            [],
+        )
+        .source_subjects_unverified([source.clone()])
+        .blocks([Block::new(
+            BlockId::new(0),
+            [value(0, integer.clone())],
+            instructions,
+            Terminator::ReturnWithInout {
+                result: ValueId::new(0),
+                inout: Box::new([ValueId::new(0)]),
+            },
+        )])
+    };
+
+    let wrong_ordinal = function(vec![Instruction::new(
+        [],
+        Operation::CommitEntryInout {
+            ordinal: 1,
+            value: ValueId::new(0),
+        },
+        Some(source.clone()),
+        None,
+    )]);
+    assert_eq!(verify_error(wrong_ordinal).code(), "SSA-OPERATION");
+
+    let wrong_type = function(vec![
+        constant(1, Constant::Unit),
+        Instruction::new(
+            [],
+            Operation::CommitEntryInout {
+                ordinal: 0,
+                value: ValueId::new(1),
+            },
+            Some(source.clone()),
+            None,
+        ),
+    ]);
+    assert_eq!(verify_error(wrong_type).code(), "SSA-OPERATION");
 }
 
 #[test]

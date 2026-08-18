@@ -13,17 +13,17 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:6c7cb4f6b242360d7ce491e5c151d02b66db9229ed2d3a60ed6e7af533a31b1d` |
-| Rule set | `sha256:aa9315ddf63f0facc1ea4be460e6d51ca948efdb2b5203dcc30b8ef6f6bac5c4` |
+| Specification graph | `sha256:5b028d0f7c5e3b76839d7efd4c8fb213ad05af938004975630ce8b5285ac9592` |
+| Rule set | `sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 297/297 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 106/297
-obligations. The conformance runners cover 99 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 111/297
+obligations. The conformance runners cover 100 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
-verified-change, and Core SSA cases.
+verified-change, Core SSA, and SSA-execution cases.
 
 ## Local foundation check
 
@@ -249,17 +249,21 @@ and identical Windows plus locked/offline Ubuntu/WSL artifacts. The owner review
 selected a compact source-first summary while retaining the exact semantic graph
 as optional hashed evidence. These compiler-private records are disposable and
 make no public protocol, authentication, broad usability, or superiority claim.
-Accepted Decision 0030 and M1D-001 now add the dependency-free safe-Rust
-`anvl-core-ssa/0.1` compiler-private representation, deterministic TSG lowering,
-and ordered fail-closed verifier. Typed block arguments, distinct same-target
-edges, checked success/panic control, explicit ownership/access/drop/effect
-operations, exact semantic subjects, dense ordinals, bounded Cooper-RPO
-dominance, and a separately implemented iterative-set dominance oracle pass 28
-focused tests and 28 reviewed production mutants. Canonical conformance output
-and structural measurements match Windows and locked/offline Ubuntu/WSL. This
-does not publish a stable wire format or ABI and does not authorize an optimizer,
-backend, or performance claim. The next guide task is M1D-002: the separate SSA
-interpreter and differential semantic corpus.
+Accepted Decisions 0030 and 0031 plus M1D-001/M1D-002 now provide the
+dependency-free safe-Rust `anvl-core-ssa/0.2` compiler-private path from complete
+typed semantic graphs through deterministic lowering, ordered fail-closed
+verification, and a separately implemented direct iterative SSA interpreter.
+The closed program makes calls, parameter modes, access tokens, contracts,
+target width, runtime nominals, normal/panic `inout` propagation, terminal
+entry state, host/allocation transcripts, and dimensional limits explicit.
+Twenty-one focused execution tests, 33 verifier tests, one interpreter unit
+test, all 40 frozen cases and 24 mutations, 22 feature pairs, and 27/27 generated
+source-versus-SSA agreements pass. Canonical results match Windows and
+locked/offline Ubuntu/WSL with no added dependency or unsafe code. This remains
+a bounded correctness oracle, not a stable wire format, ABI, optimizer,
+backend, independent M1F semantics, production-performance, or superiority
+claim. The next guide task is M1E-001: structured diagnostics, completeness
+metadata, and repair applicability.
 
 ## Governance
 

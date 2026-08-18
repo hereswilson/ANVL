@@ -1,0 +1,30 @@
+{
+  "schema": "anvl-ssa-execution-production-measurements/1",
+  "task": "M1D-002",
+  "profile": "unoptimized-development smoke measurement",
+  "host": "Windows workspace host; cargo artifacts warm",
+  "iterations": 11,
+  "workload": {
+    "generated_differential_cases_per_run": 27,
+    "checked_success_paths": 19,
+    "checked_panic_paths": 6,
+    "branch_paths": 2,
+    "minimum_elapsed_ms": 114.7842,
+    "median_elapsed_ms": 122.1381,
+    "maximum_elapsed_ms": 149.1104
+  },
+  "structural_proxies": {
+    "interpreter_source_bytes": 75385,
+    "ssa_library_source_bytes": 183714,
+    "focused_execution_test_bytes": 62756,
+    "third_party_dependencies_added": 0,
+    "unsafe_blocks_added": 0
+  },
+  "interpretation": "This is a bounded development smoke baseline including process startup, not a deployment benchmark, throughput claim, peak-RSS measurement, energy result, or superiority claim.",
+  "upgrade_triggers": [
+    "The checked-call product causes more than 25 percent of measured representative Core SSA size or execution time.",
+    "A named supported semantic path cannot reach at least 90 percent valid yield with templates and bounded enumeration.",
+    "Representative differential runs exceed one second for fewer than 100 small cases on the development host after process-startup cost is separated.",
+    "A target backend cannot express explicit normal/panic inout projections without semantic loss."
+  ]
+}

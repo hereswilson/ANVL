@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-ssa-execution-platform-conformance/1",
+  "task": "M1D-002",
+  "canonical_result_sha256": "sha256:f3276622464f2d9b2eb71d3bb1961da0e427904a6fa95851b45ad2e7b23b8025",
+  "windows": {
+    "command": "pwsh -NoProfile -File tools/ssa-differential.ps1",
+    "execution_tests_passed": 21,
+    "core_verifier_tests_passed": 33,
+    "library_tests_passed": 1,
+    "canonical_result_matches": true
+  },
+  "ubuntu_wsl": {
+    "command": "CARGO_NET_OFFLINE=true cargo test -q -p anvl-ssa --test ssa_execution; CARGO_NET_OFFLINE=true cargo test -q -p anvl-ssa --test core_ssa; CARGO_NET_OFFLINE=true cargo test -q -p anvl-ssa --lib; CARGO_NET_OFFLINE=true cargo run -q -p anvl-ssa --bin anvl-ssa-differential",
+    "network": "locked_offline",
+    "execution_tests_passed": 21,
+    "core_verifier_tests_passed": 33,
+    "library_tests_passed": 1,
+    "canonical_result_matches": true
+  },
+  "claim_boundary": "Two-host deterministic reproduction covers the checked-in bounded corpus and canonical artifact only; it is not evidence for every OS, architecture, compiler, allocator, workload, or production environment."
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "anvl-ssa-execution-audit/1",
+  "experiment_id": "ssa-execution-001",
+  "audited_on": "2026-08-17",
+  "authority_strengths": [
+    "SSA-004 and TST-003 define exact source-versus-SSA observational agreement before optimization.",
+    "IMP-002, IMP-003, IMP-005, and ORACLE-001 keep the source and SSA execution implementations separate and block optimization.",
+    "Decisions 0024 through 0028 fix affine flow, inout propagation, contracts, allocation transcripts, PanicInfo, ResourceAbort, target width, and the primary interpreter.",
+    "Decision 0030 fixes typed block-argument Core SSA, explicit checked control, verification, identities, and limits while expressly deferring M1D-002.",
+    "TST-005 and TST-006 require semantic metamorphics, feature-sensitive coverage, and semantic-path targeting rather than case-count claims."
+  ],
+  "conflicts": [
+    {
+      "id": "C01-decision-boundary",
+      "authority": ["Decision 0030", "M1D-001", "LAB-003"],
+      "finding": "Decision 0030 expressly does not authorize an SSA interpreter, while M1D-002 requires one and its execution audit found representation changes necessary.",
+      "resolution_needed": "Obtain a new owner decision that amends only the compiler-private SSA execution boundary without changing Core-0 source semantics."
+    },
+    {
+      "id": "C02-inout-observation-loss",
+      "authority": ["OWN-004", "DYN-001", "PAN-001", "TST-003"],
+      "finding": "Current FunctionSignature and Call operations retain only types and input values. Lowering emits BeginAccess and EndAccess but no updated inout value, and Return/Panic carry no entry inout outputs. The primary machine propagates callee mutations on both normal return and panic unwind.",
+      "resolution_needed": "Make parameter modes, inout call projections, and terminal inout outputs explicit and verifier-checked on success and panic paths."
+    },
+    {
+      "id": "C03-contract-loss",
+      "authority": ["EFF-002", "DYN-001", "TST-003"],
+      "finding": "ExecutableDefinition requires and ensures are reachable authoritative nodes, but lower_definition currently compiles only body(). Ensures may read the result binder, and explicit returns must still run them.",
+      "resolution_needed": "Lower requires before the body and funnel normal returns through explicit ordered ensures before the final return."
+    },
+    {
+      "id": "C04-program-context-loss",
+      "authority": ["RES-001", "TSG-003", "SSA-003"],
+      "finding": "VerifiedFunction has no closed definition environment, entry identity, target pointer width, or fallible-allocation nominal subjects. Calls cannot be cross-signature checked and allocations cannot be interpreted portably.",
+      "resolution_needed": "Add a closed verified program container with exact subject linkage and semantic target configuration."
+    },
+    {
+      "id": "C05-limit-noncomparability",
+      "authority": ["TST-003", "TST-006", "AGENT-SEC-001"],
+      "finding": "Source and SSA machines necessarily charge different internal transitions, frames, and retained values. Equal numeric internal audit counters are not a language observation.",
+      "resolution_needed": "Compare the exact semantic projection only; report incomplete runs without treating them as agreement, while testing each engine's own deterministic limits separately."
+    }
+  ],
+  "gaps": [
+    {"id":"G01","finding":"No owner-approved executable Core SSA version or migration from 0.1 exists."},
+    {"id":"G02","finding":"No verified program-level exact-subject call map or entry identity exists."},
+    {"id":"G03","finding":"No function parameter mode/ownership descriptor exists in FunctionSignature."},
+    {"id":"G04","finding":"No call operand binds mode and inout access token to a value."},
+    {"id":"G05","finding":"No normal-call multi-result carries updated inout values."},
+    {"id":"G06","finding":"No checked-call outcome carries updated inout values on both success and panic."},
+    {"id":"G07","finding":"No Return or Panic terminator carries ordered entry inout outputs."},
+    {"id":"G08","finding":"No lowering path executes definition requires and ensures around every normal return."},
+    {"id":"G09","finding":"No SSA execution target pointer width or runtime nominal subjects exist."},
+    {"id":"G10","finding":"MachineInput and host response have no read-only public decomposition for a second engine."},
+    {"id":"G11","finding":"No shared semantic-observation projection excludes implementation-specific audit counters without sharing execution logic."},
+    {"id":"G12","finding":"No iterative SSA instruction/block/call-frame machine or SSA-specific limit accounting exists."},
+    {"id":"G13","finding":"No exact Pure, Checked, allocation, host, call, panic, edge-binding, or terminator execution table exists for SSA."},
+    {"id":"G14","finding":"No semantic-path generator records rule, feature-pair, branch, panic, resource, call-mode, and ownership-state coverage."},
+    {"id":"G15","finding":"No discrepancy corpus, deterministic minimizer, metamorphic suite, or replay command exists."},
+    {"id":"G16","finding":"No independent small model, mutation evidence, measurements, or two-host conformance artifact exists."}
+  ],
+  "scope_boundary": {
+    "must_decide_now": ["G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","G15","G16"],
+    "defer": {
+      "symbolic path synthesis": "Reopen only if template plus bounded enumeration coverage plateaus on a named semantic frontier.",
+      "generated single-source semantics": "M1F may compare mechanized or generated rules, but M1D must retain independent executable algorithms.",
+      "optimizer and backend comparison": "IMP-003 keeps these blocked until M1D-002 passes; M2 follows M1F.",
+      "public SSA serialization": "Core SSA remains compiler-private and disposable."
+    },
+    "not_in_scope": ["source-language semantic change", "optimizer", "JIT", "native or WebAssembly backend", "ABI/layout", "unsafe/FFI", "concurrency", "public protocol", "formal proof", "performance superiority"]
+  }
+}

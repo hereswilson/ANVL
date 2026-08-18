@@ -1,0 +1,60 @@
+{
+  "schema": "anvl-ssa-execution-production-tdd/1",
+  "task": "M1D-002",
+  "strategy": "fail_first_tdd",
+  "governing_command": "cargo test -p anvl-ssa --test ssa_execution",
+  "red": [
+    {
+      "expected_failure": "Core SSA had no verified-program linker, SSA interpreter, explicit call-mode update path, or semantic-observation projection",
+      "exit_code": 101,
+      "normalized_output_sha256": "sha256:2d25c14dbe3c7c971b83f4af5c18595c3b73e067d4ba0ae17e6cd460b9eccf67"
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution explicit_return_runs_ensures_with_the_result_binder",
+      "expected_failure": "the SSA interpreter did not execute pure equality or contract checks",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution host_request_response_and_event_order_agree",
+      "expected_failure": "the SSA interpreter did not consume or record host transcripts",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution fallible_allocation_response_and_nominal_result_agree",
+      "expected_failure": "the SSA interpreter did not execute allocation operations or construct configured nominal results",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution read_and_take_calls_agree_for_affine_text",
+      "expected_failure": "take-call lowering left the moved affine place live and the verifier rejected it",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution host_response_target_mismatch_is_invalid_not_a_value_limit",
+      "expected_failure": "the SSA interpreter misclassified a host response for the wrong target pointer width as a value-byte limit instead of invalid input",
+      "exit_code": 101
+    },
+    {
+      "command": "cargo test -p anvl-ssa --test ssa_execution resource_abort_preserves_committed_entry_inout_state_across_active_call",
+      "expected_failure": "ResourceAbort returned the entry function's initial inout value instead of its last committed value before the active call",
+      "exit_code": 101
+    }
+  ],
+  "green": {
+    "command": "cargo test -p anvl-ssa --test ssa_execution",
+    "passed": 21,
+    "failed": 0,
+    "conformance_command": "pwsh -NoProfile -File tools/ssa-differential.ps1",
+    "generated_cases": 27,
+    "generated_agreements": 27,
+    "generated_disagreements": 0
+  },
+  "metamorphics": [
+    "alpha-renaming a complete non-panicking program preserves SemanticObservation",
+    "inserting a dead pure let preserves SemanticObservation",
+    "wrapping an equivalent result in a branch preserves SemanticObservation",
+    "replaying seed 31002002 produces byte-identical canonical differential output",
+    "the ordered seeded structural minimizer reduces the same four-step discrepancy to the same one-step reproducer"
+  ],
+  "note": "The first red and final green use the identical governing command. Later focused red/green cycles kept the same test binary and implementation boundary while shortening feedback."
+}

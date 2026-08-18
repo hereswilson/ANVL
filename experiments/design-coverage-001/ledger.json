@@ -799,6 +799,16 @@
       "accessed_on": "2026-08-17",
       "supports": ["0030", "F-M1D-SSA"],
       "caution": "The matrix records 48 primary, official, mechanized, research, and local sources with 29 contrary findings; its visible one-agent corpus, ordinal comparison, exhaustive four-node dominance probe, production implementation, and frozen mutations are not a formal proof, optimized benchmark, security proof, differential interpreter result, or usability study."
+    },
+    {
+      "id": "S080",
+      "kind": "local_evidence",
+      "title": "M1D-002 SSA execution research matrix, independent state models, and differential corpus",
+      "url": "experiments/ssa-execution-001/research.json",
+      "pin": "sha256:13c364fc63ccd34a9c12a492c8f3dae885c8b9bfbcb52434e9169532a759d0fc",
+      "accessed_on": "2026-08-17",
+      "supports": ["0031", "F-M1D-SSA"],
+      "caution": "The matrix records 30 primary, official, research, mechanized, and local sources with 17 contrary findings; its visible one-agent corpus, bounded models, 27 generated cases, reviewed mutations, and two-host replay are not a formal proof, independently authored M1F oracle, production benchmark, security certification, or usability study."
     }
   ],
   "decisions": [
@@ -1281,6 +1291,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0030 on 2026-08-17 after a frozen 48-source comparison evaluated seven component axes over 64 cases and 30 holdouts, selection survived removal of every soft-score axis, and independent Cooper-RPO and iterative-set dominance models agreed over all 4,096 directed non-self-edge four-node graphs. M1D-001 then implemented the closed private representation, deterministic construction, ordered verifier, exact call and source subjects, explicit ownership/access/effect/panic operations, dimensional limits, 28 focused tests, 28 reviewed production mutants, conformance, measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. SSA interpretation, stable wire/ABI, optimizer, backend, and superiority claims remain separately gated."
+    },
+    {
+      "id": "0031",
+      "path": "spec/decisions/0031-explicit-executable-core-ssa.md",
+      "content_hash": "sha256:5f57e5b54bf37329effe566ba45a15dd96ac1d0bfc9d4ab2812b5edc184663c3",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S018", "S019", "S020", "S025", "S027", "S078", "S079", "S080"],
+      "alternatives_reviewed": ["direct iterative SSA interpreter", "recursive SSA evaluator", "SSA-to-TSG reverse translation", "shared source and SSA execution kernel", "bytecode interpreter", "JIT or backend execution", "implicit mutable call state", "explicit normal and panic inout products", "side-table entry state", "compiler-private committed entry-inout operations", "grammar-first random generation", "semantic-path templates plus bounded enumeration", "solver-backed semantic reification", "audit-counter comparison", "exact semantic-observation comparison"],
+      "executable_evidence": ["experiments/ssa-execution-001/check.ps1", "experiments/ssa-execution-001/results.json", "experiments/ssa-execution-001/model.ps1", "experiments/ssa-execution-001/independent-model.ps1", "experiments/ssa-execution-001/cases.json", "experiments/ssa-execution-001/holdouts.json", "experiments/ssa-execution-001/production-tdd.json", "experiments/ssa-execution-001/production-mutations.json", "experiments/ssa-execution-001/production-measurements.json", "experiments/ssa-execution-001/platform-conformance.json", "crates/anvl-ssa/src/interpreter.rs", "crates/anvl-ssa/tests/ssa_execution.rs", "tools/ssa-differential.ps1"],
+      "migration_and_rollback": "Keep source, typed semantic graphs, and the primary reference interpreter authoritative; regenerate private Core SSA 0.2 from TSG, or remove the SSA interpreter and restore 0.1 construction while marking M1D-002 incomplete.",
+      "revisit_triggers": ["A simpler explicit execution representation passes every frozen and production obligation.", "Source and SSA semantic observations disagree on a valid complete case.", "The checked-call product dominates representative IR size or execution cost.", "A supported semantic path remains unreachable after measured template and bounded-enumeration work.", "Deterministic replay or reduction loses a discrepancy.", "Resource, entry-inout, transcript, target, ownership, effect, panic, or contract behavior admits a counterexample.", "A future backend cannot express the explicit interface without semantic loss.", "Windows and locked/offline Linux canonical artifacts differ."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0031 on 2026-08-17 after a frozen 30-source comparison covered four component axes, 40 cases, 24 mutations, 17 contrary findings, stable sensitivity, and two independently written terminal-state models with zero disagreements. M1D-002 then implemented Core SSA 0.2 closure and modes, explicit contracts and inout state, a separate direct iterative dependency-free safe-Rust interpreter, 21 focused execution tests, 33 verifier tests, 27/27 generated source-versus-SSA agreements, deterministic reduction, bounded measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. Public formats, optimization, backends, independent M1F semantics, and superiority claims remain separately gated."
     }
   ],
   "frontiers": [
@@ -1476,11 +1502,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "No backend may consume Core SSA until its verifier rejects dominance, typing, control-flow, effect, and resource violations.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S018", "S019", "S020", "S079"],
+      "source_ids": ["S018", "S019", "S020", "S079", "S080"],
       "alternatives_to_compare": ["operation phi nodes", "MLIR-style block arguments", "continuation or expression-form intermediate representation", "first-principles: bounded regional value/state graph or synthesized explicit block-argument design"],
       "experiment_required": true,
       "migration_and_rollback": "Version Core SSA independently and keep TSG-to-SSA regeneration deterministic; reject rather than upgrade unknown invalid forms.",
-      "notes": "M1D-001 satisfied this frontier on 2026-08-17. The frozen core-ssa-001 experiment compared phi operations, typed block arguments, continuation/expression form, a regional graph, and typed non-SSA control; the repository owner approved Decision 0030 after the independent dominance replay and frozen mutation checks passed. Production construction, fail-closed verification, exact identity, mutation, measurement, deterministic conformance, and Windows plus locked/offline Ubuntu/WSL reproduction now pass. M1D-002 SSA interpretation and differential execution remain the next separately scoped gate."
+      "notes": "M1D-001 and M1D-002 satisfied this frontier on 2026-08-17. The frozen core-ssa-001 experiment compared phi operations, typed block arguments, continuation/expression form, a regional graph, and typed non-SSA control; the repository owner approved Decision 0030 after independent dominance replay and frozen mutation checks passed. The frozen ssa-execution-001 experiment then compared six execution designs, four call-state encodings, four generation strategies, and two observation boundaries; the repository owner approved Decision 0031 after two independent terminal-state models agreed. Production construction, fail-closed verification, exact identity, separate iterative SSA execution, explicit contracts and entry-inout state, 21 execution tests, 33 verifier tests, 27/27 generated agreements, all 40 cases and 24 mutations, bounded measurements, deterministic reduction, and matching Windows plus locked/offline Ubuntu/WSL artifacts now pass. Public formats, optimization, backends, and M1F independence remain separately gated."
     },
     {
       "id": "F-M1E-DIAGNOSTICS",

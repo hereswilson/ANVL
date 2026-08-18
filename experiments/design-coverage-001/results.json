@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1d_001_complete_m1d_002_next",
+  "status": "m1d_complete_m1e_001_next",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA"],
-    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, and M1D-001 are complete; Decision 0030 is implemented by the closed private Core SSA representation, construction, verifier, conformance, mutation, measurement, and two-platform evidence",
-    "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, SSA, component, persistent cache, alternate digest, or protocol formats"]
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA"],
+    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, and M1D-001 through M1D-002 are complete; Decisions 0030 and 0031 are implemented by the closed private Core SSA representation, construction, verifier, separate interpreter, differential corpus, conformance, mutation, measurement, and two-platform evidence",
+    "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, public SSA serialization, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:3ffaa1a26c83cffc87acbd18bd55b936554822eeefcf7b9bbb27c73b00e08bfd"
+    "ledger": "sha256:4bfbff6f4194ec43c56399e7a3861478e500cc660a135c69661f0b6d2aaf1b68"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0030",
-    "count": 30,
+    "scope": "Decisions 0001 through accepted 0031",
+    "count": 31,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 25,
+      "sufficient_with_trigger": 26,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -256,6 +256,12 @@
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
         "basis": "The repository owner approved the closed block-argument Core SSA, sealed construction, ordered fail-closed verifier, Cooper-RPO production dominance with an independent iterative oracle, explicit semantic operations, exact TSG subjects, and dimensional limits after a 48-source, 64-case, 30-mutation comparison and zero disagreements over all 4,096 four-node CFGs. M1D-001 production construction and verification now pass 28 focused tests, 28 reviewed production mutants, deterministic conformance, bounded measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. Differential execution, public formats, optimization, backends, and superiority claims remain gated."
+      },
+      {
+        "id": "0031",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved the closed executable Core SSA 0.2 boundary, explicit normal/panic and terminal inout state, ordered contracts, a separate direct iterative dependency-free safe-Rust interpreter, exact semantic-observation comparison, and semantic-path generation after a 30-source, 40-case, 24-mutation comparison and two independent terminal-state models with zero disagreements. M1D-002 production now passes 21 focused execution tests, 33 verifier tests, 27/27 generated agreements, deterministic reduction, bounded measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts. Public formats, optimization, backends, independent M1F semantics, and superiority claims remain gated."
       }
     ]
   },
@@ -278,7 +284,7 @@
       "F-M1E-INCOMPLETE-PROGRAMS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "Repository-owner approval through Decision 0030 now has complete M1D-001 production evidence for the closed private Core SSA representation, construction, verifier, identity, ownership/access/effect/panic operations, limits, mutations, measurements, and two-platform deterministic conformance. M1D-002 SSA interpretation and differential execution are next; public M1E payloads, live adapters, population claims, ABI, optimizer, and backend behavior remain separately gated."
+    "finding": "Repository-owner approval through Decision 0031 now has complete M1D production evidence for the closed private Core SSA representation, construction, verifier, identity, ownership/access/effect/panic operations, explicit contracts and terminal entry state, separate iterative interpretation, semantic-path differential generation, limits, mutations, measurements, deterministic reduction, and two-platform canonical conformance. M1E-001 structured diagnostics, completeness, and repair applicability are next; public M1E protocols, live adapters, population claims, ABI, optimizer, backend behavior, and independent M1F semantics remain separately gated."
   },
   "holdout_results": [
     {
@@ -321,7 +327,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0030 at their recorded scopes. M1B-001A through M1D-001 applied the completed designs; M1D-002 may now add the separately implemented SSA interpreter and differential corpus, while public protocol, ABI, optimizer, backend, package, cache, live-host, and ecosystem choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0031 at their recorded scopes. M1B-001A through M1D-002 applied the completed designs; M1E-001 may now add structured diagnostics, completeness metadata, and repair applicability, while public protocol, ABI, optimizer, backend, package, cache, live-host, independent semantics, and ecosystem choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

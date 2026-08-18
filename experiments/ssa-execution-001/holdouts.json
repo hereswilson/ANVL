@@ -1,0 +1,30 @@
+{
+  "schema": "anvl-ssa-execution-holdouts/1",
+  "experiment_id": "ssa-execution-001",
+  "mutations": [
+    {"id":"M01-share-primary-binary-helper","mutation":"route SSA checked arithmetic through the primary runtime helper","detects":"oracle-independence review"},
+    {"id":"M02-hide-inout-side-table","mutation":"mutate inout through interpreter-only place state instead of SSA results","detects":"E09, R03, representation review"},
+    {"id":"M03-drop-success-inout","mutation":"omit updated inout on normal call return","detects":"E09"},
+    {"id":"M04-drop-panic-inout","mutation":"omit updated inout on panic unwind","detects":"E10, E11, E12"},
+    {"id":"M05-swap-inout-order","mutation":"emit terminal inout outputs in value-id rather than parameter order","detects":"E12, R04"},
+    {"id":"M06-skip-requires","mutation":"lower only the definition body","detects":"E13"},
+    {"id":"M07-skip-early-return-ensures","mutation":"run ensures only for fallthrough return","detects":"E15"},
+    {"id":"M08-bind-wrong-result","mutation":"bind ensures to a stale value","detects":"E14"},
+    {"id":"M09-host-width","mutation":"derive pointer width from the host process","detects":"E21, R06, two-host artifact"},
+    {"id":"M10-default-nominals","mutation":"construct fallible results with hard-coded nominal subjects","detects":"E20, E23"},
+    {"id":"M11-subject-prefix-call","mutation":"resolve callees by partial rather than exact subject","detects":"E24, R01"},
+    {"id":"M12-ignore-call-mode","mutation":"link calls by type only","detects":"R02"},
+    {"id":"M13-serial-edge-binding","mutation":"bind block arguments one at a time from already updated values","detects":"E04"},
+    {"id":"M14-reorder-host-effects","mutation":"evaluate independent host operations by value id","detects":"E17"},
+    {"id":"M15-consume-wrong-allocation-entry","mutation":"ignore allocation ordinal or request extent","detects":"E19, E20"},
+    {"id":"M16-resourceabort-unwind","mutation":"perform panic cleanup and inout propagation for ResourceAbort","detects":"E22"},
+    {"id":"M17-count-incomplete-as-pass","mutation":"treat two incomplete observations as semantic agreement","detects":"L01, differential policy review"},
+    {"id":"M18-no-transition-charge-on-loop","mutation":"execute backedges without charging","detects":"L01"},
+    {"id":"M19-recursive-call-host-stack","mutation":"use Rust recursion for SSA calls","detects":"L02, architecture review"},
+    {"id":"M20-random-generation-order","mutation":"iterate an unordered map when emitting cases","detects":"G03 and two-host artifact"},
+    {"id":"M21-case-count-only","mutation":"declare generator complete without semantic path ledger","detects":"G01, G02"},
+    {"id":"M22-discard-divergence","mutation":"classify a reproducible mismatch as an invalid generated case after both inputs validate","detects":"G04 and discrepancy policy"},
+    {"id":"M23-nondeterministic-minimizer","mutation":"accept first reduction from unordered candidates","detects":"G04"},
+    {"id":"M24-compare-audit-counters","mutation":"require source and SSA internal transition counts to match","detects":"L01 and observation-boundary review"}
+  ]
+}

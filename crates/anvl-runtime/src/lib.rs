@@ -798,6 +798,10 @@ impl ExecutableDefinition {
     pub fn ensures(&self) -> &[NodeIndex] {
         &self.ensures
     }
+
+    pub fn result_binder(&self) -> Option<&BinderId> {
+        self.result_binder.as_ref()
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -856,6 +860,10 @@ impl ExecutableGraph {
 
     pub const fn target_pointer_width(&self) -> TargetPointerWidth {
         self.target_pointer_width
+    }
+
+    pub fn runtime_nominals(&self) -> Option<&RuntimeNominalSubjects> {
+        self.runtime_nominals.as_ref()
     }
 }
 
@@ -1460,6 +1468,10 @@ impl HostTranscriptEntry {
     pub fn request(&self) -> &HostRequest {
         &self.request
     }
+
+    pub fn response(&self) -> &HostResponse {
+        &self.response
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1555,6 +1567,54 @@ impl MachineLimits {
         self.report_frames = report_frames;
         self
     }
+
+    pub const fn transitions(&self) -> u64 {
+        self.transitions
+    }
+
+    pub const fn frames(&self) -> usize {
+        self.frames
+    }
+
+    pub const fn continuations(&self) -> usize {
+        self.continuations
+    }
+
+    pub const fn locals(&self) -> usize {
+        self.locals
+    }
+
+    pub const fn heap_objects(&self) -> usize {
+        self.heap_objects
+    }
+
+    pub const fn value_bytes(&self) -> usize {
+        self.value_bytes
+    }
+
+    pub const fn value_elements(&self) -> usize {
+        self.value_elements
+    }
+
+    pub const fn value_depth(&self) -> usize {
+        self.value_depth
+    }
+
+    pub const fn trace_events(&self) -> usize {
+        self.trace_events
+    }
+
+    pub const fn allocator_requests(&self) -> usize {
+        self.allocator_requests
+    }
+
+    pub const fn host_requests(&self) -> usize {
+        self.host_requests
+    }
+
+    pub const fn report_frames(&self) -> usize {
+        self.report_frames
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -1632,6 +1692,22 @@ impl MachineInput {
             limits,
         })
     }
+
+    pub fn arguments(&self) -> &[RuntimeValue] {
+        &self.arguments
+    }
+
+    pub fn allocator(&self) -> &[AllocationTranscriptEntry] {
+        &self.allocator
+    }
+
+    pub fn host(&self) -> &[HostTranscriptEntry] {
+        &self.host
+    }
+
+    pub const fn limits(&self) -> MachineLimits {
+        self.limits
+    }
 }
 
 fn validate_input_value(value: &RuntimeValue, limits: MachineLimits) -> Result<(), InvalidInput> {
@@ -1663,6 +1739,18 @@ pub struct PanicInfo {
 }
 
 impl PanicInfo {
+    pub const fn new(
+        definition: DigestDescriptor,
+        node: NodeSubject,
+        payload: PanicPayload,
+    ) -> Self {
+        Self {
+            definition,
+            node,
+            payload,
+        }
+    }
+
     pub fn definition(&self) -> &DigestDescriptor {
         &self.definition
     }
@@ -1707,6 +1795,10 @@ pub struct HostEvent {
 }
 
 impl HostEvent {
+    pub const fn new(request: HostRequest, response: RuntimeValue) -> Self {
+        Self { request, response }
+    }
+
     pub fn request(&self) -> &HostRequest {
         &self.request
     }
@@ -1779,7 +1871,81 @@ pub struct Observation {
     audit: AuditCounters,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SemanticObservation {
+    complete: bool,
+    outcome: Option<Outcome>,
+    limit: Option<EvaluationLimit>,
+    invalid: Option<InvalidInput>,
+    host_events: Box<[HostEvent]>,
+    allocation_events: Box<[AllocationTranscriptEntry]>,
+    inout_outputs: Box<[RuntimeValue]>,
+}
+
+impl SemanticObservation {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        complete: bool,
+        outcome: Option<Outcome>,
+        limit: Option<EvaluationLimit>,
+        invalid: Option<InvalidInput>,
+        host_events: impl IntoIterator<Item = HostEvent>,
+        allocation_events: impl IntoIterator<Item = AllocationTranscriptEntry>,
+        inout_outputs: impl IntoIterator<Item = RuntimeValue>,
+    ) -> Self {
+        Self {
+            complete,
+            outcome,
+            limit,
+            invalid,
+            host_events: host_events.into_iter().collect(),
+            allocation_events: allocation_events.into_iter().collect(),
+            inout_outputs: inout_outputs.into_iter().collect(),
+        }
+    }
+
+    pub const fn complete(&self) -> bool {
+        self.complete
+    }
+
+    pub fn outcome(&self) -> Option<&Outcome> {
+        self.outcome.as_ref()
+    }
+
+    pub const fn limit(&self) -> Option<EvaluationLimit> {
+        self.limit
+    }
+
+    pub fn invalid(&self) -> Option<&InvalidInput> {
+        self.invalid.as_ref()
+    }
+
+    pub fn host_events(&self) -> &[HostEvent] {
+        &self.host_events
+    }
+
+    pub fn allocation_events(&self) -> &[AllocationTranscriptEntry] {
+        &self.allocation_events
+    }
+
+    pub fn inout_outputs(&self) -> &[RuntimeValue] {
+        &self.inout_outputs
+    }
+}
+
 impl Observation {
+    pub fn semantic_observation(&self) -> SemanticObservation {
+        SemanticObservation::new(
+            self.complete,
+            self.outcome.clone(),
+            self.limit,
+            self.invalid.clone(),
+            self.host_events.clone(),
+            self.allocation_events.clone(),
+            self.inout_outputs.clone(),
+        )
+    }
+
     pub const fn complete(&self) -> bool {
         self.complete
     }

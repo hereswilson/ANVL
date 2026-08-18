@@ -1,0 +1,70 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "ssa-execution-001",
+  "human_gate": "required",
+  "question": "What is the smallest independently implemented, bounded Core SSA execution and semantic-path generation design that can establish exact source-versus-SSA observational agreement without hiding call modes, inout state, contracts, target configuration, allocation behavior, panic paths, or resource incompleteness?",
+  "baseline": "Decision 0030 and M1D-001 provide verified compiler-private anvl-core-ssa/0.1 functions but expressly defer interpretation and SSA-004; the current representation does not carry enough information to execute all TST-003 observations.",
+  "hard_constraints": [
+    "The primary anvl-tsg-exec/0.2 interpreter remains the source-level oracle and shares no executable semantic helper or control machine with the SSA interpreter.",
+    "The experiment compares the complete TST-003 observation: return value or PanicInfo or ResourceAbort, ordered host effects, allocation requests and explicit fallible responses, and ordered entry inout outputs.",
+    "Read, take, and inout parameter modes are explicit at function and call boundaries; inout updates are explicit on both normal and panic exits because Core-0 propagates mutations while unwinding panic.",
+    "Definition requires and ensures checks execute in exact order with exact semantic subjects, and ensures can read the returned result and final inout state.",
+    "Target pointer width and fallible-allocation nominal identities are explicit program execution inputs rather than host-layout guesses or interpreter globals.",
+    "Every cross-function call resolves by exact definition subject and is checked against one closed program-level signature table before execution.",
+    "ResourceAbort remains distinct from panic and retains the accepted no-cleanup promise; the SSA engine must match the primary observation rather than invent cleanup.",
+    "The interpreter is iterative, safe Rust, deterministic, caller-bounded, and fail closed on unknown, malformed, missing, or exhausted input without Rust recursion for language control.",
+    "Verified SSA is required before execution; the interpreter does not make malformed SSA executable or duplicate verifier authority.",
+    "The differential generator constructs valid typed semantic graphs from named semantic-feature and intended-path templates, records coverage, and does not use raw random case count as evidence.",
+    "Every discrepancy is deterministic, durable, and reducible to a named minimal regression without silently discarding a valid mismatch.",
+    "Incomplete resource-bounded runs are never counted as semantic agreement; invalid-input or one-sided incompleteness is reported explicitly.",
+    "No optimizer, backend, JIT, WebAssembly translation, LLVM dependency, symbolic solver, unsafe code, public SSA serialization, or source-language feature is authorized.",
+    "Production adds no third-party dependency unless frozen evidence demonstrates that the dependency is necessary and the owner separately approves it.",
+    "Repository-owner approval is required before Decision 0031, anvl-core-ssa/0.2 promotion, or production behavior changes."
+  ],
+  "candidates": [
+    "execution:direct_iterative_ssa_machine",
+    "execution:recursive_ssa_evaluator",
+    "execution:translate_ssa_back_to_tsg",
+    "execution:shared_source_ssa_execution_kernel",
+    "execution:jit_or_backend_execution",
+    "execution:generated_operational_semantics",
+    "call_state:explicit_dual_exit_inout_results",
+    "call_state:implicit_mutable_place_state",
+    "call_state:language_tuple_packing",
+    "call_state:restricted_no_inout_corpus",
+    "generation:semantic_path_templates",
+    "generation:grammar_first_random_graphs",
+    "generation:symbolic_path_synthesis",
+    "generation:bounded_systematic_enumeration",
+    "oracle:exact_observation_projection",
+    "oracle:shared_runtime_observation_helpers"
+  ],
+  "common_subset": "Frozen cases cover straight-line values, checked operations, every control terminator, loops, calls and recursion limits, read/take/inout, inout mutation on success and panic, requires/ensures, host effects, allocation success/failure/overflow, ResourceAbort, exact PanicInfo, pointer widths, nominal identities, malformed program links, deterministic limits, metamorphics, feature combinations, and minimization.",
+  "metrics": [
+    "hard_constraint_survival",
+    "frozen semantic-case and mutation detection",
+    "source-versus-SSA exact observation disagreements",
+    "semantic-rule, feature-pair, intended-path, abrupt-path, and ownership-state coverage",
+    "determinism and minimized-regression stability",
+    "interpreter transition, frame, retained-value, and trace-size proxies",
+    "generator valid-yield, duplicate, discard, and coverage-discovery rates",
+    "implementation and dependency surface",
+    "Windows and locked/offline Ubuntu/WSL artifact agreement"
+  ],
+  "holdouts": "cases.json and holdouts.json are frozen after the disclosed local audit and initial primary-source scan, but before candidate scoring, executable models, owner selection, Decision 0031, production tests, or implementation. They are visible and not independently sealed.",
+  "targets": [
+    "complete validated Core-0 executable typed semantic graphs",
+    "verified compiler-private Core SSA programs",
+    "M1D-002 source-versus-SSA semantic conformance",
+    "future M1F independent-oracle and M2 backend comparison inputs",
+    "Windows and locked/offline Ubuntu/WSL deterministic validation"
+  ],
+  "models_or_agents": [
+    "dependency-free representation and execution-state comparison over the frozen cases",
+    "separately written small observation and path-coverage model that does not call either production interpreter",
+    "seeded representation, execution, differential, generator, minimizer, limit, and transcript mutations",
+    "single Codex research and implementation pass with repository-owner promotion; this is engineering diversity, not an external independent-person attestation"
+  ],
+  "search_method": "Follow research-protocol.json. Combine local authority and current implementation audit with official reference interpreters, executable semantics, compiler fuzzing, differential testing, test reduction, feature-sensitive coverage, semantic-path generation, and contrary JIT/shared-kernel evidence. Record non-transferable assumptions. Existing popularity and novelty do not prove ANVL correctness.",
+  "selection": "Reject hard-constraint failures first. Prefer the smallest safe dependency-free design that keeps the source and SSA execution algorithms genuinely separate, passes all frozen observations, exposes every required state transition, remains first under sensitivity checks, and has an explicit extension trigger rather than speculative infrastructure. Owner approval is required before promotion."
+}
