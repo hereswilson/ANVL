@@ -190,6 +190,13 @@
       "rule_id": "AGENT-014"
     },
     {
+      "expectation": "External completion boundaries. Every new task MUST declare whether its implementation is agent-executable and list every completion dependency that requires a repository-owner decision, independent person or organization, real user or design partner, physical-hardware operator, qualified legal or certification authority, or external-account/credential owner. Agent-produced simulations, alternate implementations, research, or evidence MUST NOT satisfy those external classes. A task that requires external evidence cannot become complete until its evidence packet records a matching attestor kind, named attestor, and durable artifact for every declared class.",
+      "id": "OBL-AGENT-015",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-015"
+    },
+    {
       "expectation": "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
       "id": "OBL-AGENT-LIFE-001",
       "kind": "review",

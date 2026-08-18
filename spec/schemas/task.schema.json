@@ -15,6 +15,33 @@
       },
       "type": "array"
     },
+    "completion_dependencies": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_executable": {
+          "type": "boolean"
+        },
+        "external": {
+          "items": {
+            "enum": [
+              "owner_decision",
+              "independent_review",
+              "real_user_evidence",
+              "physical_hardware",
+              "legal_or_certification",
+              "external_account_or_credential"
+            ]
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "agent_executable",
+        "external"
+      ],
+      "type": "object"
+    },
     "constraints": {
       "additionalProperties": false,
       "properties": {

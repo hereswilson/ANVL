@@ -1070,11 +1070,14 @@ function Build-Bundle([string]$OutputRoot) {
         edition = $string
         schema_versions = [ordered]@{ type = "array"; items = $string; uniqueItems = $true }
     })
+    $externalDependencyClasses = @("owner_decision", "independent_review", "real_user_evidence", "physical_hardware", "legal_or_certification", "external_account_or_credential")
+    $externalAttestorKinds = @("repository_owner", "independent_person_or_organization", "real_user_or_design_partner", "physical_hardware_operator", "qualified_legal_or_certification_authority", "external_account_or_credential_owner")
     $schemas["task.schema.json"] = New-StrictSchema "anvl-task" @("schema", "id", "status", "objective", "non_goals", "rules", "depends_on", "allowed_paths", "acceptance", "required_outputs", "constraints") ([ordered]@{
         schema = [ordered]@{ const = "anvl-task/$releaseVersion" }
         id = $string; status = $string; objective = $string
         non_goals = $stringArray; rules = $stringArray; depends_on = $stringArray; allowed_paths = $stringArray; acceptance = $stringArray; required_outputs = $stringArray
         development = [ordered]@{ type = "object"; additionalProperties = $false; required = @("behavior_change", "strategy", "rationale"); properties = [ordered]@{ behavior_change = [ordered]@{ type = "boolean" }; strategy = [ordered]@{ enum = @("tdd", "validation_first") }; rationale = [ordered]@{ type = "string"; minLength = 1 } } }
+        completion_dependencies = [ordered]@{ type = "object"; additionalProperties = $false; required = @("agent_executable", "external"); properties = [ordered]@{ agent_executable = [ordered]@{ type = "boolean" }; external = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = $externalDependencyClasses } } } }
         constraints = [ordered]@{ type = "object"; additionalProperties = $false; required = @("semantic_change", "public_schema_change", "network"); properties = [ordered]@{ semantic_change = [ordered]@{ type = "boolean" }; public_schema_change = [ordered]@{ type = "boolean" }; network = [ordered]@{ enum = @("denied", "allowed") } } }
     })
     $commandCapture = [ordered]@{
@@ -1489,6 +1492,7 @@ function Build-Bundle([string]$OutputRoot) {
         inputs = [ordered]@{ type = "object"; additionalProperties = $false; required = @("spec_rules", "context_hash"); properties = [ordered]@{ spec_rules = $stringArray; context_hash = $hashString } }
         changes = [ordered]@{ type = "object"; additionalProperties = $false; required = @("files", "semantic_change"); properties = [ordered]@{ files = $stringArray; semantic_change = [ordered]@{ type = "boolean" } } }
         development = [ordered]@{ type = "object"; additionalProperties = $false; required = @("strategy", "red", "green"); properties = [ordered]@{ strategy = [ordered]@{ enum = @("tdd", "validation_first") }; red = $redCommandCapture; green = $evidenceCommandCapture } }
+        external_validations = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("class", "status", "attestor_kind", "attested_by", "artifact"); properties = [ordered]@{ class = [ordered]@{ enum = $externalDependencyClasses }; status = [ordered]@{ const = "satisfied" }; attestor_kind = [ordered]@{ enum = $externalAttestorKinds }; attested_by = [ordered]@{ type = "string"; minLength = 1 }; artifact = [ordered]@{ type = "string"; minLength = 1 } } } }
         commands = [ordered]@{ type = "array"; items = $evidenceCommandCapture }
         results = [ordered]@{ type = "object"; additionalProperties = $false; required = @("tests_passed", "tests_failed", "schema_valid"); properties = [ordered]@{ tests_passed = [ordered]@{ type = "integer"; minimum = 0 }; tests_failed = [ordered]@{ type = "integer"; minimum = 0 }; schema_valid = [ordered]@{ type = "boolean" } } }
         known_limits = $stringArray

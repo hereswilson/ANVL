@@ -4,6 +4,24 @@ $legacyTaskIds = [Collections.Generic.HashSet[string]]::new(
     [string[]]@("CONF-001", "DIAG-001", "M0-000", "M0-001", "M0-002", "M0-003", "M0-004", "M0-005", "M0-006", "M1A-001", "NAME-001", "SRC-COORD-001"),
     [StringComparer]::Ordinal
 )
+$completionBoundaryGrandfatherIds = [Collections.Generic.HashSet[string]]::new(
+    [string[]]@(
+        "CONF-001", "DIAG-001", "M0-000", "M0-001", "M0-002", "M0-003", "M0-004", "M0-005", "M0-006",
+        "M1A-001", "M1A-002", "M1A-003", "M1A-003R", "M1A-004", "M1A-005",
+        "M1B-001", "M1B-001A", "M1B-002", "M1B-002A", "M1B-003", "M1B-004", "M1B-005", "M1B-005A", "M1B-006", "M1B-007", "M1B-008",
+        "M1C-001", "M1C-002", "M1C-003", "M1D-001", "NAME-001",
+        "PROCESS-001", "PROCESS-002", "PROCESS-003", "PROCESS-004", "PROCESS-005", "PROCESS-006", "PROCESS-007", "PROCESS-008", "SRC-COORD-001"
+    ),
+    [StringComparer]::Ordinal
+)
+$externalAttestorKinds = @{
+    owner_decision = "repository_owner"
+    independent_review = "independent_person_or_organization"
+    real_user_evidence = "real_user_or_design_partner"
+    physical_hardware = "physical_hardware_operator"
+    legal_or_certification = "qualified_legal_or_certification_authority"
+    external_account_or_credential = "external_account_or_credential_owner"
+}
 
 function Get-DevelopmentError([object]$Task, [object]$Evidence) {
     if ($null -eq $Task.development -or $null -eq $Evidence.development) {
@@ -44,6 +62,36 @@ function Get-DevelopmentError([object]$Task, [object]$Evidence) {
     return $null
 }
 
+function Get-CompletionDependencyError([object]$Task, [object]$Evidence) {
+    $dependencies = $Task.completion_dependencies
+    if ($null -eq $dependencies) {
+        if ($Task.status -ceq "complete" -and $completionBoundaryGrandfatherIds.Contains([string]$Task.id)) { return $null }
+        return "task lacks completion-dependency classification"
+    }
+    $required = @($dependencies.external)
+    if (-not $dependencies.agent_executable -and $required.Count -eq 0) {
+        return "task has neither agent-executable work nor an external completion dependency"
+    }
+    if ($Task.status -cne "complete") { return $null }
+
+    $validations = @($Evidence.external_validations)
+    foreach ($class in $required) {
+        $expectedAttestor = $externalAttestorKinds[$class]
+        $matches = @($validations | Where-Object {
+            $_.class -ceq $class -and
+            $_.status -ceq "satisfied" -and
+            $_.attestor_kind -ceq $expectedAttestor -and
+            -not [string]::IsNullOrWhiteSpace([string]$_.attested_by) -and
+            -not [string]::IsNullOrWhiteSpace([string]$_.artifact)
+        })
+        if ($matches.Count -ne 1) { return "external dependency '$class' lacks exactly one matching attestation" }
+    }
+    foreach ($validation in $validations) {
+        if ($required -cnotcontains $validation.class) { return "evidence attests undeclared external dependency '$($validation.class)'" }
+    }
+    return $null
+}
+
 $hashA = "sha256:$('a' * 64)"
 $hashB = "sha256:$('b' * 64)"
 $sameCheck = @("cargo", "test", "focused_case")
@@ -63,12 +111,40 @@ foreach ($check in $policyChecks) {
     if ($valid -ne $check.valid) { throw "Development-method self-check failed." }
 }
 
+$ownerValidation = [pscustomobject]@{
+    class = "owner_decision"; status = "satisfied"; attestor_kind = "repository_owner"
+    attested_by = "owner"; artifact = "decision record"
+}
+$classifiedActiveTask = [pscustomobject]@{ status = "in_progress"; completion_dependencies = [pscustomobject]@{ agent_executable = $true; external = @() } }
+$classifiedNoExternalTask = [pscustomobject]@{ status = "complete"; completion_dependencies = [pscustomobject]@{ agent_executable = $true; external = @() } }
+$classifiedCompleteTask = [pscustomobject]@{ status = "complete"; completion_dependencies = [pscustomobject]@{ agent_executable = $true; external = @("owner_decision") } }
+$dependencyPolicyChecks = @(
+    @{ valid = $true; task = [pscustomobject]@{ id = "M1D-001"; status = "complete" }; evidence = [pscustomobject]@{} },
+    @{ valid = $false; task = [pscustomobject]@{ id = "FUTURE-001"; status = "complete" }; evidence = [pscustomobject]@{} },
+    @{ valid = $false; task = [pscustomobject]@{ id = "FUTURE-001"; status = "in_progress" }; evidence = [pscustomobject]@{} },
+    @{ valid = $true; task = $classifiedActiveTask; evidence = [pscustomobject]@{} },
+    @{ valid = $true; task = $classifiedCompleteTask; evidence = [pscustomobject]@{ external_validations = @($ownerValidation) } },
+    @{ valid = $false; task = $classifiedCompleteTask; evidence = [pscustomobject]@{} },
+    @{ valid = $false; task = $classifiedCompleteTask; evidence = [pscustomobject]@{ external_validations = @([pscustomobject]@{ class = "owner_decision"; status = "satisfied"; attestor_kind = "independent_person_or_organization"; attested_by = "reviewer"; artifact = "review" }) } },
+    @{ valid = $false; task = $classifiedNoExternalTask; evidence = [pscustomobject]@{ external_validations = @($ownerValidation) } }
+)
+foreach ($check in $dependencyPolicyChecks) {
+    $valid = $null -eq (Get-CompletionDependencyError $check.task $check.evidence)
+    if ($valid -ne $check.valid) { throw "Completion-dependency self-check failed." }
+}
+
 $enforcedCount = 0
+$classifiedDependencyCount = 0
 foreach ($taskFile in Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "tasks") -Filter "*.json") {
-    if ($legacyTaskIds.Contains($taskFile.BaseName)) { continue }
     $task = Get-Content -Raw -LiteralPath $taskFile.FullName | ConvertFrom-Json
     $evidencePath = Join-Path $repoRoot "evidence/agent/$($taskFile.BaseName).json"
     $evidence = Get-Content -Raw -LiteralPath $evidencePath | ConvertFrom-Json
+    $dependencyError = Get-CompletionDependencyError $task $evidence
+    if ($null -ne $dependencyError) {
+        throw "Completion dependencies invalid for $($task.id): $dependencyError."
+    }
+    if ($null -ne $task.completion_dependencies) { $classifiedDependencyCount += 1 }
+    if ($legacyTaskIds.Contains($taskFile.BaseName)) { continue }
     $errorMessage = Get-DevelopmentError $task $evidence
     if ($null -ne $errorMessage) {
         throw "Development method invalid for $($task.id): $errorMessage."
@@ -76,4 +152,4 @@ foreach ($taskFile in Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "tas
     $enforcedCount += 1
 }
 
-Write-Output "Development methods verified: $enforcedCount enforced tasks, $($policyChecks.Count) policy checks."
+Write-Output "Development methods verified: $enforcedCount enforced tasks; method checks: $($policyChecks.Count); completion-classified tasks: $classifiedDependencyCount; completion-dependency checks: $($dependencyPolicyChecks.Count)."

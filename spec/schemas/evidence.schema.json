@@ -145,6 +145,54 @@
       ],
       "type": "object"
     },
+    "external_validations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "attested_by": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "attestor_kind": {
+            "enum": [
+              "repository_owner",
+              "independent_person_or_organization",
+              "real_user_or_design_partner",
+              "physical_hardware_operator",
+              "qualified_legal_or_certification_authority",
+              "external_account_or_credential_owner"
+            ]
+          },
+          "class": {
+            "enum": [
+              "owner_decision",
+              "independent_review",
+              "real_user_evidence",
+              "physical_hardware",
+              "legal_or_certification",
+              "external_account_or_credential"
+            ]
+          },
+          "status": {
+            "const": "satisfied"
+          }
+        },
+        "required": [
+          "class",
+          "status",
+          "attestor_kind",
+          "attested_by",
+          "artifact"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
     "inputs": {
       "additionalProperties": false,
       "properties": {

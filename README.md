@@ -13,15 +13,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:9ddd75b73cbd846080b6f470e2fc9b429cd959c28308bd74deb8b970b7e021ca` |
-| Rule set | `sha256:72c72d027592b821808c6fed93446e3fda3544a2c12caa10d14e7998fb8d6292` |
+| Specification graph | `sha256:6c7cb4f6b242360d7ce491e5c151d02b66db9229ed2d3a60ed6e7af533a31b1d` |
+| Rule set | `sha256:aa9315ddf63f0facc1ea4be460e6d51ca948efdb2b5203dcc30b8ef6f6bac5c4` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 296/296 rules with registered,
+`spec/rule-coverage.json` report records 297/297 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 105/296
-obligations. The conformance runners cover 98 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 106/297
+obligations. The conformance runners cover 99 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, and Core SSA cases.
 

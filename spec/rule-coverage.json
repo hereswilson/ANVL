@@ -26,9 +26,9 @@
       "rule_count": 47
     },
     {
-      "covered_rule_count": 66,
+      "covered_rule_count": 67,
       "domain": "governance",
-      "rule_count": 66
+      "rule_count": 67
     },
     {
       "covered_rule_count": 15,
@@ -51,14 +51,14 @@
       "rule_count": 33
     }
   ],
-  "covered_rule_count": 296,
+  "covered_rule_count": 297,
   "duplicate_obligation_ids": [],
-  "obligation_count": 296,
-  "obligation_set_hash": "sha256:e7b377210fc8bea39816acf535f22da350dbd0094b95a6eca8ff6ea9c578544c",
+  "obligation_count": 297,
+  "obligation_set_hash": "sha256:6d10f0a063e375947a0a51d097266f6d077c78d9fe3e7871911ff277395f75d3",
   "orphan_obligation_ids": [],
   "registration_complete": true,
-  "rule_count": 296,
-  "rule_set_hash": "sha256:72c72d027592b821808c6fed93446e3fda3544a2c12caa10d14e7998fb8d6292",
+  "rule_count": 297,
+  "rule_set_hash": "sha256:aa9315ddf63f0facc1ea4be460e6d51ca948efdb2b5203dcc30b8ef6f6bac5c4",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

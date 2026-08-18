@@ -178,6 +178,10 @@ The graph itself does not hash its own bytes. The release checksum manifest hash
 | --- | --- |
 | AGENT-014 | Timed design coverage. Every numbered decision MUST have a machine-checked risk-proportionate review record, and every unresolved material frontier MUST name its evidence trigger, earliest review point, latest safe decision point, blocking effect, migration or rollback path, and repository-owner gate. Starting a recorded activation task with a stale deferred frontier MUST fail validation. Research or ledger state MUST NOT promote semantics by itself. |
 
+| Rule | Requirement |
+| --- | --- |
+| AGENT-015 | External completion boundaries. Every new task MUST declare whether its implementation is agent-executable and list every completion dependency that requires a repository-owner decision, independent person or organization, real user or design partner, physical-hardware operator, qualified legal or certification authority, or external-account/credential owner. Agent-produced simulations, alternate implementations, research, or evidence MUST NOT satisfy those external classes. A task that requires external evidence cannot become complete until its evidence packet records a matching attestor kind, named attestor, and durable artifact for every declared class. |
+
 ## 0.3 Agent context hierarchy
 
 An agent receives context in the following order. Each layer is requested only when the preceding layer is insufficient.
@@ -3985,6 +3989,9 @@ allowed_paths: [...]
 acceptance: [...]
 required_outputs: [...]
 capabilities: [...]
+completion_dependencies:
+  agent_executable: true
+  external: [owner_decision, independent_review, real_user_evidence, physical_hardware, legal_or_certification, external_account_or_credential]
 ```
 
 ### F.2 Design experiment manifest

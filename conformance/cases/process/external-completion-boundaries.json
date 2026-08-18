@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-process-conformance-case/1",
+  "rule": "AGENT-015",
+  "checker": "tools/development-check.ps1",
+  "assertions": [
+    "only the explicit completed pre-framework task set remains valid without classification",
+    "new tasks created directly as complete without classification reject",
+    "active tasks without a completion-dependency declaration reject",
+    "active classified tasks remain valid before external evidence exists",
+    "completed owner-gated tasks accept only a matching owner attestation",
+    "missing declared external attestations reject",
+    "mismatched attestor kinds reject",
+    "undeclared external attestations reject"
+  ]
+}
