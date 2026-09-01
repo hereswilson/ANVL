@@ -125,4 +125,10 @@ Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe.ps1
 $ids = @($cases.fixed_cases.id) + @($cases.metamorphic_relations.id) + @($holdouts.holdouts.id) + @($mutations.mutations.id) + @($certificates.hypotheses.id)
 Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifiers must be unique across case classes."
 
+$productionTask = Join-Path $repoRoot "tasks/M1F-001.json"
+if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
+    & python -m unittest semantics.independent.test_m1f_model
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
 Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, two 16-case/six-mutant probes, and owner-approved Decision 0036."

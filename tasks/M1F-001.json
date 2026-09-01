@@ -1,0 +1,63 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-001",
+  "status": "in_progress",
+  "objective": "Implement, compare, measure, reproduce, and independently review the owner-approved dependency-free Python M1F-0.1 abstract machine against the existing Rust source and SSA interpreters, then evaluate the frozen certificate hypotheses without widening the evidence claim.",
+  "non_goals": [
+    "No claim of exhaustive equivalence, full Core-0 proof, compiler or backend correctness, M2 readiness before acceptance, security or safety certification, production stability, or performance superiority.",
+    "No source-language semantic change, public corpus or serialization promise, production runtime dependency, unsafe code, FFI, atomics, concurrency, solver, optimizer, backend, ABI, package, cache, or ambient host effect.",
+    "No agreement credit for invalid, incomplete, unsupported, or limit-exhausted observations; no majority vote as semantic authority; no implementing-agent or repository-owner substitution for independent-person review."
+  ],
+  "rules": [
+    "DYN-001", "DYN-002", "DYN-003", "DYN-006", "DYN-007", "FORMAL-001",
+    "IMP-002", "IMP-003", "IMP-004", "IMP-005", "ORACLE-001", "REPRO-001",
+    "SUPPLY-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005", "TSG-006",
+    "SSA-001", "SSA-002", "SSA-003", "SSA-004", "TST-001", "TST-002", "TST-003",
+    "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004",
+    "LAB-005", "LAB-REVIEW-001"
+  ],
+  "depends_on": ["M1F-001R", "M1C-002", "M1D-002", "M1E-004", "PROCESS-009"],
+  "allowed_paths": [
+    ".gitignore", "Cargo.lock", "README.md", "anvl_unified_development_guide_v0_4.md", "conformance/**",
+    "crates/anvl-runtime/**", "crates/anvl-semantic/**", "crates/anvl-spec/**", "crates/anvl-ssa/**",
+    "evidence/agent/M1F-001.json", "experiments/design-coverage-001/**",
+    "experiments/independent-semantics-001/**", "scripts/check.ps1", "semantics/independent/**",
+    "spec/**", "tasks/M1F-001.json", "tools/independent-semantics.ps1", "tools/status-check.ps1"
+  ],
+  "acceptance": [
+    "Decision 0036 and the frozen research, corpus, holdout, mutation, certificate, budget, stopping-rule, migration, rollback, and claim boundaries remain satisfied and hash-bound.",
+    "The unchanged Python unittest boundary records an implementation-absent red result and passes after a dependency-free explicit abstract machine independently implements typed decoding, values, state, control frames, contracts, panic/resource outcomes, host and allocation transcripts, entry inout outputs, dimensional limits, and canonical projection.",
+    "The same versioned experiment-only typed programs drive the Python model and Rust adapters; the adapters construct and execute the existing source graph and checked SSA lowering without calculating expected results or sharing executable semantics with Python.",
+    "All 48 fixed cases, 8 visible holdouts, at least 256 valid generated cases, all 8 metamorphic relations, all 24 mandatory mutants, named semantic paths, applicable feature pairs, deterministic replay, deterministic disagreement reduction, invalid/non-agreement classification, and dimensional resource cases are accounted exactly.",
+    "Every valid three-way disagreement is preserved, minimized, and classified before the claim widens; exact agreement includes return or structured PanicInfo or ResourceAbort, ordered host events, ordered allocation events, and ordered entry inout outputs.",
+    "The four frozen certificate hypotheses are tested only after the non-certificate baseline; only a unique under-budget detector may be retained, and zero-unique or over-budget results remain published negative evidence.",
+    "Source lines, dependencies, unsafe blocks, trusted-base inventory, artifact bytes, deterministic clean/warm time, execution time, and peak working set remain within the frozen budgets or trigger the recorded stop rule.",
+    "Canonical outputs and all agent-executable checks reproduce byte-identically on Windows and locked/offline Ubuntu/WSL with no new runtime package and at most the owner-approved existing-version test-only serde_json dependency.",
+    "The overlap and assumptions dossier explicitly records shared prose, typed inputs, corpus authorship, adapter surface, excluded semantics, tool/runtime assumptions, limitations, and evidence provenance.",
+    "A genuine independent person or organization accepts the final provenance, algorithms, shared assets, assumptions, exclusions, corpus construction, exact agreement, and claim language before M1F-001 becomes complete; the full repository gate passes before every implementation commit."
+  ],
+  "required_outputs": [
+    "spec/decisions/0036-independent-executable-core-semantics.md",
+    "experiments/independent-semantics-001/production-tdd.json",
+    "experiments/independent-semantics-001/production-corpus.json",
+    "experiments/independent-semantics-001/production-mutations.json",
+    "experiments/independent-semantics-001/production-measurements.json",
+    "experiments/independent-semantics-001/platform-conformance.json",
+    "experiments/independent-semantics-001/certificate-results.json",
+    "experiments/independent-semantics-001/overlap-and-assumptions.md",
+    "experiments/independent-semantics-001/production-results.json",
+    "experiments/independent-semantics-001/external-review.json",
+    "semantics/independent/m1f_model.py",
+    "semantics/independent/test_m1f_model.py",
+    "crates/anvl-ssa/tests/independent_semantics.rs",
+    "tools/independent-semantics.ps1",
+    "evidence/agent/M1F-001.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The independent executable model, adapters, comparison, mutants, generators, reducers, and certificate checkers are observable conformance behavior. Frozen cases must fail at the unchanged model or adapter boundary before implementation and pass through that same boundary afterward."
+  },
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision", "independent_review"]}
+}

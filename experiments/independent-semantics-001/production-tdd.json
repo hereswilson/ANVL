@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-independent-semantics-production-tdd/1",
+  "task": "M1F-001",
+  "strategy": "fail_first",
+  "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+  "red": {
+    "exit_code": 1,
+    "output_hash": "sha256:2ef2be72ddea75a0a949698c8fb6d76b3c1befa9fdc0586522e18533bedcbff4",
+    "observed_failure": "ModuleNotFoundError: No module named 'semantics.independent.m1f_model'",
+    "meaning": "The owner-approved production model did not exist before its behavior tests."
+  },
+  "green": {
+    "exit_code": 0,
+    "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b",
+    "tests": 8,
+    "coverage": ["closed-envelope rejection", "checked integer success and panic", "strict order and short circuit", "explicit locals, loop, break, and return", "aggregates, index, and match", "calls, runtime contracts, and entry inout", "exact host and allocator transcripts", "dimensional limit and canonical replay"]
+  },
+  "model_nonblank_noncomment_lines": 936,
+  "frozen_model_line_budget": 1200,
+  "dependencies_added": []
+}

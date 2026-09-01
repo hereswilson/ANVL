@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+import unittest
+
+from semantics.independent.m1f_model import ModelError, canonical_json, observe
+
+
+def literal(ty: str, value: object) -> dict[str, object]:
+    return {"op": "literal", "type": ty, "effects": [], "value": value}
+
+
+def program(
+    body: dict[str, object],
+    *,
+    result_type: str = "i8",
+    effects: list[str] | None = None,
+    host: list[dict[str, object]] | None = None,
+    allocator: list[dict[str, object]] | None = None,
+    limits: dict[str, int] | None = None,
+) -> dict[str, object]:
+    return {
+        "schema": "anvl-m1f-program/1",
+        "id": "unit-test",
+        "target_width": 64,
+        "entry": "main",
+        "definitions": [
+            {
+                "id": "main",
+                "parameters": [],
+                "result_type": result_type,
+                "effects": effects or [],
+                "requires": [],
+                "ensures": [],
+                "body": body,
+            }
+        ],
+        "arguments": [],
+        "host": host or [],
+        "allocator": allocator or [],
+        "limits": limits or {},
+    }
+
+
+class IndependentModelTests(unittest.TestCase):
+    def test_unknown_schema_fails_closed(self) -> None:
+        case = program(literal("i8", 1))
+        case["schema"] = "unknown"
+        with self.assertRaisesRegex(ModelError, "unknown schema"):
+            observe(case)
+
+    def test_checked_integer_success_and_panics(self) -> None:
+        add = {
+            "op": "binary",
+            "type": "i8",
+            "effects": ["panic"],
+            "operator": "add",
+            "left": literal("i8", 1),
+            "right": literal("i8", 2),
+        }
+        self.assertEqual(observe(program(add, effects=["panic"]))["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 3}})
+
+        overflow = dict(add, left=literal("i8", 127), right=literal("i8", 1))
+        self.assertEqual(observe(program(overflow, effects=["panic"]))["outcome"]["panic"]["payload"], "Overflow")
+
+        divide = dict(add, type="i32", operator="divide", left=literal("i32", 7), right=literal("i32", 0))
+        self.assertEqual(observe(program(divide, result_type="i32", effects=["panic"]))["outcome"]["panic"]["payload"], "DivideByZero")
+
+        shift = dict(add, type="i32", operator="shift_left", left=literal("i32", 1), right=literal("i32", 32))
+        self.assertEqual(observe(program(shift, result_type="i32", effects=["panic"]))["outcome"]["panic"]["payload"], "InvalidShift")
+
+    def test_order_and_short_circuit_are_observable(self) -> None:
+        left = {"op": "host_call", "type": "i8", "effects": ["io"], "capability": "test", "operation": "left", "arguments": []}
+        right = {"op": "host_call", "type": "i8", "effects": ["io"], "capability": "test", "operation": "right", "arguments": []}
+        body = {"op": "binary", "type": "i8", "effects": ["io", "panic"], "operator": "add", "left": left, "right": right}
+        host = [
+            {"ordinal": 0, "capability": "test", "operation": "left", "arguments": [], "response": {"type": "i8", "value": 1}},
+            {"ordinal": 1, "capability": "test", "operation": "right", "arguments": [], "response": {"type": "i8", "value": 2}},
+        ]
+        result = observe(program(body, effects=["io", "panic"], host=host))
+        self.assertEqual([event["operation"] for event in result["host_events"]], ["left", "right"])
+
+        skipped = {"op": "panic", "type": "never", "effects": ["panic"], "payload": "Explicit:unselected"}
+        short = {"op": "short_circuit", "type": "bool", "effects": ["panic"], "operator": "and", "left": literal("bool", False), "right": skipped}
+        self.assertEqual(observe(program(short, result_type="bool", effects=["panic"]))["outcome"], {"return": {"kind": "bool", "value": False}})
+
+    def test_locals_loop_break_and_return_use_abrupt_control(self) -> None:
+        read = {"op": "local_read", "type": "i8", "effects": [], "binder": "count"}
+        increment = {"op": "binary", "type": "i8", "effects": ["panic"], "operator": "add", "left": read, "right": literal("i8", 1)}
+        write = {"op": "local_write", "type": "unit", "effects": ["panic"], "binder": "count", "value": increment}
+        condition = {"op": "binary", "type": "bool", "effects": [], "operator": "equal", "left": read, "right": literal("i8", 3)}
+        stop = {"op": "break", "type": "never", "effects": [], "value": read}
+        loop_body = {"op": "block", "type": "unit", "effects": ["panic"], "statements": [write], "tail": {"op": "if", "type": "unit", "effects": [], "condition": condition, "then": stop, "else": literal("unit", None)}}
+        loop = {"op": "loop", "type": "i8", "effects": ["panic"], "body": loop_body}
+        body = {"op": "let", "type": "i8", "effects": ["panic"], "binder": "count", "affine": False, "initializer": literal("i8", 0), "body": loop}
+        self.assertEqual(observe(program(body, effects=["panic"]))["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 3}})
+
+        early = {"op": "block", "type": "i8", "effects": ["panic"], "statements": [{"op": "return", "type": "never", "effects": [], "value": literal("i8", 9)}], "tail": {"op": "panic", "type": "never", "effects": ["panic"], "payload": "Explicit:late"}}
+        self.assertEqual(observe(program(early, effects=["panic"]))["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 9}})
+
+    def test_aggregates_index_and_match(self) -> None:
+        values = {"op": "tuple", "type": {"tuple": ["i8", "i8"]}, "effects": [], "elements": [literal("i8", 4), literal("i8", 7)]}
+        index = {"op": "index", "type": "i8", "effects": ["panic"], "base": values, "index": literal("usize", 1)}
+        self.assertEqual(observe(program(index, effects=["panic"]))["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 7}})
+
+        variant = {"op": "variant", "type": {"nominal": "choice"}, "effects": [], "definition": "choice", "ordinal": 1, "payload": literal("i8", 5)}
+        match = {
+            "op": "match", "type": "i8", "effects": [], "scrutinee": variant,
+            "arms": [
+                {"pattern": {"kind": "variant", "definition": "choice", "ordinal": 0, "payload": None}, "guard": None, "body": literal("i8", 0)},
+                {"pattern": {"kind": "variant", "definition": "choice", "ordinal": 1, "payload": {"kind": "bind", "binder": "payload"}}, "guard": None, "body": {"op": "local_read", "type": "i8", "effects": [], "binder": "payload"}},
+            ],
+        }
+        self.assertEqual(observe(program(match))["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 5}})
+
+    def test_calls_contracts_and_inout_outputs(self) -> None:
+        update = {"op": "local_write", "type": "unit", "effects": ["panic"], "binder": "value", "value": {"op": "binary", "type": "i8", "effects": ["panic"], "operator": "add", "left": {"op": "local_read", "type": "i8", "effects": [], "binder": "value"}, "right": literal("i8", 1)}}
+        helper = {
+            "id": "helper", "parameters": [{"binder": "value", "type": "i8", "mode": "inout", "ownership": "copy"}],
+            "result_type": "i8", "effects": ["panic"], "requires": [{"op": "contract", "type": "unit", "effects": ["panic"], "phase": "requires", "ordinal": 0, "proof": "discharged", "condition": literal("bool", True)}],
+            "ensures": [], "body": {"op": "block", "type": "i8", "effects": ["panic"], "statements": [update], "tail": {"op": "local_read", "type": "i8", "effects": [], "binder": "value"}},
+        }
+        call = {"op": "call", "type": "i8", "effects": ["panic"], "definition": "helper", "arguments": [{"mode": "inout", "place": "entry", "value": {"op": "local_read", "type": "i8", "effects": [], "binder": "entry"}}]}
+        main = {"id": "main", "parameters": [{"binder": "entry", "type": "i8", "mode": "inout", "ownership": "copy"}], "result_type": "i8", "effects": ["panic"], "requires": [], "ensures": [], "body": call}
+        case = program(literal("i8", 0))
+        case["definitions"] = [main, helper]
+        case["arguments"] = [{"type": "i8", "value": 4}]
+        result = observe(case)
+        self.assertEqual(result["outcome"], {"return": {"kind": "signed", "width": "i8", "value": 5}})
+        self.assertEqual(result["inout_outputs"], [{"kind": "signed", "width": "i8", "value": 5}])
+
+    def test_host_and_allocator_transcripts_are_exact(self) -> None:
+        allocation = {"op": "allocate", "type": {"nominal": "result"}, "effects": ["alloc"], "operation": "try_box", "arguments": [literal("i8", 1)]}
+        allocator = [{"ordinal": 0, "operation": "try_box", "logical_extent": 1, "response": "failure"}]
+        result = observe(program(allocation, result_type={"nominal": "result"}, effects=["alloc"], allocator=allocator))
+        self.assertEqual(result["outcome"]["return"]["kind"], "variant")
+        self.assertEqual(result["allocation_events"][0]["response"], "failure")
+
+        extra = program(literal("unit", None), result_type="unit", host=[{"ordinal": 0, "capability": "test", "operation": "unused", "arguments": [], "response": {"type": "unit", "value": None}}])
+        self.assertEqual(observe(extra)["invalid"], "ExtraHostResponse")
+
+    def test_limits_and_canonical_replay(self) -> None:
+        body = {"op": "binary", "type": "i8", "effects": ["panic"], "operator": "add", "left": literal("i8", 1), "right": literal("i8", 2)}
+        limited = observe(program(body, effects=["panic"], limits={"transitions": 2}))
+        self.assertEqual((limited["status"], limited["limit"]), ("incomplete", "Transitions"))
+
+        nan = {"op": "binary", "type": "f64", "effects": [], "operator": "divide", "left": literal("f64", "0x0000000000000000"), "right": literal("f64", "0x0000000000000000")}
+        first = observe(program(nan, result_type="f64"))
+        second = observe(program(nan, result_type="f64"))
+        self.assertEqual(first["outcome"], {"return": {"kind": "f64", "bits": "0x7ff8000000000000"}})
+        self.assertEqual(canonical_json(first), canonical_json(second))
+
+
+if __name__ == "__main__":
+    unittest.main()

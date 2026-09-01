@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-001",
+  "base_revision": "6f84e39d9d4950123347d321a38690436da5e994",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decision 0036, Ponytail dependency-minimal implementation, authority-first fail-first TDD, independently implemented explicit Python semantics, exact non-majoritarian comparison, frozen mutation/metamorphic/generated/resource gates, two-host reproduction, and genuine independent-person acceptance before completion"
+  },
+  "inputs": {
+    "spec_rules": ["DYN-002", "FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-003", "TST-004", "TST-006", "LAB-REVIEW-001"],
+    "context_hash": "sha256:683cd57da5763a1b1eb1ad80d743cb495fe03f0847075862db834a577a480c05"
+  },
+  "changes": {
+    "files": [".gitignore", "tasks/M1F-001.json", "evidence/agent/M1F-001.json", "experiments/independent-semantics-001/**", "semantics/independent/**", "crates/anvl-ssa/**", "tools/independent-semantics.ps1"],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {"class": "owner_decision", "status": "satisfied", "attestor_kind": "repository_owner", "attested_by": "hereswilson", "artifact": "experiments/independent-semantics-001/owner-review.json"}
+  ],
+  "commands": [
+    {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 1, "output_hash": "sha256:2ef2be72ddea75a0a949698c8fb6d76b3c1befa9fdc0586522e18533bedcbff4", "expected_failure": "The unchanged test boundary failed to import semantics.independent.m1f_model because the approved production model did not exist."},
+    "green": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"}
+  },
+  "results": {"tests_passed": 8, "tests_failed": 0, "schema_valid": true},
+  "known_limits": [
+    "This in-progress record establishes only the first fail-first Python-machine slice. It makes no fixed-corpus, holdout, generated, mutation, metamorphic, source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
+    "The Python machine uses 936 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; the combined test and future adapter budget remains separately gated.",
+    "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",
+    "Repository-owner approval satisfies Decision 0036 promotion only. Genuine independent-person or organization review remains unsatisfied and cannot be supplied by Codex or the owner."
+  ],
+  "review": {"reviewer": "hereswilson approved Decision 0036; Codex fail-first implementation self-review", "status": "implementation_in_progress_python_model_slice_green"}
+}
