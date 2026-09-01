@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-independent-semantics-preregistration-amendment/1",
+  "experiment_id": "independent-semantics-001",
+  "amendment": 3,
+  "recorded_on": "2026-09-01",
+  "status": "recorded_harness_correction",
+  "reason": "The frozen production_tdd governing command points unittest discovery at semantics/independent/tests, a directory that did not exist before or after implementation. Python treats that empty discovery boundary as a successful zero-test run, so it cannot meet the frozen fail-first requirement.",
+  "original_command": ["python", "-m", "unittest", "discover", "-s", "semantics/independent/tests", "-p", "test_*.py"],
+  "corrected_command": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+  "change": "Do not alter research-protocol.json. Interpret its demonstrably defective path through this amendment and use the exact module command already recorded for both the implementation-absent red run and every green run.",
+  "evidence": {
+    "red_exit_code": 1,
+    "red_output_hash": "sha256:2ef2be72ddea75a0a949698c8fb6d76b3c1befa9fdc0586522e18533bedcbff4",
+    "green_exit_code": 0,
+    "green_output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"
+  },
+  "unchanged": ["test content", "production claimed subset", "48 fixed cases", "8 metamorphics", "8 holdouts", "24 mutations", "certificate hypotheses", "budgets", "stopping rules", "claim boundaries"],
+  "result_state": "The Python model and seven-case adapter smoke test existed when the path defect was documented. No fixed-corpus, holdout, generated, mutation, metamorphic, certificate, resource, cross-host production, or M1F agreement result existed.",
+  "authority_effect": "None; this records the only command that actually supplied the required fail-first evidence and grants no semantic, corpus, dependency, result, or completion authority."
+}

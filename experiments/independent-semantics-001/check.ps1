@@ -21,6 +21,8 @@ $certificates = Read-Json "certificate-hypotheses.json"
 $probes = Read-Json "probe-cases.json"
 $amendment = Read-Json "preregistration-amendment-001.json"
 $amendment2 = Read-Json "preregistration-amendment-002.json"
+$amendment3 = Read-Json "preregistration-amendment-003.json"
+$amendment4 = Read-Json "preregistration-amendment-004-proposal.json"
 $freeze = Read-Json "preregistration-metadata.json"
 $research = Read-Json "research.json"
 $probeResults = Read-Json "probe-results.json"
@@ -45,6 +47,14 @@ Assert (@($probes.cases).Count -eq 16) "M1F probe corpus regressed."
 Assert (@($probes.probe_mutations).Count -eq 6) "M1F probe mutation set regressed."
 Assert ($amendment.result_state -clike "No Python or PowerShell prototype source*") "M1F pre-result amendment boundary drifted."
 Assert ($amendment2.observed_first_run.surviving_equivalent_probe_mutation -ceq "Q02-right-to-left") "M1F probe-fix history drifted."
+Assert ($amendment3.status -ceq "recorded_harness_correction" -and
+    $amendment3.corrected_command -join " " -ceq "python -m unittest semantics.independent.test_m1f_model" -and
+    $amendment3.evidence.red_exit_code -eq 1 -and $amendment3.evidence.green_exit_code -eq 0) "M1F production TDD harness correction is incomplete."
+Assert ($amendment4.status -ceq "owner_review_required" -and
+    @($amendment4.options).Count -eq 3 -and
+    @($amendment4.options | Where-Object recommended).id -ceq "bounded_split" -and
+    $amendment4.result_state -match "No affected fixed-corpus") "M1F bounded-capacity amendment proposal is incomplete or prematurely approved."
+Assert (Test-Path -LiteralPath (Join-Path $root "amendment-004-review.md") -PathType Leaf) "M1F bounded-capacity owner packet is missing."
 Assert (@($freeze.frozen_files).Count -eq 9) "M1F freeze file set drifted."
 Assert ($task.status -in @("in_progress", "complete")) "M1F research task status is invalid."
 Assert (@($task.completion_dependencies.external).Count -eq 0) "M1F research subtask must not claim an external dependency."

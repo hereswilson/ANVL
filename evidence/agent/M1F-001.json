@@ -31,6 +31,7 @@
   "results": {"tests_passed": 10, "tests_failed": 0, "schema_valid": true},
   "known_limits": [
     "This in-progress record establishes the fail-first Python-machine slice and seven-case typed adapter smoke comparison only. It makes no frozen fixed-corpus, holdout, generated, mutation, metamorphic, full source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
+    "Preregistration Amendment 003 records the corrected Python unittest module boundary after the frozen discovery path was found to accept zero tests. Proposed Amendment 004 remains owner-gated because materializing a 32-bit text-capacity overflow would exceed 4 GiB and violate the frozen 256 MiB memory budget; no affected production result exists.",
     "The Python machine uses 936 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; the combined test and future adapter budget remains separately gated.",
     "The Python tests plus Rust test-only adapter use 1,200 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency or public API.",
     "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",
