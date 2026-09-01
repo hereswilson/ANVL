@@ -78,22 +78,37 @@
       "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
       "red": {"exit_code": 101, "observed_failure": "G012 could not lower because pointer-sized usize identity collapsed to fixed u32 or u64 constant identity."},
       "green": {"exit_code": 0}
+    },
+    {
+      "capability": "mandatory non-certificate mutation adequacy",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "U23 initially survived because wrong-width acceptance remained blocked at the function-result and host-response boundaries."},
+      "green": {"exit_code": 0, "baseline_killed": 23, "expected_survivor": "U19"}
+    },
+    {
+      "capability": "K04 symbolic capacity-balance certificate",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "ModuleNotFoundError for semantics.independent.m1f_certificate; no K04 checker existed."},
+      "green": {"exit_code": 0, "unique_mutant_killed": "U19", "checker_hash": "sha256:2a2de2620c8f3f89a12ee3c8c84077c84d5c9bc11e8fad61496ccdb10fb7b5a3"}
     }
   ],
   "current_green": {
-    "corpus_hash": "sha256:6537f0e0d8018af777967e5d6dc2669f8154cbe0d12414f426837d793863898a",
-    "python_test_methods": 10,
-    "rust_test_methods": 2,
+    "corpus_hash": "sha256:0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810",
+    "canonical_corpus_hash": "sha256:91be5e1310189f0d70c0062ad58e2a94be896ef0192ff4086bf55e4f5cbacec0",
+    "python_test_methods": 12,
+    "rust_test_methods": 3,
     "typed_smoke_cases": 9,
     "fixed_cases": 48,
     "holdouts": 8,
     "generated_cases": 256,
     "metamorphic_relations": 8,
-    "three_way_disagreements": 0
+    "three_way_disagreements": 0,
+    "mandatory_mutants_killed": 24,
+    "certificate_decision": "retain_K04_only"
   },
-  "model_nonblank_noncomment_lines": 1017,
+  "model_nonblank_noncomment_lines": 1057,
   "frozen_model_line_budget": 1200,
-  "test_and_adapter_nonblank_noncomment_lines": 1561,
+  "test_and_adapter_nonblank_noncomment_lines": 1635,
   "frozen_test_and_adapter_line_budget": 1800,
   "dependencies_added": ["test-only serde_json 1.0.151 with arbitrary_precision; already locked by anvl-service"]
 }

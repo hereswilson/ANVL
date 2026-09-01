@@ -2885,7 +2885,14 @@
               ],
               "capability": "test",
               "operation": "actual",
-              "arguments": []
+              "arguments": [
+                {
+                  "op": "literal",
+                  "type": "i8",
+                  "effects": [],
+                  "value": 1
+                }
+              ]
             }
           }
         ],
@@ -2894,8 +2901,13 @@
           {
             "ordinal": 0,
             "capability": "test",
-            "operation": "wrong",
-            "arguments": [],
+            "operation": "actual",
+            "arguments": [
+              {
+                "type": "i8",
+                "value": 2
+              }
+            ],
             "response": {
               "type": "i8",
               "value": 1
@@ -3153,22 +3165,39 @@
             "requires": [],
             "ensures": [],
             "body": {
-              "op": "allocate",
+              "op": "let",
               "type": {
                 "nominal": "box"
               },
               "effects": [
                 "alloc"
               ],
-              "operation": "box",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "type": "i8",
-                  "effects": [],
-                  "value": 1
-                }
-              ]
+              "binder": "held",
+              "affine": true,
+              "initializer": {
+                "op": "literal",
+                "type": "text",
+                "effects": [],
+                "value": "owned"
+              },
+              "body": {
+                "op": "allocate",
+                "type": {
+                  "nominal": "box"
+                },
+                "effects": [
+                  "alloc"
+                ],
+                "operation": "box",
+                "arguments": [
+                  {
+                    "op": "literal",
+                    "type": "i8",
+                    "effects": [],
+                    "value": 1
+                  }
+                ]
+              }
             }
           }
         ],
@@ -3543,12 +3572,12 @@
               "op": "binary",
               "type": "f64",
               "effects": [],
-              "operator": "divide",
+              "operator": "add",
               "left": {
                 "op": "literal",
                 "type": "f64",
                 "effects": [],
-                "value": "0x0000000000000000"
+                "value": "0x7ff0000000000001"
               },
               "right": {
                 "op": "literal",
@@ -4147,67 +4176,92 @@
           {
             "id": "main",
             "parameters": [],
-            "result_type": "i8",
+            "result_type": "bool",
             "effects": [],
             "requires": [],
             "ensures": [],
             "body": {
-              "op": "match",
-              "type": "i8",
+              "op": "let",
+              "type": "bool",
               "effects": [],
-              "scrutinee": {
-                "op": "variant",
-                "type": {
-                  "nominal": "choice"
-                },
+              "binder": "held",
+              "affine": false,
+              "initializer": {
+                "op": "literal",
+                "type": "i8",
                 "effects": [],
-                "definition": "choice",
-                "ordinal": 0,
-                "payload": {
-                  "op": "literal",
-                  "type": "text",
-                  "effects": [],
-                  "value": "x"
-                }
+                "value": 1
               },
-              "arms": [
-                {
-                  "pattern": {
-                    "kind": "variant",
-                    "definition": "choice",
-                    "ordinal": 0,
-                    "payload": {
-                      "kind": "bind",
-                      "binder": "held"
+              "body": {
+                "op": "match",
+                "type": "bool",
+                "effects": [],
+                "scrutinee": {
+                  "op": "variant",
+                  "type": {
+                    "nominal": "choice"
+                  },
+                  "effects": [],
+                  "definition": "choice",
+                  "ordinal": 0,
+                  "payload": {
+                    "op": "literal",
+                    "type": "text",
+                    "effects": [],
+                    "value": "inner"
+                  }
+                },
+                "arms": [
+                  {
+                    "pattern": {
+                      "kind": "variant",
+                      "definition": "choice",
+                      "ordinal": 0,
+                      "payload": {
+                        "kind": "bind",
+                        "binder": "held"
+                      }
+                    },
+                    "affine": true,
+                    "guard": {
+                      "op": "literal",
+                      "type": "bool",
+                      "effects": [],
+                      "value": false
+                    },
+                    "body": {
+                      "op": "literal",
+                      "type": "bool",
+                      "effects": [],
+                      "value": false
                     }
                   },
-                  "affine": true,
-                  "guard": {
-                    "op": "literal",
-                    "type": "bool",
-                    "effects": [],
-                    "value": false
-                  },
-                  "body": {
-                    "op": "literal",
-                    "type": "i8",
-                    "effects": [],
-                    "value": 1
+                  {
+                    "pattern": {
+                      "kind": "wildcard"
+                    },
+                    "guard": null,
+                    "body": {
+                      "op": "binary",
+                      "type": "bool",
+                      "effects": [],
+                      "operator": "equal",
+                      "left": {
+                        "op": "local_read",
+                        "type": "i8",
+                        "effects": [],
+                        "binder": "held"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "type": "i8",
+                        "effects": [],
+                        "value": 1
+                      }
+                    }
                   }
-                },
-                {
-                  "pattern": {
-                    "kind": "wildcard"
-                  },
-                  "guard": null,
-                  "body": {
-                    "op": "literal",
-                    "type": "i8",
-                    "effects": [],
-                    "value": 2
-                  }
-                }
-              ]
+                ]
+              }
             }
           }
         ],
@@ -4222,9 +4276,8 @@
         "status": "complete",
         "outcome": {
           "return": {
-            "kind": "signed",
-            "width": "i8",
-            "value": 2
+            "kind": "bool",
+            "value": true
           }
         },
         "limit": null,

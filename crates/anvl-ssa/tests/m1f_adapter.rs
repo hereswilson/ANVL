@@ -405,6 +405,14 @@ impl Adapter {
 }
 
 pub fn run_case(case: &Value) -> Result<CaseObservations, String> {
+    run_case_inner(case, false)
+}
+
+pub fn detects_u24(case: &Value) -> bool {
+    run_case_inner(case, true).is_err()
+}
+
+fn run_case_inner(case: &Value, mutate_read_to_take: bool) -> Result<CaseObservations, String> {
     if text(case, "schema")? != "anvl-m1f-program/1" {
         return Err("unknown M1F program schema".into());
     }
@@ -479,12 +487,22 @@ pub fn run_case(case: &Value) -> Result<CaseObservations, String> {
                 array(definition, "parameters")?
                     .iter()
                     .map(|row| {
+                        let mode = parameter_mode(text(row, "mode")?)?;
                         Ok(LoweringParameter::new(
                             adapter.binder(owner, text(row, "binder")?)?,
                             SsaType::Language(canonical_type(field(row, "type")?)?),
                             ownership(text(row, "ownership")?)?,
                         )
-                        .with_mode(parameter_mode(text(row, "mode")?)?))
+                        .with_mode(
+                            if mutate_read_to_take
+                                && name != text(case, "entry")?
+                                && mode == ParameterMode::Read
+                            {
+                                ParameterMode::Take
+                            } else {
+                                mode
+                            },
+                        ))
                     })
                     .collect::<Result<Vec<_>, String>>()?,
                 SsaType::Language(canonical_type(field(definition, "result_type")?)?),

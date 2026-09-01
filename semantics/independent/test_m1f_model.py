@@ -56,6 +56,21 @@ class IndependentModelTests(unittest.TestCase):
         self.assertGreaterEqual(len(current["generated"]), 256)
         self.assertEqual(len(current["metamorphics"]), 8)
 
+    def test_noncertificate_semantic_mutants_have_named_detectors(self) -> None:
+        from semantics.independent.m1f_suite import mutation_results
+
+        results = mutation_results()
+        self.assertEqual([row["id"] for row in results if not row["detected"]], ["U19", "U24"])
+
+    def test_k04_capacity_balance_certificate_kills_u19(self) -> None:
+        from semantics.independent.m1f_certificate import check_capacity_certificate, produce_capacity_certificate
+
+        valid = produce_capacity_certificate((1 << 32) - 1, 1, 32)
+        mutant = produce_capacity_certificate((1 << 32) - 1, 1, 32, consume_before_check=True)
+        self.assertTrue(check_capacity_certificate(valid))
+        self.assertFalse(check_capacity_certificate(mutant))
+        self.assertEqual(valid["allocator_cursor"], {"before": 0, "after": 0})
+
     def test_shared_adapter_smoke_fixture(self) -> None:
         root = Path(__file__).resolve().parents[2]
         fixture = json.loads((root / "experiments/independent-semantics-001/adapter-smoke.json").read_text(encoding="utf-8"))

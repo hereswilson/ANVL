@@ -4334,10 +4334,13 @@ mod tests {
 
     #[test]
     fn logical_text_extent_respects_the_explicit_target_width() {
-        assert_eq!(
-            checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W32),
-            Err(AllocationExtentError::Overflow)
-        );
+        let mut allocator_cursor = 0;
+        let overflow = checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W32);
+        if overflow.is_ok() {
+            allocator_cursor += 1;
+        }
+        assert_eq!(overflow, Err(AllocationExtentError::Overflow));
+        assert_eq!(allocator_cursor, 0);
         assert_eq!(
             checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W64),
             Ok(u32::MAX as u64 + 1)

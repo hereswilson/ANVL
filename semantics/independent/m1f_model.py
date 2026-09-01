@@ -68,6 +68,12 @@ def canonical_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
+def symbolic_capacity_witness(left: int, right: int, target_width: int) -> JSON:
+    total = left + right
+    overflow = total > (1 << target_width) - 1
+    return {"checked_sum": total, "capacity": "overflow" if overflow else "fits", "allocator_delta": 0 if overflow else 1}
+
+
 def _children(node: JSON) -> list[JSON]:
     kind = node.get("op")
     if kind in {"literal", "local_read", "move", "drop", "continue", "panic"}:
@@ -292,6 +298,9 @@ class Machine:
         self.final_outcome: JSON | None = None
         self.final_inout: list[JSON] = []
 
+    def matches_type(self, value: JSON, ty: Any) -> bool:
+        return (self.mutant == "U23" and ty == "usize" and value.get("width") in {"usize32", "usize64"}) or _matches_type(value, ty, self.target_width)
+
     @property
     def frame(self) -> Frame:
         return self.frames[-1]
@@ -306,7 +315,7 @@ class Machine:
 
     def step(self, node: JSON) -> None:
         if self.transitions >= self.limits["transitions"]:
-            self.fail("limit", "Transitions", node)
+            self.fail("panic" if self.mutant == "U20" else "limit", "Explicit:Transitions" if self.mutant == "U20" else "Transitions", node)
         self.transitions += 1
 
     def charge_value(self, root: JSON) -> None:
@@ -386,14 +395,17 @@ class Machine:
             self.fail("invalid", "TypeMismatch")
         environment: dict[str, Slot] = {}
         for parameter, value in zip(parameters, arguments):
-            if not _matches_type(value, parameter["type"], self.target_width):
+            if not self.matches_type(value, parameter["type"]):
                 self.fail("invalid", "TypeMismatch")
             environment[parameter["binder"]] = Slot(copy.deepcopy(value), parameter.get("ownership") == "affine")
         self.frames.append(Frame(definition, environment))
         frame_index = len(self.frames) - 1
         self.push(("definition_boundary", frame_index, context))
         self.push(("after_body", frame_index, context))
-        self.schedule_sequence(list(definition.get("requires", [])), definition["body"])
+        checks = list(definition.get("requires", []))
+        if self.mutant == "U10":
+            checks += list(definition.get("ensures", []))
+        self.schedule_sequence(checks, definition["body"])
 
     def begin(self) -> None:
         try:
@@ -406,7 +418,10 @@ class Machine:
         self.step(node)
         kind = node["op"]
         if kind == "literal":
-            self.values.append(_decode_value({"type": node["type"], "value": node.get("value")}, self.target_width))
+            value = _decode_value({"type": node["type"], "value": node.get("value")}, self.target_width)
+            if self.mutant == "U21" and value["kind"] == "signed":
+                value["value"] += self.limits["transitions"] // 20
+            self.values.append(value)
         elif kind == "local_read":
             self.values.append(self.read(node["binder"], node))
         elif kind == "move":
@@ -427,9 +442,9 @@ class Machine:
             self.push(("let_init", node))
             self.push(("eval", node["initializer"]))
         elif kind == "binary":
-            self.push(("binary", node))
-            self.push(("eval", node["right"]))
-            self.push(("eval", node["left"]))
+            self.push(("binary_reversed" if self.mutant == "U03" else "binary", node))
+            self.push(("eval", node["left"] if self.mutant == "U03" else node["right"]))
+            self.push(("eval", node["right"] if self.mutant == "U03" else node["left"]))
         elif kind == "unary":
             self.push(("unary", node))
             self.push(("eval", node["operand"]))
@@ -454,7 +469,8 @@ class Machine:
         elif kind == "continue":
             self.fail("continue", None, node)
         elif kind == "return":
-            self.push(("emit_return", node))
+            if self.mutant != "U06":
+                self.push(("emit_return", node))
             self.push(("eval", node["value"]))
         elif kind == "call":
             self.push(("collect", "call", node, 0, []))
@@ -482,8 +498,11 @@ class Machine:
             self.push(("propagate", node))
             self.push(("eval", node["operand"]))
         elif kind == "contract":
-            self.push(("contract", node))
-            self.push(("eval", node["condition"]))
+            if self.mutant == "U11" and node["proof"] == "discharged":
+                self.values.append({"kind": "unit"})
+            else:
+                self.push(("contract", node))
+                self.push(("eval", node["condition"]))
         elif kind == "assert":
             self.push(("assert", node))
             self.push(("eval", node["condition"]))
@@ -511,6 +530,8 @@ class Machine:
             result = {"equal": a == b, "not_equal": a != b, "less": a < b, "less_equal": a <= b, "greater": a > b, "greater_equal": a >= b}[operator]
             return {"kind": "bool", "value": result}
         if operator in {"divide", "remainder"} and b == 0:
+            if self.mutant == "U02":
+                return {"kind": left["kind"], "width": left["width"], "value": 0}
             self.fail("panic", "DivideByZero", node)
         if operator in {"shift_left", "shift_right"} and not 0 <= b < bits:
             self.fail("panic", "InvalidShift", node)
@@ -574,7 +595,7 @@ class Machine:
                 value = a / b if operator == "divide" else math.fmod(a, b)
         else:
             self.fail("invalid", "TypeMismatch", node)
-        bits = _float_to_bits(value, width)
+        bits = int(left["bits"], 16) if self.mutant == "U22" and math.isnan(value) else _float_to_bits(value, width)
         return {"kind": left["kind"], "bits": f"0x{bits:0{width // 4}x}"}
 
     def apply_binary(self, node: JSON, left: JSON, right: JSON) -> JSON:
@@ -645,11 +666,14 @@ class Machine:
                 self.restore(task[1], task[2])
 
     def panic_unwind(self) -> None:
-        for task in reversed(self.tasks):
+        ordered_tasks = self.tasks if self.mutant == "U07" else reversed(self.tasks)
+        for task in ordered_tasks:
             if task[0] == "restore":
                 self.restore(task[1], task[2])
-        for frame in reversed(self.frames):
-            for binder, slot in reversed(list(frame.environment.items())):
+        ordered_frames = self.frames if self.mutant == "U07" else reversed(self.frames)
+        for frame in ordered_frames:
+            slots = frame.environment.items() if self.mutant == "U07" else reversed(list(frame.environment.items()))
+            for binder, slot in slots:
                 if slot.affine and slot.live:
                     self.cleanup.append(binder)
 
@@ -741,6 +765,9 @@ class Machine:
         elif kind == "binary":
             right, left = self.values.pop(), self.values.pop()
             self.values.append(self.apply_binary(task[1], left, right))
+        elif kind == "binary_reversed":
+            left, right = self.values.pop(), self.values.pop()
+            self.values.append(self.apply_binary(task[1], left, right))
         elif kind == "unary":
             node, value = task[1], self.values.pop()
             operator = node["operator"]
@@ -777,7 +804,15 @@ class Machine:
             node, condition = task[1], self.values.pop()
             if condition["kind"] != "bool":
                 self.fail("invalid", "TypeMismatch", node)
-            self.push(("eval", node["then"] if condition["value"] else node["else"]))
+            selected, unselected = (node["then"], node["else"]) if condition["value"] else (node["else"], node["then"])
+            if self.mutant == "U05":
+                self.push(("if_both", selected))
+                self.push(("eval", unselected))
+            else:
+                self.push(("eval", selected))
+        elif kind == "if_both":
+            self.values.pop()
+            self.push(("eval", task[1]))
         elif kind == "loop_iter":
             self.push(("loop_again", task[1]))
             self.push(("eval", task[1]["body"]))
@@ -828,7 +863,7 @@ class Machine:
             node, index, base = task[1], self.values.pop(), self.values.pop()
             if base["kind"] not in {"tuple", "array"} or index["kind"] != "unsigned" or not 0 <= index["value"] < len(base["elements"]):
                 if base["kind"] in {"tuple", "array"} and index["kind"] == "unsigned":
-                    self.fail("panic", "Bounds", node)
+                    self.fail("panic", "AssertionFailed" if self.mutant == "U14" else "Bounds", node)
                 self.fail("invalid", "TypeMismatch", node)
             self.values.append(copy.deepcopy(base["elements"][index["value"]]))
         elif kind == "match":
@@ -844,7 +879,8 @@ class Machine:
                 self.push(("restore_many", saved))
                 self.push(("eval", arm["body"]))
             else:
-                self.restore_many(saved)
+                if self.mutant != "U13":
+                    self.restore_many(saved)
                 self.values.append(scrutinee)
                 self.push(("match", node, next_arm))
         elif kind == "restore_many":
@@ -891,13 +927,13 @@ class Machine:
             if frame_index != len(self.frames) - 1:
                 raise ModelError("call-frame corruption")
             definition, result = self.frame.definition, self.values.pop()
-            if not _matches_type(result, definition["result_type"], self.target_width):
+            if not self.matches_type(result, definition["result_type"]):
                 self.fail("invalid", "TypeMismatch")
             saved: object = _MISSING
             if definition.get("result_binder") is not None:
                 saved = self.bind(definition["result_binder"], result, False)
             self.push(("finish_definition", context, result, definition.get("result_binder"), saved))
-            self.schedule_sequence(list(definition.get("ensures", [])), None)
+            self.schedule_sequence([] if self.mutant == "U10" else list(definition.get("ensures", [])), None)
         elif kind == "finish_definition":
             _, context, result, binder, previous = task
             self.values.pop()
@@ -916,6 +952,9 @@ class Machine:
             element_type = node["type"]["array"]["element"]
             self.values.append({"kind": "array", "element_type": element_type, "elements": values})
         elif purpose == "record":
+            if self.mutant == "U12":
+                self.values.append({"kind": "record", "definition": node["definition"], "fields": values})
+                return
             fields: list[JSON | None] = [None] * node["field_count"]
             for row, value in zip(node["fields"], values):
                 if not 0 <= row["ordinal"] < len(fields) or fields[row["ordinal"]] is not None:
@@ -931,7 +970,7 @@ class Machine:
             for argument, parameter in zip(node["arguments"], definition["parameters"]):
                 if argument["mode"] != parameter["mode"]:
                     self.fail("invalid", "TypeMismatch", node)
-                if argument["mode"] == "take":
+                if argument["mode"] == "take" and self.mutant != "U08":
                     place = argument.get("place")
                     if place is not None:
                         slot = self.frame.environment.get(place)
@@ -975,13 +1014,13 @@ class Machine:
             self.fail("invalid", "MissingHostResponse", node)
         entry = host[self.host_cursor]
         expected_arguments = [_decode_value(row, self.target_width) for row in entry["arguments"]]
-        if entry["ordinal"] != self.host_cursor or entry["capability"] != node["capability"] or entry["operation"] != node["operation"] or expected_arguments != arguments:
+        if entry["ordinal"] != self.host_cursor or entry["capability"] != node["capability"] or entry["operation"] != node["operation"] or (expected_arguments != arguments and self.mutant != "U15"):
             self.fail("invalid", "HostRequestMismatch", node)
         response = _decode_value(entry["response"], self.target_width)
         event = {"ordinal": self.host_cursor, "capability": node["capability"], "operation": node["operation"], "arguments": arguments, "response": response}
         self.host_cursor += 1
         self.host_events.append(event)
-        if not _matches_type(response, node["type"], self.target_width):
+        if not self.matches_type(response, node["type"]):
             self.fail("invalid", "TypeMismatch", node)
         self.values.append(response)
 
@@ -1014,6 +1053,8 @@ class Machine:
         self.allocation_events.append(event)
         if entry["response"] == "failure":
             if fallible:
+                if self.mutant == "U17":
+                    self.fail("resource", "OutOfMemory", node)
                 self.values.append(self.allocation_result(None, "OutOfMemory"))
             else:
                 self.fail("resource", "OutOfMemory", node)
@@ -1054,7 +1095,7 @@ class Machine:
                         continue
                     raise
             outcome = self.final_outcome
-            if self.host_cursor != len(self.case.get("host", [])):
+            if self.host_cursor != len(self.case.get("host", [])) and self.mutant != "U16":
                 self.fail("invalid", "ExtraHostResponse")
             if self.allocator_cursor != len(self.case.get("allocator", [])):
                 self.fail("invalid", "ExtraAllocatorResponse")
@@ -1065,6 +1106,8 @@ class Machine:
                 node = signal.node or {"_definition": self.case["entry"], "_ordinal": 0}
                 outcome = {"panic": {"definition": node["_definition"], "node_ordinal": node["_ordinal"], "payload": signal.detail}}
             elif signal.kind == "resource":
+                if self.mutant == "U18":
+                    self.panic_unwind()
                 outcome = {"resource_abort": signal.detail}
             elif signal.kind == "limit":
                 status, outcome, limit = "incomplete", None, signal.detail

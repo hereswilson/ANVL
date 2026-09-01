@@ -2,7 +2,7 @@
 
 mod m1f_adapter;
 
-use m1f_adapter::run_case;
+use m1f_adapter::{detects_u24, run_case};
 use serde_json::Value;
 
 #[test]
@@ -45,6 +45,22 @@ fn source_and_ssa_match_the_frozen_production_corpus() {
             without_id(&row["variant"]["expected"])
         );
     }
+}
+
+#[test]
+fn source_to_ssa_read_to_take_mutation_is_rejected() {
+    let corpus: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../experiments/independent-semantics-001/production-corpus.json"
+    )))
+    .expect("frozen M1F production corpus");
+    let case = corpus["fixed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["program"]["id"] == "F01-read-call")
+        .unwrap();
+    assert!(detects_u24(&case["program"]));
 }
 
 fn assert_case(row: &Value) {

@@ -8,7 +8,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from semantics.independent.m1f_model import observe
+from semantics.independent.m1f_model import Machine, canonical_json, observe
 
 
 JSON = dict[str, Any]
@@ -201,14 +201,14 @@ def _contract_host_resource_limit_input_cases() -> list[JSON]:
     second = host_node("second", "i8", [lit("i8", 2)])
     cases += [
         program("H01-host-order", binary("add", first, second, "i8", ("io", "panic")), effects=("io", "panic"), host=[host_entry(0, "first", "i8", 3, [{"type": "i8", "value": 1}]), host_entry(1, "second", "i8", 4, [{"type": "i8", "value": 2}])]),
-        program("H02-host-mismatch", host_node("actual"), effects=("io",), host=[host_entry(0, "wrong", "i8", 1)]),
+        program("H02-host-mismatch", host_node("actual", "i8", [lit("i8", 1)]), effects=("io",), host=[host_entry(0, "actual", "i8", 1, [{"type": "i8", "value": 2}])]),
         program("H03-host-extra", lit("unit", None), "unit", host=[host_entry(0, "unused", "unit", None)]),
     ]
     result_type = {"nominal": "result"}
     cases += [
         program("R01-try-box-success", allocation("try_box", [lit("i8", 1)], result_type), result_type, ("alloc",), allocator=[{"ordinal": 0, "operation": "try_box", "logical_extent": 1, "response": "success"}]),
         program("R02-try-box-oom", allocation("try_box", [lit("i8", 1)], result_type), result_type, ("alloc",), allocator=[{"ordinal": 0, "operation": "try_box", "logical_extent": 1, "response": "failure"}]),
-        program("R03-box-oom", allocation("box", [lit("i8", 1)], {"nominal": "box"}), {"nominal": "box"}, ("alloc",), allocator=[{"ordinal": 0, "operation": "box", "logical_extent": 1, "response": "failure"}]),
+        program("R03-box-oom", n("let", {"nominal": "box"}, ("alloc",), binder="held", affine=True, initializer=lit("text", "owned"), body=allocation("box", [lit("i8", 1)], {"nominal": "box"})), {"nominal": "box"}, ("alloc",), allocator=[{"ordinal": 0, "operation": "box", "logical_extent": 1, "response": "failure"}]),
         program("R04-capacity-overflow-32", allocation("try_text_concat", [lit("text", "ab"), lit("text", "c")], result_type), result_type, ("alloc",), target=32, allocator=[{"ordinal": 0, "operation": "try_text_concat", "logical_extent": 3, "response": "success"}]),
         program("R05-allocation-mismatch", allocation("try_box", [lit("i8", 1)], result_type), result_type, ("alloc",), allocator=[{"ordinal": 0, "operation": "try_box", "logical_extent": 2, "response": "success"}]),
     ]
@@ -219,7 +219,7 @@ def _contract_host_resource_limit_input_cases() -> list[JSON]:
         program("L02-value-depth-limit", nested, {"tuple": ["i8"]}, limits={"value_depth": 1}),
         program("L03-trace-limit", host_node("trace"), effects=("io",), host=[host_entry(0, "trace", "i8", 1)], limits={"trace_events": 0}),
     ]
-    nan = binary("divide", lit("f64", "0x0000000000000000"), lit("f64", "0x0000000000000000"), "f64")
+    nan = binary("add", lit("f64", "0x7ff0000000000001"), lit("f64", "0x0000000000000000"), "f64")
     zeros = n("tuple", {"tuple": ["bool", "f64"]}, elements=[binary("equal", lit("f64", "0x8000000000000000"), lit("f64", "0x0000000000000000"), "bool"), lit("f64", "0x8000000000000000")])
     wrong_use = binary("add", read("value"), lit("i8", 1), "i8", ("panic",))
     wrong_param = definition("main", wrong_use, "i8", ("panic",), [parameter("value", "i8")])
@@ -243,7 +243,8 @@ def holdout_programs() -> list[JSON]:
     invoke = call("helper", "i8", [call_arg(read("entry"), "inout", "entry")], panic)
     x01_defs = [definition("main", invoke, "i8", panic, [parameter("entry", "i8", "inout")]), definition("helper", helper_body, "i8", panic, [param], ensures=[false_ensure], result_binder="result")]
     result_type = {"nominal": "result"}
-    guard = n("match", "i8", (), scrutinee=n("variant", {"nominal": "choice"}, definition="choice", ordinal=0, payload=lit("text", "x")), arms=[{"pattern": {"kind": "variant", "definition": "choice", "ordinal": 0, "payload": {"kind": "bind", "binder": "held"}}, "affine": True, "guard": lit("bool", False), "body": lit("i8", 1)}, {"pattern": {"kind": "wildcard"}, "guard": None, "body": lit("i8", 2)}])
+    guarded_match = n("match", "bool", (), scrutinee=n("variant", {"nominal": "choice"}, definition="choice", ordinal=0, payload=lit("text", "inner")), arms=[{"pattern": {"kind": "variant", "definition": "choice", "ordinal": 0, "payload": {"kind": "bind", "binder": "held"}}, "affine": True, "guard": lit("bool", False), "body": lit("bool", False)}, {"pattern": {"kind": "wildcard"}, "guard": None, "body": binary("equal", read("held"), lit("i8", 1), "bool")}])
+    guard = n("let", "bool", (), binder="held", affine=False, initializer=lit("i8", 1), body=guarded_match)
     nested_return = n("block", "i8", panic, statements=[], tail=n("block", "i8", panic, statements=[n("return", "never", value=lit("i8", 5))], tail=n("panic", "never", panic, payload="Explicit:late")))
     box_type = {"nominal": "box"}
     resource = allocation("box", [lit("i8", 1)], box_type)
@@ -255,7 +256,7 @@ def holdout_programs() -> list[JSON]:
         program("X01-panicking-inout-ensures", invoke, effects=panic, definitions=x01_defs, arguments=[{"type": "i8", "value": 4}]),
         program("X02-short-circuit-extra-host", n("short_circuit", "bool", ("io",), operator="or", left=lit("bool", True), right=host_node("unused", "bool")), "bool", ("io",), host=[host_entry(0, "unused", "bool", False)]),
         program("X03-fallible-capacity-no-consume", allocation("try_text_concat", [lit("text", "a"), lit("text", "bc")], result_type), result_type, ("alloc",), target=32, allocator=[{"ordinal": 0, "operation": "try_text_concat", "logical_extent": 3, "response": "failure"}]),
-        program("X04-false-guard-affine-cleanup", guard),
+        program("X04-false-guard-affine-cleanup", guard, "bool"),
         program("X05-return-through-nested-block", nested_return, effects=panic),
         program("X06-host-response-target-mismatch", host_node("pointer", "usize"), "usize", ("io",), target=32, host=[host_entry(0, "pointer", "usize64", 1)]),
         program("X07-resource-abort-committed-entry-inout", x07_call, box_type, ("alloc",), definitions=x07_defs, arguments=[{"type": "i8", "value": 4}], allocator=[{"ordinal": 0, "operation": "box", "logical_extent": 1, "response": "failure"}]),
@@ -351,6 +352,39 @@ def build_corpus() -> JSON:
         "generated": observed(generated_programs()),
         "metamorphics": metamorphics,
     }
+
+
+def mutation_results() -> list[JSON]:
+    corpus = build_corpus()
+    cases = {row["program"]["id"]: row for group in ("fixed", "holdouts") for row in corpus[group]}
+    detectors = {
+        "U01": "V02-i8-overflow", "U02": "V05-divide-zero", "U03": "C01-strict-left-to-right",
+        "U04": "C02-short-circuit-and", "U05": "C04-if-then", "U06": "F05-early-return",
+        "U07": "P04-affine-panic-cleanup", "U08": "F02-take-call", "U09": "F04-inout-panic",
+        "U10": "P03-ensures-result", "U11": "X01-panicking-inout-ensures", "U12": "A03-record-field-order",
+        "U13": "X04-false-guard-affine-cleanup", "U14": "A02-array-bounds", "U15": "H02-host-mismatch",
+        "U16": "H03-host-extra", "U17": "R02-try-box-oom", "U18": "R03-box-oom",
+        "U20": "L01-transition-limit", "U22": "N01-canonical-nan", "U23": "I02-wrong-pointer-width",
+    }
+    results = []
+    for mutant, case_id in detectors.items():
+        row = cases[case_id]
+        if mutant in {"U07", "U08", "U18"}:
+            baseline, mutated = Machine(row["program"]), Machine(row["program"], mutant)
+            baseline_result, mutated_result = baseline.run(), mutated.run()
+            detected = canonical_json([baseline_result, baseline.cleanup]) != canonical_json([mutated_result, mutated.cleanup])
+        else:
+            detected = canonical_json(observe(row["program"], mutant)) != canonical_json(row["expected"])
+        results.append({"id": mutant, "detected": detected, "detector": case_id})
+    relation = corpus["metamorphics"][6]
+    left, right = observe(relation["base"]["program"], "U21"), observe(relation["variant"]["program"], "U21")
+    left.pop("id"); right.pop("id")
+    results.append({"id": "U21", "detected": canonical_json(left) != canonical_json(right), "detector": "M07-larger-limits"})
+    results += [
+        {"id": "U19", "detected": False, "detector": "reserved-for-K04-by-Amendment-004"},
+        {"id": "U24", "detected": False, "detector": "Rust-lowering-injection"},
+    ]
+    return sorted(results, key=lambda row: row["id"])
 
 
 if __name__ == "__main__":

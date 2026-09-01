@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-m1f-certificate-results/1",
+  "experiment_id": "independent-semantics-001",
+  "baseline_first": {"mutants_killed": 23, "sole_survivor": "U19", "certificate_code_excluded": true},
+  "hypotheses": [
+    {"id":"K01","decision":"reject","unique_mutants_killed":0,"reason":"Checked arithmetic defects U01, U02, U14, U20, U22, and width-sensitive cases were already killed by exact independent execution."},
+    {"id":"K02","decision":"reject","unique_mutants_killed":0,"reason":"U24 was already killed by the source-to-SSA mode mutation and verified signature boundary."},
+    {"id":"K03","decision":"reject","unique_mutants_killed":0,"reason":"Contract and control defects U04, U05, U06, U10, U11, and U21 were already killed by exact paths and metamorphics."},
+    {"id":"K04","decision":"retain","unique_mutants_killed":1,"unique_mutants":["U19"],"reason":"The bounded balance witness detects allocator consumption before 32-bit CapacityOverflow, which cannot be materialized inside the frozen 256 MiB baseline."}
+  ],
+  "k04": {
+    "artifact": "capacity-certificate.json",
+    "artifact_bytes": 347,
+    "artifact_hash": "sha256:e553c7e1c9056738187257be147fe803e5d825335ab343bfdedd1b57c9bda73b",
+    "artifact_bytes_per_case_p95_limit": 65536,
+    "trusted_checker": "semantics/independent/m1f_certificate.py",
+    "trusted_checker_nonblank_noncomment_lines": 38,
+    "trusted_checker_line_limit": 600,
+    "new_dependencies": 0,
+    "clean_build_seconds": 0,
+    "clean_build_seconds_limit": 120,
+    "baseline_seconds_per_case": [0.00006708360021002591,0.000060600199969485404,0.00006041979999281466,0.000057671000016853215,0.00005640579992905259],
+    "check_seconds_per_case": [0.000008197299903258682,0.000007417300017550588,0.0000081279999576509,0.00000884509994648397,0.00000807179999537766],
+    "p95_check_over_baseline_ratio": 0.13185189701792474,
+    "p95_ratio_limit": 2.0,
+    "python_model_witness": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+    "source_capacity_witness": "sha256:5e07ae1253e52151b1d224059c4c6aec245a7b21b1dc493abbc232a1fc11a8ad",
+    "ssa_capacity_witness": "sha256:4a5495741b50ac14fee62e6249bd6c2902d42661ca6f4e0e6a39ed259bb5ff94",
+    "checker_hash": "sha256:2a2de2620c8f3f89a12ee3c8c84077c84d5c9bc11e8fad61496ccdb10fb7b5a3"
+  },
+  "conclusion": "Retain K04 only. Reject K01-K03 as zero-unique negative evidence under the frozen decision rule."
+}

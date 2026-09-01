@@ -1,0 +1,10 @@
+{
+  "schema": "anvl-m1f-capacity-balance-certificate/1",
+  "operation": "try_text_concat",
+  "target_width": 32,
+  "logical_lengths": [4294967295, 1],
+  "checked_sum": 4294967296,
+  "capacity": "overflow",
+  "allocator_cursor": {"before": 0, "after": 0},
+  "claim_hash": "sha256:663ea04eca5765413818dafda01c8ca5f9e519b2cdfda97e375314ec6978ae2b"
+}

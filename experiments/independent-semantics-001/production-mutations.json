@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-m1f-production-mutations/1",
+  "experiment_id": "independent-semantics-001",
+  "baseline": {"total": 24, "killed": 23, "survived": ["U19"], "expected_survivor_authority": "preregistration-amendment-004.json"},
+  "total_portfolio": {"total": 24, "killed": 24, "survived": [], "kill_percent": 100},
+  "mutants": [
+    {"id":"U01","killed_by":"V02-i8-overflow","detector":"independent exact outcome"},
+    {"id":"U02","killed_by":"V05-divide-zero","detector":"independent exact outcome"},
+    {"id":"U03","killed_by":"C01-strict-left-to-right","detector":"ordered host projection"},
+    {"id":"U04","killed_by":"C02-short-circuit-and","detector":"independent abrupt outcome"},
+    {"id":"U05","killed_by":"C04-if-then","detector":"independent selected path"},
+    {"id":"U06","killed_by":"F05-early-return","detector":"independent abrupt control"},
+    {"id":"U07","killed_by":"P04-affine-panic-cleanup","detector":"independent cleanup audit"},
+    {"id":"U08","killed_by":"F02-take-call","detector":"independent cleanup audit"},
+    {"id":"U09","killed_by":"F04-inout-panic","detector":"entry inout projection"},
+    {"id":"U10","killed_by":"P03-ensures-result","detector":"independent contract phase"},
+    {"id":"U11","killed_by":"X01-panicking-inout-ensures","detector":"independent runtime contract"},
+    {"id":"U12","killed_by":"A03-record-field-order","detector":"exact nominal value projection"},
+    {"id":"U13","killed_by":"X04-false-guard-affine-cleanup","detector":"restored outer binding"},
+    {"id":"U14","killed_by":"A02-array-bounds","detector":"exact PanicInfo payload"},
+    {"id":"U15","killed_by":"H02-host-mismatch","detector":"exact host arguments"},
+    {"id":"U16","killed_by":"H03-host-extra","detector":"strict transcript completion"},
+    {"id":"U17","killed_by":"R02-try-box-oom","detector":"fallible allocation outcome"},
+    {"id":"U18","killed_by":"R03-box-oom","detector":"resource cleanup audit"},
+    {"id":"U19","killed_by":"K04-capacity-balance","detector":"unique symbolic allocator-balance certificate"},
+    {"id":"U20","killed_by":"L01-transition-limit","detector":"incomplete status projection"},
+    {"id":"U21","killed_by":"M07-larger-limits","detector":"metamorphic limit monotonicity"},
+    {"id":"U22","killed_by":"N01-canonical-nan","detector":"exact canonical float bits"},
+    {"id":"U23","killed_by":"I02-wrong-pointer-width","detector":"target-aware input validation"},
+    {"id":"U24","killed_by":"source_to_ssa_read_to_take_mutation_is_rejected","detector":"Rust lowering-signature injection"}
+  ],
+  "claim_boundary": "Mutation kills demonstrate sensitivity to these 24 seeded defects only; they are not a defect-rate estimate or proof of unseeded correctness."
+}

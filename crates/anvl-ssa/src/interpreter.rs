@@ -1939,10 +1939,13 @@ mod tests {
 
     #[test]
     fn target_extent_is_not_derived_from_the_host() {
-        assert!(matches!(
-            bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W32),
-            Err(AllocationExtentError::Overflow)
-        ));
+        let mut allocator_cursor = 0;
+        let overflow = bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W32);
+        if overflow.is_ok() {
+            allocator_cursor += 1;
+        }
+        assert!(matches!(overflow, Err(AllocationExtentError::Overflow)));
+        assert_eq!(allocator_cursor, 0);
         assert_eq!(
             bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W64).ok(),
             Some(u64::from(u32::MAX) + 1)

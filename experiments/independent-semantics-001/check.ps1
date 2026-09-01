@@ -30,6 +30,8 @@ $results = Read-Json "results.json"
 $owner = Read-Json "owner-review.json"
 $productionTdd = Read-Json "production-tdd.json"
 $productionCorpus = Read-Json "production-corpus.json"
+$productionMutations = Read-Json "production-mutations.json"
+$certificateResults = Read-Json "certificate-results.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -153,6 +155,13 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
     Assert ((@($productionCorpus.holdouts.program.id) -join "|") -ceq (@($holdouts.holdouts.id) -join "|")) "M1F holdout production identifiers drifted."
     Assert ((@($productionCorpus.metamorphics.id) -join "|") -ceq (@($cases.metamorphic_relations.id) -join "|")) "M1F metamorphic production identifiers drifted."
     Assert ($productionTdd.current_green.corpus_hash -ceq $corpusHash -and $productionTdd.current_green.three_way_disagreements -eq 0) "M1F production corpus evidence hash drifted."
+    Assert ((@($productionMutations.mutants.id) -join "|") -ceq (@($mutations.mutations.id) -join "|") -and $productionMutations.baseline.killed -eq 23 -and (@($productionMutations.baseline.survived) -join "|") -ceq "U19") "M1F non-certificate mutation baseline drifted."
+    Assert ($productionMutations.total_portfolio.killed -eq 24 -and $productionMutations.total_portfolio.kill_percent -eq 100 -and @($productionMutations.total_portfolio.survived).Count -eq 0) "M1F mandatory mutation portfolio has a survivor."
+    Assert ((@($certificateResults.hypotheses.id) -join "|") -ceq (@($certificates.hypotheses.id) -join "|") -and (@($certificateResults.hypotheses | Where-Object { $_.decision -ceq "retain" }).id -join "|") -ceq "K04") "M1F certificate decision drifted."
+    $capacityArtifact = Join-Path $root "capacity-certificate.json"
+    $checkerPath = Join-Path $repoRoot "semantics/independent/m1f_certificate.py"
+    Assert ($certificateResults.k04.artifact_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $capacityArtifact).Hash.ToLowerInvariant())" -and $certificateResults.k04.artifact_bytes -eq (Get-Item -LiteralPath $capacityArtifact).Length -and $certificateResults.k04.artifact_bytes -le $certificateResults.k04.artifact_bytes_per_case_p95_limit) "M1F K04 certificate artifact budget or hash drifted."
+    Assert ($certificateResults.k04.checker_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $checkerPath).Hash.ToLowerInvariant())" -and $certificateResults.k04.new_dependencies -eq 0 -and $certificateResults.k04.p95_check_over_baseline_ratio -le $certificateResults.k04.p95_ratio_limit) "M1F K04 checker identity or budget drifted."
     function Count-Code([string]$path, [string]$commentPrefix) {
         @((Get-Content -LiteralPath $path) | Where-Object { $_.Trim() -ne "" -and -not $_.Trim().StartsWith($commentPrefix) }).Count
     }
@@ -163,6 +172,8 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
         (Count-Code (Join-Path $repoRoot "crates/anvl-ssa/tests/independent_semantics.rs") "//")
     Assert ($modelLines -eq $productionTdd.model_nonblank_noncomment_lines -and $modelLines -le $productionTdd.frozen_model_line_budget) "M1F model line budget drifted."
     Assert ($testLines -eq $productionTdd.test_and_adapter_nonblank_noncomment_lines -and $testLines -le $productionTdd.frozen_test_and_adapter_line_budget) "M1F test/adapter line budget drifted."
+    $checkerLines = Count-Code $checkerPath "#"
+    Assert ($checkerLines -eq $certificateResults.k04.trusted_checker_nonblank_noncomment_lines -and $checkerLines -le $certificateResults.k04.trusted_checker_line_limit) "M1F certificate checker line budget drifted."
     & python -m unittest semantics.independent.test_m1f_model
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & cargo test -q -p anvl-ssa --test independent_semantics
