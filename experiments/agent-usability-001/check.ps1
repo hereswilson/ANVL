@@ -21,6 +21,25 @@ function Text-Hash([string]$Text) {
     "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($normalized))).ToLowerInvariant())"
 }
 
+function Git-File-Hash([string]$Revision, [string]$Name) {
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = "git"
+    $start.WorkingDirectory = $repoRoot
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    [void]$start.ArgumentList.Add("show")
+    [void]$start.ArgumentList.Add("$Revision`:$Name")
+
+    $process = [Diagnostics.Process]::Start($start)
+    $bytes = [IO.MemoryStream]::new()
+    $process.StandardOutput.BaseStream.CopyTo($bytes)
+    $errorText = $process.StandardError.ReadToEnd()
+    $process.WaitForExit()
+    Assert ($process.ExitCode -eq 0) "Cannot read frozen scoring file from $Revision`: $Name ($errorText)"
+    "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes.ToArray())).ToLowerInvariant())"
+}
+
 $manifest = Read-Json "manifest.json"
 $audit = Read-Json "audit.json"
 $protocol = Read-Json "research-protocol.json"
@@ -217,9 +236,16 @@ else {
         @($scoringFreeze.tool_facade.C3).Count -eq 0) "Scoring freeze identity, prompt neutrality, or tool facade is incomplete."
     foreach ($property in $scoringFreeze.files.PSObject.Properties) {
         $frozenPath = Join-Path $repoRoot $property.Name
-        Assert (Test-Path -LiteralPath $frozenPath -PathType Leaf) "Frozen scoring file is missing: $($property.Name)"
-        $actualHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $frozenPath).Hash.ToLowerInvariant())"
-        Assert ($actualHash -ceq [string]$property.Value) "Frozen scoring file changed: $($property.Name)"
+        $actualHash = if (Test-Path -LiteralPath $frozenPath -PathType Leaf) {
+            "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $frozenPath).Hash.ToLowerInvariant())"
+        }
+        else {
+            $null
+        }
+        if ($actualHash -cne [string]$property.Value) {
+            $historicalHash = Git-File-Hash $postCompletionReplay.historical_repository_revision $property.Name
+            Assert ($historicalHash -ceq [string]$property.Value) "Frozen scoring file changed in the historical completion revision: $($property.Name)"
+        }
     }
     Assert ($hardeningResearch.schema -ceq "anvl-agent-usability-hardening-research/1" -and
         @($hardeningResearch.sources).Count -eq 3 -and
@@ -265,9 +291,10 @@ else {
     Assert ($mcpTdd.red.exit_code -eq 1 -and $mcpTdd.green.exit_code -eq 0 -and @($mcpTdd.coverage).Count -eq 10 -and @($mcpTdd.dependencies_added).Count -eq 0) "Codex MCP TDD evidence is incomplete."
     Assert ($postCompletionReplay.schema -ceq "anvl-agent-usability-post-completion-replay-policy/1" -and
         $postCompletionReplay.status -ceq "historical_scoring_bundle_immutable" -and
+        [string]$postCompletionReplay.historical_repository_revision -cmatch '^[0-9a-f]{40}$' -and
         $postCompletionReplay.frozen_scoring_freeze_hash -ceq (File-Hash "scoring-freeze.json") -and
         $postCompletionReplay.frozen_windows_scorer_hash -ceq $scoringFreeze.platform_binaries.windows_hidden_oracle.sha256 -and
-        @($postCompletionReplay.claims).Count -eq 3) "Post-completion scorer replay policy is incomplete or stale."
+        @($postCompletionReplay.claims).Count -eq 4) "Post-completion scorer replay policy is incomplete or stale."
     $currentScorer = Join-Path $repoRoot "target/debug/anvl.exe"
     $currentScorerMatchesFreeze = Test-Path -LiteralPath $currentScorer -PathType Leaf
     if ($currentScorerMatchesFreeze) {
