@@ -1,0 +1,82 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1E-002",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "working-tree:approved-implemented-platform-reproduced",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first frozen research and experimentation, current primary/official sources, contrary evidence, executable candidate/safety/wire models, explicit dependency minimization, repository-owner promotion, and fail-first production TDD only after Decision 0033 approval"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-002", "AGENT-003", "AGENT-004", "AGENT-SEC-001",
+      "DIA-001", "DIA-002", "DIA-003", "DIA-004", "ENG-001", "ENG-002",
+      "ENG-003", "ERR-004", "HASH-001", "IMP-003", "PRO-001", "PRO-002",
+      "REPRO-001", "SUPPLY-001", "TSG-001", "TSG-003", "TSG-004", "TSG-005",
+      "TSG-006", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005",
+      "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005",
+      "LAB-REVIEW-001"
+    ],
+    "context_hash": "sha256:f36dea39d35289b1ac39bcb0be612d43cee8c177feb6ccd2ac1a6457df5177ba"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "Cargo.toml", "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/**", "crates/anvl-service/**", "evidence/agent/M1E-002.json",
+      "experiments/design-coverage-001/**", "experiments/protocol-service-001/**",
+      "scripts/check.ps1", "spec/**", "tasks/M1E-002.json", "tools/**"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-q", "-p", "anvl-service", "--test", "protocol_service"],
+      "exit_code": 0,
+      "output_hash": "sha256:e3f24673d3f37b524d450ca610a411d33cef10714fd8586ea90b37ba88d58ec7"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8274bfe16fc863d2b8297f280544fc3b40b9ae39d321db73ee0b53bf322b136b"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "CARGO_NET_OFFLINE=true pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:8274bfe16fc863d2b8297f280544fc3b40b9ae39d321db73ee0b53bf322b136b"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-q", "-p", "anvl-service", "--test", "protocol_service"],
+      "exit_code": 1,
+      "output_hash": "sha256:3303c8dcdc9afaca3832b3b9ef25a7265bdb0fdc5ca6ef20c2aecc479e0a7cc5",
+      "expected_failure": "The frozen exact-snapshot protocol transcript could not run because the production anvl-service package did not yet exist."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-q", "-p", "anvl-service", "--test", "protocol_service"],
+      "exit_code": 0,
+      "output_hash": "sha256:e3f24673d3f37b524d450ca610a411d33cef10714fd8586ea90b37ba88d58ec7"
+    }
+  },
+  "results": {
+    "tests_passed": 10,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Decision 0033 is approved and the bounded M1E-002 local read-only service is implemented; M1E-003 slice, explain, completion, validation, apply, and live capability-use behavior remains unavailable.",
+    "The 64 cases, 36 reviewed mutations, five architectures, 50 sources, and 4320-state independent model are bounded evidence, not exhaustive verification, formal proof, independent-person review, or real-user evidence.",
+    "Production measurements cover one warm initialize/open/parse transcript, retained transport buffers, context repetition, dependency closure, and binary size; they do not establish concurrent throughput, full-workspace memory, energy, production stability, real-user value, or superiority.",
+    "The post-scoring competitive addendum records product floors and future gap owners without changing frozen candidates, cases, scores, or results. It establishes no current parity or advantage and requires COMP0 plus later adoption evidence for public comparison.",
+    "The exact serde and serde_json closure is locked and license-reviewed. cargo-audit is unavailable locally, so the RustSec name-directed review is not an exhaustive automated no-advisory claim.",
+    "LSP 3.18 and final MCP 2026-07-28 were researched as current standards. M1E-002 proposes only local LSP stdio; MCP, remote security, OAuth, HTTP, gRPC, and binary transports remain unimplemented.",
+    "M1E-003 patch validation/application, M1E-004 usability evidence, MCP, remote service security, and M1F independent acceptance retain separate gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson approved Decision 0033; Codex production TDD and reconciliation self-review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

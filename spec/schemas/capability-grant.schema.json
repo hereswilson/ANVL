@@ -1,0 +1,80 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-capability-grant/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "approval": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "audience": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "expires_at": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "issuer": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "not_before": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "policy": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "resource": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "revocation_epoch": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-capability-grant/1"
+    },
+    "scope": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "subject": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "issuer",
+    "subject",
+    "audience",
+    "resource",
+    "actions",
+    "scope",
+    "policy",
+    "not_before",
+    "expires_at",
+    "revocation_epoch",
+    "approval"
+  ],
+  "title": "anvl-capability-grant",
+  "type": "object"
+}

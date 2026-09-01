@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-codex-launcher-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "ChatGPT-authenticated Codex CLI host with unscored calibration and explicit freeze-bound scored execution into immutable durable batches.",
+  "red": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-launcher-tests.ps1"],
+    "exit_code": 1,
+    "output_hash": "sha256:73b97754f85dd53598da8fa9732fbc9466e352f0ab801b63c6b4a1fb7191cea9",
+    "expected_failure": "Codex calibration launcher is missing."
+  },
+  "green": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-launcher-tests.ps1"],
+    "exit_code": 0,
+    "output_hash": "sha256:09731ef2e65c801b58209ef83b8a4b5ddc0bb21bf495088387af91049e3ac8a9"
+  },
+  "coverage": [
+    "public-cell input contains no hidden oracle or gold",
+    "ephemeral no-history Codex invocation ignores user configuration and rules",
+    "shell, browser, computer-use, plugin, app, skill, hook, and undeclared tool features are disabled",
+    "host environment is reduced to an explicit non-secret runtime allowlist",
+    "stdout and stderr are retained together and bound by an exact transcript hash",
+    "reported usage, aggregate process-tree time and memory, output bytes, and exact CLI/model/freeze identities are recorded",
+    "fresh workspace is removed after every calibration",
+    "declared MCP configuration is explicit and missing required tool depth is visible",
+    "wall, CPU, and memory cutoffs kill the Windows Job Object process tree",
+    "Score mode requires an explicit switch and creates non-overwritable durable batch results"
+  ]
+}

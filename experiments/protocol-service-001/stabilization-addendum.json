@@ -1,0 +1,153 @@
+{
+  "schema": "anvl-authority-bounded-stabilization/1",
+  "task": "M1E-002",
+  "status": "accepted_design_constraint",
+  "recorded_on": "2026-08-19",
+  "basis": ["HC-S01", "HC-S02", "HC-S03", "HC-S12", "HC-S24"],
+  "purpose": "Make the compiler service converge after declared transient state faults without inventing source, semantic facts, permissions, approvals, or other authority.",
+  "reopens_frozen_architecture_comparison": false,
+  "reopen_reason": "The selected transport-neutral kernel already separates authoritative snapshots from reconstructible session and cache state. This addendum constrains production recovery and adds no competing architecture or scoring criterion.",
+  "authority_boundary": {
+    "authoritative": [
+      "validated initialization pins",
+      "exact client-supplied UTF-8 document bytes and monotonically versioned full replacements or exact-base edits",
+      "generated protocol, rule, schema, and diagnostic registries",
+      "independently issued current capability grants where a later method requires them"
+    ],
+    "reconstructible": [
+      "open-document indexes and projections",
+      "parse and analysis caches",
+      "published diagnostic state",
+      "request tables and cancellation state",
+      "transport framing buffers that do not yet form a complete message"
+    ],
+    "rule": "Recovery may discard, recompute, quarantine, or request exact resynchronization of reconstructible state. It may not synthesize, widen, repair, or silently replace authoritative state."
+  },
+  "legitimate_states": [
+    {
+      "id": "operational",
+      "invariant": "Initialization pins are valid; every open document has one exact byte snapshot and version; derived state is absent or qualified by that snapshot; enabled read-only methods operate within declared limits."
+    },
+    {
+      "id": "quarantined",
+      "invariant": "The service retains no usable derived result for the affected document or request, performs no authority-bearing action, and returns a typed error that requires a valid full snapshot, reinitialization, or explicit operator action."
+    }
+  ],
+  "fault_span": {
+    "included": [
+      "service start or restart with no reconstructible session state",
+      "missing, stale, internally inconsistent, or wrong-snapshot parse and analysis cache entries",
+      "duplicate, stale, reordered, or wrong-base document notifications",
+      "malformed or truncated transport input before a complete validated message exists",
+      "request cancellation or disconnect during read-only analysis",
+      "interrupted diagnostic publication or lost published-diagnostic bookkeeping",
+      "one invalid incremental edit followed by a valid full replacement"
+    ],
+    "excluded": [
+      "corrupted executable, generated authority, transition code, or trusted validator",
+      "lost or corrupted authoritative source with no valid client or repository copy",
+      "compromised root, signing, approval, identity, or capability issuer keys",
+      "an active Byzantine or hostile peer that continues injecting faults without a quiescent interval",
+      "arbitrary process-memory corruption while execution continues; process termination and clean restart is the supported boundary",
+      "permanent resource starvation, violated scheduler fairness, or unavailable required dependencies",
+      "automatic repair of user source, approval, permission, or external side effects",
+      "remote listeners, distributed consensus, package publication, build execution, and patch application outside M1E-002"
+    ]
+  },
+  "convergence": [
+    {
+      "from": "uninitialized or cleanly restarted process",
+      "event": "one valid initialization followed by valid full document synchronization",
+      "to": "operational",
+      "bound": "one accepted initialization and one accepted full snapshot per needed document, plus the ordinary bounded parse or analysis requested afterward"
+    },
+    {
+      "from": "stale, duplicate, reordered, malformed, or wrong-base incremental update",
+      "event": "validation of the offending update",
+      "to": "quarantined",
+      "bound": "the offending operation is rejected once; no background retry or speculative repair occurs"
+    },
+    {
+      "from": "quarantined document",
+      "event": "one valid monotonically newer full replacement",
+      "to": "operational",
+      "bound": "one accepted full replacement plus ordinary bounded recomputation on demand"
+    },
+    {
+      "from": "missing, stale, or inconsistent derived cache",
+      "event": "cache qualification or attempted use",
+      "to": "operational or quarantined",
+      "bound": "discard at first detected mismatch; at most one ordinary bounded recomputation for the current request"
+    },
+    {
+      "from": "cancelled or disconnected request",
+      "event": "cancellation observation or response write failure",
+      "to": "operational",
+      "bound": "the request publishes no success after cancellation and releases request-local state within its declared work bound"
+    }
+  ],
+  "closure": [
+    "A valid message cannot replace a newer exact document snapshot with an older or differently based snapshot.",
+    "A derived result remains usable only while its complete authority tuple and document snapshot match.",
+    "Cancellation, malformed input, cache discard, restart, or quarantine cannot enable a method or create a capability, approval, transaction stage, or source edit.",
+    "Repeated valid full synchronization with identical version and bytes is either an explicitly valid idempotent no-op or a typed duplicate rejection; it cannot create divergent semantic state.",
+    "Recovery of one document cannot invalidate or mutate the authoritative bytes of another document."
+  ],
+  "cascade_controls": [
+    "No autonomous retry loop, recursive recovery action, or global cache rebuild is triggered by a document fault.",
+    "Recovery is scoped to the affected request, document, or clean process restart.",
+    "Every recovery path uses the same message, snapshot, limit, and registry validators as ordinary operation.",
+    "Before any later workflow performs an external effect, it must simulate or validate recovery and compensation under its own milestone; this addendum grants no such effect."
+  ],
+  "no_authority_creation": true,
+  "executable_properties": [
+    {
+      "id": "STAB-PROP-001",
+      "property": "Every enumerated included fault reaches operational or quarantined state through the stated finite transition bound."
+    },
+    {
+      "id": "STAB-PROP-002",
+      "property": "Operational-state valid transitions preserve every operational invariant."
+    },
+    {
+      "id": "STAB-PROP-003",
+      "property": "Every invalid incremental update fails closed, discards affected derived state, and requires a valid full replacement."
+    },
+    {
+      "id": "STAB-PROP-004",
+      "property": "Clean restart plus the same valid authoritative inputs yields the same observable read-only results and hashes."
+    },
+    {
+      "id": "STAB-PROP-005",
+      "property": "Deleting or corrupting any reconstructible cache cannot alter the accepted result; it causes recomputation or quarantine."
+    },
+    {
+      "id": "STAB-PROP-006",
+      "property": "Cancellation or disconnect cannot publish a later success, retain unbounded request state, or mutate authority."
+    },
+    {
+      "id": "STAB-PROP-007",
+      "property": "Duplicate recovery and synchronization events are idempotent or return one stable typed rejection."
+    },
+    {
+      "id": "STAB-PROP-008",
+      "property": "Mutation tests that synthesize source, widen capability, bypass initialization, accept stale state, or retry without a bound are detected."
+    },
+    {
+      "id": "STAB-PROP-009",
+      "property": "A document-local fault cannot mutate another document's authoritative snapshot or derived-result qualification."
+    }
+  ],
+  "production_owner": "M1E-002",
+  "later_owners": [
+    {"milestone": "M1E-003", "scope": "semantic query invalidation and authority-bearing transaction validation"},
+    {"milestone": "M7", "scope": "restartable build/package/deployment components and compensating external workflows"},
+    {"milestone": "proof-applications", "scope": "crash, recovery-cascade, and operator-visible degraded-state validation"}
+  ],
+  "limitations": [
+    "The contract is an implementation requirement, not proof that the unimplemented service already stabilizes.",
+    "The operation bounds compose existing message and analysis limits; they make no wall-clock guarantee under resource starvation.",
+    "Quarantine is a legitimate safe state, not a claim that useful service always continues.",
+    "Distributed consensus, Byzantine tolerance, durable external effects, and root-of-trust restoration require separate designs and evidence."
+  ]
+}

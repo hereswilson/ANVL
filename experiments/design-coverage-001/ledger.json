@@ -7,7 +7,7 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-08-10",
+  "reviewed_on": "2026-08-31",
   "decision_root": "spec/decisions",
   "sources": [
     {
@@ -819,6 +819,46 @@
       "accessed_on": "2026-08-18",
       "supports": ["0032", "F-M1E-DIAGNOSTICS"],
       "caution": "The matrix records 39 official, primary, research, and local sources with 23 contrary findings; its visible one-agent corpus, ordinal comparison, bounded applicability model, and frozen mutations are not a formal proof, production benchmark, security/privacy certification, accessibility study, or real-user productivity result."
+    },
+    {
+      "id": "S082",
+      "kind": "local_evidence",
+      "title": "M1E-002 compiler-service research, frozen architecture comparison, and independent authority-state model",
+      "url": "experiments/protocol-service-001/research.json",
+      "pin": "sha256:7feafcbe8de46d262995e725406614e26bfedfb592fb184499f1d702f94785f7",
+      "accessed_on": "2026-08-20",
+      "supports": ["0033", "F-M1E-AGENT-PROTOCOL", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-CAPABILITY-LINEAGE"],
+      "caution": "The matrix records 50 official, primary, research, and local sources with 35 contrary findings; its visible one-agent corpus, ordinal scoring, bounded 4,320-state model, tiny-message wire proxy, and frozen mutations are not a formal proof, independent-person review, production benchmark, remote-service security assessment, or real-user productivity result."
+    },
+    {
+      "id": "S083",
+      "kind": "local_evidence",
+      "title": "M1E-003 semantic-transaction research, frozen design comparison, controlled mechanism trials, and independent applicability model",
+      "url": "experiments/semantic-transaction-001/research.json",
+      "pin": "sha256:e0ddc8c7c5b62850a07ac8ca92ede4c50ad746a22dc700f7c5ddf91c39204ab3",
+      "accessed_on": "2026-08-20",
+      "supports": ["0034", "F-M1E-AGENT-PROTOCOL", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-CAPABILITY-LINEAGE"],
+      "caution": "The matrix records 46 primary, official, research, and local sources with explicit contrary cautions; its visible one-agent corpus, ordinal comparison, controlled proxy decisions, and bounded 4,096-state model are not owner approval, production implementation, authenticated-host evidence, formal proof, independent-person review, real-user evidence, or a remote/durable security claim."
+    },
+    {
+      "id": "S084",
+      "kind": "local_evidence",
+      "title": "M1E-004 causal agent benchmark research, preregistration, fixed corpus, and pre-scoring oracle reproduction",
+      "url": "experiments/agent-usability-001/research.json",
+      "pin": "sha256:8b8fe563a79481f06bb525223ca1096253646e740949eb0d7d2f26ec56a4acba",
+      "accessed_on": "2026-08-20",
+      "supports": ["0035", "F-M1E-AGENT-PROTOCOL", "F-M1E-HUMAN-AGENT-USABILITY"],
+      "caution": "The record covers 46 primary, official, research, mechanized, and local sources and freezes a 100-task ANVL-internal causal design. It contains no scored rollout, treatment effect, human- or model-population evidence, cross-language result, production claim, market claim, or superiority claim."
+    },
+    {
+      "id": "S085",
+      "kind": "official_documentation",
+      "title": "NASA JPL SpaceWasm constrained spacecraft WebAssembly interpreter",
+      "url": "https://github.com/nasa/spacewasm",
+      "pin": "main commit b1095590d32f7d18f5f03b77be511dbbaeb1a539",
+      "accessed_on": "2026-08-31",
+      "supports": ["F-M2-PORTABLE"],
+      "caution": "SpaceWasm is an implementation intended for onboard spacecraft, not evidence of flight heritage, certification, arbitrary-ISA equivalence, or automatically safe upload. The pinned README documents restricted WebAssembly proposal support, embedding-dependent limits, verifier-dependent unsafe regions, and an undeveloped ground spacewasm-check resource tool."
     }
   ],
   "decisions": [
@@ -1333,6 +1373,54 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "The repository owner approved Decision 0032 on 2026-08-18 after a frozen 39-source comparison evaluated five serious designs over 48 cases and 30 mutations, selection remained stable when any single soft axis was removed, and an independent 144-state applicability model admitted exactly one fully current complete preserving validated state with zero unsafe, incomplete, or stale applications. M1E-001 now implements the approved safe-Rust report with no new third-party dependency, three-state completeness, compact causality, typed data minimization, exact verified repair claims, pure bounded LSP/SARIF projections, representative producer adapters, eleven focused tests including hostile public-input no-panic coverage, 30 reviewed production mutants, honest measurements, and identical Windows plus locked/offline Ubuntu/WSL canonical artifacts."
+    },
+    {
+      "id": "0033",
+      "path": "spec/decisions/0033-self-describing-compiler-service.md",
+      "content_hash": "sha256:5e73e00af80a3c40478537de54aab489d5935165e05fab0b871d821b2cf1a938",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S021", "S022", "S023", "S024", "S045", "S048", "S049", "S082"],
+      "alternatives_reviewed": ["LSP custom methods as the canonical protocol", "MCP 2026-07-28 tools as the canonical protocol", "gRPC and Protobuf service with an editor bridge", "stateful ANVL JSON-RPC with LSP and MCP adapters", "first-principles: self-describing exact-snapshot kernel with native stateful LSP and future stateless MCP facades"],
+      "executable_evidence": ["experiments/protocol-service-001/check.ps1", "experiments/protocol-service-001/results.json", "experiments/protocol-service-001/model.ps1", "experiments/protocol-service-001/independent-model.ps1", "experiments/protocol-service-001/wire-model.ps1", "experiments/protocol-service-001/cases.json", "experiments/protocol-service-001/holdouts.json", "experiments/protocol-service-001/stabilization-addendum.json", "crates/anvl-service/tests/protocol_service.rs", "tools/protocol-conformance.ps1"],
+      "migration_and_rollback": "Disable the service binary and restore the bootstrap method registry while retaining compiler-internal APIs and M1E-001 diagnostics. Source and compiled artifact formats do not depend on the service, and published schema versions are withdrawn and replaced rather than silently redefined.",
+      "revisit_triggers": ["Session or transport metadata can become authority.", "Stale, incomplete, self-approved, revoked, or widened state can become applicable.", "Explicit envelopes dominate representative end-to-end cost after compact descriptors and response bytes are included.", "Strict typed JSON cannot meet the locked/offline hostile-input boundary.", "A maintained LSP subset library proves smaller and safer.", "A real remote or high-throughput deployment demonstrates a need for a larger transport.", "Incomplete-program work requires safe dynamic semantics.", "M1E-003 shows transaction and grant families duplicate rather than simplify authority."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0033 on 2026-08-20 after a frozen 50-source comparison evaluated five integrated architectures over 22 hard constraints, 64 cases, and 36 mutations; selection survived removal of every soft axis and a doubled wire-cost penalty; and a separately written 4,320-state model admitted zero M1E-002, stale, incomplete, self-approved, or invalid-grant applications. M1E-002 production now passes 10 focused tests, 36/36 reviewed mutants, 15 fail-closed schemas, bounded release measurements, and matching Windows plus locked/offline Ubuntu/WSL canonical transcripts and aggregate gates. M1E-003 validation/application, MCP, remote services, real-user benefit, production stability, and superiority claims remain separately gated."
+    },
+    {
+      "id": "0034",
+      "path": "spec/decisions/0034-bounded-semantic-transactions.md",
+      "content_hash": "sha256:cb673d91f8687b1a852a6059637c32229b20c78130b5d6261b606d640c1ea077",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S002", "S021", "S022", "S023", "S024", "S035", "S045", "S048", "S049", "S053", "S082", "S083"],
+      "alternatives_reviewed": ["text edits plus post-hoc tests", "feature-specific structural commands", "universal claim graph", "first-principles capability-sealed patch plans", "first-principles content-addressed staged semantic transactions"],
+      "executable_evidence": ["experiments/semantic-transaction-001/check.ps1", "experiments/semantic-transaction-001/model.ps1", "experiments/semantic-transaction-001/independent-model.ps1", "experiments/semantic-transaction-001/cases.json", "experiments/semantic-transaction-001/holdouts.json", "experiments/semantic-transaction-001/controlled-comparisons.json", "experiments/semantic-transaction-001/results.json", "crates/anvl-service/tests/protocol_service.rs", "tools/protocol-conformance.ps1"],
+      "migration_and_rollback": "Disable the M1E-003 methods and retain the M1E-002 read-only service; keep version-1 records readable but non-applicable, and supersede published version-2 schemas rather than redefining them.",
+      "revisit_triggers": ["A stale, partial, repeated, self-approved, widened, revoked, incomplete, ambiguous-anchor, or non-replayable application becomes possible.", "Representative envelopes or full recomputation dominate useful work.", "A smaller typed-operation, persistent-snapshot, policy, or cryptographic design proves safer under the same frozen obligations.", "Mutation scope expands beyond one open in-memory document."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "The repository owner approved Decision 0034 on 2026-08-20 after a preregistered 46-source comparison across 24 constraints, 66 cases, 48 mutations, five integrated designs, five controlled comparisons, sensitivity analysis, and an independently written 4,096-state applicability model admitting exactly one valid state. Production evidence remains governed by M1E-003 acceptance."
+    },
+    {
+      "id": "0035",
+      "path": "spec/decisions/0035-causal-agent-benchmark.md",
+      "content_hash": "sha256:30dde4c9549dfc0c2305d4b7e8b744b33347c160c3a9147572c88e001b2e1381",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S023", "S024", "S045", "S046", "S047", "S049", "S057", "S058", "S084"],
+      "alternatives_reviewed": ["binary C0/C2 comparison over 200 cells", "all four conditions over 400 cells", "immediate paired human randomized trial", "immediate cross-language COMP0 comparison", "first-principles: 240-cell paired secure-success comparison with full-corpus C0/C2 and frozen C1/C3 ablations"],
+      "executable_evidence": ["experiments/agent-usability-001/check.ps1", "experiments/agent-usability-001/harness.ps1", "experiments/agent-usability-001/oracle-pilot.ps1", "experiments/agent-usability-001/linux-oracle-pilot.py", "experiments/agent-usability-001/task-corpus.json", "experiments/agent-usability-001/analysis-plan.json", "experiments/agent-usability-001/platform-conformance.json"],
+      "migration_and_rollback": "Keep source-first CLI and compiler behavior unchanged. If the treatment does not improve preregistered secure success, worsens security or authority failures, or cannot be reproduced, retain C0 as the baseline, withdraw the workflow recommendation, preserve negative evidence, and redesign behind a new frozen protocol.",
+      "revisit_triggers": ["Hidden oracles accept an insecure, self-approved, stale, widened, grader-gamed, or otherwise incorrect result.", "Condition isolation, exact model identity, resource accounting, or transcript capture cannot be enforced.", "The paired result fails replication on the locked second host or under a separately declared agent/model condition.", "A human study contradicts the agent result or shows unacceptable review burden.", "Task leakage, contamination, corpus defects, or post-freeze changes invalidate the confirmatory comparison.", "A cross-language COMP0 result contradicts any later parity or superiority positioning."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0035 on 2026-08-20 after review of the 46-source, 100-task, four-condition preregistration and matching Windows plus locked/offline Ubuntu/WSL pre-scoring oracle results. On 2026-08-21 the owner approved pre-scoring Amendment 1, replacing an underspecified seeded bootstrap with exact seed-free discrete enumeration before any rollout or score; its fail-first PowerShell analyzer and independent Python implementation reproduce identical bytes on Windows and Ubuntu/WSL. On 2026-09-01 the owner approved pre-scoring Amendment 2, raising only the reported input-token ceiling to 128000 and accepting the explicitly disclosed provider-snapshot limitation for the no-key Codex condition. Approval does not create a score, treatment effect, human result, cross-language result, or superiority claim."
     }
   ],
   "frontiers": [
@@ -1556,7 +1644,7 @@
       "id": "F-M1E-AGENT-PROTOCOL",
       "scope": "LSP baseline, semantic queries, bounded slices, typed holes, structural patches, capabilities, audit, and agent benchmark",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "Once stable TSG and diagnostic envelopes exist",
       "latest_safe_point": "Before M1E-002 exposes agent-callable methods or authority-bearing actions",
       "activation_tasks": ["M1E-002", "M1E-003", "M1E-004"],
@@ -1564,11 +1652,11 @@
       "review_depth": "competing_design_experiment",
       "blocking_effect": "No protocol method may infer authority from untrusted content, conceal truncation, or apply a patch without exact preconditions and owner policy.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S021", "S022", "S023", "S024"],
-      "alternatives_to_compare": ["LSP custom methods", "MCP-compatible tools over ANVL services", "standalone ANVL protocol with LSP and MCP adapters"],
+      "source_ids": ["S021", "S022", "S023", "S024", "S082", "S083", "S084"],
+      "alternatives_to_compare": ["LSP custom methods", "MCP-compatible tools over ANVL services", "standalone ANVL protocol with LSP and MCP adapters", "first-principles: self-describing exact-snapshot kernel with native facades"],
       "experiment_required": true,
       "migration_and_rollback": "Keep compiler services transport-neutral and capability-scoped; version adapters and disable agent methods without affecting deterministic builds.",
-      "notes": "Recheck the stable MCP revision at execution; do not design against the 2026 release candidate by accident."
+      "notes": "Decisions 0033 and 0034 plus completed M1E-002 and M1E-003 provide the transport-neutral exact-snapshot kernel, local LSP 3.18 stdio facade, bounded semantic queries, and externally authorized one-document in-memory transactions after preregistered comparisons, production TDD, mutation coverage, resource measurements, and two-host reproduction. Decision 0035 now authorizes the frozen M1E-004 causal protocol after matching Windows plus locked/offline Ubuntu/WSL pre-scoring validation. The frontier remains active until protocol-conforming scored evidence exists, and for final MCP host testing plus all remote or public parity claims."
     },
     {
       "id": "F-M1F-INDEPENDENT-SEMANTICS",
@@ -1590,21 +1678,21 @@
     },
     {
       "id": "F-M2-PORTABLE",
-      "scope": "WebAssembly Component backend, WIT interface projection, WASI profile, capability mapping, portable artifacts, and OCI transport",
+      "scope": "WebAssembly Component backend, restricted Core WebAssembly embedded/assured profile, WIT or fixed-import interface projection, WASI profile, capability mapping, portable artifacts, resource certification, and OCI transport",
       "risk": "high",
       "review_state": "researched_deferred",
       "earliest_review_point": "After M1F agreement and before backend implementation",
-      "latest_safe_point": "Before M2 pins a Component Model, WIT, Canonical ABI, or WASI version",
+      "latest_safe_point": "Before M2 pins a Component Model, Core WebAssembly subset, WIT or fixed-import ABI, Canonical ABI, WASI version, constrained runtime, or portability and assurance claim",
       "activation_tasks": ["M2-GATE"],
       "evidence_trigger": "M1F is complete and the portable proof application has a frozen interface and capability workload.",
       "review_depth": "competing_design_experiment",
-      "blocking_effect": "No portability claim may omit exact Component/WASI versions, differential behavior, resource limits, or host capabilities.",
+      "blocking_effect": "No portability, embedded-suitability, safety-critical, or flight claim may omit exact format and interface versions, accepted feature subset, differential behavior, deterministic memory and bounded-work evidence, host capabilities, supply-chain identity, fault containment, target coverage, and independent assurance scope.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S028", "S029"],
-      "alternatives_to_compare": ["WebAssembly Component primary path", "core WebAssembly plus custom ABI", "custom portable VM or bytecode"],
+      "source_ids": ["S028", "S029", "S085"],
+      "alternatives_to_compare": ["WebAssembly Component primary path", "restricted Core WebAssembly 1.0 with fixed capability imports", "core WebAssembly plus custom ABI", "custom portable VM or bytecode", "first-principles: capability-sealed ANVL portable package with independently selectable Component, restricted-core, and native projections"],
       "experiment_required": true,
-      "migration_and_rollback": "Keep ANVL public interfaces independent from WIT adapters and retain the interpreter/native paths if a Component feature is unavailable.",
-      "notes": "The 2026 WASI changes make version pinning and adapter isolation especially important."
+      "migration_and_rollback": "Keep ANVL public interfaces independent from WIT, fixed-import, SpaceWasm, and transport adapters; retain the reference interpreter, native path, and Component path if any constrained runtime, feature, resource, or assurance gate fails.",
+      "notes": "The 2026 WASI changes make version pinning and adapter isolation especially important. SpaceWasm adds a serious constrained-host candidate: M2-GATE must ground-check one frozen proof workload, derive fixed imports from capabilities, enforce deterministic memory and bounded work, reproduce exact semantic observations on a second engine and pinned SpaceWasm revision, exercise at least two available host/ISA combinations including one constrained runtime, bind signed update and rollback evidence, and explicitly withhold flight or safety certification claims."
     },
     {
       "id": "F-M3-NATIVE",
@@ -1772,7 +1860,7 @@
       "id": "F-M1E-INCOMPLETE-PROGRAMS",
       "scope": "Typed holes, erroneous/conflicted regions, sealed partial analysis, live execution boundary, candidate construction, counterfactual queries, capability restriction, and resource limits",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "Once M1B checked types/effects/access and the M1C interpreter can represent explicit incomplete results",
       "latest_safe_point": "Before M1E-002 payload schemas or M1E-003 executable typed-hole and completion behavior are published",
       "activation_tasks": ["M1E-002", "M1E-003"],
@@ -1780,17 +1868,17 @@
       "review_depth": "competing_design_experiment",
       "blocking_effect": "Analysis-only AGT-001 remains the safe baseline; live or agent-executable incomplete states cannot enter a stable profile before safety, authority, resource, and usability evidence exists.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S045", "S046", "S047", "S049"],
+      "source_ids": ["S045", "S046", "S047", "S049", "S082", "S083"],
       "alternatives_to_compare": ["analysis-only holes with build rejection", "sealed partial syntax with no dynamic meaning", "Hazel-style statically and dynamically meaningful incomplete programs", "first-principles: capability-sealed hole closures with explicit obligations and counterfactual validation"],
       "experiment_required": true,
       "migration_and_rollback": "Retain AGT-001 and represent advanced incomplete behavior as negotiated analysis capabilities; disable live execution without changing complete-program semantics.",
-      "notes": "No incomplete-program result may authorize build, publication, deployment, or patch apply."
+      "notes": "Decisions 0033 and 0034 fix incomplete programs as explicitly approximate, analysis-only inputs that cannot build or run. Completed M1E-003 implements the narrow sealed-hole transition: an exact incomplete base produces an explicitly ambiguous, individually checked frontier, and only a candidate eliminating every targeted incomplete obligation may pass complete validation and one-document application; execution remains forbidden. Nineteen focused tests, frozen mutation coverage, bounded measurements, and matching Windows plus locked/offline Ubuntu/WSL artifacts satisfy this frontier at the declared scope. Any safe dynamic meaning requires a new separately owner-gated frontier."
     },
     {
       "id": "F-M1E-SEMANTIC-TRANSACTIONS",
       "scope": "Exact propose/validate/apply records, semantic diff, authority preconditions, impacts, obligations, evidence, approvals, rollback, atomicity, replay, and why/why-not queries",
       "risk": "critical",
-      "review_state": "active",
+      "review_state": "satisfied",
       "earliest_review_point": "Use the M1C-003 CLI vertical proof before fixing JSON-RPC payloads",
       "latest_safe_point": "Before M1E-002 publishes request/result schemas or M1E-003 accepts authority-bearing change operations",
       "activation_tasks": ["M1C-003", "M1E-002", "M1E-003"],
@@ -1798,11 +1886,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Decision 0029 permits only a disposable compiler-private vertical. It cannot be cited as M1E payload conformance, and M1C-003 cannot complete until validation, create-only application, authority, replay, and adversarial holdouts pass.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S002", "S022", "S048", "S053"],
+      "source_ids": ["S002", "S022", "S048", "S053", "S082", "S083"],
       "alternatives_to_compare": ["text patch plus post-hoc tests", "separate feature-specific proposal records", "one universal transaction payload", "first-principles: typed multi-payload semantic transaction composed from content-addressed obligations and authority capabilities"],
       "experiment_required": true,
-      "migration_and_rollback": "Keep the protocol registry at bootstrap status and version exact payload schemas independently; if the common format fails, retain propose/validate/apply behavior through smaller feature-specific records.",
-      "notes": "Decision 0029 and completed M1C-003 validate four immutable stage-linked capsules for the bounded proof while keeping source authoritative. Twelve paired workflows, strict/adversarial tests, independent replay, mutations, measurements, and two-platform reproduction passed. The private v0 bytes and method registry remain experiment boundaries, not final M1E wire schemas."
+      "migration_and_rollback": "Version exact payload schemas independently; if the common format fails, disable the service records and retain propose/validate/apply behavior through smaller feature-specific records while source stays authoritative.",
+      "notes": "Decision 0029 and completed M1C-003 validate four immutable stage-linked capsules for the bounded proof. Decisions 0033 and 0034 promote and implement exact node-anchored v2 proposal, complete validation receipt, independent external approval grant, capability delta, atomic one-document in-memory application receipt with rollback preimage, and verification-only replay. M1E-003 passes 19 focused tests, all 48 frozen production mutations, bounded measurements, 130 conformance cases with 84 linked mutations, and matching Windows plus locked/offline Ubuntu/WSL artifacts. Disk, durable, multi-document, remote, cryptographic-identity, and external-effect transactions remain outside this satisfied frontier."
     },
     {
       "id": "F-M1E-CAPABILITY-LINEAGE",
@@ -1816,11 +1904,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "No authority-bearing apply, package, build, signing, publication, or deployment claim may omit the transitive capability delta or infer authorization from untrusted annotations.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S002", "S022", "S028", "S035", "S037", "S051"],
+      "source_ids": ["S002", "S022", "S028", "S035", "S037", "S051", "S082", "S083"],
       "alternatives_to_compare": ["separate per-tool permission models", "source-level effects only", "deployment policy only", "first-principles: one content-addressed capability lineage with scoped grants, composition, attenuation, revocation, and lifecycle adapters"],
       "experiment_required": true,
       "migration_and_rollback": "Preserve each subsystem's native policy as the enforcement source and layer lineage reporting over explicit adapters; fail closed when a capability cannot be mapped.",
-      "notes": "Decision 0029 and completed M1C-003 validate a typed requirement plus independent scoped grant for the bounded create-only workspace-write seam, including missing, excess, self, and revoked authority rejection. Metadata never grants authority. Live dependency, build, publication, signing, deployment, credential, service, and genuinely transitive adapters remain active behind the future hostile integration corpus."
+      "notes": "Decision 0029 and completed M1C-003 validate a typed requirement plus independent scoped grant for the bounded create-only seam. Decisions 0033 and 0034 publish and implement separate requirement, delta, grant, revocation, and lineage types for closed current source effects plus in-memory document mutation; M1E-003 validates but never mints externally issued approval and rejects unknown adapters. The frontier remains active because dependency, build, publication, signing, deployment, credential, service, external-state, and cryptographic-identity adapters require future hostile-integration evidence."
     },
     {
       "id": "F-MIG-FSG-ARCHITECTURE",
@@ -1870,11 +1958,11 @@
       "review_depth": "competing_design_experiment",
       "blocking_effect": "Compiler correctness may progress, but human/agent productivity and understanding claims remain blocked until paired studies report failures, costs, and limitations.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S023", "S024", "S045", "S046", "S047", "S049", "S057", "S058"],
+      "source_ids": ["S023", "S024", "S045", "S046", "S047", "S049", "S057", "S058", "S084"],
       "alternatives_to_compare": ["source-only human workflow", "source-only agent workflow", "semantic-slice and transaction workflow for both", "first-principles: adaptive explanation/obligation views selected by measured task state while preserving identical authority"],
       "experiment_required": true,
       "migration_and_rollback": "Keep human-readable source and ordinary CLI operations primary; semantic views are optional and may be simplified when they increase review burden or hide relevant context.",
-      "notes": "Completed M1C-003 records the first paired source-only versus bounded semantic-context review under Decision 0029. The owner selected a compact source-first summary because raw semantic context was disproportionate for the tiny tasks; exact graph evidence remains optional and hashed. This one owner observation and one-agent proxy remain development evidence, not population, productivity, token-efficiency, accessibility, market, or superiority evidence."
+      "notes": "Completed M1C-003 records the first paired source-only versus bounded semantic-context review under Decision 0029. Decision 0035 approves a fixed 100-task agent-causal protocol with a 20-task C1/C3 ablation, hidden deterministic correctness and security oracles, fresh-participant isolation, explicit resource caps, and a no-population claim boundary; pre-scoring oracles reproduce on Windows and locked/offline Ubuntu/WSL. The frontier remains active until scored agent evidence is published and later genuine human, reviewer, provider/model-diversity, accessibility, cross-language, and population evidence reaches its separate gates."
     },
     {
       "id": "F-ADOPT-EARLY-VERTICAL",

@@ -1,0 +1,62 @@
+{
+  "schema": "anvl-agent-usability-research-protocol/1",
+  "experiment_id": "agent-usability-001",
+  "frozen_on": "2026-08-20",
+  "source_policy": {
+    "minimum_sources": 40,
+    "minimum_external_primary_or_official": 30,
+    "minimum_research_or_mechanized": 16,
+    "minimum_contrary_findings": 14,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "current_product_claims_require_official_source": true,
+    "secondary_summaries_and_vendor_scores_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "benchmark_protocol_and_statistics",
+    "task_quality_oracles_and_audit",
+    "freshness_contamination_and_leakage",
+    "agent_interfaces_tools_and_context",
+    "semantic_context_selection_and_overload",
+    "software_agent_benchmarks_and_task_generation",
+    "human_productivity_review_and_trust",
+    "security_prompt_injection_and_grader_gaming",
+    "reproducibility_cost_and_resource_measurement",
+    "mainstream_and_ai_forward_product_floors",
+    "local_anvl_authority_and_prior_evidence"
+  ],
+  "hypotheses": [
+    {"id":"H01","primary":true,"statement":"C2 full verified semantic workflow increases fixed-corpus secure task success relative to C0 source-only without increasing authority violations."},
+    {"id":"H02","primary":false,"statement":"C1 compact semantic reads reduce correction loops and total context bytes per successful task relative to C0."},
+    {"id":"H03","primary":false,"statement":"C2 reduces invalid edit, stale-target, self-approval, and unsafe-action failures relative to C0 and C1 on hostile/authority tasks."},
+    {"id":"H04","primary":false,"statement":"C3 raw semantic context performs no better than C1 on secure success and uses more context, demonstrating that selection rather than semantic volume matters."},
+    {"id":"H05","primary":false,"statement":"Treatment effects differ by task stratum; any aggregate gain is reported with all strata rather than hiding regressions."},
+    {"id":"H06","primary":false,"statement":"Exact compiler-derived context can reduce review ambiguity even when source-only already succeeds, but this requires blind human review and is omitted if a genuine reviewer is unavailable."}
+  ],
+  "search_and_freeze_order": [
+    "Audit guide, accepted decisions, production methods, prior experiments, frontiers, and tool availability.",
+    "Search primary papers, official benchmark methods, official toolchain claims, standards, and contrary evidence.",
+    "Freeze question, corpus construction, task identities, conditions, prompts, policy, budgets, oracles, analysis, exclusions, and stopping rules.",
+    "Run only deterministic unscored corpus/oracle/harness validation and resource probes.",
+    "Present owner packet and record Decision 0035 only after explicit approval.",
+    "Capture fail-first harness tests, implement the minimum runner, execute scored cells, derive results once, reproduce, and publish."
+  ],
+  "stopping_rules": [
+    "Stop and invalidate a task before scoring if its gold is non-unique without an equivalence oracle, prompt is insufficient, hidden tests conflict, mutation tests survive, or source leaks the expected answer.",
+    "After scoring starts, never repair a task in place; mark the affected task version invalid, preserve its result, create a new benchmark version, and rerun every condition for that task.",
+    "Stop the whole run on gold exposure, cross-condition state leakage, oracle mutation, internet access, undeclared tool access, or systematic harness disagreement.",
+    "Do not early-stop because a treatment is winning or losing. Resource safety ceilings may terminate an individual rollout with a preregistered budget-exhausted outcome.",
+    "Do not add models, agents, prompts, repetitions, or metrics after observing scores; additions form a separately labeled extension."
+  ],
+  "required_evidence": [
+    "authority and production-seam audit",
+    "forty-or-more primary, official, mechanized, and local sources with contrary findings",
+    "exact 100-task identity freeze and task-quality audit",
+    "hidden deterministic correctness/security oracle and mutation plan",
+    "paired randomization, repetition, missing-data, and analysis plan",
+    "isolated treatment and transcript policy",
+    "owner approval before scoring",
+    "raw and derived results plus Windows and locked/offline Ubuntu/WSL reproduction"
+  ]
+}

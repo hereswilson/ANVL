@@ -1,0 +1,71 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-source-anchor-v2/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "byte_end": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "byte_start": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "kind": {
+      "enum": [
+        "semantic",
+        "syntax"
+      ]
+    },
+    "node_content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "node_id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "node_kind": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ordinal_path": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "original_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "provenance_document": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance_version": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "node_id",
+    "node_kind",
+    "node_content_hash",
+    "ordinal_path",
+    "byte_start",
+    "byte_end",
+    "original_hash",
+    "provenance_document",
+    "provenance_version"
+  ],
+  "title": "anvl-source-anchor-v2",
+  "type": "object"
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-protocol-service-results/1",
+  "experiment_id": "protocol-service-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:8dbfc9910815438b75ca4221870324eb9f80631e52859dbcc23433e3bd1f7786",
+    "audit.json": "sha256:1981f6dc8ce37713393e0fc98609b7b11b3b4065c8ab3e447febe4446b530066",
+    "candidates.json": "sha256:d5833613c21c01734c32cacde7b5c464feb3ab0cddca734602a1e7a35dca2807",
+    "research-protocol.json": "sha256:e5b60cd4c74e037bc36c1df7e591191bed49e4c7a314c436509c18a84a246648",
+    "cases.json": "sha256:e6c579da9dfc3c840609bd0a2c9fc9930977b750211406c482430344a49d9f55",
+    "holdouts.json": "sha256:b10b2677502c43fff6b9d0c1630835f2e1f69a328b03ac7282aa0fa556e82122",
+    "preregistration-metadata.json": "sha256:47210ff8ac8a918dc6ae7968d01ff4fdbd355f15e7f28c8c4313685e8f51238d",
+    "research.json": "sha256:7feafcbe8de46d262995e725406614e26bfedfb592fb184499f1d702f94785f7",
+    "model.ps1": "sha256:6650289943c22e91cf77a79ed958d3629b01ec517c1079877d51f9f071d8c060",
+    "independent-model.ps1": "sha256:6f6c49d1d8c450978b3b126e206afb749e2564dd75f65ae2c7fda44576596df6",
+    "wire-model.ps1": "sha256:6bcbc350d5fa20487f7dc9e3a6f35c512b3c36f92573582aac651295d55304c6",
+    "proposal.md": "sha256:818ee064b8792c3a6c0b7e91832217e6ed213e82d342df8a94dd4eab4ffa2fdf",
+    "review-packet.md": "sha256:a7e8d73d4d057feafe417b7d19b7890ffba17e7490013cdebe69c51acd79c958"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:2b390f1f61faa0454b2e4dba156db031f639e2e9f439ef45fe0bd8671934684d",
+    "independent_output_hash": "sha256:1795f8da208e70ead134c1598c586cfffb732a511bde4019f8260781e2c2436e",
+    "wire_output_hash": "sha256:3faef8547ecb4d1fc9be9379c536e5e83cdf233a8fdc0352c52a55f30deef03f",
+    "frozen_cases": 64,
+    "frozen_mutations": 36,
+    "research_sources": 50,
+    "external_primary_or_official": 29,
+    "research_sources_count": 15,
+    "contrary_findings": 35,
+    "hard_constraints": 22,
+    "full_designs": 5,
+    "hard_pass_designs": 3,
+    "single_axis_winner_changes": 0,
+    "doubled_wire_penalty_winner": "self_describing_snapshot_kernel_with_stateful_lsp_and_stateless_mcp_facades",
+    "authority_states": 4320,
+    "future_exact_applicable_states": 1,
+    "m1e2_applicable_states": 0,
+    "unsafe_incomplete_stale_self_approved_or_invalid_grant_applicable_states": 0,
+    "layered_over_stateful_framed_overhead_basis_points": 7051
+  },
+  "selection": {
+    "architecture": "self-describing transport-neutral strict ANVL service kernel with a stateful LSP 3.18 stdio facade now and stateless final MCP 2026-07-28 facade later",
+    "authority": "every semantic operation binds protocol profile, full authority context, exact document snapshot, declared limits, completeness policy, and method availability; sessions and adapters authorize nothing",
+    "initialization": "one native initialization type mapped through standard LSP initialize extension data; anvl/initialize is reserved for a future direct facade and protocol 0.3.2 corrects stale guide prose",
+    "documents": "full UTF-8 open plus exact-base version-and-hash checked incremental changes; invalid notifications quarantine the document until full resynchronization",
+    "incomplete_programs": "analysis-only typed holes and optionally negotiated sealed approximate recovery; no build, execution, validation, application, or grant from incomplete state",
+    "transactions": "four immutable content-linked proposal, validation receipt, independent approval grant, and application receipt stages with exact source-edit payload v1 and independently versioned future payloads",
+    "capabilities": "checked transitive requirements and deltas remain separate from independently issued, audience-bound, attenuating, expiring, and revocable grants",
+    "methods": "publish exact schemas for all eleven registry methods; enable initialization, documents, parse, analyze, diagnostics, and cost in M1E-002 while slice, explain, hole completion, validate, and apply remain explicitly unavailable until M1E-003",
+    "dependency": "safe standard-library framing and lifecycle plus locked serde and serde_json for strict typed JSON; no LSP framework, async runtime, HTTP/OAuth, Protobuf, or code generation",
+    "identity": "wire JSON is not canonical ANVL identity; typed domain-separated length-framed native transcripts remain authoritative"
+  },
+  "production": {
+    "focused_tests_passed": 10,
+    "focused_tests_failed": 0,
+    "measurement_tests_ignored_by_default": 1,
+    "production_mutations_killed": 36,
+    "production_mutations_total": 36,
+    "published_schemas": 15,
+    "registry_methods": 11,
+    "enabled_methods": 6,
+    "unavailable_methods": 5,
+    "unsafe_blocks_added": 0,
+    "direct_third_party_dependencies_added": 2,
+    "locked_third_party_packages_added": 10,
+    "canonical_transcript_sha256": "sha256:5e60df074ebb279a3f9a4ed78d96ba55ac57c90184707678a4e49439137db735",
+    "canonical_transcript_bytes": 9748,
+    "windows_aggregate_passed": true,
+    "ubuntu_wsl_locked_offline_aggregate_passed": true
+  },
+  "weighted_scores": {
+    "lsp_custom_methods_as_canonical_protocol": 139,
+    "mcp_2026_07_28_tools_as_canonical_protocol": 162,
+    "grpc_protobuf_service_with_editor_bridge": 184,
+    "stateful_anvl_jsonrpc_with_lsp_and_mcp_adapters": 209,
+    "self_describing_snapshot_kernel_with_stateful_lsp_and_stateless_mcp_facades": 243
+  },
+  "hard_rejections": [
+    "LSP-only cannot represent exact ANVL authority, content snapshots, independent approvals, capability grants, or multi-client application semantics without recreating native types in opaque extensions.",
+    "MCP-only cannot provide LSP synchronized editor behavior and would make a rapidly evolving stateless tool facade responsible for compiler authority.",
+    "gRPC passes the hard requirements but adds an HTTP/2, async, code-generation, generated-client, and editor-bridge stack before ANVL has a remote or measured binary-transport requirement.",
+    "The conservative stateful ANVL service passes but leaves authority facts implicit in sessions and adapts less cleanly to reconnects, multiple clients, and final stateless MCP."
+  ],
+  "measured_costs": [
+    "On the frozen ten-message structural workload, layered exact-snapshot requests use 3908 framed bytes versus 2292 for hidden-state ANVL JSON-RPC, a 70.51 percent increase.",
+    "The layered workload repeats authority facts on eight requests and exact snapshot hashes on eight requests, while the stateful design hides three authority facts and carries one explicit snapshot hash.",
+    "The frozen wire result remains a compact pre-production proxy. Production separately records a warm exact transcript, response bytes, latency, retained transport capacity, direct test-process memory, dependency closure, and binary size without claiming remote, concurrent, or Protobuf performance."
+  ],
+  "upgrade_triggers": [
+    "A frozen or production adversary imports session or transport metadata as authority or authorizes stale, incomplete, self-approved, revoked, or widened state.",
+    "Representative end-to-end measurement shows explicit envelopes dominate total cost after compact descriptors, caching, and response bytes are included.",
+    "Strict typed JSON cannot meet the dependency, locked/offline, malformed-input, depth, duplicate, or maintenance boundary.",
+    "A maintained LSP subset library or a real remote/high-throughput deployment makes a larger framework, MCP, gRPC, binary encoding, streaming, or cryptographic actor identity measurably better.",
+    "Representative incomplete-program work needs safe dynamic semantics or M1E-003 shows the transaction and grant families duplicate rather than simplify authority."
+  ],
+  "not_promoted": [
+    "Any protocol behavior outside the bounded Decision 0033 local in-memory read-only service",
+    "M1E-003 semantic slicing, explanation, hole completion, patch validation, capability-authorized workspace application, atomic commit, or rollback implementation",
+    "M1E-004 real-user or agent productivity claims",
+    "remote listeners, HTTP, OAuth, credentials, MCP conformance, live incomplete execution, arbitrary command execution, telemetry, formal proof, security certification, production stability, or performance superiority"
+  ]
+}

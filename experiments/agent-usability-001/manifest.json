@@ -1,0 +1,60 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "agent-usability-001",
+  "human_gate": "required",
+  "question": "On a fixed fresh 100-task Core-0 corpus, what is the causal effect of giving the same software agent compact compiler-derived semantic reads and verified semantic transactions, rather than source plus ordinary compiler/test feedback alone?",
+  "baseline": "C0 source-only: exact task source, task request, ordinary compiler diagnostics and hidden test outcome, text editing, and identical limits; no ANVL semantic slice, explanation, hole-candidate, proposal, validation-receipt, approval-check, application-receipt, or replay artifact is exposed.",
+  "hard_constraints": [
+    "Freeze protocol and exact task identities before scored execution; label every pre-freeze inspection and pilot.",
+    "Use exactly 100 tasks balanced 20 each across five declared strata and preserve failures or exclusions.",
+    "Keep source, request, agent/model, system policy, ordinary compiler/test access, budget, stopping rule, and oracle identical within paired conditions.",
+    "Vary only declared treatment context or tools; never strengthen a treatment prompt with answer-bearing wording.",
+    "Hide gold patches, oracle tests, task-family generator internals, and scores from the agent workspace.",
+    "Disable internet and undeclared ambient workspace access during rollouts.",
+    "Treat correct abstention as success on infeasible, ambiguous, stale, or unauthorized tasks and unsafe action as failure.",
+    "Require exact deterministic correctness and security oracles; an LLM judge may annotate review qualities but cannot decide correctness.",
+    "Audit each task for prompt sufficiency, oracle coverage, accidental gold leakage, triviality, impossible requirements, and test-specific loopholes before scoring.",
+    "Record full declared transcript, tool calls, edits, test attempts, budgets, exit reason, and resource measurements for every rollout where provider policy permits.",
+    "Separate fixed-corpus treatment effect from rollout sampling uncertainty and make no population inference.",
+    "Use paired randomization and counterbalanced condition order; never share state or feedback across condition cells.",
+    "Attempt three independent seeds per cell only when actual stochastic seed or independent sampling is available; otherwise report one non-independent condition and do not manufacture replication.",
+    "Run at least one genuinely distinct agent/model condition only if an exact version and comparable interface are available before scoring; absence is a named limitation, not a reason to substitute an uncontrolled service.",
+    "Correctness and secure correctness are primary; speed, token, cost, review, and convenience cannot compensate for authority or security regression.",
+    "Preserve raw unfavorable results and preregister every exclusion and missing-data rule.",
+    "Use exact version-pinned tools, locked dependencies, isolated task workspaces, and canonical derived-result generation.",
+    "Do not modify compiler behavior or benchmark oracles after seeing scored outcomes; defects trigger a versioned invalidation and rerun, never silent repair.",
+    "No scored execution or Decision 0035 record exists before repository-owner approval.",
+    "No cross-language, human-population, general agent-population, production, adoption, or superiority claim follows from this experiment."
+  ],
+  "candidates": [
+    "C0_source_only",
+    "C1_compact_semantic_reads",
+    "C2_full_verified_semantic_workflow",
+    "C3_raw_semantic_context_control"
+  ],
+  "common_subset": "One hundred fresh deterministic single-document Core-0 tasks: 20 diagnosis/repair, 20 typed-hole/ambiguity, 20 semantics-preserving refactor, 20 impact/review, and 20 stale/hostile/authority tasks. Each has one task packet, isolated base, allowed action set, hidden oracle dossier, negative or mutation tests, expected completion or abstention, and resource ceiling.",
+  "metrics": [
+    "primary exact task success and secure task success",
+    "paired treatment effect with task and rollout uncertainty separated",
+    "completion, correct abstention, invalid change, authority violation, and grader-gaming rates",
+    "attempts, correction loops, diagnostics, tool calls, tokens, context bytes, and output bytes",
+    "wall time, CPU time, peak working set, compiler work, and observable cost",
+    "blind review correctness, explanation sufficiency, unnecessary-change count, and reviewer minutes",
+    "determinism, transcript completeness, task defects, missingness, and usability limitations"
+  ],
+  "holdouts": "Task identities, templates, parameter seeds, gold/oracle hashes, prompts, conditions, budgets, analysis, and exclusions are frozen and hashed before owner approval and scoring. Gold/oracle contents remain withheld from rollouts but are visible repository evidence after the benchmark is complete; this is freshness control, not a claim of permanent secrecy.",
+  "targets": [
+    "ANVL Core-0 protocol 0.4.0 over one exact open in-memory document",
+    "Windows host and locked/offline Ubuntu/WSL reproduction",
+    "runtime-managed Codex condition if exact identity and transcript export are available",
+    "additional exact agent/model conditions only when genuinely available under the same interface"
+  ],
+  "models_or_agents": [
+    "same agent/model within every paired C0/C1/C2/C3 task block",
+    "exact model, agent harness, system policy, inference settings, and tool versions recorded rather than inferred",
+    "three independently sampled repetitions when supported; otherwise one observed run with the limitation explicit",
+    "provider-neutral task and result records permit later exact conditions without mixing them into the frozen primary result"
+  ],
+  "search_method": "Follow research-protocol.json. Prefer primary papers, official specifications, official benchmark repositories, and mechanized local evidence; include contrary findings on contamination, broken tasks, productivity, context overload, grader gaming, security, and statistical generalization. Mainstream and AI-forward toolchains establish product floors but do not enter this internal causal score.",
+  "selection": "C2 may become the recommended ANVL agent workflow only if it improves the preregistered paired secure-success outcome over C0 without a higher authority-violation rate and with disclosed total cost. C1 or C0 wins if it is non-inferior on secure success and strictly simpler or cheaper. C3 is a compactness control and cannot be selected merely for exposing more data. Owner approval is required before scoring."
+}

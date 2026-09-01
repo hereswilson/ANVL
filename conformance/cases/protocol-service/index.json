@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-protocol-conformance-cases/1",
+  "experiment": "protocol-service-001",
+  "frozen_case_count": 130,
+  "frozen_mutation_count": 84,
+  "protocol_version": "0.4.0",
+  "transport": "LSP 3.18 JSON-RPC 2.0 over stdio",
+  "in_memory_application_allowed": true,
+  "workspace_io_allowed": false,
+  "authenticated_host_required": true,
+  "remote_transport_allowed": false,
+  "groups": [
+    "framing_jsonrpc_lifecycle",
+    "authority_initialization",
+    "document_snapshot_and_quarantine",
+    "bounded_read_only_queries",
+    "incomplete_program_boundary",
+    "transaction_and_capability_types",
+    "hostile_input_and_recovery",
+    "portability_and_determinism",
+    "semantic_slice_and_explanation",
+    "typed_hole_frontier",
+    "proposal_and_anchor_identity",
+    "complete_validation_and_capability_delta",
+    "authenticated_atomic_application",
+    "verification_only_replay"
+  ]
+}

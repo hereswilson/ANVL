@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-semantic-transaction-controlled-comparisons/1",
+  "experiment_id": "semantic-transaction-001",
+  "status": "preregistered_unscored",
+  "comparisons": [
+    {
+      "id": "protocol_state",
+      "baseline": "closed tagged runtime states decoded from strict JSON",
+      "alternatives": ["typestate-only Rust API", "session-type state machine", "hybrid wire tags plus private typestate"],
+      "hard_requirements": ["hostile wire states reject", "ordinary clients interoperate", "state survives serialization and replay"],
+      "promotion_rule": "Promote private typestate only if it eliminates a production mutation not caught by closed wire tags and lifecycle tests without duplicating public state."
+    },
+    {
+      "id": "invalidation",
+      "baseline": "complete bounded recomputation from the exact current snapshot",
+      "alternatives": ["manual per-phase cache", "demand-driven dependency graph", "Salsa-style tracked revision database"],
+      "hard_requirements": ["cache is reconstructible", "restart preserves result", "stale facts never validate"],
+      "promotion_rule": "Promote incremental state only after representative M1E-004 workloads show a latency or memory Pareto win and mutation/fault injection proves invalidation closure."
+    },
+    {
+      "id": "persistent_snapshots",
+      "baseline": "one exact current in-memory snapshot plus content-linked transaction records and external source preimage",
+      "alternatives": ["bounded previous-snapshot slot", "immutable persistent syntax roots", "MVCC snapshot store"],
+      "hard_requirements": ["retention is explicit", "old state grants no authority", "memory is bounded", "rollback preimage is verifiable"],
+      "promotion_rule": "Retain history only if rollback or concurrent-review evidence beats external ordinary inputs without hidden retention, privacy, or authority cost."
+    },
+    {
+      "id": "example_and_structure",
+      "baseline": "readable replacement text with exact snapshot, range, and original-byte hash",
+      "alternatives": ["whole-file examples", "LSP TextEdit", "node-anchored source edit", "typed AST operation algebra"],
+      "hard_requirements": ["PAT-001 node identity", "human-readable candidate", "lossless source", "stable rejection on ambiguity"],
+      "promotion_rule": "Use node-anchored source edits now; add a feature-specific typed operation only when it eliminates a real ambiguity or review burden and round-trips through readable source."
+    },
+    {
+      "id": "explicit_ambiguity",
+      "baseline": "return every bounded compiler-validated primitive candidate in canonical order with no preferred result",
+      "alternatives": ["one ranked completion", "model confidence threshold", "interactive example selection", "version-space candidate frontier"],
+      "hard_requirements": ["ordering grants nothing", "each candidate independently validates", "truncation is explicit", "no hidden model requirement"],
+      "promotion_rule": "Promote ranking or examples only after M1E-004 shows reduced verified task or review cost with identical candidate validity and an explicit unresolved frontier."
+    }
+  ]
+}

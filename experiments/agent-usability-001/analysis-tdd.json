@@ -1,0 +1,32 @@
+{
+  "schema": "anvl-agent-usability-analysis-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "Owner-approved exact discrete 95 percent task-bootstrap interval before any participant rollout or score.",
+  "red": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/exact-bootstrap-tests.ps1"],
+    "exit_code": 1,
+    "output_hash": "sha256:d8745dede42035c2b6499acf060a0324ff7360e7737d34bc06be7cfdf1c13a91",
+    "expected_failure": "Exact discrete task-bootstrap analyzer is missing."
+  },
+  "green": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/exact-bootstrap-tests.ps1"],
+    "exit_code": 0,
+    "output_hash": "sha256:d5876e2e9825f51c13acbc1a4dadd166fe34481cc2a5096c9b9616064e1d5f6b"
+  },
+  "reference_case": {
+    "minus_one": 20,
+    "zero": 60,
+    "plus_one": 20,
+    "point_estimate": "0.00",
+    "interval95": ["-0.12", "0.12"],
+    "canonical_output_hash": "sha256:c86d6a5a21a2dfcbe393dc779687c9358753395c2999e0492eef85edc95657f4"
+  },
+  "coverage": [
+    "all-positive, all-negative, and all-zero exact endpoints",
+    "symmetric empirical distribution produces a symmetric interval",
+    "identical inputs produce byte-identical output",
+    "seed and Monte Carlo replicate count are inapplicable",
+    "non-100-task and negative category counts fail closed",
+    "independent Python implementation matches PowerShell and Ubuntu/WSL bytes"
+  ]
+}

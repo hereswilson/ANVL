@@ -1,0 +1,54 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-010",
+  "status": "complete",
+  "objective": "Make current language and toolchain leaders an explicit moving adoption floor while requiring ANVL to test measurable beyond-baseline and first-principles advances before public positioning.",
+  "non_goals": [
+    "No change to Core-0 source semantics, the accepted M1A through M1E-001 implementations, or the pending M1E-002 protocol decision.",
+    "No claim that ANVL currently matches or exceeds Go, Rust, TypeScript, MoonBit, Mojo, or any production ecosystem.",
+    "No new benchmark result, agent integration, public website, certification, external pilot, or product-market-fit claim.",
+    "No model-specific syntax, required AI runtime, token-minimal machine-only language, or competitor feature copied into the core without its own governed evidence."
+  ],
+  "rules": [
+    "AGENT-001", "AGENT-003", "AGENT-004", "AGENT-006", "AGENT-009",
+    "AGENT-011", "AGENT-014", "AGENT-015", "LAB-001", "LAB-002",
+    "LAB-004", "PROOF-002", "PROOF-003", "PROOF-004", "RESEARCH-001",
+    "RESEARCH-002", "ADOPT-009", "ADOPT-010", "ADOPT-011", "ADOPT-012",
+    "ADOPT-013", "ADOPT-014", "ADOPT-015", "ADOPT-016", "ADOPT-017"
+  ],
+  "depends_on": ["PROCESS-009", "M1E-001"],
+  "allowed_paths": [
+    "README.md", "anvl_unified_development_guide_v0_4.md",
+    "crates/anvl-spec/src/generated.rs", "evidence/agent/M1E-002.json",
+    "evidence/agent/PROCESS-010.json", "experiments/protocol-service-001/**",
+    "spec/**", "tasks/M1E-002.json", "tasks/PROCESS-010.json",
+    "tools/specgen.ps1"
+  ],
+  "acceptance": [
+    "Part XIII defines a competitive innovation ratchet that separates parity, measured advantage, and first-principles frontier hypotheses while preserving hard correctness, safety, security, authority, and resource constraints.",
+    "Current Go, Rust, TypeScript, MoonBit, and Mojo strengths are recorded as dated baselines with evidence classes, limitations, ANVL response targets, and no present parity claim.",
+    "Public claims use closed maturity labels, exact scope and evidence, pinned comparator configurations, fair effort, retained failures, and freshness/reopen triggers.",
+    "The roadmap keeps M1E-004 as the causal ANVL source-versus-semantic-slice experiment and adds a later cross-language COMP0 comparison before public competitive positioning.",
+    "A provider-neutral version-matched agent adoption kit, developer-preview bundle, and regulated/public-sector adoption boundary become explicit future deliverables without expanding M1E-002.",
+    "Machine-generated rules, obligations, traceability, hashes, README governance, task evidence, and Windows plus locked/offline Ubuntu/WSL verification reconcile.",
+    "A retrospective audit classifies completed and active work as reusable, needing a future evidence addition, or requiring rework, with rework allowed only for a concrete incompatibility."
+  ],
+  "required_outputs": [
+    "README.md", "anvl_unified_development_guide_v0_4.md",
+    "spec/conversation-traceability.json", "spec/rules.json",
+    "spec/rule-obligations.json", "spec/spec-graph.json",
+    "experiments/protocol-service-001/competitive-addendum.json",
+    "tasks/M1E-002.json", "tasks/PROCESS-010.json",
+    "evidence/agent/PROCESS-010.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": true, "network": "allowed"},
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The authority generator gains an observable traceability theme and generated normative rules. The focused schema check must first reject that theme while its governing rules are absent, then pass after the guide and generator agree."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": ["owner_decision"]
+  }
+}

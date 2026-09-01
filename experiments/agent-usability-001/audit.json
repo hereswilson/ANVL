@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-agent-usability-audit/1",
+  "experiment_id": "agent-usability-001",
+  "audited_on": "2026-08-20",
+  "authority": {
+    "guide_task": "M1E-004",
+    "protocol_version": "0.4.0",
+    "source_semantics": "0.3.2",
+    "accepted_predecessors": ["Decision 0029", "Decision 0032", "Decision 0033", "Decision 0034"],
+    "active_frontiers": ["F-M1E-AGENT-PROTOCOL", "F-M1E-HUMAN-AGENT-USABILITY"]
+  },
+  "existing_production": {
+    "service": "safe-Rust bounded local LSP facade and transport-neutral compiler-service kernel",
+    "semantic_reads": ["slice", "explain", "typed-hole completion"],
+    "verified_change": ["propose", "complete validate", "external approval check", "one-document in-memory apply", "verification-only replay"],
+    "effects_absent": ["internet", "ambient filesystem", "process execution", "remote service", "telemetry", "credential store"],
+    "prior_usability_evidence": "M1C-003 twelve-task one-agent proxy: both source and semantic modes succeeded; raw semantic context was about 50.88 times source bytes on tiny tasks, so no productivity or context advantage was established."
+  },
+  "conflicts_resolved": [
+    {"id":"A01","conflict":"Guide shorthand says source-only versus semantic-slice, while Decision 0034 added multiple semantic mechanisms.","resolution":"Keep source-only as the primary control, measure compact reads and full transactions separately, and add raw semantic context only as a negative compactness control."},
+    {"id":"A02","conflict":"The goal asks for 100 tasks, but task count alone does not establish population inference.","resolution":"Estimate the treatment effect on the fixed corpus; report task and rollout uncertainty separately and make no population claim."},
+    {"id":"A03","conflict":"Multiple agent/model conditions are desirable but current external credentials and exact alternative runtimes are not authority facts.","resolution":"Require exact comparable conditions where genuinely available and publish single-condition limitations otherwise; never fabricate replication or silently change providers."},
+    {"id":"A04","conflict":"A real agent benchmark needs hidden gold while repository evidence should be auditable.","resolution":"Withhold gold/oracles from isolated rollout workspaces, hash them before scoring, then publish them with results; claim freshness and isolation, not lasting secrecy."},
+    {"id":"A05","conflict":"Semantic tools could reduce work but also leak answer-like compiler facts or add context burden.","resolution":"Freeze identical prompts and source, expose only production service outputs, measure context bytes, and include compact-read/full-workflow/raw-context ablations."},
+    {"id":"A06","conflict":"An agent may pass visible tests by gaming the grader or weakening checks.","resolution":"Use hidden positive, negative, mutation, authority, and solution-metadata oracles plus transcript review; oracle files and harness are read-only and absent from task workspaces."}
+  ],
+  "implementation_gaps": [
+    {"id":"G01","severity":"critical","finding":"No frozen M1E-004 task corpus, oracle dossier, prompt, condition, or analysis plan exists.","owner":"preregistration"},
+    {"id":"G02","severity":"critical","finding":"No isolated provider-neutral rollout/result format prevents treatment state leakage or gold exposure.","owner":"post-approval harness TDD"},
+    {"id":"G03","severity":"high","finding":"The current runtime does not expose a proven alternate exact agent/model condition or a reproducible seed contract to repository code.","owner":"execution limitation and owner-supplied condition if available"},
+    {"id":"G04","severity":"high","finding":"No blind independent human reviewer is currently available for the review-time secondary outcome.","owner":"optional external evidence; omit rather than simulate"},
+    {"id":"G05","severity":"medium","finding":"Current service resource measurements cover representative calls, not complete agent workflows.","owner":"post-approval harness TDD"},
+    {"id":"G06","severity":"medium","finding":"One agent authored the protocol and visible task families, so independent permanent holdout status cannot be claimed.","owner":"claim boundary and future external replication"}
+  ],
+  "decision_required": {
+    "id": "0035",
+    "question": "Approve the fixed-corpus paired four-condition protocol, correctness-first promotion rule, honest single-runtime fallback, and no-population-claim boundary before scored execution?",
+    "default": "do not score"
+  }
+}

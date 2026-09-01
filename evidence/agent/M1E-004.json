@@ -1,0 +1,73 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1E-004",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "worktree-m1e-004-ready-for-explicit-scored-execution",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed researcher; excluded from scored participation because it inspected task generation and gold",
+    "policy": "Ponytail dependency-minimal implementation plus authority-first preregistration, current primary and official research, contrary evidence, fixed-corpus paired causal design, hidden deterministic oracles, security and grader-gaming controls, honest availability limits, and owner approval before scoring"
+  },
+  "inputs": {
+    "spec_rules": ["AGENT-005", "AGENT-006", "AGENT-SEC-001", "AGT-001", "PAT-001", "PRO-001", "REPRO-001", "TST-001", "LAB-001", "LAB-005", "LAB-REVIEW-001", "AGENT-LIFE-005", "STAB-004", "RESEARCH-001", "RESEARCH-002"],
+    "context_hash": "sha256:68fa311e5381a3d8cbeebbbcf03b7633f6464796ad2ff8efeaef2d6e67a55c23"
+  },
+  "changes": {
+    "files": ["tasks/M1E-004.json", "experiments/agent-usability-001/**", "crates/anvl-service/src/bin/anvl-benchmark-mcp.rs", "evidence/agent/M1E-004.json"],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "spec/decisions/0035-causal-agent-benchmark.md"
+    },
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/agent-usability-001/execution-amendment-002.json"
+    }
+  ],
+  "commands": [
+    {"argv":["powershell", "experiments/agent-usability-001/harness.ps1", "-Mode", "Validate"],"exit_code":0,"output_hash":"sha256:246a8a94efb1dcdab6e000f5d7b71a9613e92db0f78aabf813b0470221c3e454"},
+    {"argv":["powershell", "experiments/agent-usability-001/oracle-pilot.ps1"],"exit_code":0,"output_hash":"sha256:d4feb1f807a8bd06ff37d8773895c9711433dc3247d7b985b6f712c85ebabdd0"},
+    {"argv":["wsl.exe", "-d", "Ubuntu", "--", "locked-offline-linux-oracle-pilot"],"exit_code":0,"output_hash":"sha256:f3edba495535f8871f59074fb345f39a438c591c3a5b6b13f1e82bd3d81d2e26"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/runner-tests.ps1"],"exit_code":0,"output_hash":"sha256:06f1c37400f54b198fbf0c379c31c647aaf3aafd5b26c9dca06e6daefe771779"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/exact-bootstrap-tests.ps1"],"exit_code":0,"output_hash":"sha256:d5876e2e9825f51c13acbc1a4dadd166fe34481cc2a5096c9b9616064e1d5f6b"}
+    ,{"argv":["wsl.exe", "-d", "Ubuntu", "--", "python3", "experiments/agent-usability-001/linux-exact-bootstrap.py", "--minus", "20", "--zero", "60", "--plus", "20"],"exit_code":0,"output_hash":"sha256:c86d6a5a21a2dfcbe393dc779687c9358753395c2999e0492eef85edc95657f4"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-launcher-tests.ps1"],"exit_code":0,"output_hash":"sha256:09731ef2e65c801b58209ef83b8a4b5ddc0bb21bf495088387af91049e3ac8a9"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-mcp-tests.ps1"],"exit_code":0,"output_hash":"sha256:97f308675a5b559ae0fe9be1fa7337bec0250fadd848e4a4f75cbcadc728bfd8"}
+    ,{"argv":["wsl.exe", "-d", "Ubuntu", "--", "env", "CARGO_TARGET_DIR=/tmp/anvl-m1e004-target", "/home/wilson/.cargo/bin/cargo", "test", "--manifest-path", "/mnt/c/Users/Wilson/dev/repos/AILang/Cargo.toml", "-p", "anvl-service", "--bin", "anvl-benchmark-mcp", "--locked", "--offline", "--quiet"],"exit_code":0,"output_hash":"sha256:df166913f47ff1f04202cae9b31df67ed272d692d99a0023a8117dc3029100dd"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/runner-tests.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:9fa1f746bcc5c493513ecf9480daf20b080335993eee5c644bf951d85a49e327",
+      "expected_failure": "Post-approval scored runner is missing."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/runner-tests.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:06f1c37400f54b198fbf0c379c31c647aaf3aafd5b26c9dca06e6daefe771779"
+    }
+  },
+  "results": {"tests_passed":276,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "Decision 0035 and Execution Amendment 002 are approved, and the complete pre-scoring hardening seam is TDD-green; M1E-004 itself remains incomplete until real participant batches are executed and analyzed.",
+    "The repository owner approved exact seed-free bootstrap enumeration on 2026-08-21; its TDD-green PowerShell and independent Python implementations reproduce identical bytes on Windows and Ubuntu/WSL.",
+    "No scored rollout, treatment effect, scored Linux reproduction, independent reviewer, human study, cross-language result, production claim, or superiority claim exists.",
+    "The current research agent is contaminated by corpus/gold access; scored cells use separately launched fresh ephemeral sessions.",
+    "Nine unscored no-key calibrations established exact client, transcript, token, tool, timing, and CLI-process resource records. The refined deepest successful workflows used 103075 and 101324 reported input tokens, establishing the basis for the owner-approved 128000 ceiling.",
+    "The ChatGPT Codex condition exposes an exact alias/client/catalog configuration but not an immutable provider backend snapshot; that limitation remains explicit in the approved amendment and every batch identity.",
+    "The facade passes locked/offline Ubuntu/WSL compilation and tests. Windows Job Objects enforce aggregate descendant accounting; memory remains a sampled aggregate working-set metric.",
+    "The managed Windows host assigns the root immediately after creation and before participant input rather than using native suspended process creation; the bounded CLI-startup interval is a published limitation.",
+    "Score mode is ready but remains fail-closed without the explicit ExecuteScoredRollout switch, a verified scoring freeze, and non-overwritable durable batch storage. No real scored cell exists."
+  ],
+  "review": {"reviewer":"hereswilson","status":"approved_decision_0035_and_execution_amendment_002"}
+}

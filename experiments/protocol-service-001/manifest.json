@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "protocol-service-001",
+  "human_gate": "required",
+  "question": "What is the smallest interoperable M1E service architecture that can provide a conforming LSP 3.18 editor surface and future agent-tool adapters while keeping ANVL source, authority, document snapshots, incomplete analysis, semantic transactions, and capability grants exact, fail-closed, bounded, and independently replayable?",
+  "baseline": "The repository has transport-neutral diagnostic, semantic-graph, SSA, and private verified-change records plus an eleven-method bootstrap registry. It has no JSON-RPC server, exact method payload schemas, protocol framing, lifecycle, document store, capability grant schema, public semantic-transaction schema, or accepted incomplete-program service boundary.",
+  "hard_constraints": [
+    "Core-0 source and machine authority remain ANVL-owned; transport metadata, editor state, tool descriptions, model output, and session identifiers cannot grant or replace authority.",
+    "The implementation exposes a conforming LSP 3.18 lifecycle and synchronized-document surface while keeping UTF-8 byte offsets authoritative and editor coordinates as snapshot-pinned projections.",
+    "Every ANVL semantic request binds an exact supported protocol/schema family, authority context, operation limits, and any required document identity, version, and content hash; stale or substituted state fails closed.",
+    "Initialization negotiates one exact supported protocol profile and returns specification-graph, rule-set, diagnostic-registry, schema-set, edition, position-encoding, limit, and enabled-method facts; negotiation never upgrades client authority.",
+    "JSON-RPC 2.0 and LSP framing, identifiers, requests, notifications, responses, cancellation, errors, and lifecycle ordering are validated with deterministic size, depth, count, and work limits before dispatch.",
+    "Notifications remain non-authoritative synchronization hints because they cannot return JSON-RPC errors; authority-bearing operations use requests with explicit success or failure.",
+    "The service declares exact method availability and transaction role; an absent, disabled, unknown, or future method cannot be inferred, invoked by alias, or treated as successful.",
+    "Analysis completeness, transport cancellation, protocol failure, and unavailable capability are distinct outcomes; no partial, cancelled, approximate, or budget-limited result implies complete absence, build eligibility, or apply permission.",
+    "Typed holes and recovered partial syntax remain analysis-only; build, publish, deploy, executable completion, and patch application reject incomplete program state.",
+    "Hole completion candidates are deterministically bounded and checked against exact syntax, expected type, effects, access, obligations, scope, authority, and document state; ranking or model confidence grants nothing.",
+    "Proposal, deterministic validation, independent approval, and application remain separate immutable stages bound by content-qualified identities; a proposer cannot validate or approve itself.",
+    "Validation uses complete compiler and policy state, rechecks all referenced content, and emits explicit obligations and capability deltas; incomplete or stale validation can never authorize apply.",
+    "Capability requirements and capability grants are different closed types. Requirements derive transitively from checked source and lifecycle adapters; metadata and tool declarations may describe but never grant them.",
+    "Grant composition permits only intersection and attenuation, with exact issuer, subject, audience, resource, action, scope, policy, validity, revocation, and approval bindings rechecked at use time; unknown mappings fail closed.",
+    "Future apply remains atomic with rollback declared before mutation and either commits the exact validated generation or no final generation; M1E-002 defines but does not implement workspace application.",
+    "LSP, current stable MCP, and any future transport are versioned projections over the same transport-neutral checked service types and cannot be imported as semantic or application authority.",
+    "M1E-002 initially exposes local bounded stdio only: no TCP/HTTP listener, OAuth flow, credential store, ambient workspace traversal, package/build execution, network effect, telemetry, or arbitrary command execution.",
+    "Public authority schemas are JSON Schema 2020-12, closed and bounded where authority-bearing; wire JSON is parsed data, not the canonical bytes used for ANVL content identity.",
+    "Production stays safe Rust and dependency-light; a JSON/RPC dependency may be added only after a focused standard-library prototype and measured maintenance/security comparison show it is the smaller reliable boundary.",
+    "Malformed, duplicate-key, deeply nested, oversized, stale, cyclic, replayed, confused-deputy, self-approved, revoked, and capability-widening inputs reject without panic, mutation, source disclosure, or secret-bearing diagnostics.",
+    "M1E-002 does not claim remote-service security, MCP conformance, crash-atomic multi-file apply, live incomplete execution, productivity, formal proof, production stability, or performance superiority.",
+    "Repository-owner approval is required before changing the bootstrap registry, publishing exact protocol/transaction/capability schemas, correcting normative protocol prose, or implementing server behavior."
+  ],
+  "candidates": [
+    "lsp_custom_methods_as_canonical_protocol",
+    "mcp_2026_07_28_tools_as_canonical_protocol",
+    "grpc_protobuf_service_with_editor_bridge",
+    "stateful_anvl_jsonrpc_with_lsp_and_mcp_adapters",
+    "self_describing_snapshot_kernel_with_stateful_lsp_and_stateless_mcp_facades"
+  ],
+  "common_subset": "Frozen cases cover JSON-RPC and LSP framing/lifecycle, exact initialization and schema negotiation, full and incremental document synchronization, UTF position conversion, stale and substituted snapshots, cancellation and limits, diagnostics and bounded queries, holes and recovered syntax, immutable transaction stages, transitive capability requirements, attenuation and revocation, adapter loss, malformed hostile messages, dependency and privacy bounds, and deferred apply behavior.",
+  "metrics": [
+    "hard-constraint survival and frozen mutation detection",
+    "LSP 3.18 and current stable MCP retention and impedance",
+    "authority, stale-state, replay, substitution, and confused-deputy rejection",
+    "incomplete-program false authorization count",
+    "transaction and capability state-space safety",
+    "deterministic response, completeness, cancellation, and limit behavior",
+    "wire framing bytes, required repeated context, round trips, and state handles",
+    "safe-Rust implementation size, dependency, unsafe, and supply-chain surface",
+    "human and agent context burden plus explicit information-loss ledgers",
+    "single-axis and constraint sensitivity"
+  ],
+  "holdouts": "cases.json and holdouts.json are frozen after the disclosed authority audit and exploratory current-standards/research scan, but before scoring, executable models, wire experiments, results, owner selection, public schemas, fail-first production TDD, or implementation. They are visible and not independently sealed.",
+  "targets": [
+    "LSP 3.18 editors over bounded local stdio",
+    "transport-neutral ANVL compiler services",
+    "future MCP 2026-07-28-compatible agent tools without MCP authority",
+    "future M1E-003 validated semantic transactions and capability-safe apply",
+    "offline Windows and locked/offline Ubuntu/WSL reproduction"
+  ],
+  "models_or_agents": [
+    "hard-first weighted integrated-design comparison over frozen cases",
+    "separately written exhaustive lifecycle, completeness, transaction, and capability state model",
+    "deterministic wire and state-cost experiment over representative request sequences",
+    "seeded protocol, schema, snapshot, transaction, capability, adapter, and resource-limit mutations",
+    "single Codex research and implementation pass with repository-owner promotion; this is not independent-person, multi-agent, formal, or real-user evidence"
+  ],
+  "search_method": "Follow research-protocol.json. Audit current ANVL authority and implementation seams, verify LSP 3.18 and final MCP 2026-07-28 behavior from official sources, compare JSON-RPC, JSON Schema, JSON Patch, gRPC/Protobuf, capability RPC, provenance and update-security precedents, and review incomplete-program, typed-hole, semantic-patch, edit-transaction, authorization, and AI-tool security research. Record contrary findings and non-transferable claims.",
+  "selection": "Reject hard failures first. Prefer the least privileged, smallest dependency-light architecture that conforms to LSP now, can project to current MCP later, makes exact snapshot and authority facts self-describing, separates requirements from grants and proposal from approval, keeps incomplete state analysis-only, remains first under single-axis sensitivity, and has explicit rollback and reopen triggers. Owner approval is required before promotion."
+}

@@ -1,0 +1,135 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-source-edit-payload-v2/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_byte_length": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "base_content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "base_generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "base_version": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "document": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "edits": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "additionalProperties": false,
+            "properties": {
+              "byte_end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "byte_start": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "semantic",
+                  "syntax"
+                ]
+              },
+              "node_content_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "node_id": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "node_kind": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ordinal_path": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "original_hash": {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "provenance_document": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provenance_version": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "node_id",
+              "node_kind",
+              "node_content_hash",
+              "ordinal_path",
+              "byte_start",
+              "byte_end",
+              "original_hash",
+              "provenance_document",
+              "provenance_version"
+            ],
+            "type": "object"
+          },
+          "operation": {
+            "const": "replace_node"
+          },
+          "replacement_utf8": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "anchor",
+          "replacement_utf8"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-source-edit-payload/2"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "document",
+    "base_version",
+    "base_generation",
+    "base_content_hash",
+    "base_byte_length",
+    "edits"
+  ],
+  "title": "anvl-source-edit-payload-v2",
+  "type": "object"
+}

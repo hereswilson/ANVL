@@ -1,0 +1,45 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-snapshot/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "byte_length": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "document": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-protocol-snapshot/1"
+    },
+    "state": {
+      "enum": [
+        "operational",
+        "quarantined"
+      ]
+    },
+    "version": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "document",
+    "version",
+    "content_hash"
+  ],
+  "title": "anvl-protocol-snapshot",
+  "type": "object"
+}

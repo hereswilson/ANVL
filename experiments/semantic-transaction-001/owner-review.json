@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-semantic-transaction-owner-review/1",
+  "experiment_id": "semantic-transaction-001",
+  "proposal_hash": "sha256:d6e71d06d71bea8e57f36eab9ff45f2f251a59d06b13062284ced5bfaaef06e2",
+  "review_packet_hash": "sha256:6f48366d6615c5d4045c49ff1f0b087b2b9ee789f81ce33f54729638cce12dbc",
+  "approval": "approved",
+  "reviewer": "hereswilson",
+  "decision": "0034",
+  "approved_on": "2026-08-20",
+  "scope": "Decision 0034 query, anchored-edit, sealed-hole, transaction, external-approval, capability, atomicity, rollback, replay, dependency, migration, and reopen boundary"
+}

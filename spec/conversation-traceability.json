@@ -5,7 +5,9 @@
     {
       "decision_ids": [
         "0009",
-        "0019"
+        "0019",
+        "0033",
+        "0034"
       ],
       "governing_result": "Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics.",
       "id": "CT-001",
@@ -69,7 +71,9 @@
     {
       "decision_ids": [
         "0009",
-        "0019"
+        "0019",
+        "0033",
+        "0034"
       ],
       "governing_result": "Causal structured diagnostics, bounded explanations, ranked repairs, semantic impact, and a versioned machine protocol.",
       "id": "CT-005",
@@ -302,7 +306,9 @@
     {
       "decision_ids": [
         "0009",
-        "0019"
+        "0019",
+        "0033",
+        "0034"
       ],
       "governing_result": "Humans and optional agents propose changes outside a small deterministic kernel; authority, impact, obligations, evidence, approval, and rollback are checked before atomic application across the lifecycle.",
       "id": "CT-018",
@@ -319,6 +325,50 @@
         "PAT-003"
       ],
       "theme": "Verified semantic transactions and shared obligations"
+    },
+    {
+      "decision_ids": [
+        "0010",
+        "0017",
+        "0019"
+      ],
+      "governing_result": "Current end-to-end language and toolchain leaders set a refreshed adoption floor; ANVL separately tests measurable advantages and first-principles candidates before evidence-scoped public claims.",
+      "id": "CT-019",
+      "primary_locations": [
+        "Parts X, XI, XII, and XIII"
+      ],
+      "rule_ids": [
+        "ADOPT-009",
+        "ADOPT-010",
+        "ADOPT-011",
+        "ADOPT-012",
+        "ADOPT-013",
+        "ADOPT-014",
+        "ADOPT-015",
+        "ADOPT-016",
+        "ADOPT-017"
+      ],
+      "theme": "Competitive floor and innovation ratchet"
+    },
+    {
+      "decision_ids": [
+        "0019",
+        "0033"
+      ],
+      "governing_result": "Subsystems name legitimate and quarantined states, explicit fault spans, finite convergence and closure, no-authority recovery, and executable fault injection; historical and adjacent ideas are adopted only with changed conditions, modern owners, conservative baselines, conflicts, evidence, and kill criteria.",
+      "id": "CT-020",
+      "primary_locations": [
+        "Parts X and XII"
+      ],
+      "rule_ids": [
+        "STAB-001",
+        "STAB-002",
+        "STAB-003",
+        "STAB-004",
+        "RESEARCH-001",
+        "RESEARCH-003"
+      ],
+      "theme": "Authority-bounded recovery and recovered design knowledge"
     }
   ]
 }

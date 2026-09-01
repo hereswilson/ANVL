@@ -1,0 +1,73 @@
+{
+  "schema": "anvl-semantic-transaction-research-protocol/1",
+  "experiment_id": "semantic-transaction-001",
+  "frozen_on": "2026-08-20",
+  "source_policy": {
+    "minimum_sources": 40,
+    "minimum_external_primary_or_official": 24,
+    "minimum_research": 12,
+    "minimum_contrary_findings": 20,
+    "require_locator": true,
+    "require_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_M1C_003_M1E_001_M1E_002_and_PAT_001_conflict",
+    "LSP_workspace_edits_versions_change_annotations_and_client_apply_limits",
+    "HTTP_PATCH_JSON_Patch_atomicity_preconditions_and_failure",
+    "compare_and_swap_transactions_Git_refs_and_replay",
+    "semantic_patches_structural_editors_immutable_trees_and_node_identity",
+    "program_slicing_dependency_projections_minimality_and_limits",
+    "typed_holes_completion_static_context_and_explicit_ambiguity",
+    "incremental_queries_invalidation_persistent_snapshots_and_recompute_fallback",
+    "capability_security_attenuation_revocation_confused_deputies_and_external_approval",
+    "authorization_policy_formal_models_and_authentication_separation",
+    "provenance_supply_chain_replay_and_data_minimization",
+    "AI_agent_context_security_cost_and_model_independence",
+    "cross_platform_atomicity_dependency_and_resource_bounds",
+    "first_principles_staged_content_addressed_transaction"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"LSP WorkspaceEdit is a useful projection but cannot prove ANVL validation, approval, capability delta, atomic server commit, rollback, or replay."},
+    {"id":"H02","statement":"Byte edits become safe semantic operations only when each edit also carries an exact snapshot-pinned node identity and expected node-content hash."},
+    {"id":"H03","statement":"A four-stage content-addressed transaction with compare-and-swap application rejects more authority failures than full replacement, client-side apply, or mutable universal records."},
+    {"id":"H04","statement":"An external authenticated host must issue approval; the compiler service can validate a grant but cannot infer actor authenticity from a name or a shared transport."},
+    {"id":"H05","statement":"A bounded complete-recompute slice and validation baseline is safer and currently cheaper in complexity than adding an incremental database; immutable persistent snapshots remain an optimization trigger."},
+    {"id":"H06","statement":"Typed-hole candidates improve agent context when individually compiler-checked and returned as an unordered explicit frontier; an exact sealed-hole base can safely transition only to a complete candidate, while a single ranked answer creates false authority and hides ambiguity."},
+    {"id":"H07","statement":"Rule-linked obligation explanations and definition dependency slices can reuse current generated authority and semantic graphs without a universal claim graph."},
+    {"id":"H08","statement":"One-document in-memory compare-and-swap can meet M1E-003 atomicity and rollback-evidence requirements without prematurely claiming filesystem or multi-document crash atomicity."},
+    {"id":"H09","statement":"Ordinary tagged protocol states outperform typestate/session encodings at this public wire boundary because invalid external messages must still be decoded and rejected at runtime."},
+    {"id":"H10","statement":"The selected design remains preferred when any one soft axis is removed, complexity cost doubles, or the conservative feature-specific command design receives a simplicity bonus."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"semantic_context_utility","weight":5},
+      {"id":"snapshot_and_anchor_integrity","weight":5},
+      {"id":"transaction_and_replay_integrity","weight":5},
+      {"id":"approval_and_capability_safety","weight":5},
+      {"id":"atomicity_and_rollback","weight":5},
+      {"id":"bounded_determinism","weight":4},
+      {"id":"human_review_clarity","weight":4},
+      {"id":"agent_context_efficiency","weight":4},
+      {"id":"implementation_simplicity","weight":4},
+      {"id":"dependency_and_supply_chain_cost","weight":3},
+      {"id":"wire_and_state_efficiency","weight":3},
+      {"id":"migration_and_adapter_fit","weight":3}
+    ],
+    "sensitivity": "The selected candidate must remain first when any one soft-axis weight is removed, implementation-complexity cost is doubled, and the conservative feature-specific design receives a five-point bonus. Hard failures never receive a score."
+  },
+  "required_evidence": [
+    "authority, schema, registry, implementation, dependency, and PAT-001 audit",
+    "at least 40 primary, official, research, and local sources with contrary findings",
+    "five integrated candidates and component-level controlled comparisons",
+    "at least 60 frozen cases and 40 seeded mutations",
+    "hard-pass matrix, weighted comparison, and three sensitivity analyses",
+    "independent exhaustive state model for snapshot, completeness, validation, approval, grants, revocation, replay, and apply",
+    "owner decision before schema or production behavior",
+    "fail-first production TDD after approval",
+    "mutation, metamorphic, hostile-input, measurement, dependency, and two-platform evidence",
+    "full authority and status reconciliation"
+  ]
+}

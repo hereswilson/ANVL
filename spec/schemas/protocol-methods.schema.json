@@ -4,7 +4,7 @@
   "additionalProperties": false,
   "properties": {
     "baseline": {
-      "const": "LSP 3.18 compatible transport style"
+      "const": "transport-neutral kernel with LSP 3.18 stdio facade"
     },
     "methods": {
       "items": {
@@ -15,6 +15,18 @@
               "read_only",
               "session_write",
               "workspace_write"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "enabled",
+              "unavailable"
+            ]
+          },
+          "availability_reason": {
+            "enum": [
+              "M1E-002",
+              "M1E-003"
             ]
           },
           "document_version": {
@@ -34,8 +46,11 @@
               "initialization",
               "document",
               "analysis",
+              "change_proposal",
               "change_validation",
-              "change_application"
+              "authorization",
+              "change_application",
+              "verification"
             ]
           },
           "purpose": {
@@ -43,18 +58,26 @@
             "type": "string"
           },
           "request_schema": {
-            "const": "deferred"
+            "pattern": "^protocol-payloads\\.schema\\.json#/\\$defs/[a-z][a-z0-9_]*$",
+            "type": "string"
           },
           "result_schema": {
-            "const": "deferred"
+            "pattern": "^protocol-payloads\\.schema\\.json#/\\$defs/[a-z][a-z0-9_]*$",
+            "type": "string"
           },
           "transaction_role": {
             "enum": [
               "none",
               "propose",
               "validate",
-              "apply"
+              "approve",
+              "apply",
+              "replay"
             ]
+          },
+          "transport_mapping": {
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -64,6 +87,9 @@
           "document_version",
           "authority_class",
           "transaction_role",
+          "availability",
+          "availability_reason",
+          "transport_mapping",
           "request_schema",
           "result_schema"
         ],
@@ -73,16 +99,16 @@
       "type": "array"
     },
     "payload_schema_gate": {
-      "const": "M1E-002"
+      "const": "satisfied_M1E-003"
     },
     "protocol_version": {
-      "const": "0.3.2"
+      "const": "0.4.0"
     },
     "schema": {
       "const": "anvl-protocol-methods/0.4.1"
     },
     "status": {
-      "const": "bootstrap_method_registry"
+      "const": "implemented_m1e_003_verified_transactions"
     },
     "transport": {
       "const": "JSON-RPC 2.0"

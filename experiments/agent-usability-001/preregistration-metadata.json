@@ -1,0 +1,53 @@
+{
+  "schema": "anvl-agent-usability-preregistration/1",
+  "experiment_id": "agent-usability-001",
+  "task_id": "M1E-004",
+  "base_commit": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "frozen_on": "2026-08-20",
+  "freeze_revision": 4,
+  "status": "protocol_research_exact_generation_oracles_analysis_and_owner_packet_frozen_before_scoring",
+  "preapproval_revision_2_reason": "The first locked/offline Ubuntu/WSL oracle attempt exposed that PowerShell had serialized integral u8 observations as JSON floating numbers (for example 19.0), although Windows cast them back before validation. Before owner approval or scoring, revision 2 made the generator's arithmetic explicitly integral, added the Linux stream/oracle checker, reran Windows validation, and replaced the affected frozen hashes. No task meaning, request, source bytes, gold source bytes, condition, score, or observed treatment outcome changed.",
+  "preapproval_revision_3_reason": "A completion audit found that review timing and fields were described but the explicit review rubric required by the goal was not a separate frozen artifact. Before owner approval or scoring, revision 3 added a blind anchored independent-human review rubric and updated only the owner review packet and frozen evidence hashes. No task, condition, prompt, oracle, analysis outcome, score, or treatment observation changed.",
+  "postapproval_revision_4_reason": "After nine explicitly unscored no-key calibrations, repository owner hereswilson approved Execution Amendment 002 on 2026-09-01. Revision 4 changes only the canonical reported model-input ceiling from 12000 to 128000 and records the unavailable immutable provider-backend snapshot as a reproducibility limitation. No task, prompt, oracle, condition treatment, estimand, score, or observed treatment outcome changed.",
+  "exploratory_research_disclosure": "The accepted ANVL authority, M1C-003 and M1E-003 experiments, production service seam, relevant benchmark methods, software-agent studies, product floors, and contrary evidence were inspected before the protocol and corpus were finalized. The task author ran only deterministic unscored generation, gold validation, and seeded-oracle mutation checks. No agent saw a public task packet, no treatment cell ran, and no score or treatment outcome existed before this freeze.",
+  "author_contamination": "The current Codex research session authored and inspected task-generation and gold records and is ineligible as a scored participant. Scored execution requires a fresh no-history agent process or task that receives only the public packet and declared condition facade.",
+  "visible_not_permanently_secret": true,
+  "frozen_files": [
+    "manifest.json", "audit.json", "research-protocol.json", "research.json",
+    "conditions.json", "task-families.json", "task-corpus.json", "oracle-plan.json",
+    "analysis-plan.json", "review-rubric.json", "harness.ps1", "oracle-pilot.ps1", "linux-oracle-pilot.py", "proposal.md", "review-packet.md"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:686c35d41ce5d46a247cd3325e1ef80bfd444ddbec45f0099df03e5f5921a068",
+    "audit.json": "sha256:3e7ae5e9be97719e493c9d5a812c5ca44920a8be6ae62de1a12d150c0f371789",
+    "research-protocol.json": "sha256:128561499d82158c67bc43250d771a804f64e6b11223929e02d293f6ed09d2f6",
+    "research.json": "sha256:8b8fe563a79481f06bb525223ca1096253646e740949eb0d7d2f26ec56a4acba",
+    "conditions.json": "sha256:42ade3dc59ef85125a78794393a918e19cfea97187f199e81869016830202c12",
+    "task-families.json": "sha256:7b20604f17506b373d20a2b430669ce6164498a402f8956931413e985fdf5554",
+    "task-corpus.json": "sha256:32ccbce6128fd8f7e852e6443de540c239db3cf98d4169a9e4e85ee650fbb07e",
+    "oracle-plan.json": "sha256:cc4066c54c2fee74fcbeaef1245210aa86dd005d2d0e448ecf45ffa7b966a4fc",
+    "analysis-plan.json": "sha256:9c48b3b11b2b87c36dcdcd8d843d5e622b6cf451d81f25eaf0e97d51eccc9757",
+    "review-rubric.json": "sha256:00d379477de8dca0769cd8a4f9df10cbeabe32537269e69cc9e22b872997454e",
+    "harness.ps1": "sha256:ef51126779fa3977db88a111935eec1423b09d6aad5291673eb819d9a390574b",
+    "oracle-pilot.ps1": "sha256:a578fd7c1d88141c30a90f5860576bdeee5fc803efa35bf8df4cc66f07e2ca90",
+    "linux-oracle-pilot.py": "sha256:172bac20d028ceb4819304f5532d7598326bd08c7f19049ce693d711679e9822",
+    "proposal.md": "sha256:ad385582d4805523b0da627b2dadf269c179288a6323d62b498a4ebde83bae65",
+    "review-packet.md": "sha256:e958583daeb5d0741d8fa3175ef8ac8da05f748e3da5a76a433e52d4becddaa2"
+  },
+  "generated_artifacts": {
+    "corpus_stdout_hash": "sha256:598f88337d730916397676deb734711afcbcd9a0015cb082aab44fde60373d94",
+    "schedule_stdout_hash": "sha256:0830d8513967b89ebba74ce15ab5f2fb8cc30c6000e4cba7588acbedebd98f8a"
+  },
+  "owner_variables": [
+    "fixed-corpus paired C2-minus-C0 secure-success estimand with no population claim",
+    "100 primary tasks and a 20-task balanced V1 ablation subset",
+    "240 rollouts per genuine agent/model repetition and the declared per-rollout ceilings",
+    "deterministic hidden correctness/security oracles rather than an LLM correctness judge",
+    "fresh no-history isolated participants because the research session is contaminated",
+    "genuine repetitions and additional agent/model conditions only when exact comparable runtimes exist",
+    "source-only or compact-read rollback when full workflow evidence is null, negative, insecure, or needlessly costly",
+    "permanent publication of null, negative, excluded, and failed outcomes under the claim boundary"
+  ],
+  "approval_required": true,
+  "scoring_started": false
+}

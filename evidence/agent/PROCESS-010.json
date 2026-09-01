@@ -1,0 +1,105 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-010",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first minimal process amendment, current primary/official competitive sources, claim discipline, fail-first traceability TDD, owner authority, and retrospective no-rework-without-incompatibility audit"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-003", "AGENT-004", "AGENT-006", "AGENT-009",
+      "AGENT-011", "AGENT-014", "AGENT-015", "LAB-001", "LAB-002",
+      "LAB-004", "PROOF-002", "PROOF-003", "PROOF-004", "RESEARCH-001",
+      "RESEARCH-002", "ADOPT-009", "ADOPT-010", "ADOPT-011", "ADOPT-012",
+      "ADOPT-013", "ADOPT-014", "ADOPT-015", "ADOPT-016", "ADOPT-017"
+    ],
+    "context_hash": "sha256:571f0aeb0a8d86b835fb515827a9fee048620f073b906b3cdc7ddafe1fd5aa27"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/M1E-002.json",
+      "evidence/agent/PROCESS-010.json", "experiments/constant-engine-001/results.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "experiments/protocol-service-001/check.ps1",
+      "experiments/protocol-service-001/competitive-addendum.json",
+      "experiments/protocol-service-001/owner-review.json",
+      "experiments/protocol-service-001/results.json",
+      "experiments/protocol-service-001/review-packet.md",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json", "spec/**",
+      "tasks/M1E-002.json", "tasks/PROCESS-010.json", "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "evidence/agent/PROCESS-010.json#review"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:ad325771b4dde55fbe760ab904e86740e02791aa31fedbaf0259c6d9005daa37"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f193f7bed368bb4baa01cd41bea9aa0e90a68f2c86766e2c9f8f1967253c31fc"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/protocol-service-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:ca2e830eac810ea5a82b06b0eb44824cfd71ee9137946c7f9a3a47a439d55271"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f01e7024576bba2739b1469574dcf1edb10a2102642e26460dffb1598644f617"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5e9ad371d9355883a7bed4701a95983cc6a108a51b51567116a56b62e428ebcc"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:ad325771b4dde55fbe760ab904e86740e02791aa31fedbaf0259c6d9005daa37",
+      "expected_failure": "The new CT-019 traceability theme failed because ADOPT-009 and its competitive-ratchet rule family did not yet exist."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:f193f7bed368bb4baa01cd41bea9aa0e90a68f2c86766e2c9f8f1967253c31fc"
+    }
+  },
+  "results": {
+    "tests_passed": 4,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The dated baseline records official product documentation, vendor demonstrations, and recent preprints. It does not reproduce competitor performance, establish ANVL parity, or rank languages globally.",
+    "M1E-004 remains the causal ANVL source-versus-semantic experiment. COMP0 must separately freeze runnable comparator versions, tasks, agents, hardware, correctness oracles, and tuning before cross-language claims.",
+    "The retrospective found no source-semantic or completed-design contradiction. Current-authority metadata was rebound because the nine new rules are ongoing adoption policy; implementations, cases, results, selected candidates, semantic configuration, and source behavior were unchanged.",
+    "M1E-002 required a pre-promotion product-floor addendum but no rescore. Its implementation, M1E-003 semantic operations, M1E-004 measurements, provider-neutral agent kit, developer preview, external users, and regulated qualifications remain future evidence gates.",
+    "Independent reproduction, real-user pilots, production evidence, legal or certification conclusions, public distribution, partnerships, funding, and market traction require their declared external actors and are not supplied by this task."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner authorization; Codex documentation, research, traceability, and retrospective audit",
+    "status": "complete_owner_authorized_windows_and_locked_offline_linux_reproduced"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-capability-revocation/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "generation": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "grant": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "issuer": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "lineage": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-capability-revocation/1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "grant",
+    "lineage",
+    "issuer",
+    "generation",
+    "reason"
+  ],
+  "title": "anvl-capability-revocation",
+  "type": "object"
+}

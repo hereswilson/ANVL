@@ -1,0 +1,120 @@
+[CmdletBinding()]
+param([switch]$SkipRust)
+
+$ErrorActionPreference = "Stop"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+
+function Assert([bool]$Condition, [string]$Message) {
+    if (-not $Condition) { throw $Message }
+}
+
+function Assert-FailClosed([object]$Node, [string]$Path) {
+    if ($Node.type -eq "object") {
+        $additional = $Node.PSObject.Properties["additionalProperties"]
+        Assert ($null -ne $additional -and $additional.Value -eq $false) "Object schema is not fail closed: $Path"
+    }
+    foreach ($container in @("properties", '$defs')) {
+        $items = $Node.PSObject.Properties[$container]
+        if ($null -ne $items) {
+            foreach ($item in $items.Value.PSObject.Properties) {
+                Assert-FailClosed $item.Value "$Path/$container/$($item.Name)"
+            }
+        }
+    }
+    $arrayItems = $Node.PSObject.Properties["items"]
+    if ($null -ne $arrayItems) { Assert-FailClosed $arrayItems.Value "$Path/items" }
+    foreach ($keyword in @("oneOf", "anyOf", "allOf")) {
+        $branches = $Node.PSObject.Properties[$keyword]
+        if ($null -ne $branches) {
+            for ($index = 0; $index -lt $branches.Value.Count; $index++) {
+                Assert-FailClosed $branches.Value[$index] "$Path/$keyword/$index"
+            }
+        }
+    }
+}
+
+$casePath = Join-Path $repoRoot "conformance/cases/protocol-service/index.json"
+$case = Get-Content -Raw -LiteralPath $casePath | ConvertFrom-Json
+
+if ($case.schema -cne "anvl-protocol-conformance-cases/1" -or
+    [int]$case.frozen_case_count -ne 130 -or
+    [int]$case.frozen_mutation_count -ne 84 -or
+    $case.protocol_version -cne "0.4.0" -or
+    $case.in_memory_application_allowed -ne $true -or
+    $case.workspace_io_allowed -ne $false -or
+    $case.authenticated_host_required -ne $true -or
+    $case.remote_transport_allowed -ne $false -or
+    @($case.groups).Count -ne 14) {
+    throw "Protocol-service conformance boundary is stale."
+}
+
+$registry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/protocol-methods.json") | ConvertFrom-Json
+Assert ($registry.protocol_version -ceq "0.4.0" -and
+    $registry.status -ceq "implemented_m1e_003_verified_transactions" -and
+    $registry.payload_schema_gate -ceq "satisfied_M1E-003" -and
+    @($registry.methods).Count -eq 14) "Protocol method registry is stale."
+Assert (@($registry.methods | Where-Object availability -CEQ "enabled").Count -eq 14) "M1E-003 enabled-method boundary changed."
+Assert (@($registry.methods | Where-Object availability -CEQ "unavailable").Count -eq 0) "Implemented M1E-003 methods became unavailable."
+$authorizedMethods = @($registry.methods | Where-Object authority_class -CEQ "workspace_write")
+Assert ($authorizedMethods.Count -eq 2 -and
+    @($authorizedMethods.name) -ccontains "anvl/patch/approval/check" -and
+    @($authorizedMethods.name) -ccontains "anvl/patch/apply") "Workspace authority escaped approval-check/apply."
+
+$schemaNames = @(
+    "protocol-context", "protocol-snapshot", "protocol-limits", "protocol-error",
+    "protocol-method-availability", "protocol-payloads", "transaction-proposal",
+    "transaction-validation-receipt", "transaction-approval-grant",
+    "transaction-application-receipt", "capability-requirement", "capability-delta",
+    "capability-grant", "capability-revocation", "capability-lineage",
+    "source-anchor-v2", "source-edit-payload-v2", "transaction-proposal-v2",
+    "capability-delta-v2", "transaction-validation-receipt-v2",
+    "transaction-approval-grant-v2", "transaction-application-receipt-v2"
+)
+foreach ($name in $schemaNames) {
+    $path = Join-Path $repoRoot "spec/schemas/$name.schema.json"
+    Assert (Test-Path -LiteralPath $path -PathType Leaf) "Missing protocol schema: $name"
+    $schema = Get-Content -Raw -LiteralPath $path | ConvertFrom-Json
+    Assert ($schema.'$schema' -ceq "https://json-schema.org/draft/2020-12/schema" -and
+        $schema.type -ceq "object" -and $schema.additionalProperties -eq $false) "Protocol schema is not fail closed: $name"
+    Assert-FailClosed $schema $name
+}
+
+$payload = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/schemas/protocol-payloads.schema.json") | ConvertFrom-Json
+$definitions = @($payload.'$defs'.PSObject.Properties.Name)
+foreach ($method in $registry.methods) {
+    foreach ($property in @("request_schema", "result_schema")) {
+        $reference = [string]$method.$property
+        Assert ($reference.StartsWith('protocol-payloads.schema.json#/$defs/', [StringComparison]::Ordinal)) "Method schema reference escapes the payload family: $($method.name) $property"
+        $definition = $reference.Substring($reference.LastIndexOf("/") + 1)
+        Assert ($definitions -ccontains $definition) "Missing method payload definition: $($method.name) $definition"
+    }
+}
+
+$serviceSource = (Get-Content -Raw -LiteralPath (Join-Path $repoRoot "crates/anvl-service/src/lib.rs")) +
+    (Get-Content -Raw -LiteralPath (Join-Path $repoRoot "crates/anvl-service/src/main.rs"))
+$errorSchema = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/schemas/protocol-error.schema.json") | ConvertFrom-Json
+$publishedErrorCodes = @($errorSchema.properties.code.enum)
+$queryErrorMatches = [regex]::Matches($serviceSource, 'QueryError::(?:ContentModified|InvalidParams|Internal)\("(?<code>[a-z][a-z0-9_]*)"\)')
+foreach ($match in $queryErrorMatches) {
+    Assert ($publishedErrorCodes -ccontains $match.Groups["code"].Value) "Public query error is missing from the protocol schema: $($match.Groups['code'].Value)"
+}
+foreach ($code in @("initialize_already_received", "invalid_lifecycle", "invalid_params", "invalid_request", "method_not_found", "notification_required", "request_cancelled", "server_not_initialized", "transport_mapping_only", "unsupported_authority_context", "unsupported_schema", "duplicate_schema", "invalid_utf8", "json_depth_limit", "json_item_limit", "invalid_json_shape")) {
+    Assert ($publishedErrorCodes -ccontains $code) "Public transport error is missing from the protocol schema: $code"
+}
+
+foreach ($forbidden in @("std::fs", "std::net", "Command::", "unsafe {", "tokio", "reqwest", "telemetry", "tracing")) {
+    Assert (-not $serviceSource.Contains($forbidden, [StringComparison]::Ordinal)) "Forbidden service effect or runtime appeared: $forbidden"
+}
+$serviceManifest = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "crates/anvl-service/Cargo.toml")
+Assert ($serviceManifest.Contains('serde = { version = "=1.0.228"', [StringComparison]::Ordinal) -and
+    $serviceManifest.Contains('serde_json = "=1.0.151"', [StringComparison]::Ordinal)) "Locked direct JSON dependencies changed."
+foreach ($forbiddenDependency in @("tokio", "tower-lsp", "lsp-server", "reqwest", "tonic", "prost", "axum")) {
+    Assert (-not $serviceManifest.Contains($forbiddenDependency, [StringComparison]::OrdinalIgnoreCase)) "Forbidden service dependency appeared: $forbiddenDependency"
+}
+
+if (-not $SkipRust) {
+    & cargo test -p anvl-service --test protocol_service
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+Write-Host "Protocol service conformance verified: 130 frozen cases, 84 linked mutations, 14 methods, 22 schemas, protocol 0.4.0, authenticated one-document in-memory application boundary."

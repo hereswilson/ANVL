@@ -101,10 +101,12 @@
         "enum": [
           "propose",
           "validate",
-          "apply"
+          "approve",
+          "apply",
+          "replay"
         ]
       },
-      "minItems": 3,
+      "minItems": 5,
       "type": "array",
       "uniqueItems": true
     },

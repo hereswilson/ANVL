@@ -1,0 +1,37 @@
+{
+  "schema": "anvl-semantic-transaction-candidates/1",
+  "experiment_id": "semantic-transaction-001",
+  "score_scale": "0_to_5_higher_is_better",
+  "candidates": [
+    {
+      "id": "full_text_replacement_with_posthoc_validation",
+      "summary": "Send a complete replacement and run ordinary checks after mutation or immediately before it.",
+      "hard_failures": ["semantic_anchor_integrity", "independent_approval", "transitive_capability_delta", "rollback_and_replay"],
+      "scores": {"semantic_context_utility":1,"snapshot_and_anchor_integrity":1,"transaction_and_replay_integrity":1,"approval_and_capability_safety":0,"atomicity_and_rollback":2,"bounded_determinism":4,"human_review_clarity":2,"agent_context_efficiency":1,"implementation_simplicity":5,"dependency_and_supply_chain_cost":5,"wire_and_state_efficiency":1,"migration_and_adapter_fit":3}
+    },
+    {
+      "id": "lsp_workspace_edit_with_client_side_apply",
+      "summary": "Use standard WorkspaceEdit/TextDocumentEdit and trust the editor's applied response.",
+      "hard_failures": ["server_atomicity", "independent_approval", "capability_lineage", "model_independent_replay"],
+      "scores": {"semantic_context_utility":2,"snapshot_and_anchor_integrity":2,"transaction_and_replay_integrity":1,"approval_and_capability_safety":1,"atomicity_and_rollback":2,"bounded_determinism":3,"human_review_clarity":4,"agent_context_efficiency":3,"implementation_simplicity":4,"dependency_and_supply_chain_cost":5,"wire_and_state_efficiency":4,"migration_and_adapter_fit":5}
+    },
+    {
+      "id": "feature_specific_structural_commands",
+      "summary": "Define separate rename, replace-node, fill-hole, and repair commands with tagged runtime states and exact preconditions.",
+      "hard_failures": [],
+      "scores": {"semantic_context_utility":4,"snapshot_and_anchor_integrity":5,"transaction_and_replay_integrity":4,"approval_and_capability_safety":4,"atomicity_and_rollback":4,"bounded_determinism":5,"human_review_clarity":5,"agent_context_efficiency":4,"implementation_simplicity":5,"dependency_and_supply_chain_cost":5,"wire_and_state_efficiency":5,"migration_and_adapter_fit":3}
+    },
+    {
+      "id": "universal_claim_graph_transaction",
+      "summary": "Represent every fact, claim, obligation, proof, authority, and mutation in one extensible graph.",
+      "hard_failures": [],
+      "scores": {"semantic_context_utility":5,"snapshot_and_anchor_integrity":5,"transaction_and_replay_integrity":5,"approval_and_capability_safety":5,"atomicity_and_rollback":5,"bounded_determinism":3,"human_review_clarity":2,"agent_context_efficiency":2,"implementation_simplicity":1,"dependency_and_supply_chain_cost":4,"wire_and_state_efficiency":1,"migration_and_adapter_fit":4}
+    },
+    {
+      "id": "content_addressed_staged_semantic_transaction",
+      "summary": "Compose exact node-anchored edit payloads, complete deterministic validation, externally issued scoped approval, one compare-and-swap commit, rollback preimage evidence, and verification-only replay.",
+      "hard_failures": [],
+      "scores": {"semantic_context_utility":5,"snapshot_and_anchor_integrity":5,"transaction_and_replay_integrity":5,"approval_and_capability_safety":5,"atomicity_and_rollback":5,"bounded_determinism":5,"human_review_clarity":5,"agent_context_efficiency":5,"implementation_simplicity":4,"dependency_and_supply_chain_cost":5,"wire_and_state_efficiency":4,"migration_and_adapter_fit":5}
+    }
+  ]
+}

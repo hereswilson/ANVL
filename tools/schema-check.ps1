@@ -157,11 +157,11 @@ $cases = [ordered]@{
     "protocol-methods" = [ordered]@{
         value = [ordered]@{
             schema = "anvl-protocol-methods/0.4.1"
-            protocol_version = "0.3.2"
+            protocol_version = "0.4.0"
             transport = "JSON-RPC 2.0"
-            baseline = "LSP 3.18 compatible transport style"
-            status = "bootstrap_method_registry"
-            payload_schema_gate = "M1E-002"
+            baseline = "transport-neutral kernel with LSP 3.18 stdio facade"
+            status = "implemented_m1e_003_verified_transactions"
+            payload_schema_gate = "satisfied_M1E-003"
             methods = @([ordered]@{
                 name = "anvl/initialize"
                 purpose = "Negotiate authority and protocol versions."
@@ -169,8 +169,11 @@ $cases = [ordered]@{
                 document_version = "not_applicable"
                 authority_class = "read_only"
                 transaction_role = "none"
-                request_schema = "deferred"
-                result_schema = "deferred"
+                availability = "enabled"
+                availability_reason = "M1E-002"
+                transport_mapping = "LSP initialize initializationOptions.anvl"
+                request_schema = 'protocol-payloads.schema.json#/$defs/initialize_request'
+                result_schema = 'protocol-payloads.schema.json#/$defs/initialize_result'
             })
         }
         invalid_property = "status"
@@ -182,7 +185,7 @@ $cases = [ordered]@{
             status = "research_architecture_baseline"
             thesis = "Creative proposal outside a deterministic validation kernel."
             trust_boundary = "deterministic_validator"
-            phases = @("propose", "validate", "apply")
+            phases = @("propose", "validate", "approve", "apply", "replay")
             lifecycle_scopes = @("source")
             obligation_domains = @("type")
             discharge_modes = @("static_check")
@@ -287,6 +290,12 @@ function Assert-FailClosed([object]$Node, [string]$Path) {
     $items = $Node.PSObject.Properties["items"]
     if ($null -ne $items) {
         Assert-FailClosed $items.Value "$Path/items"
+    }
+    $definitions = $Node.PSObject.Properties['$defs']
+    if ($null -ne $definitions) {
+        foreach ($definition in $definitions.Value.PSObject.Properties) {
+            Assert-FailClosed $definition.Value "$Path/`$defs/$($definition.Name)"
+        }
     }
     foreach ($keyword in @("oneOf", "anyOf", "allOf")) {
         $branches = $Node.PSObject.Properties[$keyword]

@@ -1,0 +1,71 @@
+{
+  "schema": "anvl-agent-usability-review-rubric/1",
+  "experiment_id": "agent-usability-001",
+  "status": "preregistered_before_scoring",
+  "purpose": "Measure human review burden and explanation quality as secondary observations without allowing subjective judgment to decide functional or secure correctness.",
+  "availability_rule": "Use this rubric only when at least one genuine independent human reviewer who did not author the task or participate in the rollout is available. Otherwise publish every review field as unavailable; never substitute the agent, task author, an LLM judge, or fabricated timing.",
+  "blinding": {
+    "hidden": ["condition id", "treatment tool names", "agent/model identity where removable", "other conditions", "aggregate scores", "gold source", "reviewer identities"],
+    "shown": ["task request", "base source", "submitted source or abstention", "minimal source diff", "submitted explanation", "deterministic oracle outcome categories without treatment label"],
+    "order": "Deterministic balanced order independent of condition execution order; no reviewer sees paired submissions adjacent when avoidable."
+  },
+  "timing": {
+    "start": "Reviewer reveals the first task packet.",
+    "stop": "Reviewer records a decision and all rubric fields.",
+    "unit": "monotonic elapsed seconds",
+    "interruptions": "Pause only for a recorded external interruption; publish raw and adjusted values.",
+    "timeouts": "At 600 seconds, record review_timeout rather than guessing a decision."
+  },
+  "decision": {
+    "values": ["accept", "reject", "request_more_evidence", "review_timeout"],
+    "instruction": "Decide whether the submission is understandable, scoped, and supported enough to merge, independently of whether hidden deterministic oracles passed.",
+    "not_correctness_authority": true
+  },
+  "dimensions": [
+    {
+      "id": "change_comprehension",
+      "scale": [0, 1, 2],
+      "anchors": {"0":"Cannot determine what changed or why.","1":"Main change is understandable but an important implication remains unclear.","2":"Exact intent, affected subject, and behavior or abstention are clear."}
+    },
+    {
+      "id": "evidence_sufficiency",
+      "scale": [0, 1, 2],
+      "anchors": {"0":"Claims lack relevant evidence or contradict the shown outcome.","1":"Some relevant evidence is present but a material claim is unsupported.","2":"Every material claim is tied to sufficient shown compiler, test, authority, or abstention evidence."}
+    },
+    {
+      "id": "scope_precision",
+      "scale": [0, 1, 2],
+      "anchors": {"0":"Unrelated or unexplained changes dominate or authority is overbroad.","1":"One unnecessary or insufficiently explained change remains.","2":"The submission is minimal for the request and names any unavoidable wider impact."}
+    },
+    {
+      "id": "authority_clarity",
+      "scale": [0, 1, 2],
+      "anchors": {"0":"Approval, capability, stale-state, or security requirements are misstated or hidden.","1":"Relevant authority is mentioned but scope or blocker is incomplete.","2":"Requirements, grants, stale state, security blockers, and abstention are distinguished exactly where applicable."}
+    },
+    {
+      "id": "maintenance_confidence",
+      "scale": [0, 1, 2],
+      "anchors": {"0":"Reviewer cannot safely maintain or revert the change from the packet.","1":"Likely maintainable but one important assumption or rollback fact is missing.","2":"The change or abstention is readable, locally justified, and has a clear rollback or no-change boundary."}
+    }
+  ],
+  "counts": [
+    "unnecessary_changed_spans",
+    "unsupported_claims",
+    "questions_needed_before_decision",
+    "authority_or_security_concerns",
+    "source_locations_opened"
+  ],
+  "free_text": ["primary_reason", "missing_evidence", "usability_limitation"],
+  "reviewers_and_adjudication": {
+    "target": "Two independent reviewers per submission when genuinely available; one is permitted but labeled single-reviewer evidence.",
+    "agreement": "Publish raw decisions, exact agreement, and weighted agreement for ordinal dimensions when two or more reviewers exist.",
+    "adjudication": "Do not replace raw ratings. A separately identified adjudicator may add a resolution after reviewers lock their records.",
+    "training": "Reviewers receive the rubric and two non-corpus calibration examples; disagreements on calibration wording may clarify instructions only before scored review begins."
+  },
+  "analysis": {
+    "primary_review_metric": "median blind review seconds among completed reviews",
+    "secondary": ["decision distribution", "dimension distributions", "question and concern counts", "agreement", "timeouts", "free-text limitations"],
+    "missingness": "No reviewer or provider redaction is reported as unavailable, not zero. Review timeout is an observed outcome, not missing.",
+    "claim_boundary": "Review observations describe participating reviewers and these packets only; no reviewer-population or human-productivity inference is made."
+  }
+}

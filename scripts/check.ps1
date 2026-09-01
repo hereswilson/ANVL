@@ -93,6 +93,31 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/protocol-service-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/semantic-transaction-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/agent-usability-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/historical-concepts-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/recovered-ideas-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "semantics/independent/type-model.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
@@ -234,6 +259,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/diagnostic-conformance.ps1") -SkipRust
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/protocol-conformance.ps1") -SkipRust
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

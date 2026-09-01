@@ -1,0 +1,97 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-013",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail-guided minimal governed portfolio; fail-first executable contract; primary and authoritative sources across ten disciplines; no feature, dependency, Core-0 change, or authority from historical importance"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-003", "AGENT-006", "AGENT-009", "AGENT-014",
+      "LAB-001", "LAB-002", "LAB-004", "LAB-005", "PROOF-002",
+      "RESEARCH-001", "RESEARCH-002", "RESEARCH-003", "TST-003", "TST-005"
+    ],
+    "context_hash": "sha256:f36dea39d35289b1ac39bcb0be612d43cee8c177feb6ccd2ac1a6457df5177ba"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/PROCESS-013.json",
+      "experiments/constant-engine-001/results.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "research/recovered-ideas-portfolio-2026.json", "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/checksums.sha256", "spec/conversation-traceability.json",
+      "spec/rule-coverage.json", "spec/rule-obligations.json", "spec/rules.json",
+      "spec/spec-graph.json", "tasks/PROCESS-013.json",
+      "tools/recovered-ideas-check.ps1", "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "current conversation request to perform the necessary broad historical research and integration"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/recovered-ideas-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:35feb597301ebd38a899dbf030875a9a511e1dba5e4a1e6bbec2da51f8d160ef"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/recovered-ideas-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:bacfc70a742ba4a0d5f158a3a37675b25c54ff0c5f039b52bec87a213e39db0d"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:1c823ed6f9bd8076ea5aa63d03c23dc899e04336ab2acc84b613c33438301576"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "locked offline cargo test --workspace and cargo check --workspace using a separate temporary Linux target"],
+      "exit_code": 0,
+      "output_hash": "sha256:a46662f9ecfce3b6b100f86bf34a8fbd758df3a5a36a9ebd73b047c22a577f3e"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/recovered-ideas-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:35feb597301ebd38a899dbf030875a9a511e1dba5e4a1e6bbec2da51f8d160ef",
+      "expected_failure": "The focused contract rejected the absent broad portfolio before any sources, changed-condition analysis, cross-era syntheses, RESEARCH-003 rule, or milestone assignments existed."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/recovered-ideas-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:bacfc70a742ba4a0d5f158a3a37675b25c54ff0c5f039b52bec87a213e39db0d"
+    }
+  },
+  "results": {
+    "tests_passed": 53,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The portfolio is a purpose-driven possibility radar, not an exhaustive or systematic history; inclusion and omission are not rankings.",
+    "Historical provenance and changed enabling conditions establish only a reason to test. They do not show novelty, implementation, product-market fit, performance, safety, or superiority.",
+    "The thirteen syntheses are controlled experiment assignments. Each retains a conservative baseline and may be killed independently; none is a Core-1 promise.",
+    "The record relies primarily on original papers, author archives, publishers, and institutions, but broad historical claims remain vulnerable to missed lineages and interpretation; execution owners must recheck current alternatives.",
+    "No Core-0 source syntax or semantics, runtime behavior, conformance case, implementation claim, selected M1E-002 architecture, or M1E-003 patch authority changed."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner request; Codex broad primary-source audit, bounded synthesis, documentation integration, and TDD validation",
+    "status": "complete_owner_authorized_windows_and_locked_offline_linux_reproduced"
+  }
+}

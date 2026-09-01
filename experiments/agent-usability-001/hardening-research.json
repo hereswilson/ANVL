@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-agent-usability-hardening-research/1",
+  "experiment_id": "agent-usability-001",
+  "researched_on": "2026-09-01",
+  "question": "How should a Windows-hosted scored rollout enforce and account for resources across the complete participant process tree?",
+  "sources": [
+    {
+      "title": "Job Objects",
+      "publisher": "Microsoft Learn",
+      "locator": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "finding": "A job object manages a group of processes as a unit; child processes normally join the parent's job and closing a job configured with kill-on-close terminates its members."
+    },
+    {
+      "title": "JOBOBJECT_BASIC_ACCOUNTING_INFORMATION structure",
+      "publisher": "Microsoft Learn",
+      "locator": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information",
+      "finding": "Total user and kernel times aggregate active and terminated processes assigned to the job, and the structure exposes active and total process counts."
+    },
+    {
+      "title": "AssignProcessToJobObject function",
+      "publisher": "Microsoft Learn",
+      "locator": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject",
+      "finding": "The host can assign the root process to the job before supplying participant input; failure is observable and must fail closed."
+    }
+  ],
+  "decision": {
+    "windows_mechanism": "job_object",
+    "cpu_metric": "aggregate job user plus kernel time, including terminated descendants",
+    "memory_metric": "maximum sampled sum of active job-member working sets",
+    "lifecycle": "assign the root before sending the prompt; descendants inherit the job; terminate the job on any limit; kill all members when the handle closes",
+    "active_process_limit": 128,
+    "failure_policy": "assignment, query, freeze, or storage failure aborts scoring"
+  },
+  "limitations": [
+    "Working-set memory is a high-frequency sampled aggregate rather than a kernel-enforced job-memory counter, matching the preregistered peak-working-set metric.",
+    "The managed launcher assigns the root immediately after process creation and before sending any participant prompt; unlike a native suspended CreateProcess path, it cannot eliminate a small CLI-startup assignment interval. Participant work cannot begin in that interval, and assignment failure aborts the cell.",
+    "The participant condition is intentionally Windows-hosted. Ubuntu/WSL independently verifies portable locked/offline compiler and adapter behavior, not the Windows Job Object launcher.",
+    "Windows permits some explicit breakaway configurations, but this launcher grants no breakaway flag or participant shell and records an active-process ceiling."
+  ]
+}

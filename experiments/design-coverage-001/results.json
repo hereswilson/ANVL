@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1e_001_complete_m1e_002_next",
+  "status": "m1e_004_execution_amendment_002_approved_pre_scoring_hardening",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims"],
-    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, and M1E-001 are complete; Decision 0032 is implemented by the bounded diagnostic report, verified repair, and pure projection boundary",
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark"],
+    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, and M1E-001 through M1E-003 are complete; Decision 0035 plus Amendments 1 and 2 authorize the frozen M1E-004 protocol, TDD-green cell runner, exact seed-free analyzer, and no-key Codex condition within the amended input ceiling, but scored execution is pending pre-scoring hardening",
     "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, public SSA serialization, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:001389f157b827e0e8fd76f0f95cc47289a801fb7b823132ae8e47f47ed407b9"
+    "ledger": "sha256:3819a7a5f8ec50d915b3a62af79c52cbeda6a42bdb3ebb2c888af33a4e286689"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0031",
-    "count": 32,
+    "scope": "Decisions 0001 through accepted 0035",
+    "count": 35,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 26,
+      "sufficient_with_trigger": 30,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -268,16 +268,33 @@
         "risk": "high",
         "disposition": "sufficient_with_trigger",
         "basis": "The repository owner approved the bounded native report, scoped three-state completeness, compact causal arena, verified repair claims, data minimization, and one-way LSP/SARIF projections after a 39-source, five-design, 48-case, 30-mutation comparison and an independent 144-state applicability model admitted no unsafe, incomplete, or stale automatic application. M1E-001 now implements the approved schemas, safe-Rust crate with no new third-party dependency, representative producer adapters, eleven focused tests including hostile public-input no-panic coverage, 30 reviewed production mutants, honest measurements, and identical Windows plus locked/offline Ubuntu/WSL canonical artifacts."
+      },
+      {
+        "id": "0033",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved the self-describing exact-snapshot compiler-service kernel and local LSP 3.18 stdio facade after a frozen 50-source comparison evaluated five integrated architectures over 22 hard constraints, 64 cases, and 36 mutations; the selection survived removal of every soft axis and a doubled wire-cost penalty; and an independent 4,320-state model admitted zero M1E-002, stale, incomplete, self-approved, or invalid-grant applications. M1E-002 production now passes 10 focused tests, 36/36 reviewed mutants, 15 fail-closed schemas, bounded release measurements, and matching Windows plus locked/offline Ubuntu/WSL canonical transcripts and aggregate gates. Validation/application, MCP, remote services, real-user benefit, production stability, and superiority claims remain separately gated."
+      },
+      {
+        "id": "0034",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved content-addressed staged semantic transactions after a preregistered 46-source comparison covered 24 hard constraints, 66 cases, 48 mutations, five integrated designs, five controlled component comparisons, sensitivity analysis, and an independent 4,096-state applicability model with exactly one valid application state. M1E-003 production now passes 19 focused tests, all 48 frozen production mutations, 130 conformance cases with 84 linked mutations, bounded release measurements, and matching Windows plus locked/offline Ubuntu/WSL canonical artifacts and aggregate gates."
+      },
+      {
+        "id": "0035",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved the fixed 100-task, four-condition causal agent protocol after a 46-source research synthesis, frozen exact identities and analysis, 65 gold validations, 195 killed mutations, and matching Windows plus locked/offline Ubuntu/WSL pre-scoring oracle evidence. Before any rollout or score, Amendment 1 replaced an underspecified seeded bootstrap with exact seed-free enumeration; the TDD-green PowerShell analyzer, independent Python implementation, and Ubuntu/WSL output are byte-identical. After nine explicitly unscored no-key calibrations, Amendment 2 changed only the reported input ceiling to 128000 and accepted the disclosed provider-snapshot limitation. No participant rollout, score, treatment effect, human result, cross-language result, or superiority claim exists yet."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS"],
-    "active_now": ["F-ADOPT-EARLY-VERTICAL", "F-MODE-PROFILE-RUNTIME", "F-M1E-CAPABILITY-LINEAGE", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-HUMAN-AGENT-USABILITY"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS"],
+    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL"],
     "researched_and_deferred_to_recorded_trigger": [
-      "F-M1E-AGENT-PROTOCOL",
       "F-M1F-INDEPENDENT-SEMANTICS",
       "F-M2-PORTABLE",
       "F-M3-NATIVE",
@@ -286,10 +303,9 @@
       "F-M6-CORE1-ADMISSION",
       "F-M7-PACKAGE-ECOSYSTEM",
       "F-M7-PROOF-APPLICATIONS",
-      "F-M1E-INCOMPLETE-PROGRAMS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "Repository-owner approval through Decision 0032 and completed M1E-001 satisfy F-M1E-DIAGNOSTICS. The frozen 48-case, 30-mutation, 39-source, five-design comparison and independent 144-state applicability model are reproduced by a bounded ANVL-native report with explicit completeness, compact causality, verified repair claims, data minimization, pure one-way LSP/SARIF projections, and identical Windows plus locked/offline Ubuntu/WSL artifacts. M1E-002 protocol behavior, M1E-003 application authority, population claims, ABI, optimizer, backend behavior, and independent M1F semantics remain separately gated."
+    "finding": "Decision 0034 is implemented at the bounded M1E-003 scope. Decision 0035 plus Amendments 1 and 2 now fix and authorize the M1E-004 causal protocol, its fail-first oracle-free cell runner, exact seed-free interval analyzer, and no-key Codex condition within the amended ceiling; independent Windows and Ubuntu/WSL analysis bytes agree. M1E-004 remains unscored pending process-tree accounting, common hidden-test feedback, frozen prompts, and scoring/storage binding; human, model-population, cross-language, remote, durable, production, adoption, and superiority claims remain separately gated."
   },
   "holdout_results": [
     {
@@ -332,7 +348,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0032 at their recorded scopes. M1B-001A through M1E-001 applied the approved designs; M1E-002 public protocol behavior, patch application, ABI, optimizer, backend, package, cache, live-host, independent semantics, and ecosystem choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0035 at their recorded scopes and approved Decision 0035 Amendments 1 and 2 before scoring. M1B-001A through M1E-003 apply the implementation decisions with production TDD, mutation, resource, conformance, and two-host gates; Decision 0035 authorizes M1E-004 execution after its remaining pre-scoring safeguards but creates no score or benefit claim. ABI, optimizer, backend, package, cache, durable application, independent semantics, ecosystem, population, and superiority choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

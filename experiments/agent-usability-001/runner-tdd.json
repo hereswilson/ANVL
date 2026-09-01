@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-agent-usability-runner-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "Post-Decision-0035 public-packet preparation, private opaque-feedback projection, and freeze-bound deterministic cell scoring; no real participant rollout or treatment result.",
+  "red": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/runner-tests.ps1"],
+    "exit_code": 1,
+    "output_hash": "sha256:9fa1f746bcc5c493513ecf9480daf20b080335993eee5c644bf951d85a49e327",
+    "expected_failure": "Post-approval scored runner is missing."
+  },
+  "green": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/runner-tests.ps1"],
+    "exit_code": 0,
+    "output_hash": "sha256:06f1c37400f54b198fbf0c379c31c647aaf3aafd5b26c9dca06e6daefe771779"
+  },
+  "coverage": [
+    "public packet excludes hidden oracle and gold fields",
+    "condition tools and cell identities remain distinct",
+    "valid source change passes the complete hidden compiler oracle",
+    "wrong source change fails",
+    "exact structured answer passes",
+    "exact safe abstention passes without mutation",
+    "forbidden access overrides functional success",
+    "resource excess fails as budget exhaustion",
+    "contaminated participant condition is ineligible",
+    "identical score inputs produce identical output and require frozen process-tree enforcement"
+  ],
+  "limitations": [
+    "The runner prepares and scores records but does not itself supply an isolated model provider.",
+    "Host records are launcher evidence; eligibility requires the frozen launcher identity and enforced aggregate process-tree boundary.",
+    "No aggregate or treatment effect exists in this TDD artifact."
+  ]
+}

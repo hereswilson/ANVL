@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-semantic-transaction-preregistration/1",
+  "experiment_id": "semantic-transaction-001",
+  "frozen_on": "2026-08-20",
+  "phase": "pre_scoring_pre_owner_decision_pre_production",
+  "visible_not_sealed": true,
+  "frozen_inputs": [
+    "manifest.json",
+    "audit.json",
+    "research-protocol.json",
+    "candidates.json",
+    "cases.json",
+    "holdouts.json",
+    "controlled-comparisons.json"
+  ],
+  "research_added_after_freeze": true,
+  "production_behavior_changed_before_freeze": false,
+  "known_limit": "One agent prepared the visible corpus and evaluators. Frozen cases reduce hindsight editing but are not independent or secret holdouts."
+}

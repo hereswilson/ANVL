@@ -1,0 +1,81 @@
+{
+  "schema": "anvl-semantic-transaction-results/1",
+  "experiment_id": "semantic-transaction-001",
+  "status": "approved_implemented_platform_reproduced",
+  "input_hashes": {
+    "manifest.json": "sha256:dbd0908aa5f86a59c1d782c94a57475393b322ebf99d2ae278d383076a257fcd",
+    "audit.json": "sha256:15629c68e7541429806c4e1f3d85a1c534f526ffd05c21e5d9d950ea245ef194",
+    "research-protocol.json": "sha256:fa7d6e7896e7bfa59dce060af16f74b60546b953bb1c53c0f0c67f1fd39f572e",
+    "candidates.json": "sha256:2e07ed1d8c9d7aa6e73804aecba8e7f18f601f15202a3ab41f0f64342b739650",
+    "cases.json": "sha256:c51e43380f5b195bff533cbc63ebe7346090155ec9e75d96d8aea6473d113467",
+    "holdouts.json": "sha256:30dfd37df7f4d52f8d2aef3f23ec2d049d7e966a01c3f92f9a6fdd11c73c057e",
+    "controlled-comparisons.json": "sha256:e66c504f55e943bb678b1a84f0b8688d5746fdfb73389656e4189f0a91f4ac03",
+    "preregistration-metadata.json": "sha256:bb91bcb21a6dc7f73ae7a2018e65d60cfe933cf1c545864a609629f4b7e40f03",
+    "research.json": "sha256:e0ddc8c7c5b62850a07ac8ca92ede4c50ad746a22dc700f7c5ddf91c39204ab3",
+    "model.ps1": "sha256:740ad9b8a36f9ed6c541b515e498c0377e69754f196c1846ff04c0c8131eac1f",
+    "independent-model.ps1": "sha256:f389b134a52d0dca301e3b028508f89ffe5376c5b9b36eb9bd67387da52aa1d4",
+    "proposal.md": "sha256:d6e71d06d71bea8e57f36eab9ff45f2f251a59d06b13062284ced5bfaaef06e2",
+    "review-packet.md": "sha256:6f48366d6615c5d4045c49ff1f0b087b2b9ee789f81ce33f54729638cce12dbc"
+  },
+  "comparison": {
+    "model_output_hash": "sha256:52bcbe2ba6e2200f4a3553af11abcc6ac355525d053376ab8ccde49d1b74689b",
+    "independent_output_hash": "sha256:215f9be6cacfc0c13684c1b1cf12af204b2aa7028bf0c7924f35a2c8054bcc81",
+    "hard_constraints": 24,
+    "frozen_cases": 66,
+    "frozen_mutations": 48,
+    "research_sources": 46,
+    "external_primary_or_official": 42,
+    "research_sources_count": 22,
+    "contrary_findings": 46,
+    "full_designs": 5,
+    "hard_pass_designs": 3,
+    "controlled_comparisons": 5,
+    "single_axis_winner_changes": 0,
+    "doubled_complexity_winner": "content_addressed_staged_semantic_transaction",
+    "conservative_bonus_winner": "content_addressed_staged_semantic_transaction",
+    "authority_states": 4096,
+    "applicable_states": 1,
+    "unsafe_incomplete_self_approved_invalid_grant_or_unauthenticated_applicable_states": 0
+  },
+  "weighted_scores": {
+    "full_text_replacement_with_posthoc_validation": null,
+    "lsp_workspace_edit_with_client_side_apply": null,
+    "feature_specific_structural_commands": 220,
+    "universal_claim_graph_transaction": 184,
+    "content_addressed_staged_semantic_transaction": 243
+  },
+  "selection": {
+    "architecture": "content-addressed staged semantic transaction composed from node-anchored readable source edits, complete deterministic validation, externally issued scoped approval, one in-memory compare-and-swap commit, exact rollback preimage evidence, and verification-only replay",
+    "queries": "bounded complete-definition dependency slices, authority-linked obligation explanations, and explicit unordered frontiers of individually checked hole candidates",
+    "anchors": "semantic TSG anchors for complete bases; snapshot-local syntax anchors only for exact typed holes or diagnosed incomplete regions; byte-only v1 proposals remain non-applicable",
+    "incomplete_programs": "analysis-only except an exact sealed-hole proposal may consume an incomplete base when the candidate eliminates every targeted incomplete obligation and becomes a complete build",
+    "approval": "the service validates but never mints or authenticates owner approval; a trusted host authenticates the owner, issues and withholds the grant, and does not expose raw apply authority to an untrusted proposer",
+    "capabilities": "derive document mutation and closed checked source-effect requirements; proposal claims cannot add or suppress them; unknown host or effect mappings reject",
+    "atomicity": "one already-open in-memory document, candidate constructed before commit, exact compare-and-swap, one generation advance or no state change",
+    "rollback": "declare validated inverse transaction and exact external preimage before apply; rollback is a new validated transaction rather than hidden mutation",
+    "replay": "read-only recomputation from ordinary records and exact base source; never repeats mutation or relies on a model, prompt, cache, network, session, or original process",
+    "protocol": "protocol 0.4.0 with 14 enabled operations, including propose, approval-check, and replay; the five M1E-003 methods passed production, mutation, resource, conformance, and two-host gates",
+    "dependency": "reuse safe Rust, standard library, serde, serde_json, generated authority, and existing compiler crates; no new third-party dependency"
+  },
+  "hard_rejections": [
+    "Full-text replacement cannot meet PAT-001 semantic anchors, independent approval, transitive capability delta, or replayable rollback without reconstructing the selected transaction stages.",
+    "LSP WorkspaceEdit is an interoperable projection but client-applied edits and an applied boolean cannot establish server validation, owner authority, capability lineage, rollback, or model-independent replay.",
+    "Feature-specific commands pass and remain the rollback, but separate lifecycles duplicate validation, approval, receipt, and replay behavior and adapt poorly when new payload families arrive.",
+    "A universal claim graph passes but adds a new ontology, larger trusted decoder, more wire/state cost, and worse human review before a workload demonstrates unique value."
+  ],
+  "controlled_results": [
+    "Keep closed tagged wire states; private typestate remains conditional on unique mutation detection.",
+    "Keep complete bounded recomputation; incremental dependency state remains conditional on M1E-004 Pareto need and invalidation fault evidence.",
+    "Keep one current snapshot plus ordinary records and an external preimage; persistent history remains conditional on measured rollback or concurrency value.",
+    "Promote one readable node-anchored replace operation; broader AST commands remain evidence-gated.",
+    "Promote explicit bounded unordered candidate frontiers; ranking and example selection remain M1E-004 experiments."
+  ],
+  "not_promoted": [
+    "Ranking-as-authority, hidden automatic repair, M1E-004 usability or superiority claims, and any broader incomplete-program execution",
+    "Service-issued or cryptographically authenticated owner approval",
+    "Filesystem, multi-document, package, build, process, network, credential, signing, publication, deployment, or external-state mutation",
+    "Live execution of incomplete programs",
+    "Persistent incremental query database, MVCC snapshot store, universal claim graph, general structural-patch DSL, or authorization policy engine",
+    "Remote security, crash durability, formal verification, real-user productivity, production stability, parity, or superiority claims"
+  ]
+}

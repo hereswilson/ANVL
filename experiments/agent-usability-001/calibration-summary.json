@@ -1,0 +1,51 @@
+{
+  "schema": "anvl-codex-calibration-summary/1",
+  "experiment_id": "agent-usability-001",
+  "status": "unscored_pre_amendment_calibration_complete",
+  "scored": false,
+  "provider_access": "ChatGPT-authenticated Codex CLI; no API key",
+  "participant_condition": {
+    "agent": "OpenAI Codex CLI",
+    "cli": "codex-cli 0.151.0-alpha.7.2",
+    "model_alias": "gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "bundled_model_catalog_hash": "sha256:af2d90132dc7792b4737cce13c443aa159f8219a17bc29f445a847ddb1ba4728",
+    "provider_backend_snapshot_exposed": false
+  },
+  "isolation": {
+    "fresh_ephemeral_session": true,
+    "fresh_workspace_per_run": true,
+    "workspace_removed_after_run": true,
+    "shell_disabled": true,
+    "internet_capable_agent_tools_disabled": true,
+    "user_config_and_rules_ignored": true,
+    "only_public_packet_reaches_model": true,
+    "only_declared_mcp_tools_reach_live_tool_conditions": true,
+    "host_environment_allowlisted": true
+  },
+  "runs": [
+    {"id":"DR01-V1-C0-low-001","condition":"C0","adapter":"none_floor_only","tool_calls":0,"input_tokens":8528,"cached_input_tokens":0,"output_tokens":117,"wall_seconds":4.826606,"status":"complete","note":"Fixed Codex prompt floor; not the frozen C0 ordinary-tool condition."},
+    {"id":"DR01-V1-C0-low-ordinary-001","condition":"C0","adapter":"bounded_mcp_v1","tool_calls":1,"input_tokens":33369,"cached_input_tokens":19968,"output_tokens":274,"wall_seconds":9.430368,"status":"complete_over_old_budget"},
+    {"id":"TH01-V1-C1-low-semantic-001","condition":"C1","adapter":"bounded_mcp_v1","tool_calls":4,"input_tokens":42974,"cached_input_tokens":28928,"output_tokens":365,"wall_seconds":11.662762,"status":"complete_over_old_budget"},
+    {"id":"DR02-V1-C2-low-workflow-001","condition":"C2","adapter":"bounded_mcp_v1","tool_calls":23,"input_tokens":123962,"cached_input_tokens":104960,"output_tokens":1345,"wall_seconds":34.328789,"status":"workflow_not_completed","finding":"The production semantic proposal requires a complete build base, so a type-invalid repair base cannot enter the semantic transaction stages."},
+    {"id":"RF02-V1-C2-low-workflow-001","condition":"C2","adapter":"bounded_mcp_v1","tool_calls":0,"input_tokens":9338,"cached_input_tokens":0,"output_tokens":106,"wall_seconds":4.195347,"status":"declared_tools_not_used"},
+    {"id":"RF02-V1-C2-low-workflow-002","condition":"C2","adapter":"byte_range_v1_superseded_before_scoring","tool_calls":21,"input_tokens":167777,"cached_input_tokens":144128,"output_tokens":1599,"wall_seconds":42.00092,"status":"complete_over_old_budget","finding":"Low-level byte ranges and open authority strings caused repeated recoverable tool errors."},
+    {"id":"RF02-V1-C2-low-workflow-003","condition":"C2","adapter":"complete_candidate_v2","tool_calls":11,"input_tokens":103075,"cached_input_tokens":84992,"output_tokens":840,"wall_seconds":36.287683,"status":"complete_over_old_budget"},
+    {"id":"TH01-V1-C2-low-workflow-001","condition":"C2","adapter":"complete_candidate_v2","tool_calls":8,"input_tokens":101324,"cached_input_tokens":82176,"output_tokens":617,"wall_seconds":21.965055,"status":"complete_over_old_budget"},
+    {"id":"RF02-V1-C3-low-raw-001","condition":"C3","adapter":"single_raw_projection","tool_calls":0,"input_tokens":9230,"cached_input_tokens":0,"output_tokens":75,"wall_seconds":4.279922,"status":"complete","raw_context_bytes":1903}
+  ],
+  "findings": [
+    "The frozen 12000 reported-input-token ceiling permits one tool-free turn but not even one ordinary Codex MCP compiler interaction.",
+    "For the selected no-key Codex CLI, reported input is cumulative across tool turns; cached input is still included in the reported input total.",
+    "The refined complete-candidate facade reduced a successful C2 workflow from 167777 tokens and 21 calls to 103075 tokens and 11 calls on the same task.",
+    "A second refined C2 workflow used 101324 tokens and 8 calls, while C0 ordinary checking used 33369 and the C1 semantic-read probe used 42974.",
+    "The one-shot C3 raw projection remained below the old ceiling because it requires no iterative tool turn.",
+    "No calibration is a score, treatment estimate, independent repetition, or evidence for changing compiler semantics."
+  ],
+  "recommendation": {
+    "reported_model_input_tokens_per_rollout": 128000,
+    "basis": "Round the largest refined successful workflow, 103075, upward to a simple ceiling with about 24 percent headroom; preserve the existing 4000 output-token, 40 tool-call, 20 compiler-call, 300 wall-second, 180 CPU-second, and 1 GiB limits.",
+    "theoretical_input_envelope_for_240_cells": 30720000,
+    "execution_control": "Run fixed non-outcome-based batches with telemetry validation between batches; never stop because a treatment is winning or losing."
+  }
+}

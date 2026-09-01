@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-semantic-transaction-production-tdd/1",
+  "task": "M1E-003",
+  "strategy": "fail_first_tdd_with_security_hardening",
+  "governing_command": "cargo test -p anvl-service --test protocol_service",
+  "reds": [
+    {
+      "command": "cargo test -p anvl-service --test protocol_service m1e_003_queries_are_bounded_deterministic_and_read_only -- --exact --nocapture",
+      "exit_code": 101,
+      "observed_failure": "The frozen query test expected protocol 0.4.0 while the service still reported 0.3.2.",
+      "behavior_enabled_after_red": "bounded deterministic slice, authority-backed explanation, and typed-hole query availability"
+    },
+    {
+      "command": "cargo test -p anvl-service --test protocol_service proposal_and_validation_bind_an_exact_semantic_anchor_without_mutation -- --exact --nocapture",
+      "exit_code": 101,
+      "observed_failure": "anvl/patch/propose was absent and the expected proposal result was null.",
+      "behavior_enabled_after_red": "server-constructed exact-anchor proposal and isolated complete validation"
+    },
+    {
+      "command": "tools/specgen.ps1 -Verify",
+      "exit_code": 1,
+      "observed_failure": "Authority asset is stale or modified: spec/protocol-methods.json.",
+      "behavior_enabled_after_red": "generated protocol 0.4.0 registry and separately versioned v2 transaction schemas"
+    },
+    {
+      "command": "tools/schema-check.ps1",
+      "exit_code": 1,
+      "observed_failure": "Valid protocol-methods instance was rejected after the governing schema changed.",
+      "behavior_enabled_after_red": "updated fail-closed schema fixture and cross-checked M1E-003 registry"
+    }
+  ],
+  "hardening_findings": [
+    "A rejected complete validation receipt is a valid immutable outcome and must be represented by the schema, while apply must reject its status.",
+    "Optional provenance and lineage fields need explicit presence tags in the language-neutral identity transcript to avoid absent/present encoding collisions.",
+    "Whole declarations are not silently accepted as semantic edit anchors when no exact semantic provenance covers that range.",
+    "Untrusted claimed impact is not copied into validation; interface, effect, capability, and obligation outputs are compiler-derived."
+  ],
+  "green": {
+    "command": "cargo test -p anvl-service --test protocol_service -- --nocapture",
+    "exit_code": 0,
+    "passed": 19,
+    "failed": 0,
+    "ignored_measurements": 2
+  },
+  "governing_behaviors": [
+    "bounded deterministic slice, explanation, and explicitly ambiguous typed-hole frontiers",
+    "exact semantic or sealed-hole anchors bound to immutable snapshot, context, limits, payload, and rollback identities",
+    "isolated complete validation with derived interface, effect, capability, and obligation results",
+    "external-host approval checks across identity, actor separation, audience, resource, actions, scope, policy, generation, lineage, and revocation",
+    "one-document atomic single-use application with exact pre/post receipts and no state change on failure",
+    "ordinary-record verification-only replay without live session, cache, model, prompt, network, or mutation",
+    "hostile public input, closed schemas, and source boundaries remain bounded and fail closed"
+  ],
+  "capture_note": "The exact commands, exit codes, and observed failure meanings were preserved during the implementation turn. Full raw red logs were not retained, so no output hash is claimed."
+}

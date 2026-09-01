@@ -1,0 +1,108 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-transaction-approval-grant-v2/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "approver": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "attenuation_depth": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "audience": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "capability_delta": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "issuer": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "parent": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "proposal": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "resource": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "revocation_epoch": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-transaction-approval-grant/2"
+    },
+    "scope": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "subject": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "valid_from_generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "valid_through_generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "validation": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "proposal",
+    "validation",
+    "capability_delta",
+    "issuer",
+    "approver",
+    "subject",
+    "audience",
+    "resource",
+    "actions",
+    "scope",
+    "policy",
+    "valid_from_generation",
+    "valid_through_generation",
+    "parent",
+    "attenuation_depth",
+    "revocation_epoch"
+  ],
+  "title": "anvl-transaction-approval-grant-v2",
+  "type": "object"
+}

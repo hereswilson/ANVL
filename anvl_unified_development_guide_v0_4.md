@@ -1605,30 +1605,33 @@ MACHINE DIAGNOSTIC
 
 ## 17. AI agent protocol
 
-The protocol is a versioned JSON-RPC service compatible in transport style with LSP 3.18 while exposing language-specific semantic operations. Every initialization pins protocol version 0.3.1, specification-graph hash, rule-set hash, supported schema versions, and limits. The generated `spec/protocol-methods.json` registry fixes method identity, purpose, document-version behavior, authority class, and semantic-transaction role. Exact request and result payload schemas are intentionally blocked on the M1E-002 competing-design gate; the bootstrap registry does not claim that a conforming server can already be implemented. [R22]
+The protocol is a self-describing, transport-neutral compiler-service kernel with an LSP 3.18 standard-input/standard-output facade. Every initialization pins protocol version 0.4.0, Core-0 source semantics 0.3.2, specification-graph hash, rule-set hash, supported schema versions, authority policy, position encoding, and dimensional limits. The generated `spec/protocol-methods.json` registry fixes method identity, purpose, availability, exact request and result schema references, document-version behavior, authority class, semantic-transaction role, and transport mapping. M1E-002 supplies local in-memory document synchronization and read-only parse, analyze, and cost queries. Decision 0034 and M1E-003 add bounded slice, explanation, typed-hole completion, and verified propose/validate/approval-check/apply/replay stages without granting the service authority to authenticate or mint owner approval. [R22]
 
-| PRO-001 | Protocol conformance. Before any Core-0 agent server is accepted, M1E-002 MUST publish exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`; the server MUST validate against them, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. The bootstrap method registry alone is not implementation-conformance evidence. |
+| PRO-001 | Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.0 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority. |
 | --- | --- |
 
 
 | Method | Purpose |
 | --- | --- |
-| anvl/initialize | Negotiate schema versions, compact encoding, supported views, limits, and security policy. |
-| anvl/document/open / change | Open a document and apply versioned text edits. Returns a new document version and syntax reuse map. |
+| anvl/initialize | Kernel operation mapped to LSP `initialize`; negotiate schema versions, authority hashes, position encoding, supported views, limits, and security policy. |
+| anvl/document/open / change | Kernel operations mapped to LSP `textDocument/didOpen` and `textDocument/didChange`; synchronize a versioned in-memory snapshot. Stale or malformed changes quarantine the document until an exact full-text resynchronization. |
 | anvl/parse | Return full-fidelity syntax or a requested subtree, including recovery nodes. |
 | anvl/analyze | Return diagnostics and typed semantic nodes for a document or scope. |
 | anvl/slice | Return a deterministic sufficient semantic slice under declared limits: symbol dependencies, effects, ownership path, callers, or change impact. |
-| anvl/explain | Expand a diagnostic, rule ID, lowering decision, type, effect, or ownership transition. |
-| anvl/hole/complete | Return expected type/effects/access constraints and candidate in-scope constructions for a typed hole. |
+| anvl/explain | Resolve an exact rule, obligation, diagnostic, or semantic subject to generated authority and checked snapshot facts without inventing causes. |
+| anvl/hole/complete | Return expected type constraints and a bounded canonical, unranked set of individually compiler-checked in-scope constructions for one exact typed hole. |
+| anvl/patch/propose | Construct an immutable proposal bound to an exact base snapshot and exact semantic or sealed-hole anchors. |
 | anvl/patch/validate | Apply a structural patch to an isolated version, analyze it, and report semantic/API/effect/test impact. |
+| anvl/patch/approval/check | Check an externally issued approval and capability grant against current authenticated host authority without minting authority. |
 | anvl/patch/apply | Commit a previously validated patch only when version and hash preconditions still hold. |
+| anvl/patch/replay | Recompute and verify the content-linked transaction stages from ordinary records and exact source without mutating live state. |
 | anvl/cost | Return source/semantic token counts, changed-node count, estimated compile work, and selected runtime cost explanations. |
 
 
 
 | Rule | Requirement |
 | --- | --- |
-| PRO-002 | Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state. |
+| PRO-002 | Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node, byte, operation, and response budgets, not a theoretically smallest slice. Responses carry an exact `complete`, `approximate`, or `budget_limited` status, included roots, explicit omissions, and `minimality: not_claimed`. `complete_only` rejects any omitted dependency. Final patch validation always uses complete compiler state. |
 
 ### 17.1 Partial programs and typed holes
 
@@ -1646,15 +1649,15 @@ The protocol is a versioned JSON-RPC service compatible in transport style with 
 
 ### 17.2 Structural patches
 
-| PAT-001 | Preconditions. Every operation names document, base_version, target node_id, and expected content_hash. A mismatch rejects the patch without partial application. |
+| PAT-001 | Preconditions. Every operation names an exact document version, generation, content hash, byte length, target node identity and kind, node-content hash, UTF-8 byte range, and original-byte hash. Semantic anchors additionally match compiler provenance; syntax anchors are limited to exact sealed typed-hole nodes. A stale, ambiguous, recovered, incomplete, out-of-range, or mismatched anchor rejects before candidate construction and never falls back to text search. |
 | --- | --- |
 
 
-| PAT-002 | Atomicity. All operations in one patch apply atomically to an isolated document version. Validation occurs before commit. Rename operations use symbol identity and update all resolved references in the requested scope. |
+| PAT-002 | Atomicity. All non-overlapping operations in one proposal first construct and completely validate one isolated candidate. The M1E-003 bootstrap applies only to one open in-memory document and performs exactly one version-and-generation transition after every precondition, response bound, validation receipt, and external approval check succeeds; any failure preserves the exact pre-state. Broader workspace transactions and rename are deferred until separately specified. |
 | --- | --- |
 
 
-| PAT-003 | Security. The server enforces capability policy for file scope, build/test execution, network/host effects, unsafe authority, and package changes. Core-0 patches cannot introduce deferred features. |
+| PAT-003 | Security. The deterministic service derives capability requirements from the checked candidate and compares them exactly with the proposal. Application requires a separately configured trusted host and an externally issued grant whose issuer, approver, subject, audience, resource, actions, scope, policy, generation interval, lineage, attenuation, and revocation epoch all match current authority. The proposer cannot self-authorize, unknown mappings fail closed, and the default command-line service has no application authority. Core-0 patches cannot introduce deferred features. |
 | --- | --- |
 
 
@@ -1672,13 +1675,49 @@ The project’s primary AI metric is total model tokens per correct, verified ch
 
 ### 17.4 Bootstrap protocol boundary
 
-`spec/protocol-methods.json` is an executable inventory, not a placeholder
-claim of complete wire semantics. It prevents method renaming, authority-class
-drift, or accidental mutation behavior while the typed semantic graph,
-diagnostics, incomplete-program model, and semantic-transaction experiment are
-still unresolved. M1E-002 must compare exact payload designs, include malformed
-and stale-version holdouts, and publish request/result schemas before protocol
-implementation begins.
+Decisions 0033 and 0034 plus M1E-002/M1E-003 define the executable fail-closed
+bootstrap. `spec/protocol-methods.json` and its referenced schemas are the
+transport-neutral contract; LSP 3.18 lifecycle and document notifications are
+the first facade. Fourteen methods cover exact in-memory snapshots, bounded
+queries, server-constructed proposals, complete isolated validation, external
+approval checking, one-document atomic application, and read-only replay.
+Version-1 transaction records remain readable historical data but are never
+applicable; live change stages use separately versioned records with identities
+computed by the Decision 0034 length-prefixed SHA-256 transcript.
+
+The bootstrap intentionally stops at one open in-memory document. The service
+does not read or write the workspace, authenticate a person, mint approval,
+execute programs, access the network, start processes, or emit telemetry. Its
+ordinary `serve` entry point therefore cannot apply a transaction; an embedding
+host must explicitly provide exact owner, issuer, audience, policy, lineage, and
+revocation authority. Typed-hole analysis may begin from one exact sealed hole,
+but only an individually checked candidate that removes the targeted
+incompleteness and passes the complete build may validate or apply. Other
+recovered or incomplete syntax cannot build, run, validate, apply, satisfy an
+obligation, or grant authority. Multi-document workspace operations, MCP,
+remote transport, external effects, durable storage, and production-stability or
+superiority claims remain outside M1E-003 and require separately measured work.
+
+### 17.5 Causal agent benchmark boundary
+
+Decision 0035 fixes M1E-004 as a paired, correctness-first ANVL-internal
+experiment rather than a demonstration. The confirmatory comparison runs the
+source-only `C0` workflow and full verified semantic `C2` workflow across 100
+frozen tasks; compact semantic reads `C1` and bounded raw semantic context `C3`
+run on a frozen 20-task ablation subset. Hidden deterministic correctness and
+security oracles decide secure success. A language model, participant
+self-report, or owner approval cannot decide correctness.
+
+Every scored participant must be fresh and isolated from task generation,
+gold, hidden tests, sibling transcripts, ambient repository state, the network,
+and approval-minting authority. Conditions share task, policy, ordinary
+compiler/test access, model identity, limits, and stopping rules; only the
+declared semantic treatment differs. Results report paired fixed-corpus effects,
+resource use, failures, abstention, authority violations, and limitations. They
+do not imply human-, model-, language-, market-, or industry-population benefit.
+The source-first baseline remains preferred if the treatment does not improve
+the preregistered outcome without worsening security or authority failures.
+Cross-language positioning remains a separate, later `COMP0` gate.
 
 
 ## Part IV — Reference implementation and conformance
@@ -2665,6 +2704,36 @@ targeting an implicit latest version. [R71]
 | --- | --- |
 | WASM-001 | Portable artifacts MUST pin Component Model, WASI package, canonical ABI, and runtime compatibility versions in the lockfile and build manifest. |
 
+### 36.1 Constrained and assured Core WebAssembly experiment
+
+The Component Model remains the primary general-purpose portable-component
+candidate, but it does not establish suitability for embedded, real-time, or
+safety-critical hosts. At M2-GATE, ANVL compares it with a restricted Core
+WebAssembly 1.0 path whose fixed host imports are derived from explicit ANVL
+capabilities. NASA JPL's SpaceWasm is a pinned experimental target and evidence
+that a small validated WebAssembly subset can support deterministic-memory,
+streaming, sandboxed spacecraft workloads; it is not a selected runtime or
+evidence that ANVL is flight-qualified. [R194]
+
+The constrained-path experiment has these success criteria:
+
+| Axis | Required evidence |
+| --- | --- |
+| Interface and authority | Enumerate the accepted Core WebAssembly features and every fixed host import; map imports to explicit ANVL capabilities; reject ambient WASI or unmapped authority. |
+| Memory | Declare maximum linear memory and decoder/interpreter memory; ground-check the complete module; fail closed when a bound cannot be established. |
+| Execution and containment | Enforce an instruction, fuel, or equivalent bounded-work policy plus host deadline, cancellation, revocation, trap containment, and health reporting. |
+| Semantics | Run one frozen ANVL proof workload through the reference semantics, a second WebAssembly engine, and a pinned SpaceWasm revision; compare exact declared observations and triage every disagreement. |
+| Portability | Reproduce on at least two available host/ISA combinations, including one constrained runtime; name every untested architecture rather than generalizing to arbitrary hardware. |
+| Supply chain and update | Bind source, compiler, target profile, imports, limits, artifact, provenance, signature, approval, and rollback identity in the release evidence. |
+| Claims | Report compatibility, resource, and fault evidence separately; do not claim flight compliance, certification, or safe in-flight upload without the applicable independent assurance process. |
+
+SpaceWasm itself retains intentionally restricted feature support, verifier and
+unsafe-implementation assumptions, embedding-specific resource limits, and an
+unfinished ground resource checker at the pinned revision. Those limitations
+are experiment inputs and possible rejection reasons, not details ANVL may
+hide behind the word "sandboxed." The native and Component paths remain
+available if the constrained profile fails its evidence gate.
+
 ## 37. Cross-platform release gate
 
 | Category | Required checks |
@@ -3253,7 +3322,7 @@ The first advanced checkpoints are deliberately cross-cutting:
 | FSG architecture | Before a migration frontend publishes a common graph schema |
 | Profile/runtime composition | Before managed storage, alternate runtimes, or domain packs become stable package requirements |
 | Human and agent usability | Before ergonomics, token-efficiency, or broad productivity claims |
-| Adoption wedge | Before broad proof-application investment or ecosystem positioning |
+| Adoption wedge and competitive floor | Before broad proof-application investment or ecosystem positioning, then refreshed for every public preview or material comparator change |
 
 M1E establishes the shared query, proposal, validation, security, and evidence
 protocol. M2 and M3 connect it to portable/native targets and measured
@@ -3261,6 +3330,77 @@ optimization. M6 uses it for governed language experiments. M7 connects it to
 packages, supply-chain review, publication, deployment, operations, and
 documentation. These milestones implement one agent plane incrementally rather
 than creating separate autonomous systems for each lifecycle area.
+
+### 60.4 Authority-bounded stabilization and recovered design knowledge
+
+ANVL adopts Dijkstra's convergence-and-closure discipline where a subsystem has
+explicit legitimate states and reconstructible state. It does **not** claim
+that arbitrary source, code, key, validator, or active-adversary corruption can
+be repaired. A safe quarantined state is legitimate when authoritative inputs
+are absent or suspect; recovery must never guess source, permission, approval,
+or truth. The first concrete contract is the non-scoring M1E-002 stabilization
+addendum for document sessions, derived caches, cancellation, restart, and full
+resynchronization. [R175]
+
+The historical audit also recovers several ideas that ANVL already approaches:
+end-to-end validation, an LCF-style small trusted acceptance kernel,
+information hiding, explicit capabilities, and diverse implementations used as
+disagreement detectors rather than voting authorities. Others receive named,
+falsifiable experiments instead of immediate language features. Historical
+importance establishes provenance, not effectiveness; current alternatives and
+ANVL measurements remain required. [R176] [R180] [R181] [R182] [R183]
+
+| Disposition | Concepts | ANVL use and owner |
+| --- | --- | --- |
+| Formalize now | Self-stabilization; sound approximation; software renewal | Bounded convergence and closure in M1E-002/M7; abstract-interpretation basis for bounded analyses in M1E-003/M6; edition and removal health in M7/ADOPT0 |
+| Already embodied; make explicit | End-to-end arguments; LCF kernel; recovery blocks; information hiding; N-version diversity; capability security | Keep intermediate state non-authoritative, accept only kernel-verified receipts, expose disagreement instead of trusting majorities, and preserve explicit least authority |
+| Experiment | Truth/assumption maintenance; sagas; view-update semantics; supervision/microreboots; attribute grammars; declarative fixpoints; per-process namespaces; authority-linked literate artifacts | M1E-003 tests facts and structural edits; M7 tests external workflows, scoped resources, restart, and documentation; M6/proof applications test runtime recovery [R177] [R178] [R179] |
+| Defer | Partial evaluation and Futamura-style compiler generation | M4/M5 only after translation validation can check specialized artifacts |
+| Decline as authority | Shared blackboard state; majority agreement as proof | Blackboard coordination may generate candidates only; deleting it must leave accepted work replayable from ordinary inputs. Correlated agreement is never correctness evidence. |
+
+| Rule | Requirement |
+| --- | --- |
+| STAB-001 | Explicit stabilization contract. A subsystem described as self-stabilizing, convergent, self-healing, or automatically recoverable MUST name its legitimate operational and safe-degraded states, authoritative and reconstructible state, included and excluded fault span, scheduling and quiescence assumptions, and the milestone that owns executable evidence. |
+| STAB-002 | Convergence and closure. From every state in the declared fault span, the subsystem MUST reach a named legitimate state within a stated operation or resource bound, or enter explicit fail-closed quarantine; every permitted transition from a legitimate state MUST preserve its invariants. Wall-clock liveness claims require separately evidenced resource and scheduling assumptions. |
+| STAB-003 | Authority and cascade boundary. Recovery MUST NOT synthesize or widen source, semantic truth, capabilities, approval, identity, keys, or external-effect success. Replay and compensation MUST be idempotent or explicitly deduplicated, recovery MUST use ordinary validators, and retry, restart, repair, and compensation cascades MUST have scoped blast radii and hard bounds. |
+| STAB-004 | Executable recovery evidence. Before promotion, fault injection MUST cover every included fault class, convergence transition, closure invariant, quarantine path, restart/replay path, cascade bound, and an adversarial mutation for authority creation; exclusions and unsupported recovery states remain observable in schemas, diagnostics, runbooks, and claims. |
+
+### 60.5 Recovered possibilities portfolio
+
+The resilience audit is now joined by a broader historical possibility radar:
+fifty-one ideas and fifty-three primary or authoritative sources across language
+semantics, compilation, verification, interaction, concurrency, runtimes and
+operating systems, data, AI and control, software evolution, and physical
+computation. Inclusion is deliberately not adoption. The record asks why an
+idea was limited in its original setting, which enabling conditions changed,
+what enduring mechanism remains, where it conflicts with ANVL, and what result
+would kill a modern trial. [R184] [R185] [R186] [R187] [R188] [R189] [R190]
+[R191] [R192] [R193]
+
+Several cross-era combinations now deserve experiments because agents make
+previously expensive representations, counterexamples, alternatives, and
+explanations cheaper. They also make hidden assumptions and overconfident
+automation more dangerous. ANVL therefore combines generative assistance with
+ordinary deterministic validators, explicit ambiguity, small trusted kernels,
+least authority, and measurements of the complete human-agent system. No model
+or recovered design becomes authority, and the simpler baseline wins ties.
+
+| Owner gate | Controlled synthesis | Conservative baseline and promotion boundary |
+| --- | --- | --- |
+| M1E-003/M1E-004 | Typestate/session protocols plus temporal checking; incremental facts/views; persistent snapshots; examples, structural operations, and explicit candidate frontiers | Compare with ordinary tagged states, the demand-driven graph, full-recompute fallback, readable text, and one proposal. Promote only if invalid states, stale facts, ambiguity, or reviewer work fall without losing replay, accessibility, or clarity. |
+| M1F/M2/M3 | Proof-carrying or typed lowering combined with mutation and metamorphic oracles; later bounded staging and specialization | Independent semantic agreement, differential tests, fuzzing, and conventional optimization remain the baseline. Certificates or specialization survive only with unique defect detection or a Pareto performance win under trusted-base, build-time, size, and debug budgets. |
+| M6 | Actors, CSP, and synchronous dataflow; regions, real-time collection, persistent structures, and affine memory; controlled implementation policy | Structured tasks plus stack, affine heap, and explicit pools remain the baseline. Retain only workload-specific Pareto regions; do not force one concurrency or memory metaphor into Core. |
+| M7/proof applications | MVCC, incremental and temporal views, ARIES-like recovery, distributed snapshots and leases; capability-confined extensions; authority-linked live and hypertext views | Explicit snapshots, locks, recomputation, shadow/append recovery, process isolation, and ordinary docs remain available. Every retained mechanism must expose time, failure, retention, privacy, authority, and operating cost. |
+| ADOPT0/COMP0 | Engelbart-style augmentation, typed context, explanation-derived guidance, layered deterministic competencies, version spaces, and requisite evaluator variety | Human-only, agent-only, no-skill, no-model, and current-toolchain baselines are required. Added agents or evaluators must cover a new material fault or user class; majority agreement and benchmark reward are never correctness evidence. |
+
+Tuple spaces and transparent orthogonal persistence are not accepted as Core
+substrates because their useful decoupling can hide mutable global state,
+authority, retention, and failure. Physical reversible computing motivates
+selective undo and information-retention experiments only; software logs do not
+establish thermodynamic efficiency. Supercompilation remains deferred until
+translation validation and fixed search budgets exist. The complete source,
+disposition, experiment, and kill-criterion record is
+`research/recovered-ideas-portfolio-2026.json`.
 
 ## 61. Agentic review of compiler changes
 
@@ -3332,14 +3472,14 @@ W0 Specification harness and generated assets
 | M1B Static core | Resolution, types, operator matrix, constants, matching, ownership, effects/contracts/resources | Shared-obligation and ownership/memory gates pass before dependent representations; all rule obligations and stable diagnostics |
 | M1C Execution | TSG, primary interpreter, PanicInfo/resource boundary, effect trace, first verified-change vertical proof | Semantic-identity gate and runtime conformance under declared assumptions; vertical proof results reproduced |
 | M1D Core SSA | Builder, verifier, SSA interpreter | Primary interpreter differential equality |
-| M1E Agent service | LSP 3.18, exact semantic-transaction protocol, holes, bounded slices, structural patches, lifecycle capability deltas | Protocol, incomplete-program, capability-lineage, human/agent, security, and authority gates plus benchmark |
-| M1F Independent semantics | Second interpreter/model or mechanized Core semantics | Agreement and independence dossier |
-| M2 Portable backend | WebAssembly Component backend and portable artifact contract | M1F complete; backend differential and target tests |
+| M1E Agent service | LSP 3.18, exact semantic-transaction protocol, holes, bounded slices, structural patches, lifecycle capability deltas; bounded protocol, invalidation, ambiguity, and augmentation experiments | Protocol, incomplete-program, capability-lineage, human/agent, security, and authority gates plus benchmark; recovered candidates beat ordinary baselines before promotion |
+| M1F Independent semantics | Second interpreter/model or mechanized Core semantics; evaluate small translation/safety certificates with mutation and metamorphic oracles | Agreement and independence dossier; any added certificate reports unique defect detection, trusted base, artifact, and build cost |
+| M2 Portable backend | WebAssembly Component backend, restricted Core WebAssembly embedded/assured experiment, and portable artifact contract | M1F complete; backend differential, capability/resource-bound, and target tests; no safety-critical or flight claim beyond reproduced evidence |
 | M3 Native baseline | MLIR/LLVM x86-64 and AArch64 Windows/macOS/Linux artifacts | Translation validation, semantic-path fuzzing, Tier evidence |
 | M4 Bootstrap foundation | Dynamic collections, deterministic build system, Stage-1 compiler | Compiler builds meaningful subset of itself |
 | M5 Self-hosting | Stage-2/3 convergence and diverse-build path | Bootstrap certificate passes |
-| M6 Core-1 lab | Memory/provenance, traits, concurrency, FFI candidate experiments | Formal obligations, decision dossiers, profile recommendations |
-| M7 Ecosystem preview | Package manager, source/OCI distribution, secure registry metadata, docs, debugger/profiler, proof applications | Security, migration, support, and user-study gates |
+| M6 Core-1 lab | Memory/provenance, traits, concurrency, FFI candidate experiments; evidence-qualified memory and concurrency portfolio | Formal obligations, decision dossiers, Pareto/profile recommendations; no mechanism without a distinct measured workload region |
+| M7 Ecosystem preview | Package manager, source/OCI distribution, secure registry metadata, authority-derived human and machine-readable docs, debugger/profiler and capability-gated runtime inspection, versioned-data/recovery and safe-extension experiments, proof applications | Security, migration, crash/fault, retention/privacy, support, and user-study gates |
 
 ## 66. First implementation backlog
 
@@ -3374,10 +3514,11 @@ W0 Specification harness and generated assets
 | M1D-001 | Implement Core SSA and verifier. |
 | M1D-002 | Implement SSA interpreter and semantic-path differential generation. |
 | M1E-001 | Implement structured diagnostics, completeness metadata, and repair applicability. |
-| M1E-002 | Compare protocol, incomplete-program, semantic-transaction, and capability-lineage alternatives; then publish exact schemas and implement LSP 3.18 plus authority-pinned initialization. |
-| M1E-003 | Implement bounded semantic slicing, typed-hole queries, obligation explanations, semantic-transaction validation, capability-delta reporting, and atomic patch application. |
-| M1E-004 | Build the first 100-task source-only versus semantic-slice agent benchmark. |
-| M1F-001 | Implement independent semantic model or mechanized executable subset and compare corpora. |
+| M1E-002 | Compare protocol, incomplete-program, semantic-transaction, and capability-lineage alternatives; define authority-bounded operational/quarantined convergence; then publish exact schemas and implement LSP 3.18 plus authority-pinned initialization. |
+| M1E-003 | Implement bounded semantic slicing, typed-hole queries, obligation explanations, semantic-transaction validation, capability-delta reporting, and atomic patch application; then run the controlled protocol-state, invalidation, persistent-snapshot, example/structure, and explicit-ambiguity comparisons before promoting any recovered mechanism. |
+| M1E-004 | Build the first 100-task source-only versus semantic-slice agent benchmark as a causal ANVL-internal comparison. |
+| M1F-001 | Implement independent semantic model or mechanized executable subset and compare corpora; evaluate whether small translation/safety certificates add unique defect detection beyond mutation, metamorphic, differential, and fuzz evidence. |
+| COMP0 | After M1E-004, run a separately frozen, version-pinned correction-loop comparison against relevant established and directly AI-oriented toolchains before public parity or superiority positioning. |
 
 ## 67. Pull-request evidence checklist
 
@@ -3419,6 +3560,7 @@ W0 Specification harness and generated assets
 | Registry/package compromise | Malicious or rolled-back artifacts | SLSA provenance plus TUF roles, thresholds, expiry, rotation, delegation |
 | Premature ABI stability | Permanent performance/evolution constraints | Compiler-versioned internal ABI; separate resilience design |
 | No compelling initial use | Technically interesting but unused | Proof applications and dogfooding early |
+| Recovery cascade or nonconvergent repair | A transient fault becomes repeated load, widened authority, or a larger outage | Authority-bounded legitimate states, quarantine, finite operation bounds, idempotent replay, scoped restart/compensation, and injected recovery faults |
 
 ## 69. Initial proof applications
 
@@ -3557,6 +3699,7 @@ tuning effort, and failed ANVL candidates remain in the evidence.
 | Rust/Hylo/Koka/Effekt/Erlang | Ownership/access, strict-provenance lessons, effects, diagnostics, value semantics, fault isolation | Wholesale copying of each language and its complexity |
 | CompCert/CakeML/Alive2/compiler fuzzing | Verified compilation and bootstrap precedents, translation validation, directed and semantic-path miscompilation testing | That one technique covers the whole compiler or removes the need for independent oracles |
 | Agentic research | Compiler-active feedback, structured remarks, evolutionary evaluation, agent review | That recent preprints establish universal or autonomous optimality |
+| AI-assisted language and toolchain positioning | The frozen 2025-2026 survey of twelve mainstream and four directly AI-forward ecosystems: cohesive engineering loops, compiler and language-service grounding, portable versioned skills, machine-readable documentation, repository benchmarks, structured program operations, runtime/debug/profile access, human-readable conventions, and deliberately agent-only alternatives [R174] | That AI-application libraries establish AI-assisted authoring quality, vendor positioning establishes effectiveness, absence in the scoped search proves nonexistence, or one benchmark establishes ANVL parity or superiority |
 | Bun rewrite and C2Rust | Mechanical behavior preservation, independent tests, mapping manifests, pilot slices, separate adversarial review, and safety lifting after compatibility | That every rewrite should be all-at-once or that generated code is automatically safe |
 | Swift and Carbon interoperability | Incremental mixed-language adoption, generated interfaces, and semantic-level interop where justified | That foreign semantics should silently permeate safe ANVL or force permanent core complexity |
 | Embedded Rust and Embedded Swift | Platform-agnostic core, no mandatory allocator or OS, reuse of existing SDKs, and meaningful small artifacts | That every application should be freestanding or that smallness comes without explicit engineering budgets |
@@ -3580,6 +3723,10 @@ tuning effort, and failed ANVL candidates remain in the evidence.
 | Rule | Requirement |
 | --- | --- |
 | RESEARCH-002 | Time-sensitive implementation facts MUST be rechecked when a proposal is executed. The reference list records the basis date, not a promise that external projects remain unchanged. |
+
+| Rule | Requirement |
+| --- | --- |
+| RESEARCH-003 | Before a difficult-to-reverse frontier is promoted, its research MUST search relevant historical and adjacent disciplines as well as current leaders, and record the original problem, why each recovered candidate was limited, material conditions that changed, enduring mechanism, ANVL conflicts, conservative baseline, owner and earliest gate, falsifiable success evidence, and kill or reopen criterion. Historical importance, novelty, agent enthusiasm, or precedent MUST NOT grant semantic or operational authority. |
 
 
 ## 73. Additional references for v0.4
@@ -3611,8 +3758,8 @@ tuning effort, and failed ANVL candidates remain in the evidence.
 | R77 | Magellan compiler-heuristic agent preprint, 2026. |
 | R78 | Type-Constrained Code Generation with Language Models, PLDI 2025. |
 | R79 | Generative Compilation preprint, July 2026. |
-| R80 | Structured compiler access/remarks research cited by the project. |
-| R81 | Compiler-active partial-program research cited by the project. |
+| R80 | Deo, Campanoni, and McMichen, *AI Coding Agents Need Better Compiler Remarks*, arXiv:2604.13927, 2026 preprint: precise compiler remarks improved the reported agent optimization success while ambiguous remarks caused harmful repairs; https://arxiv.org/abs/2604.13927. |
+| R81 | Krishnamurthi and Flatt, *Type-Error Ablation and AI Coding Agents*, arXiv:2606.01522, 2026 preprint: controlled type-error detail affected repair outcomes; https://arxiv.org/abs/2606.01522. |
 | R82 | Obligation-guided agent review preprint cited by the project. |
 | R83 | Reproducible Builds and SOURCE_DATE_EPOCH. |
 | R84 | SLSA provenance concepts. |
@@ -3692,6 +3839,40 @@ tuning effort, and failed ANVL candidates remain in the evidence.
 | R158 | TUF latest stable specification, SLSA 1.2, SPDX 3.0.1, and Sigstore verification: complementary update metadata, verified provenance, software bill of materials, signature/transparency, and policy-verification layers; https://theupdateframework.github.io/specification/latest/, https://slsa.dev/spec/v1.2/, https://spdx.github.io/spdx-spec/v3.0.1/scope/, and https://docs.sigstore.dev/cosign/verifying/verify/, accessed 2026-08-09. |
 | R159 | ANVL `type-system-001` research matrix and primary sources: bidirectional typing, Damas-Milner, Local Type Inference, OutsideIn(X), Swift/Kotlin/Rust/C#/Scala/GHC/OCaml production behavior, Mairson complexity, typed-hole/error-recovery work, GHC/Swift interfaces, stable rustc hashing, type-constrained generation, and provisional 2026 partial-program/type-slicing work; full URLs, pins, scoped findings, cautions, frozen holdouts, and executable results are in `experiments/type-system-001/research.json` and `spec/decisions/0018-bounded-bidirectional-type-frontier.md`, accessed 2026-08-10. |
 | R160 | ANVL `obligation-identity-001` research matrix and primary sources: PCC, Lean, CompCert, translation validation, in-toto/DSSE/SLSA, RATS, W3C VC/PROV, Macaroons, TUF, OCI, Nix, Dhall, CID, Git, Unison, rustc/GHC fingerprints, Swift evolution, SemVer, Scala capture checking, and Hazel; full URLs, pins, findings, cautions, frozen holdouts, executable model, and results are in `experiments/obligation-identity-001/research.json` and `spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md`, accessed 2026-08-14. |
+| R161 | Google Go team, *Why Go is an ideal language for AI-assisted software engineering*, 2026-08-11: official positioning around readability, fast compiler feedback, one cohesive toolchain, dependency security, compatibility, deployment, and profiling; https://developers.googleblog.com/why-go-is-an-ideal-language-for-ai-assisted-software-engineering/, accessed 2026-08-18. This is a current product and engineering baseline, not independent comparative evidence. |
+| R162 | MoonBit, *Exploring the design of an AI-Native Language Toolchain* and *The future of programming languages in the era of LLM*, 2024: official designs and reported experiments for transformer-aware source structure, real-time syntax/semantic sampling, fast analysis, testing, security, and an integrated multi-target toolchain; https://www.moonbitlang.com/blog/moonbit-ai and https://www.moonbitlang.com/blog/ai-coding, accessed 2026-08-18. Reported gains remain scoped project evidence until independently reproduced. |
+| R163 | Modular, *Translating to Mojo via AI Agents*, 2026-05-13, plus the official Modular skills repository: a version-matched skill bundle addresses sparse or stale model knowledge and supports reported migration and heterogeneous CPU/GPU workflows; https://www.modular.com/blog/translating-to-mojo-via-ai-agents and https://github.com/modular/skills, accessed 2026-08-18. Demonstrations and vendor/community measurements require fair reproduction before comparison claims. |
+| R164 | Zhang et al., *SWE-AGI: Benchmarking Specification-Driven Software Construction with MoonBit in the Era of Autonomous Agents*, arXiv:2602.09447, 2026 preprint: specification-driven 1,000-10,000-line construction tasks in a young ecosystem expose long-horizon correctness and code-reading bottlenecks; https://arxiv.org/abs/2602.09447. It is an agent benchmark, not evidence that one language is generally superior. |
+| R165 | TypeScript language-service and tsserver project documentation: incremental program state, editor services, and a stable protocol are an adoption baseline for interactive tooling; https://github.com/microsoft/TypeScript/wiki/Using-the-Language-Service-API and https://github.com/microsoft/TypeScript/blob/main/src/server/protocol.ts, accessed 2026-08-18. Protocol availability does not establish semantic authority, safety, or cross-language productivity. |
+| R166 | Kotlin official 2026 toolchain strategy, alpha LSP, portable Agent Skills, and 105-task repository benchmark, plus .NET's official cross-agent skills and production Agent Skills API: open semantic tooling, version-matched progressive guidance, machine-readable API documentation, approvals, and no-skill evaluation are current adoption baselines; source pins and cautions are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. Alpha status and vendor measurements remain explicit. |
+| R167 | Dart and Flutter official Agent Skills, experimental MCP server, and Dart 3.11 material: analyzers, fixes, symbols, docs, packages, tests, formatting, live applications, and runtime driving are exposed through progressive cross-agent interfaces; source pins, known web/input limits, and evidence status are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. |
+| R168 | Microsoft, *A 10x Faster TypeScript* (2025-03-11) and *Announcing TypeScript 7.0* (2026-07-08): the native compiler and language server report roughly 10x common-workload gains, validation over more than 20,000 tests and real projects, and fewer server failures and crashes; https://devblogs.microsoft.com/typescript/typescript-native-port/ and https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/, accessed 2026-08-18. These are first-party measurements with documented API and embedded-language gaps. |
+| R169 | Spring's 2025-2026 agent benchmark, Spring Tools MCP, and Spring AI material: repository success must be separated from instruction adherence and code quality, while resolved framework, classpath, project, diagnostic, and quick-fix state can ground provider-neutral agents; source pins and the Java-framework versus language-authority boundary are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. |
+| R170 | Apple Xcode and Microsoft Visual Studio/C++ official 2025-2026 releases: agents increasingly build, test, consult platform docs, inspect devices, debug, profile, modernize, and review through first-party IDE operations; source pins and platform, vendor, account, and subscription limitations are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. |
+| R171 | Rails' current agent-acceleration positioning plus Symfony UX skills and Laravel Boost/AI material: conventions, concise full-stack code, version-aware guidance, framework docs, schema, logs, tests, and executable project tools are a mainstream framework baseline; source pins and the distinction between framework assistance, AI-application libraries, and language design are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. No independent support for broad token-efficiency or maintainability claims was located. |
+| R172 | Rust Foundation AI position and 2025 State of Rust survey, together with the PSF/JetBrains Python survey context: Rust and Python are strongly positioned for building AI systems and have large agent-tool ecosystems, but the frozen official-source search located no comparable first-party language-level AI-native coding claim; source pins and the scoped absence limitation are in `research/ai-native-positioning-2025-2026.json`, accessed 2026-08-18. |
+| R173 | JetBrains MPS 2026.1 Projectional Agent Toolkit and the experimental ilo agent-only language: structured node/concept/reference operations and token-minimal machine-oriented source are serious opposing frontier candidates; https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/ and https://ilo-lang.ai/, accessed 2026-08-18. Neither establishes that ordinary readable source should be abandoned. |
+| R174 | ANVL, `research/ai-native-positioning-2025-2026.json`: frozen 2025-01-01 through 2026-08-18 survey of twelve mainstream and four directly AI-forward ecosystems, with taxonomy, official-source pins, delivery state, measurements, limitations, ANVL owners, accepted-design retrospective, and reopen triggers. It is a comparison-floor record, not implementation, parity, superiority, or independent reproduction evidence. |
+| R175 | Dijkstra, *Self-stabilizing Systems in Spite of Distributed Control* (EWD426, 1974), Lamport, *On Self-stabilizing Systems* (1974), and Li et al., *Pilot Execution* (NSDI 2026): convergence, closure, explicit assumptions, and current evidence that recovery paths themselves require adversarial testing; https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD426.html, https://www.microsoft.com/en-us/research/publication/self-stabilizing-systems/, and https://www.usenix.org/conference/nsdi26/presentation/li-zhenyu, accessed 2026-08-19. |
+| R176 | Saltzer, Reed, and Clark, *End-to-End Arguments in System Design* (1984), and Milner, *Logic for Computable Functions: Description of a Machine Implementation* (1972): endpoint correctness and a small trusted acceptance kernel with extensible untrusted search; https://web.mit.edu/Saltzer/www/publications/endtoend/endtoendA4.pdf and https://www.research.ed.ac.uk/en/publications/logic-for-computable-functions-description-of-a-machine-implement/, accessed 2026-08-19. |
+| R177 | Doyle, *A Truth Maintenance System* (1979), de Kleer, *An Assumption-based TMS* (1986), Garcia-Molina and Salem, *Sagas* (1987), and Randell, *System Structure for Software Fault Tolerance* (1975): explicit assumption dependencies, compensating long-lived work, and acceptance-tested alternates; https://www.csc2.ncsu.edu/faculty/jdoyle2/publications/, https://www.dekleer.org/Publications/An%20Assumption-Based%20TMS.pdf, https://sigmodrecord.org/1987/12/09/sagas/, and https://doi.org/10.1145/390016.808467, accessed 2026-08-19. |
+| R178 | Cousot and Cousot (1977), Bancilhon and Spyratos (1981), Knuth (1968), and van Emden and Kowalski (1976): sound abstraction, view-update ambiguity, attribute dependencies, and declarative least-fixpoint semantics; https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml, https://doi.org/10.1145/319628.319634, https://doi.org/10.1007/BF01692511, and https://www.doc.ic.ac.uk/~rak/papers/kowalski-van_emden.pdf, accessed 2026-08-19. |
+| R179 | Armstrong, *Making Reliable Distributed Systems in the Presence of Software Errors* (2003), Candea et al., *Microreboot* (OSDI 2004), and Pike et al., *The Use of Name Spaces in Plan 9* (1992): isolated failure domains, reconstructible restart, and per-process resource views; https://erlang.org/download/armstrong_thesis_2003.pdf, https://www.usenix.org/conference/osdi-04/microreboot%E2%80%94technique-cheap-recovery, and https://9p.io/sys/doc/names.html, accessed 2026-08-19. |
+| R180 | Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules* (1972) and *Software Aging* (1994), plus Knuth, *Literate Programming* (1984): hiding change-prone decisions, planning renewal, and linking implementation to explanation; https://doi.org/10.1145/361598.361623, https://www.cs.kent.edu/~jmaletic/cs63902/Papers/Parnas94.pdf, and https://doi.org/10.1093/comjnl/27.2.97, accessed 2026-08-19. |
+| R181 | Avizienis, *The N-Version Approach to Fault-Tolerant Software* (1985), and Knight and Leveson, *An Experimental Evaluation of the Assumption of Independence in Multiversion Programming* (1986): diversity may expose faults, but independently produced implementations still fail correlatively and agreement is not proof; https://doi.org/10.1109/TSE.1985.231893 and https://doi.org/10.1109/TSE.1986.6312924, accessed 2026-08-19. |
+| R182 | Dennis and Van Horn, *Programming Semantics for Multiprogrammed Computations* (1966), and Erman et al., *The Hearsay-II Speech-Understanding System* (1980): explicit protected authority and shared-blackboard coordination, with the latter limited in ANVL to non-authoritative exploration; https://doi.org/10.1145/365230.365252 and https://mas.cs.umass.edu/Documents/Erman_Hearsay80.pdf, accessed 2026-08-19. |
+| R183 | Futamura, *Partial Evaluation of Computation Process—An Approach to a Compiler-Compiler* (1971), and ANVL, `research/historical-concepts-2026.json`: specialization lineage plus the frozen source-by-source disposition, assumptions, failure modes, owners, tests, and claim boundaries for this audit; https://fi.ftmr.info/, accessed 2026-08-19. |
+| R184 | Liskov and Zilles, *Programming with Abstract Data Types* (1974); Strom and Yemini, *Typestate* (1986); Lucassen and Gifford, *Polymorphic Effect Systems* (1988); Wadler, *Linear Types Can Change the World* (1990); Tofte and Talpin, region-based memory (1994/1997); Freeman and Pfenning, refinement types (1991); and Honda, session types (1993): user abstraction, stateful protocols, effects, resources, lifetime regions, refined values, and typed conversations. Exact URLs, findings, and original limits are in `research/recovered-ideas-portfolio-2026.json`, accessed 2026-08-20. |
+| R185 | Sutherland, *Sketchpad* (1963); Engelbart, *Augmenting Human Intellect* (1962); Smith, *Pygmalion* (1975); Teitelbaum and Reps, Cornell Program Synthesizer (1981); Demers, Reps, and Teitelbaum, incremental attribute evaluation (1981); Kay, Smalltalk history (1993); Nelson, complex linked information (1965); and the Interlisp project history: constraints, examples, structured and incremental editing, live systems, linked provenance, correction, and human augmentation. Source pins and limitations are in the recovered-ideas record. |
+| R186 | Turchin, supercompilation (1986); Taha and Sheard, typed staging (1997); Necula, proof-carrying code (1997); Morrisett et al., typed assembly language (1999); and Dennis, dataflow procedures (1974): whole-program transformation, explicit phases, consumer-checked evidence, type-preserving lowering, and dependency-visible execution. None establishes a production ANVL compiler strategy without bounded comparative evidence. |
+| R187 | Pnueli, temporal logic (1977); Clarke and Emerson, finite model checking (1981); DeMillo, Lipton, and Sayward, mutation testing (1978); and Chen, Cheung, and Yiu, metamorphic testing (1998): trace properties, exhaustive finite exploration, adversarial test adequacy, and relational oracles. Each remains scoped by modeling, mutation, and relation validity. |
+| R188 | Hewitt, Bishop, and Steiger, actors (1973); Hoare, CSP (1978); Chandy and Lamport, distributed snapshots (1985); Gelernter, Linda (1985); Caspi et al., Lustre (1987); and Gray and Cheriton, leases (1989): alternative concurrency, reactive, observation, coordination, and expiring-rights mechanisms. The portfolio preserves their ordering, failure, timing, resource, and authority cautions. |
+| R189 | Baker, real-time collection (1978); Driscoll et al., persistent data structures (1989); Atkinson et al., orthogonal persistence (1983); Liedtke, microkernels (1995); Engler, Kaashoek, and O'Toole, exokernels (1995); Wahbe et al., software fault isolation (1993); and Bershad et al., SPIN (1995): bounded reclamation, version retention, persistence, small mechanism kernels, application policy, and confined extension. These are competing scoped mechanisms, not one mandatory ANVL runtime. |
+| R190 | Codd, relational data independence (1970); Reed, multiversion naming (1978); Blakeley, Larson, and Tompa, incremental materialized views (1986); Snodgrass, temporal query (1984); Zloof, query by example (1975); and Mohan et al., ARIES (1992): logical independence, immutable versions, delta maintenance, explicit time, example interfaces, and crash recovery. The exact storage, evolution, ambiguity, recovery, and complexity limits are in the portfolio. |
+| R191 | McCarthy, Advice Taker (1959); Minsky, frames (1974); Mitchell, Keller, and Kedar-Cabelli, explanation-based generalization (1986); Brooks, layered control (1986); Ashby, requisite variety (1956); Samuel, checkers learning (1959); and Mitchell, version spaces (1977): explicit premises, typed contexts, explanation-derived reuse, layered competencies, response coverage, bounded learning, and visible ambiguity. ANVL extracts these under deterministic authority and adversarial evaluation rather than reviving unrestricted symbolic or autonomous systems. |
+| R192 | Parnas, program families (1976); Kiczales, open implementation (1991); and Landauer, information erasure and physical irreversibility (1961): precise common branch points, constrained policy interfaces, and the long-horizon cost of information loss. Program-family and policy mechanisms require real variants; software rollback does not prove physical reversible-computing efficiency. |
+| R193 | ANVL, `research/recovered-ideas-portfolio-2026.json`: frozen broad audit of fifty-one ideas, fifty-three primary or authoritative sources, ten disciplines, thirteen synthesized experiments, conservative baselines, owners, success evidence, kill criteria, and explicit no-Core-0 boundary, 2026-08-20. It is a governed possibility radar, not implementation, promotion, novelty, completeness, or superiority evidence. |
+| R194 | NASA JPL, *SpaceWasm*, commit `b1095590d32f7d18f5f03b77be511dbbaeb1a539`: a WebAssembly 1.0 interpreter intended for onboard spacecraft, with fixed embedding imports, streaming validation, deterministic interpreter-allocation constraints, resource-aware sandboxing, spectests, fuzzing, and CoreMark regression tracking; https://github.com/nasa/spacewasm, accessed 2026-08-31. The project is evidence for a constrained portable execution experiment, not proof of flight heritage, certification, arbitrary-ISA equivalence, safe upload, or ANVL suitability; its pinned README says the planned ground `spacewasm-check` resource tool is not yet developed and documents restricted proposal support plus verifier-dependent unsafe regions. |
 
 ## 74. v0.3.1 decisions
 
@@ -3939,6 +4120,90 @@ anvl package verify-update-metadata
 
 Adoption is not declared successful because a demo compiles. Pilot evidence includes onboarding time, incremental feedback, deployment footprint, mixed-language boundary burden, migration and review effort, escaped defects, supportability, and upgrade behavior.
 
+### 82.1 Competitive innovation ratchet and public claims
+
+Current leaders are a moving adoption floor, not a feature shopping list or a
+substitute for first-principles design. A material developer-facing capability
+is reviewed at three distinct levels:
+
+| Level | Required question |
+| --- | --- |
+| Parity target | What complete current workflow must ANVL match for users to consider the capability credible? |
+| Advantage hypothesis | On which named dimensions could ANVL measurably improve the verified end-to-end outcome without hiding regressions? |
+| Frontier candidate | What serious first-principles or synthesized approach could raise the ceiling rather than copy the baseline? |
+
+The initial dated floor is deliberately plural. It is refreshed rather than
+treated as a permanent ranking:
+
+| Baseline | Documented floor | ANVL response target |
+| --- | --- | --- |
+| Go | Readable conventional code, fast correction, a cohesive first-party toolchain, compatibility, dependency security, profiling, and simple deployment [R161] | Match the low-friction end-to-end workflow; test whether exact semantic context, verified changes, capability-aware review, and replay improve correctness and review cost |
+| Rust and rust-analyzer | Strong compile-time safety, actionable compiler feedback, and mature incremental semantic tooling [R66] [R94] [R126] | Match credible safety and editor feedback; test cross-lifecycle effects, obligations, capability lineage, and explainable verified repair without importing avoidable complexity |
+| TypeScript | Fast incremental editor services, broad tool integration, and a native compiler/language server with published project-scale speed, reliability, and memory work [R165] [R168] | Match interactive usability, scale, and coexistence; add exact authority, snapshot, completeness, and transaction preconditions that do not depend on hidden session state |
+| MoonBit | An explicitly AI-native integrated toolchain with reported real-time syntax/semantic sampling, testing, security, and multi-target work [R162] [R164] | Match bounded compiler-active assistance; test typed semantic slices, deterministic validation, explicit authority, model-independent replay, and honest whole-system cost |
+| Mojo | Familiar migration path, heterogeneous performance targets, and version-matched coding-agent skills that repair sparse or stale model knowledge [R163] | Match approachable agent onboarding and migration; test provider-neutral generated guidance, verified semantic migration, capability safety, and multi-profile portability |
+| Kotlin and .NET | Open semantic tooling, portable version-matched Agent Skills, machine-readable documentation, repository-level evaluation, controlled execution, and no-skill baselines [R166] | Generate guidance and docs from authority; measure them across agent families against no-skill controls; keep all underlying tools deterministic and independently usable |
+| Java/Spring and PHP frameworks | Framework-, build-, version-, schema-, log-, test-, and quick-fix-aware semantic grounding plus mature libraries for building agent applications [R169] [R171] | Match useful framework and domain context through typed capability packs without confusing framework knowledge or AI libraries with language authority |
+| Dart/Flutter and Swift/Xcode | Build, test, documentation, package, live-runtime, device, and application inspection available inside agent workflows [R167] [R170] | Provide capability-gated, replayable runtime evidence linked to exact source snapshots while remaining editor, provider, OS, and target neutral |
+| C/C++ and Visual Studio | Large-project modernization, builds, tests, debugger, profiler, and review operations exposed to agents [R170] | Match the full engineering loop; test whether safe defaults, explicit effects, and verified mixed-language migration reduce the unsafe search and review burden |
+| Ruby/Rails | Convention over configuration and concise full-stack source are now explicitly sold as keeping agent output coherent and reviewable [R171] | Use evidence-qualified, machine-checkable domain-pack conventions; measure total verified task and maintenance cost rather than source tokens alone |
+| Python and Rust ecosystem positions | Major AI application and infrastructure ecosystems with broad agent-tool use, but building AI software is not the same claim as reliable AI-assisted authoring [R172] | Match library reach, approachability, safety, and interoperability while keeping application-building, coding-assistance, and language-design evidence separate |
+| MPS and ilo frontier controls | Structured model operations at one pole and agent-only token-minimal source at the other [R173] | Test source-preserving structural edits and compact task-specific semantic views; decline machine-only source unless whole-task evidence beats readable source without human, safety, or maintenance regressions |
+
+This table records targets, not current ANVL parity. A similarly named feature
+does not count as a match. Installation, learning, editing, checking, testing,
+debugging, dependency management, security, packaging, deployment, migration,
+operations, and failure recovery are part of the comparison whenever the
+baseline supplies them.
+
+The complete dated record is `research/ai-native-positioning-2025-2026.json`.
+It separates language design, compiler or semantic services, agent integration,
+AI-application libraries, marketing, delivered state, measurement, limitations,
+and roadmap ownership for twelve mainstream and four directly AI-forward
+ecosystems. A scoped failure to locate a first-party claim is never treated as
+proof that the claim or capability does not exist.
+
+Across the survey, the market direction is more specific than the phrase
+`AI-native` suggests:
+
+| Current pattern | ANVL bar beyond simple parity |
+| --- | --- |
+| Expose compilers, language servers, builds, tests, docs, debuggers, profilers, and runtime state to agents | One authority-linked operation surface with bounded results, snapshot preconditions, capability grants, receipts, replay, and ordinary human or script access |
+| Publish portable, version-matched Agent Skills | Generate skills from authority, detect edition mismatch, progressively disclose context, support several agent families, and test accuracy and cost against a no-skill baseline |
+| Accelerate project-scale semantic feedback | Hold latency and memory budgets while reporting completeness, invalidation cause, and exact snapshot identity |
+| Benchmark repository-level tasks | Freeze correctness oracles, tools, agents, cost, hardware, failures, security, maintainability, and review burden; require reproduction before broad claims |
+| Ground agents in live applications and framework state | Make every observation and action capability-scoped, data-boundary-aware, attributable, and reproducible where the environment permits |
+| Market concise or conventional source as agent-friendly | Measure total verified task tokens and maintenance outcomes; compare readable source plus compact semantic views against machine-only source |
+| Build AI applications in the language | Report this as ecosystem capability, never as evidence that agents author the language reliably |
+
+| Public claim state | Minimum meaning |
+| --- | --- |
+| Design target | Governed intent with named evidence and implementation gates; not yet delivered |
+| Implemented | The bounded capability exists and passes its declared conformance checks |
+| Measured | A frozen reproducible experiment reports successes, failures, cost, scope, and limitations |
+| Independently reproduced | A genuinely independent person or organization reproduces the scoped result |
+| Pilot validated | Named representative users complete the declared workflow under a recorded protocol |
+| Production validated | Maintained real deployments provide the declared reliability, security, support, upgrade, and operational evidence |
+
+| Rule | Requirement |
+| --- | --- |
+| ADOPT-009 | Current comparison floor. Before designing, promoting, or publicly positioning a material developer-facing capability, the project MUST record the strongest relevant current mainstream and directly AI-oriented comparators, exact versions and access dates, evidenced strengths and limits, ANVL's current status, and the milestone responsible for closing or deliberately declining each material gap. The record is refreshed before its experiment and public preview and whenever a comparator materially changes. |
+| ADOPT-010 | Parity, advantage, frontier. Each such review MUST define an end-to-end parity target, at least one falsifiable beyond-baseline advantage hypothesis, a conservative control, and at least one serious first-principles or synthesized candidate. A competitor feature is not copied into Core or a stable profile without passing the ordinary constitution, cost, migration, and promotion gates. |
+| ADOPT-011 | End-to-end parity. A similarly named feature, compiling demo, or isolated microbenchmark MUST NOT establish parity. Applicable installation, learning, editing, checking, testing, debugging, dependency, security, packaging, deployment, migration, operation, support, and recovery work is measured through a useful verified outcome. |
+| ADOPT-012 | Fair and fresh comparison. Cross-language evidence MUST pin toolchains, agents, prompts or policies, tasks, correctness oracles, dependencies, targets, hardware, limits, tuning effort, repetitions, and dates; publish failures and unsupported cases; distinguish vendor reports from ANVL reproduction; and reopen after a material baseline, evaluator, or workload change. |
+| ADOPT-013 | Evidence-scoped public claims. `design target`, `implemented`, `measured`, `independently reproduced`, `pilot validated`, and `production validated` are distinct claim states. Public ANVL capability claims using `AI-native`, parity, safer, faster, more efficient, more productive, general-purpose, or superiority language MUST name the state, scope, evidence, comparator where applicable, and known limitations; the literal project-name expansion is identified as a design target, and marketing text or model output never becomes language authority. |
+| ADOPT-014 | Hard constraints and advantage gate. No aggregate score or token, speed, size, or convenience gain may compensate for a correctness, safety, security, authority, compatibility, or declared resource failure. Broad competitive positioning requires the applicable parity floor plus a reproduced meaningful advantage on at least one important dimension with all material regressions visible; otherwise ANVL reports the gap and keeps the baseline or foreign component. |
+| ADOPT-015 | Provider-neutral agent adoption kit. A public toolchain preview MUST ship version-matched, tested, authority-linked agent guidance and examples for multiple agent families; detect stale edition or tool knowledge; expose the same deterministic commands to humans and non-agent clients; and remain useful without a model service. Prompt text, model confidence, or a vendor-specific skill cannot grant authority or satisfy semantic validation. |
+| ADOPT-016 | Developer preview bundle. A public preview MUST provide one supported installation path, a five-minute executable quickstart, editor integration, checked tutorials and examples, an agent-assisted walkthrough, a limitations page, compatibility and security policies, reproducible benchmark reports, a public roadmap, and a contribution path before ease-of-adoption claims. |
+| ADOPT-017 | Regulated and public-sector boundary. Claims for regulated or public-sector adoption MUST cover offline and vendored operation, reproducible inspectable builds, model-provider independence, long-term support, provenance and signed updates, policy and audit export, accessibility, data and credential boundaries, and deployment jurisdiction where applicable. Legal compliance, cryptographic validation, certification, accreditation, and procurement approval require the named qualified external authority and cannot be self-attested by an agent or repository record. |
+
+The public evidence sequence follows the implementation: a design thesis uses
+only design-target language; compiler-service and verified-change demonstrations
+follow implementation; M1E-004 reports the causal source-versus-semantic result;
+COMP0 reports fair cross-language correction loops; proof applications report
+whole-system outcomes; and external pilot reports are the first basis for pilot
+or production adoption claims.
+
 ## 83. Translation and adoption workstreams
 
 These workstreams run beside, not ahead of, the semantic core:
@@ -3951,7 +4216,8 @@ MIG3  Safety-lifting and idiomatization tools with explicit obligation discharge
 LEAN0 Freestanding core and reachability-based runtime composition
 LEAN1 Footprint benchmark corpus, budgets, and size/runtime explanations
 DOM0  Two evidence-qualified pilot packs from different profiles
-ADOPT0 Startup time-to-value pilot and enterprise mixed-repository pilot
+COMP0 Version-pinned cross-language correction-loop comparison after M1E-004, including correctness, total cost, latency, memory, failures, security, maintainability, and review burden
+ADOPT0 Developer-preview bundle with authority-derived machine-readable docs and portable version-matched skills tested across agent families against a no-skill baseline, plus startup, enterprise, and regulated/public-sector pilots
 ```
 
 The first migration frontend SHOULD target a semantically bounded, high-value subset rather than claiming immediate support for every source language. C is a plausible first systems migration subset; JavaScript/TypeScript or Python boundary tooling may provide a complementary application/AI pilot. Candidate selection belongs to the laboratory and must consider existing parser infrastructure, test oracles, ecosystem demand, and safety-lifting value.
@@ -3974,12 +4240,15 @@ This traceability artifact is not itself semantic authority over Core-0. It is a
 | Footprint, feedback latency, and language complexity have release budgets | Normative engineering policy |
 | Domain support is evidence-qualified through capability packs and reference applications | Normative support policy |
 | Startup and enterprise adoption have separate measured contracts over the same language | Normative adoption policy |
+| Current established and directly AI-oriented toolchains set a refreshed end-to-end adoption floor | Normative competitive-research policy |
+| Every material capability separates parity, measurable advantage, and first-principles frontier hypotheses | Normative innovation policy |
+| Public claims carry closed evidence maturity, exact scope, limitations, and freshness | Normative positioning policy |
 | Broad domain ambition does not expand Core-0 by default | Normative core-restraint policy |
 | Conversation decisions are retained through machine-readable traceability | Normative documentation process |
 
 ## 86. v0.4 readiness statement
 
-Guide v0.4 incorporates the important design decisions developed throughout the project conversation. It remains ready for M0 and staged M1 implementation, while now giving later migration, footprint, domain, and adoption work a governed architecture. It does not claim that production translators, lean-runtime baselines, or every domain pack already exist. Those claims require the new schemas, pilots, reference applications, cross-platform evidence, and release gates defined here.
+Guide v0.4 incorporates the important design decisions developed throughout the project conversation. It remains ready for M0 and staged M1 implementation, while now giving later migration, footprint, domain, competitive, and adoption work a governed architecture. The competitive ratchet adds no present parity claim and does not expand Core-0: M1E-004 first isolates ANVL's semantic-service effect, while COMP0 and later proof applications establish any cross-language claims separately. The guide does not claim that production translators, lean-runtime baselines, every domain pack, the public agent kit, or competitive advantage already exist. Those claims require the schemas, implementations, reproduced comparisons, pilots, reference applications, cross-platform evidence, and release gates defined here.
 
 ## Appendix F - Agent Task, Experiment, and Evidence Templates
 
@@ -4062,6 +4331,7 @@ The following compact view mirrors `spec/conversation-traceability.json`. It exi
 | Embedded, OS, web, mobile, AI/ML, IoT, and other domains | Evidence-qualified capability packs outside the core | Part XIII |
 | Small, fast, simple, capable | Freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets | Part XIII |
 | Easy to build and adopt | First-party tooling, migration, reference applications, onboarding, and measured pilots | Parts IX, XI, XIII |
+| Competitive floor and innovation ratchet | Current mainstream and AI-oriented baselines establish parity targets; measurable advantage hypotheses, first-principles candidates, evidence maturity, and fresh fair comparisons govern public positioning | Parts X, XI, XII, XIII |
 | Verified semantic transactions and shared obligations | Optional creative proposal outside a deterministic kernel; cross-lifecycle authority, impact, obligations, evidence, approval, and rollback before atomic application | Parts 0, III, X |
 
 A topic not listed here may still matter, but no listed topic may be removed silently. The machine traceability file is the detailed authority for this appendix’s coverage claims.

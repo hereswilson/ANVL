@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-semantic-transaction-platform-conformance/1",
+  "task": "M1E-003",
+  "canonical_transaction_sha256": "sha256:51585281d2caac46dd0ac4368664c3d5e3c09d80343c2da8d2b793ba4f5d434c",
+  "canonical_transcript_sha256": "sha256:0eb4aad8dea25a4917fea8517257de56da3fc78411d6a83d824d215a4e95a468",
+  "canonical_transcript_bytes": 10578,
+  "windows": {
+    "command": "cargo test -q -p anvl-service --test protocol_service --locked --offline; cargo test -q -p anvl-service --test protocol_service canonical_transcripts_and_context_are_deterministic --locked --offline -- --exact --nocapture; pwsh -NoProfile -File tools/protocol-conformance.ps1",
+    "aggregate_command": "pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "focused_tests_passed": 19,
+    "ignored_measurements": 2,
+    "canonical_transaction_sha256": "sha256:51585281d2caac46dd0ac4368664c3d5e3c09d80343c2da8d2b793ba4f5d434c",
+    "canonical_transcript_sha256": "sha256:0eb4aad8dea25a4917fea8517257de56da3fc78411d6a83d824d215a4e95a468",
+    "canonical_results_match": true,
+    "release_executable_bytes": 5390848,
+    "test_process_peak_working_set_bytes": 10850304
+  },
+  "ubuntu_wsl": {
+    "command": "CARGO_NET_OFFLINE=true cargo test -q -p anvl-service --test protocol_service --locked --offline; CARGO_NET_OFFLINE=true cargo test -q -p anvl-service --test protocol_service canonical_transcripts_and_context_are_deterministic --locked --offline -- --exact --nocapture; pwsh -NoProfile -File tools/protocol-conformance.ps1 -SkipRust",
+    "aggregate_command": "CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "network": "locked_offline",
+    "cache_preparation": "The existing checksum-locked cache already contained the dependency closure; every recorded M1E-003 Ubuntu/WSL validation ran with CARGO_NET_OFFLINE=true and --locked --offline for Cargo commands.",
+    "focused_tests_passed": 19,
+    "ignored_measurements": 2,
+    "canonical_transaction_sha256": "sha256:51585281d2caac46dd0ac4368664c3d5e3c09d80343c2da8d2b793ba4f5d434c",
+    "canonical_transcript_sha256": "sha256:0eb4aad8dea25a4917fea8517257de56da3fc78411d6a83d824d215a4e95a468",
+    "canonical_results_match": true,
+    "release_executable_bytes": 5933472,
+    "test_process_peak_resident_kb": 8172
+  },
+  "claim_boundary": "Two-host deterministic reproduction covers the checked-in bounded local corpus, exact authority context, one-document in-memory transaction boundary, canonical transaction and read-only transcripts, schemas, tests, and aggregate repository checks. It is not evidence for every OS, architecture, editor, allocator, workload, hostile integration, remote transport, cryptographic identity, durable or multi-document transaction, external effect, production environment, stability level, usability, or performance-superiority claim."
+}

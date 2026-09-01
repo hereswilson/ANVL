@@ -1,0 +1,59 @@
+{
+  "schema": "anvl-agent-usability-execution-amendment/1",
+  "experiment_id": "agent-usability-001",
+  "status": "approved_pre_scoring",
+  "proposed_on": "2026-08-31",
+  "timing": "After approved runner and exact-analysis TDD, after explicitly unscored provider/tool-depth calibration, before any scored rollout or treatment estimate.",
+  "discovery": [
+    "The available no-key condition is ChatGPT-authenticated Codex CLI rather than a minimal Responses API client.",
+    "One ordinary MCP compiler interaction reported 33369 cumulative input tokens, so the accepted 12000 ceiling makes the frozen C0 condition impossible.",
+    "Two successful refined C2 workflows reported 103075 and 101324 input tokens.",
+    "Codex exposes a model alias, CLI version, reasoning effort, model-catalog bytes, transcript, and usage, but not an immutable provider backend snapshot identifier."
+  ],
+  "proposed_changes": [
+    {
+      "field": "shared.budgets.model_input_tokens",
+      "from": 12000,
+      "to": 128000,
+      "reason": "Largest refined successful workflow was 103075; 128000 gives about 24 percent predeclared headroom without changing any task, oracle, condition, or success rule."
+    },
+    {
+      "field": "participant identity requirement for the no-key condition",
+      "from": "immutable exact backend model identity",
+      "to": "exact client-side condition identity: gpt-5.6-luna alias, low reasoning, Codex CLI version and binary, bundled model-catalog hash, hardened feature set, adapter hash, transcript hash, timestamps, and declared provider-snapshot-unavailable limitation",
+      "reason": "The ChatGPT-authenticated Codex runtime does not expose a backend snapshot id; proceeding requires an explicit reproducibility limitation rather than pretending the alias is immutable."
+    }
+  ],
+  "unchanged": [
+    "100 exact task identities and all task/public/gold/oracle bytes",
+    "C0/C2 primary contrast and C1/C3 ablation schedule",
+    "secure success primary outcome and deterministic hidden correctness/security authority",
+    "same agent/model client condition within every paired task block",
+    "4000 output tokens, 40 tool calls, 20 compiler calls, 300 wall seconds, 180 CPU seconds, and 1 GiB measured memory per rollout",
+    "fresh session/workspace, no shell, no ambient repository, no agent internet, no user configuration, no rules, no plugins, and public-packet-only isolation",
+    "fixed-corpus estimand, exact task bootstrap, failure publication, no-population claim, and no outcome-based early stopping",
+    "no scored result exists"
+  ],
+  "alternatives": [
+    {"id":"direct_api","selected":false,"tradeoff":"Keeps a smaller prompt and may expose a snapshot but requires an API key and separate usage billing that are not available."},
+    {"id":"local_open_weight","selected":false,"tradeoff":"Can pin exact weights without an API key but changes the agent/model condition and requires hardware qualification plus a large model download."},
+    {"id":"stop","selected":false,"tradeoff":"Preserves Decision 0035 literally but leaves M1E-004 unexecuted because C0 cannot make one ordinary tool call under 12000 tokens."},
+    {"id":"chatgpt_codex_cli_amendment","selected":true,"tradeoff":"Enables the no-key study with exact client/transcript evidence and bounded cumulative tokens, while accepting that the provider backend snapshot is undisclosed and the theoretical 240-cell input envelope rises to 30.72 million tokens."}
+  ],
+  "completed_pre_scoring_work": [
+    "Repository owner hereswilson approved this amendment on 2026-09-01.",
+    "Windows launcher and facade tests pass in the repository-wide gate.",
+    "The dependency-locked facade compiles and tests offline under Ubuntu/WSL; launching the Windows-hosted ChatGPT-authenticated Codex condition inside WSL is not part of the condition.",
+    "The refined tool facade and one neutral scored prompt template are frozen by exact hashes before scoring.",
+    "C0, C1, and C2 expose the same opaque hidden-test pass/fail operation while the private oracle remains outside the participant workspace and transcript.",
+    "Windows Job Object accounting charges aggregate descendant CPU and sampled aggregate working set, limits active processes, and kills the complete rollout tree on exit or limit exhaustion.",
+    "Score mode requires an explicit execution switch, verifies the freeze and hidden-oracle binary, invokes deterministic scoring, and creates non-overwritable durable batch-cell records."
+  ],
+  "pre_scoring_work_still_required": [],
+  "approval": {
+    "required": true,
+    "reviewer": "hereswilson",
+    "status": "approved",
+    "reviewed_on": "2026-09-01"
+  }
+}

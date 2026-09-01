@@ -1,0 +1,417 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-transaction-proposal-v2/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bases": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_length": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "content_hash": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "document": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "generation": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "schema": {
+            "const": "anvl-protocol-snapshot/1"
+          },
+          "state": {
+            "enum": [
+              "operational",
+              "quarantined"
+            ]
+          },
+          "version": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "document",
+          "version",
+          "content_hash",
+          "byte_length",
+          "generation",
+          "state"
+        ],
+        "type": "object"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "claimed_impact": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "context": {
+      "additionalProperties": false,
+      "properties": {
+        "diagnostic_registry_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "edition": {
+          "const": "core0-2026"
+        },
+        "profile": {
+          "const": "core0-analysis"
+        },
+        "protocol_version": {
+          "const": "0.4.0"
+        },
+        "rule_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "anvl-protocol-context/1"
+        },
+        "schema_set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "semantic_configuration_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "specification_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "protocol_version",
+        "profile",
+        "specification_graph_hash",
+        "rule_set_hash",
+        "semantic_configuration_hash",
+        "diagnostic_registry_hash",
+        "schema_set_hash",
+        "edition"
+      ],
+      "type": "object"
+    },
+    "declared_requirements": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "policy": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "resource": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema": {
+            "const": "anvl-capability-requirement/1"
+          },
+          "scope": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "source": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transitive": {
+            "items": {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "schema",
+          "id",
+          "source",
+          "resource",
+          "actions",
+          "scope",
+          "policy",
+          "transitive"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "intent": {
+      "maxLength": 512,
+      "minLength": 1,
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_diagnostics": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_documents": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_edits": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_header_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_json_depth": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_json_items": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_message_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_nodes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_operations": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_response_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_source_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_header_bytes",
+        "max_message_bytes",
+        "max_json_depth",
+        "max_json_items",
+        "max_documents",
+        "max_source_bytes",
+        "max_edits",
+        "max_response_bytes",
+        "max_operations",
+        "max_nodes",
+        "max_diagnostics"
+      ],
+      "type": "object"
+    },
+    "payload": {
+      "additionalProperties": false,
+      "properties": {
+        "base_byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "base_content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "base_generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "base_version": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "document": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "edits": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "anchor": {
+                "additionalProperties": false,
+                "properties": {
+                  "byte_end": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "byte_start": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "enum": [
+                      "semantic",
+                      "syntax"
+                    ]
+                  },
+                  "node_content_hash": {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "node_id": {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "node_kind": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "ordinal_path": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "original_hash": {
+                    "pattern": "^sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "provenance_document": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "provenance_version": {
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "node_id",
+                  "node_kind",
+                  "node_content_hash",
+                  "ordinal_path",
+                  "byte_start",
+                  "byte_end",
+                  "original_hash",
+                  "provenance_document",
+                  "provenance_version"
+                ],
+                "type": "object"
+              },
+              "operation": {
+                "const": "replace_node"
+              },
+              "replacement_utf8": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation",
+              "anchor",
+              "replacement_utf8"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "anvl-source-edit-payload/2"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "document",
+        "base_version",
+        "base_generation",
+        "base_content_hash",
+        "base_byte_length",
+        "edits"
+      ],
+      "type": "object"
+    },
+    "proposer": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rollback": {
+      "additionalProperties": false,
+      "properties": {
+        "preimage_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "strategy": {
+          "const": "validated_inverse_transaction"
+        }
+      },
+      "required": [
+        "strategy",
+        "preimage_hash"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-transaction-proposal/2"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "proposer",
+    "intent",
+    "context",
+    "bases",
+    "limits",
+    "payload",
+    "declared_requirements",
+    "claimed_impact",
+    "rollback"
+  ],
+  "title": "anvl-transaction-proposal-v2",
+  "type": "object"
+}

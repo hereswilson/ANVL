@@ -1,0 +1,63 @@
+{
+  "schema": "anvl-protocol-service-production-measurements/1",
+  "task": "M1E-002",
+  "profile": "optimized release in-process transcript measurement",
+  "host": "Windows workspace host; Rust release profile; warm process",
+  "iterations": 100,
+  "workload": {
+    "messages": 4,
+    "responses": 2,
+    "documents": 1,
+    "queries": 1,
+    "minimum_elapsed_ns": 257900,
+    "median_elapsed_ns": 326300,
+    "maximum_elapsed_ns": 493000,
+    "input_bytes": 2760,
+    "output_bytes": 9751,
+    "canonical_transcript_sha256": "sha256:12daf33a4d6cae7ad1adc522629924d7a0cfc4fb6d7a434f837a981bc7b8d28a"
+  },
+  "memory_and_context": {
+    "retained_input_plus_output_capacity_bytes": 19168,
+    "repeated_full_context_occurrences_in_requests": 2,
+    "windows_test_process_peak_working_set_bytes": 6090752,
+    "ubuntu_wsl_test_process_peak_resident_kb": 3868,
+    "allocation_scope": "Safe Rust exposes exact retained transport-buffer capacity; direct release test-process peak memory is captured on both hosts. Allocator call counts and compiler-internal peak heap were not instrumented because doing so would require an unsafe global allocator hook.",
+    "claim": "These are retained-byte and process-residency allocation-footprint measurements, not allocator-call counts or a full editor/compiler peak-memory claim."
+  },
+  "structural_proxies": {
+    "release_executable_bytes": 4549120,
+    "service_library_source_bytes": 66896,
+    "focused_test_source_bytes": 19264,
+    "direct_third_party_dependencies_added": 2,
+    "locked_third_party_packages_added": 10,
+    "unsafe_blocks_added": 0
+  },
+  "ubuntu_wsl_release": {
+    "minimum_elapsed_ns": 191661,
+    "median_elapsed_ns": 244008,
+    "maximum_elapsed_ns": 3294394,
+    "release_executable_bytes": 4992472,
+    "network": "locked_offline"
+  },
+  "dependencies": {
+    "direct": ["serde=1.0.228", "serde_json=1.0.151"],
+    "locked_closure": ["itoa=1.0.18", "memchr=2.8.3", "proc-macro2=1.0.107", "quote=1.0.47", "serde=1.0.228", "serde_core=1.0.228", "serde_derive=1.0.228", "serde_json=1.0.151", "syn=2.0.119", "zmij=1.0.23"],
+    "licenses": "All metadata-reported licenses are permissive: MIT, Apache-2.0, Unlicense, or permitted OR combinations.",
+    "integrity": "Every registry package is version-locked with a Cargo.lock checksum and reproduces with --locked --offline after the initial approved fetch.",
+    "advisory_review": "RustSec was reviewed on 2026-08-20 and no name-directed advisory for the locked serde, serde_json, memchr, or syn versions was identified. cargo-audit is not installed, so this is not an exhaustive automated no-advisory claim; CI dependency audit remains a release gate."
+  },
+  "limit_behavior": [
+    "header and declared body bounds reject before body allocation",
+    "JSON depth and structural-item bounds reject before typed deserialization",
+    "document, source, edit, response, operation, node, and diagnostic bounds are intersected with the server ceiling",
+    "invalid or stale notifications quarantine instead of guessing or partially applying",
+    "unavailable methods consume no workspace authority and report zero work"
+  ],
+  "interpretation": "This is a small warm in-process regression baseline. It does not measure editor round trips, concurrent throughput, full workspace analysis, energy, allocator-call count, production stability, real-user benefit, or superiority over another implementation.",
+  "upgrade_triggers": [
+    "Repeated exact context dominates representative request bytes after compact descriptors are evaluated.",
+    "Representative workspaces make retained buffers, strict JSON decoding, or response projection dominate compiler memory or latency.",
+    "The release binary or locked dependency closure exceeds an agreed deployment or supply-chain budget.",
+    "A maintained protocol library preserves the same strict authority and hostile-input behavior at lower measured total cost."
+  ]
+}

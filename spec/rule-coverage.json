@@ -1,9 +1,9 @@
 {
   "by_domain": [
     {
-      "covered_rule_count": 12,
+      "covered_rule_count": 16,
       "domain": "agent_protocol",
-      "rule_count": 12
+      "rule_count": 16
     },
     {
       "covered_rule_count": 14,
@@ -21,14 +21,14 @@
       "rule_count": 40
     },
     {
-      "covered_rule_count": 47,
+      "covered_rule_count": 56,
       "domain": "ecosystem",
-      "rule_count": 47
+      "rule_count": 56
     },
     {
-      "covered_rule_count": 67,
+      "covered_rule_count": 68,
       "domain": "governance",
-      "rule_count": 67
+      "rule_count": 68
     },
     {
       "covered_rule_count": 15,
@@ -51,14 +51,14 @@
       "rule_count": 33
     }
   ],
-  "covered_rule_count": 297,
+  "covered_rule_count": 311,
   "duplicate_obligation_ids": [],
-  "obligation_count": 297,
-  "obligation_set_hash": "sha256:6d10f0a063e375947a0a51d097266f6d077c78d9fe3e7871911ff277395f75d3",
+  "obligation_count": 311,
+  "obligation_set_hash": "sha256:d92a819984df97609f99f13b03a0a6bf42b3e80f97834742296c2e93130e0023",
   "orphan_obligation_ids": [],
   "registration_complete": true,
-  "rule_count": 297,
-  "rule_set_hash": "sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb",
+  "rule_count": 311,
+  "rule_set_hash": "sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7",
   "schema": "anvl-rule-coverage/0.4.1",
   "stale_obligation_ids": [],
   "uncovered_rule_ids": []

@@ -1,0 +1,75 @@
+{
+  "schema": "anvl-protocol-service-research-protocol/1",
+  "experiment_id": "protocol-service-001",
+  "frozen_on": "2026-08-18",
+  "source_policy": {
+    "minimum_sources": 44,
+    "minimum_external_primary_or_official": 24,
+    "minimum_research": 12,
+    "minimum_contrary_findings": 20,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_existing_implementation_and_version_conflicts",
+    "JSON_RPC_JSON_I_JSON_canonicalization_schema_and_bounded_parsing",
+    "LSP_3_18_framing_lifecycle_sync_positions_diagnostics_cancellation_and_edits",
+    "MCP_final_2026_07_28_stateless_tools_discovery_auth_and_security",
+    "gRPC_Protobuf_and_capability_RPC_alternatives",
+    "partial_programs_typed_holes_recovery_live_semantics_and_constrained_completion",
+    "semantic_patches_refactoring_edit_transactions_and_atomicity",
+    "content_addressed_provenance_attestations_and_replay",
+    "capability_security_attenuation_delegation_revocation_and_confused_deputies",
+    "supply_chain_workspace_trust_prompt_injection_and_data_minimization",
+    "deterministic_limits_portability_dependencies_and_performance",
+    "human_agent_interoperability_context_cost_and_contrary_evidence",
+    "first_principles_layered_transport_authority_and_snapshot_design"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"LSP 3.18 is the best editor façade but cannot be the canonical ANVL authority because its positions, notifications, capabilities, workspace edits, and one-tool session assumptions omit exact ANVL snapshot and grant semantics."},
+    {"id":"H02","statement":"Final MCP 2026-07-28 is the best future generic agent façade, but its stateless tool model and untrusted tool metadata should project the same ANVL kernel rather than replace compiler service schemas."},
+    {"id":"H03","statement":"A self-describing request authority/snapshot envelope plus a convenience document cache prevents hidden-session authority while retaining efficient LSP synchronization."},
+    {"id":"H04","statement":"Analysis-only typed holes plus optional sealed recovery provide most near-term agent value without the safety and semantic expansion of live incomplete execution."},
+    {"id":"H05","statement":"Four immutable content-linked transaction stages and typed payload variants preserve authority better than LSP WorkspaceEdit, JSON Patch, or one mutable universal transaction object."},
+    {"id":"H06","statement":"Separating capability requirements from independently issued attenuating grants prevents metadata, source annotations, model output, or tool descriptions from self-authorizing effects."},
+    {"id":"H07","statement":"Local stdio with bounded JSON-RPC/LSP framing is sufficient for M1E-002; remote HTTP/OAuth, gRPC, and cryptographic actors should wait for an actual remote deployment requirement."},
+    {"id":"H08","statement":"A focused standard-library framing prototype can establish limits and lifecycle behavior, but a small audited JSON dependency may still be safer and smaller than implementing full RFC-compatible JSON in production."},
+    {"id":"H09","statement":"Exact schemas for deferred validate/apply methods can be published without enabling them when availability is explicit and tests prove method-not-available behavior."},
+    {"id":"H10","statement":"The selected integrated design remains preferred when any one soft axis is removed and when repeated per-request context is penalized more heavily."}
+  ],
+  "evaluation": {
+    "hard_constraints_first": true,
+    "soft_axes": [
+      {"id":"editor_interoperability","weight":5},
+      {"id":"agent_interoperability","weight":4},
+      {"id":"authority_and_snapshot_clarity","weight":5},
+      {"id":"incomplete_program_safety","weight":5},
+      {"id":"transaction_integrity","weight":5},
+      {"id":"capability_lineage","weight":5},
+      {"id":"bounded_determinism","weight":4},
+      {"id":"security_and_privacy","weight":5},
+      {"id":"implementation_simplicity","weight":3},
+      {"id":"dependency_and_supply_chain_cost","weight":3},
+      {"id":"wire_and_state_efficiency","weight":3},
+      {"id":"migration_and_future_adapters","weight":4}
+    ],
+    "sensitivity": "The selected candidate must remain first when any one soft-axis weight is removed and under a doubled wire/state-efficiency penalty; hard failures cannot be offset by scores."
+  },
+  "required_evidence": [
+    "authority, version, registry, implementation, and dependency audit",
+    "current primary/official and research sources with contrary and non-transferable findings",
+    "five integrated candidates including LSP, current MCP, gRPC, conservative standalone ANVL, and first-principles layered designs",
+    "64 frozen lifecycle, query, incomplete, transaction, capability, adapter, and hostile cases",
+    "36 seeded mutations linked to exact detectors",
+    "hard-pass matrix, weighted comparison, and two sensitivity analyses",
+    "independent exhaustive state model for lifecycle, completeness, validation, approval, grants, revocation, and apply",
+    "deterministic wire/state experiment comparing framing bytes, repeated context, handshakes, handles, and hidden state",
+    "LSP and MCP authority/retention/loss tables",
+    "standard-library prototype versus JSON dependency decision criteria",
+    "fail-first production TDD only after owner approval",
+    "Windows and locked/offline Ubuntu/WSL deterministic reproduction",
+    "repository-owner decision before public schema or server promotion"
+  ]
+}

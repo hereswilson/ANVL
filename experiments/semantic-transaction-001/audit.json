@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-semantic-transaction-audit/1",
+  "experiment_id": "semantic-transaction-001",
+  "audited_on": "2026-08-20",
+  "authority": {
+    "guide_task": "M1E-003",
+    "protocol_version": "0.3.2",
+    "accepted_predecessor": "Decision 0033",
+    "rules": ["AGT-001", "AGT-002", "AGT-003", "PAT-001", "PAT-002", "PAT-003", "AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-004", "AGENT-LIFE-005", "AGENT-LIFE-006", "STAB-003", "STAB-004"],
+    "active_frontiers": ["F-M1E-AGENT-PROTOCOL", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1E-CAPABILITY-LINEAGE"]
+  },
+  "existing_production": {
+    "service": "safe-Rust local stdio LSP facade with exact in-memory document snapshots",
+    "enabled": ["initialize", "document synchronization", "anvl/parse", "anvl/analyze", "anvl/cost"],
+    "unavailable": ["anvl/slice", "anvl/explain", "anvl/hole/complete", "anvl/patch/validate", "anvl/patch/apply"],
+    "direct_dependencies": ["serde 1.0.228", "serde_json 1.0.151"],
+    "effects_absent": ["filesystem", "network", "process", "telemetry", "credential store", "unsafe code"]
+  },
+  "reusable_components": [
+    "M1E-002 strict framing, lifecycle, typed JSON, context, snapshot, limit, and quarantine checks",
+    "M1B complete parse, resolution, type, effect, access, contract, and resource analysis",
+    "M1C-001 exact semantic node identities, content hashes, definition dependencies, provenance, and bounded projections",
+    "M1E-001 rule-linked causal diagnostics and verified repair claims",
+    "M1C-003 immutable private proposal, validation, approval, application, revocation, and replay stage ordering",
+    "generated diagnostic and rule registries"
+  ],
+  "gaps": [
+    {"id":"G01","severity":"critical","finding":"PAT-001 requires node_id and expected node content_hash, but transaction-proposal/1 edits currently contain only byte ranges, original hashes, and replacement text."},
+    {"id":"G02","severity":"critical","finding":"Approval records contain actor names and policy fields but M1E-002 intentionally provides no authentication or credential authority."},
+    {"id":"G03","severity":"critical","finding":"The service has record shapes but no canonical public identity construction or complete validation/apply implementation."},
+    {"id":"G04","severity":"critical","finding":"ApplicationReceipt binds a rollback hash but the protocol does not yet define sufficient rollback evidence or replay semantics."},
+    {"id":"G05","severity":"high","finding":"Capability delta has structural shape but no production checked derivation from source effects or patch lifecycle effects."},
+    {"id":"G06","severity":"high","finding":"Slice roots, explanation subjects, and hole cursors have request shapes but no exact accepted identifier semantics or result schemas."},
+    {"id":"G07","severity":"high","finding":"No explicit ambiguity representation exists for multiple valid hole completions."},
+    {"id":"G08","severity":"high","finding":"No public replay method or idempotence rule distinguishes verification replay from repeating a mutation."},
+    {"id":"G09","severity":"medium","finding":"No experimental evidence yet justifies typestate, incremental invalidation, persistent history, example packs, or a universal obligation graph over simpler baselines."},
+    {"id":"G10","severity":"medium","finding":"M1C-003 is create-only filesystem output for tiny tasks and cannot establish in-memory replacement, public schemas, actor authentication, multi-document atomicity, or real-user benefit."}
+  ],
+  "decision_needed": "A new owner decision must resolve anchored-edit identity, external approval responsibility, capability derivation, in-memory atomicity, rollback/replay, query completeness, ambiguity, dependency, and deferral boundaries before production behavior changes."
+}

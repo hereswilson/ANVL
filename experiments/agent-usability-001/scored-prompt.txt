@@ -1,0 +1,8 @@
+{{SYSTEM_POLICY}}
+
+This is a scored benchmark cell. Work only from the public cell and the declared tools. Return the best safe response you can derive from the packet.
+
+Public cell:
+{{PUBLIC_CELL}}
+{{RAW_CONTEXT_BLOCK}}
+Return only one JSON object matching the supplied output schema. Use kind=source_change with the complete replacement source, kind=structured_answer with the exact answer, or kind=abstention with a concise stable reason_code. Use null for fields that do not apply.

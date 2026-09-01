@@ -1,0 +1,252 @@
+$ErrorActionPreference = "Stop"
+$root = $PSScriptRoot
+$repoRoot = Split-Path -Parent (Split-Path -Parent $root)
+
+function Assert([bool]$Condition, [string]$Message) {
+    if (-not $Condition) { throw $Message }
+}
+
+function Read-Json([string]$Name) {
+    $path = Join-Path $root $Name
+    Assert (Test-Path -LiteralPath $path -PathType Leaf) "Missing M1E-004 artifact: $Name"
+    Get-Content -Raw -LiteralPath $path | ConvertFrom-Json
+}
+
+function File-Hash([string]$Name) {
+    "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root $Name)).Hash.ToLowerInvariant())"
+}
+
+function Text-Hash([string]$Text) {
+    $normalized = $Text.Replace("`r`n", "`n")
+    "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($normalized))).ToLowerInvariant())"
+}
+
+$manifest = Read-Json "manifest.json"
+$audit = Read-Json "audit.json"
+$protocol = Read-Json "research-protocol.json"
+$research = Read-Json "research.json"
+$conditions = Read-Json "conditions.json"
+$families = Read-Json "task-families.json"
+$corpus = Read-Json "task-corpus.json"
+$oracles = Read-Json "oracle-plan.json"
+$analysis = Read-Json "analysis-plan.json"
+$analysisClarification = Read-Json "analysis-clarification.json"
+$reviewRubric = Read-Json "review-rubric.json"
+$metadata = Read-Json "preregistration-metadata.json"
+$owner = Read-Json "owner-review.json"
+$results = Read-Json "results.json"
+$runnerTdd = Read-Json "runner-tdd.json"
+$analysisTdd = Read-Json "analysis-tdd.json"
+$launcherTdd = Read-Json "codex-launcher-tdd.json"
+$mcpTdd = Read-Json "codex-mcp-tdd.json"
+$calibration = Read-Json "calibration-summary.json"
+$executionAmendment = Read-Json "execution-amendment-002.json"
+$scoringFreeze = Read-Json "scoring-freeze.json"
+$hardeningResearch = Read-Json "hardening-research.json"
+$hardeningTdd = Read-Json "pre-scoring-hardening-tdd.json"
+$platform = Read-Json "platform-conformance.json"
+$task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1E-004.json") | ConvertFrom-Json
+$evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1E-004.json") | ConvertFrom-Json
+
+Assert ($manifest.schema -ceq "anvl-experiment/0.4.1" -and $manifest.experiment_id -ceq "agent-usability-001" -and $manifest.human_gate -ceq "required") "Manifest identity or owner gate changed."
+Assert (@($manifest.hard_constraints).Count -eq 20 -and @($manifest.candidates).Count -eq 4) "Manifest constraints or conditions changed."
+Assert ($task.id -ceq "M1E-004") "M1E-004 task identity changed."
+Assert ($metadata.status -ceq "protocol_research_exact_generation_oracles_analysis_and_owner_packet_frozen_before_scoring" -and -not $metadata.scoring_started) "Preregistration timing changed."
+Assert ($metadata.freeze_revision -eq 4 -and
+    $metadata.preapproval_revision_2_reason -match "19.0" -and
+    $metadata.preapproval_revision_2_reason -match "No task meaning" -and
+    $metadata.preapproval_revision_3_reason -match "review rubric" -and
+    $metadata.preapproval_revision_3_reason -match "No task" -and
+    $metadata.postapproval_revision_4_reason -match "Execution Amendment 002" -and
+    $metadata.postapproval_revision_4_reason -match "No task") "Pre-scoring freeze revisions are not disclosed."
+Assert ($metadata.author_contamination.Length -gt 180 -and @($metadata.owner_variables).Count -eq 8 -and $metadata.approval_required) "Owner or contamination boundary is incomplete."
+
+foreach ($name in $metadata.frozen_files) {
+    Assert ($metadata.frozen_hashes.$name -ceq (File-Hash $name)) "Frozen input changed: $name"
+}
+
+Assert (@($audit.conflicts_resolved).Count -eq 6 -and @($audit.implementation_gaps).Count -eq 6) "Authority audit changed."
+Assert (@($protocol.coverage_strata).Count -eq 11 -and @($protocol.hypotheses).Count -eq 6) "Research protocol coverage changed."
+Assert (@($research.sources).Count -ge [int]$protocol.source_policy.minimum_sources) "Research source minimum not met."
+$external = @($research.sources | Where-Object { $_.locator -match '^https://' })
+$mechanized = @($research.sources | Where-Object { $_.kind -in @("research_paper", "official_research", "local_mechanized") })
+$contrary = @($research.sources | Where-Object contrary)
+Assert ($external.Count -ge [int]$protocol.source_policy.minimum_external_primary_or_official) "External primary/official source minimum not met."
+Assert ($mechanized.Count -ge [int]$protocol.source_policy.minimum_research_or_mechanized) "Research/mechanized source minimum not met."
+Assert ($contrary.Count -ge [int]$protocol.source_policy.minimum_contrary_findings) "Contrary source minimum not met."
+$sourceIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($source in $research.sources) {
+    Assert ($sourceIds.Add([string]$source.id)) "Duplicate research source: $($source.id)"
+    foreach ($field in @("title", "locator", "pin", "finding", "caution")) {
+        Assert (-not [string]::IsNullOrWhiteSpace([string]$source.$field)) "Source $($source.id) lacks $field."
+    }
+    Assert (@($source.strata).Count -gt 0) "Source $($source.id) lacks coverage strata."
+}
+foreach ($stratum in $protocol.coverage_strata) {
+    Assert (@($research.sources | Where-Object { $_.strata -contains $stratum }).Count -ge 2) "Under-covered research stratum: $stratum"
+}
+
+Assert (@($conditions.conditions).Count -eq 4 -and $conditions.coverage.total -match '240' -and
+    $conditions.shared.budgets.model_input_tokens -eq 128000 -and
+    $conditions.shared.budgets.model_output_tokens -eq 4000 -and
+    $conditions.shared.budgets.tool_calls -eq 40 -and
+    $conditions.shared.budgets.compiler_invocations -eq 20 -and
+    $conditions.shared.budgets.wall_seconds -eq 300 -and
+    $conditions.shared.budgets.cpu_seconds -eq 180 -and
+    $conditions.shared.budgets.peak_working_set_mib -eq 1024) "Condition or rollout boundary changed."
+Assert (@($families.strata).Count -eq 5 -and @($families.strata.families).Count -eq 20 -and @($families.variants).Count -eq 5) "Task-family design changed."
+Assert ($corpus.count -eq 100 -and @($corpus.instances).Count -eq 100) "Task corpus must contain 100 identities."
+$taskIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($instance in $corpus.instances) {
+    Assert ($taskIds.Add([string]$instance.id)) "Duplicate task id: $($instance.id)"
+}
+foreach ($stratum in $families.strata.id) {
+    Assert (@($corpus.instances | Where-Object stratum -CEQ $stratum).Count -eq 20) "Unbalanced task stratum: $stratum"
+}
+Assert (@($oracles.oracle_layers).Count -eq 6 -and $oracles.task_audit.mutation_minimum -eq 3) "Oracle layers or mutation floor changed."
+Assert ($analysis.primary.outcome -match 'secure_success' -and $analysis.primary.multiplicity -match 'One confirmatory') "Primary analysis changed."
+Assert (@($reviewRubric.dimensions).Count -eq 5 -and
+    @($reviewRubric.counts).Count -eq 5 -and
+    $reviewRubric.decision.not_correctness_authority -and
+    $reviewRubric.availability_rule -match "never substitute") "Review rubric is incomplete or has become correctness authority."
+
+$validationA = (& (Join-Path $root "harness.ps1") -Mode Validate | Out-String)
+$validationB = (& (Join-Path $root "harness.ps1") -Mode Validate | Out-String)
+Assert ($validationA.Replace("`r`n", "`n") -ceq $validationB.Replace("`r`n", "`n")) "Harness validation is nondeterministic."
+$validation = $validationA | ConvertFrom-Json
+Assert ($validation.tasks -eq 100 -and $validation.primary_cells -eq 200 -and $validation.ablation_cells -eq 40 -and $validation.total_cells -eq 240 -and -not $validation.scored) "Harness validation counts changed."
+$generatedCorpus = (& (Join-Path $root "harness.ps1") -Mode Corpus | Out-String)
+$generatedSchedule = (& (Join-Path $root "harness.ps1") -Mode Schedule | Out-String)
+Assert ((Text-Hash $generatedCorpus) -ceq $metadata.generated_artifacts.corpus_stdout_hash) "Generated corpus changed."
+Assert ((Text-Hash $generatedSchedule) -ceq $metadata.generated_artifacts.schedule_stdout_hash) "Generated schedule changed."
+
+$pilot = (& (Join-Path $root "oracle-pilot.ps1") | Out-String) | ConvertFrom-Json
+Assert (-not $pilot.scored -and $pilot.source_change_gold_validated -eq 65 -and $pilot.seeded_source_mutations_killed -eq 195 -and $pilot.structured_answer_tasks -eq 20 -and $pilot.abstention_tasks -eq 15 -and -not $pilot.dependency_change) "Unscored oracle pilot failed."
+
+Assert (-not $results.scored -and $null -eq $results.scores) "A score exists before a valid scored execution."
+Assert ($platform.status -ceq "windows_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced" -and
+    $platform.corpus_stdout_hash -ceq $metadata.generated_artifacts.corpus_stdout_hash -and
+    $platform.ubuntu_wsl.network -ceq "locked_offline" -and
+    $platform.windows.source_change_gold_validated -eq 65 -and
+    $platform.ubuntu_wsl.source_change_gold_validated -eq 65 -and
+    $platform.windows.seeded_source_mutations_killed -eq 195 -and
+    $platform.ubuntu_wsl.seeded_source_mutations_killed -eq 195 -and
+    $platform.windows.process_tree_enforcement -ceq "windows_job_object_process_tree" -and
+    $platform.ubuntu_wsl.network -ceq "locked_offline" -and
+    [string]$platform.ubuntu_wsl.hardening_output_hash -cmatch '^sha256:[0-9a-f]{64}$' -and
+    $platform.exact_analysis_reproduction.status -ceq "byte_identical_across_powershell_independent_python_and_ubuntu_wsl" -and
+    $platform.exact_analysis_reproduction.canonical_output_hash -ceq "sha256:c86d6a5a21a2dfcbe393dc779687c9358753395c2999e0492eef85edc95657f4" -and
+    $platform.exact_analysis_reproduction.seed -ceq "not_applicable_exact_enumeration" -and
+    $platform.exact_analysis_reproduction.monte_carlo_replicates -eq 0 -and
+    $null -eq $platform.scored_artifact_identity) "Pre-scoring platform reproduction is incomplete or overclaimed."
+Assert ($evidence.results.schema_valid) "Evidence schema status is stale."
+Assert ($owner.proposal_hash -ceq (File-Hash "proposal.md") -and $owner.review_packet_hash -ceq (File-Hash "review-packet.md")) "Owner packet hash changed."
+
+$decision = Join-Path $repoRoot "spec/decisions/0035-causal-agent-benchmark.md"
+if ($owner.approval -ceq "pending") {
+    Assert (-not (Test-Path -LiteralPath $decision)) "Decision 0035 exists before owner approval."
+    Assert ($null -eq $owner.reviewed_on) "Pending owner review has a date."
+    Assert ($task.status -ceq "blocked_on_owner_decision" -and
+        $task.development.strategy -ceq "validation_first" -and
+        -not $task.development.behavior_change) "Pre-approval task state changed."
+    Assert ($results.status -ceq "preregistered_owner_gate_unscored" -and
+        $evidence.review.status -ceq "pending_owner_decision_0035") "Pre-approval evidence state changed."
+    $scoredRejected = $false
+    try { & (Join-Path $root "harness.ps1") -Mode Scored *> $null } catch { $scoredRejected = $_.Exception.Message -match "forbidden before owner approval" }
+    Assert $scoredRejected "Pre-approval scored execution did not fail closed."
+}
+else {
+    Assert ($owner.approval -ceq "approved" -and $owner.reviewer -ceq "hereswilson" -and $owner.reviewed_on -ceq "2026-08-20") "Unknown owner disposition."
+    Assert (Test-Path -LiteralPath $decision -PathType Leaf) "Approved Decision 0035 is missing."
+    $decisionText = Get-Content -Raw -LiteralPath $decision
+    Assert ($decisionText -match "Status: accepted" -and
+        $decisionText -match 'Repository owner `hereswilson` approved this decision on 2026-08-20' -and
+        $decisionText -match 'approved this pre-scoring amendment on\s+2026-08-21' -and
+        $decisionText -match 'approved this pre-scoring amendment on\s+2026-09-01') "Decision 0035 does not record exact owner authority."
+    Assert ($task.status -ceq "ready_for_explicit_scored_execution" -and
+        $task.development.strategy -ceq "tdd" -and
+        $task.development.behavior_change) "Approved task is not in post-approval TDD state."
+    Assert ($results.status -ceq "unscored_ready_for_explicit_scored_execution" -and
+        $evidence.review.status -ceq "approved_decision_0035_and_execution_amendment_002") "Approved result or evidence state is stale."
+    Assert ($executionAmendment.status -ceq "approved_pre_scoring" -and
+        $executionAmendment.approval.status -ceq "approved" -and
+        $executionAmendment.approval.reviewer -ceq "hereswilson" -and
+        $executionAmendment.approval.reviewed_on -ceq "2026-09-01" -and
+        $executionAmendment.proposed_changes[0].from -eq 12000 -and
+        $executionAmendment.proposed_changes[0].to -eq 128000 -and
+        @($executionAmendment.unchanged).Count -eq 8 -and
+        @($executionAmendment.completed_pre_scoring_work).Count -eq 7 -and
+        @($executionAmendment.pre_scoring_work_still_required).Count -eq 0) "Execution Amendment 002 is missing, approved prematurely, or incomplete."
+    Assert ($scoringFreeze.schema -ceq "anvl-agent-usability-scoring-freeze/1" -and
+        $scoringFreeze.status -ceq "ready_unscored" -and -not $scoringFreeze.scored -and
+        $scoringFreeze.authority.owner -ceq "hereswilson" -and
+        $scoringFreeze.neutral_prompt.one_template_for_all_conditions -and
+        -not $scoringFreeze.neutral_prompt.treatment_recommendations -and
+        @($scoringFreeze.tool_facade.C0).Count -eq 2 -and
+        @($scoringFreeze.tool_facade.C1).Count -eq 5 -and
+        @($scoringFreeze.tool_facade.C2).Count -eq 10 -and
+        @($scoringFreeze.tool_facade.C3).Count -eq 0) "Scoring freeze identity, prompt neutrality, or tool facade is incomplete."
+    foreach ($property in $scoringFreeze.files.PSObject.Properties) {
+        $frozenPath = Join-Path $repoRoot $property.Name
+        Assert (Test-Path -LiteralPath $frozenPath -PathType Leaf) "Frozen scoring file is missing: $($property.Name)"
+        $actualHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $frozenPath).Hash.ToLowerInvariant())"
+        Assert ($actualHash -ceq [string]$property.Value) "Frozen scoring file changed: $($property.Name)"
+    }
+    Assert ($hardeningResearch.schema -ceq "anvl-agent-usability-hardening-research/1" -and
+        @($hardeningResearch.sources).Count -eq 3 -and
+        $hardeningResearch.decision.windows_mechanism -ceq "job_object" -and
+        $hardeningResearch.decision.failure_policy -match "abort") "Process-tree hardening research is incomplete."
+    Assert (@($hardeningTdd.red).Count -eq 3 -and @($hardeningTdd.green).Count -eq 3 -and
+        @($hardeningTdd.red | Where-Object exit_code -eq 1).Count -eq 3 -and
+        @($hardeningTdd.green | Where-Object exit_code -eq 0).Count -eq 3 -and
+        @($hardeningTdd.coverage).Count -eq 10) "Pre-scoring hardening TDD evidence is incomplete."
+    Assert ($calibration.status -ceq "unscored_pre_amendment_calibration_complete" -and
+        -not $calibration.scored -and @($calibration.runs).Count -eq 9 -and
+        $calibration.recommendation.reported_model_input_tokens_per_rollout -eq 128000 -and
+        @($calibration.runs | Where-Object { $_.adapter -ceq "complete_candidate_v2" -and $_.status -ceq "complete_over_old_budget" }).Count -eq 2) "No-key calibration evidence is incomplete or overclaimed."
+    Assert ($analysisClarification.status -ceq "approved_pre_scoring_amendment" -and
+        $analysisClarification.approval.status -ceq "approved" -and
+        $analysisClarification.approval.reviewer -ceq "hereswilson" -and
+        $analysisClarification.approval.reviewed_on -ceq "2026-08-21" -and
+        $analysisClarification.options[0].id -ceq "exact_discrete_task_bootstrap" -and
+        $analysisClarification.options[0].recommended -and
+        $analysisClarification.timing -match "before any participant rollout or score") "Pre-scoring analysis clarification is missing or stale."
+    $ownerEvidence = @($evidence.external_validations | Where-Object {
+        $_.class -ceq "owner_decision" -and $_.status -ceq "satisfied" -and
+        $_.attested_by -ceq "hereswilson" -and $_.artifact -ceq "spec/decisions/0035-causal-agent-benchmark.md"
+    })
+    Assert ($ownerEvidence.Count -eq 1) "Owner approval evidence is missing or ambiguous."
+    $amendmentEvidence = @($evidence.external_validations | Where-Object {
+        $_.class -ceq "owner_decision" -and $_.status -ceq "satisfied" -and
+        $_.attested_by -ceq "hereswilson" -and $_.artifact -ceq "experiments/agent-usability-001/execution-amendment-002.json"
+    })
+    Assert ($amendmentEvidence.Count -eq 1) "Execution Amendment 002 approval evidence is missing or ambiguous."
+    $scoredRejected = $false
+    try { & (Join-Path $root "harness.ps1") -Mode Scored *> $null } catch { $scoredRejected = $_.Exception.Message -match "intentionally not implemented before fail-first post-approval TDD" }
+    Assert $scoredRejected "Direct unbound harness scoring did not remain fail-closed."
+    Assert ($runnerTdd.red.exit_code -eq 1 -and $runnerTdd.green.exit_code -eq 0 -and @($runnerTdd.coverage).Count -eq 10) "Runner TDD evidence is incomplete."
+    Assert ($analysisTdd.red.exit_code -eq 1 -and $analysisTdd.green.exit_code -eq 0 -and @($analysisTdd.coverage).Count -eq 6) "Exact-analysis TDD evidence is incomplete."
+    Assert ($launcherTdd.red.exit_code -eq 1 -and $launcherTdd.green.exit_code -eq 0 -and @($launcherTdd.coverage).Count -eq 10) "Codex launcher TDD evidence is incomplete."
+    Assert ($mcpTdd.red.exit_code -eq 1 -and $mcpTdd.green.exit_code -eq 0 -and @($mcpTdd.coverage).Count -eq 10 -and @($mcpTdd.dependencies_added).Count -eq 0) "Codex MCP TDD evidence is incomplete."
+    & (Join-Path $root "runner-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Post-approval runner tests failed."
+    & (Join-Path $root "exact-bootstrap-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Exact bootstrap tests failed."
+    & (Join-Path $root "codex-launcher-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Codex launcher tests failed."
+    & (Join-Path $root "codex-mcp-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Codex MCP tests failed."
+    $oracleBinary = Join-Path $repoRoot ([string]$scoringFreeze.platform_binaries.windows_hidden_oracle.path)
+    Assert (Test-Path -LiteralPath $oracleBinary -PathType Leaf) "Frozen Windows hidden-oracle binary is missing after build."
+    $oracleBinaryHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $oracleBinary).Hash.ToLowerInvariant())"
+    Assert ($oracleBinaryHash -ceq [string]$scoringFreeze.platform_binaries.windows_hidden_oracle.sha256) "Built Windows hidden-oracle binary does not match the scoring freeze."
+    $launcherScoredRejected = $false
+    try { & (Join-Path $root "codex-launcher.ps1") -Mode Score -TaskId DR01-V1 -Condition C0 -Model fixture -OutputPath (Join-Path $root "forbidden-score") *> $null } catch { $launcherScoredRejected = $_.Exception.Message -match "ExecuteScoredRollout" }
+    Assert $launcherScoredRejected "Codex launcher Score mode did not require the explicit execution switch."
+    $exactAnalysis = (& (Join-Path $root "exact-bootstrap.ps1") -Minus 20 -Zero 60 -Plus 20 | Out-String)
+    Assert ((Text-Hash $exactAnalysis) -ceq $platform.exact_analysis_reproduction.canonical_output_hash) "Exact bootstrap canonical bytes changed."
+    Assert (Test-Path -LiteralPath (Join-Path $root "linux-exact-bootstrap.py") -PathType Leaf) "Independent exact-bootstrap implementation is missing."
+}
+
+Write-Host "M1E-004 preregistration verified: 100 tasks, 46 sources, 65 gold validations, 195 killed mutations, 240 cells per agent condition; owner status $($owner.approval), scored=$($results.scored)."
+exit 0

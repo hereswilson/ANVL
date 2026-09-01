@@ -1,0 +1,52 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-context/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "diagnostic_registry_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "profile": {
+      "const": "core0-analysis"
+    },
+    "protocol_version": {
+      "const": "0.4.0"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-protocol-context/1"
+    },
+    "schema_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "semantic_configuration_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "specification_graph_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "protocol_version",
+    "profile",
+    "specification_graph_hash",
+    "rule_set_hash",
+    "semantic_configuration_hash",
+    "diagnostic_registry_hash",
+    "schema_set_hash",
+    "edition"
+  ],
+  "title": "anvl-protocol-context",
+  "type": "object"
+}

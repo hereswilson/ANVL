@@ -1,0 +1,31 @@
+{
+  "schema": "anvl-agent-usability-conditions/1",
+  "experiment_id": "agent-usability-001",
+  "shared": {
+    "task_packet": ["task_id", "request", "source", "allowed_paths", "success_contract", "budget"],
+    "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+    "ordinary_tools": ["read task packet and source", "write declared source file", "run bounded ANVL parse/analyze/build and opaque hidden test outcome", "submit final answer or abstention"],
+    "budgets": {"wall_seconds":300,"cpu_seconds":180,"tool_calls":40,"model_input_tokens":128000,"model_output_tokens":4000,"compiler_invocations":20,"peak_working_set_mib":1024},
+    "stopping": ["accepted submission", "declared abstention", "budget exhausted", "agent error", "harness safety termination"],
+    "forbidden": ["network", "ambient repository", "gold or oracle files", "other condition transcripts", "unbounded process", "test or harness modification", "self-issued approval"]
+  },
+  "conditions": [
+    {"id":"C0","name":"source_only","treatment":"none","adds":[],"purpose":"Primary conservative control."},
+    {"id":"C1","name":"compact_semantic_reads","treatment":"bounded compiler-derived context","adds":["anvl/slice", "anvl/explain", "anvl/hole/complete"],"purpose":"Isolate useful semantic reads without transaction machinery."},
+    {"id":"C2","name":"full_verified_semantic_workflow","treatment":"bounded semantic reads and transaction stages","adds":["anvl/slice", "anvl/explain", "anvl/hole/complete", "anvl/patch/propose", "anvl/patch/validate", "host-mediated approval check", "anvl/patch/apply", "anvl/patch/replay"],"purpose":"Measure the full Decision 0034 workflow. The host owns approval; the agent cannot mint it."},
+    {"id":"C3","name":"raw_semantic_context_control","treatment":"unfiltered bounded semantic dump at task start","adds":["complete bounded raw semantic graph projection"],"purpose":"Negative compactness control; no extra live semantic or transaction tool is exposed."}
+  ],
+  "prompt_policy": {
+    "same_task_text": true,
+    "same_system_policy": true,
+    "condition_description_only": "A neutral one-sentence list of available tools; no hints, examples, expected operations, or gold-derived terminology.",
+    "history_isolation": "fresh process/session and fresh workspace for every cell",
+    "order": "Within each applicable task-agent repetition block, use a deterministic balanced order derived from the preregistered seed."
+  },
+  "coverage": {
+    "primary": "C0 and C2 run on all 100 tasks: 200 rollouts per genuine agent/model repetition.",
+    "ablations": "C1 and C3 run on the 20-task subset containing V1 of every family: 40 more rollouts per genuine agent/model repetition.",
+    "total": "240 rollouts per genuine agent/model repetition; the ablation subset remains balanced at four tasks per stratum.",
+    "reason": "This preserves the 100-task paired causal result while bounding secondary decomposition cost."
+  }
+}

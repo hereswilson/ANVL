@@ -1,0 +1,67 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "semantic-transaction-001",
+  "human_gate": "required",
+  "question": "What is the smallest M1E-003 service design that makes semantic context useful to people and agents while keeping proposal, deterministic validation, independent approval, capability lineage, atomic application, rollback evidence, and replay exact and fail-closed?",
+  "baseline": "M1E-002 provides exact in-memory document snapshots, parse/analyze/cost queries, five typed-unavailable methods, public transaction/capability record shapes, and no mutation authority. M1C-003 provides a compiler-private create-only vertical proof that is not a public M1E protocol.",
+  "hard_constraints": [
+    "Every query and transaction binds the exact supported authority context and document version, generation, content hash, and declared limits.",
+    "PAT-001 is resolved explicitly: each operation binds a target node identity, expected node-content hash, byte range, and original-byte hash; byte offsets alone are not semantic authority.",
+    "All edits are validated together against an isolated candidate before a single compare-and-swap commit; any failure preserves the exact pre-state.",
+    "An incomplete candidate or unsealed incomplete base, recovered, ambiguous, stale, substituted, budget-limited, unsupported, or policy-rejected state cannot validate or apply; an exact sealed-hole base is permitted only when the candidate eliminates every targeted incomplete obligation and passes complete validation.",
+    "Proposal, validation, approval, and application are immutable content-linked records with domain-separated identities and strict unknown-field rejection.",
+    "The proposer cannot be the validator or approver, and neither source text, model output, transport state, tool metadata, ranking, nor confidence can manufacture approval.",
+    "The local service checks approval structure and scope but makes no actor-authentication claim; an authenticated host must issue and withhold owner grants.",
+    "Capability requirements and deltas derive from checked source and lifecycle adapters and remain distinct from grants; unknown mappings fail closed.",
+    "Grant use checks issuer, subject, audience, resource, action, scope, policy, validity, attenuation, lineage, revocation epoch, transaction lineage, and current generation.",
+    "Rollback is declared before apply and binds the exact preimage; replay is model-independent and cannot repeat a committed mutation.",
+    "Semantic slices are bounded dependency projections with explicit completeness and omissions; heuristic minimality is never claimed as proof.",
+    "Explanations link exact diagnostics, obligations, rules, facts, and source or semantic anchors without inventing causes or disclosing unrelated source.",
+    "Typed-hole candidates are finite, deterministic, individually checked, and explicitly ambiguous when more than one survives; ordering is not authority.",
+    "Incomplete programs remain analysis-only and cannot execute, discharge obligations, or issue grants; only an exact sealed-hole completion transaction may consume an incomplete base, and only its completely checked candidate may be applied.",
+    "Tagged wire states, full recomputation, and current exact snapshots remain available conservative baselines; recovered mechanisms must beat them on a named axis without weakening replay or safety.",
+    "Invalidation or cache state is reconstructible and non-authoritative; cache loss or restart cannot change accepted results.",
+    "The M1E-003 apply boundary is one already-open in-memory document only; no URI disk read, workspace traversal, package/build/deploy execution, process, network, credential, or telemetry effect occurs.",
+    "JSON parsing, arrays, strings, edits, candidates, obligations, capability lineage, response bytes, compiler work, and replay work are deterministically bounded.",
+    "Malformed, duplicate, overlapping, reordered, stale, replayed, revoked, widened, self-approved, cross-document, and confused-deputy inputs reject without panic or partial mutation.",
+    "The implementation stays safe Rust and adds no third-party dependency unless a measured reviewed alternative is smaller and safer.",
+    "The ordinary protocol records and validation kernel remain usable without an AI model, model provider, prompt transcript, or network service.",
+    "Windows and locked/offline Ubuntu/WSL produce the same canonical results and complete repository gate.",
+    "No remote-security, cryptographic-identity, multi-file crash-atomicity, persistent-database, live-hole-execution, real-user productivity, production-stability, or superiority claim is implied.",
+    "Repository-owner approval is required before changing public payload schemas or enabling M1E-003 production methods."
+  ],
+  "candidates": [
+    "full_text_replacement_with_posthoc_validation",
+    "lsp_workspace_edit_with_client_side_apply",
+    "feature_specific_structural_commands",
+    "universal_claim_graph_transaction",
+    "content_addressed_staged_semantic_transaction"
+  ],
+  "common_subset": "Frozen cases cover exact semantic queries, holes and ambiguity, structural anchors, proposal identity, isolated validation, impact and capability delta, independent approval, grant attenuation and revocation, atomic compare-and-swap, rollback evidence, replay, protocol state, invalidation, snapshots, examples, malformed input, limits, restart, and adapter authority.",
+  "metrics": [
+    "hard-constraint survival and frozen-mutation detection",
+    "stale, incomplete, self-approved, widened, replayed, and confused-deputy false-application count",
+    "semantic-context precision, completeness honesty, and ambiguity preservation",
+    "atomicity, rollback, and model-independent replay strength",
+    "capability derivation and external-approval separation",
+    "wire and retained-state bytes, compiler work, latency, memory, and dependency surface",
+    "human-readable review burden and agent context burden",
+    "single-axis, doubled-complexity, and conservative-baseline sensitivity"
+  ],
+  "holdouts": "cases.json and holdouts.json are frozen after the disclosed authority audit and exploratory primary/research scan but before scoring, decision, production tests, schema changes, or implementation. They are visible and not independently sealed.",
+  "targets": [
+    "bounded local LSP 3.18 stdio service",
+    "transport-neutral ANVL service records",
+    "human, script, editor, and future MCP hosts",
+    "offline Windows and locked/offline Ubuntu/WSL"
+  ],
+  "models_or_agents": [
+    "hard-first weighted five-design comparison",
+    "separately written exhaustive transaction/applicability state model",
+    "controlled recovered-mechanism comparisons with conservative baselines",
+    "seeded mutation and metamorphic tests",
+    "single Codex research and implementation pass plus repository-owner promotion; not independent-person, formal-proof, or real-user evidence"
+  ],
+  "search_method": "Follow research-protocol.json. Recheck current LSP, MCP, HTTP/JSON patch, Git transaction, authorization, typed-hole, slicing, semantic-patch, incremental-query, immutable-tree, replay, and AI-context evidence from primary or official sources. Record contrary results and non-transferable claims. Reuse local M1C/M1E evidence only with its stated limits.",
+  "selection": "Reject hard failures first. Prefer the least privileged dependency-minimal design that resolves PAT-001, produces useful bounded semantic context, makes incomplete and ambiguous results explicit, separates validation from externally authenticated approval, derives capability delta, commits exactly once or not at all, replays independently, remains first under sensitivity analysis, and retains conservative fallbacks. Owner approval is required before promotion."
+}

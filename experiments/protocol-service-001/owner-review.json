@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-protocol-service-owner-review/1",
+  "task": "M1E-002",
+  "proposal_hash": "sha256:818ee064b8792c3a6c0b7e91832217e6ed213e82d342df8a94dd4eab4ffa2fdf",
+  "review_packet_hash": "sha256:a7e8d73d4d057feafe417b7d19b7890ffba17e7490013cdebe69c51acd79c958",
+  "reviewer": "hereswilson",
+  "approval": "approved",
+  "decision": "0033",
+  "scope": "Decision 0033 and production M1E-002 only; no M1E-003 validation or application, workspace mutation, automatic approval, ambient file access, package/build/deploy execution, remote listener, HTTP, OAuth, credentials, arbitrary command, telemetry, live incomplete execution, MCP conformance, formal-proof claim, security certification, production-stability claim, real-user claim, or performance-superiority claim.",
+  "requested_on": "2026-08-18",
+  "approved_on": "2026-08-20"
+}

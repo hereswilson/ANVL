@@ -1,0 +1,364 @@
+{
+  "schema": "anvl-ai-positioning-survey/1",
+  "survey_id": "AI-POSITION-2026-08-18",
+  "title": "Mainstream and AI-forward language positioning for AI-assisted software engineering",
+  "frozen_on": "2026-08-18",
+  "window": {
+    "from": "2025-01-01",
+    "through": "2026-08-18",
+    "adjacent_pre_window_evidence": "Included only when it remains the current official basis for a directly AI-forward project or supplies necessary survey context; it is labeled as such."
+  },
+  "research_question": "What have current language and toolchain ecosystems actually claimed, delivered, and measured for AI-assisted software engineering, and which resulting gaps belong to an ANVL milestone?",
+  "scope": {
+    "mainstream": [
+      "go", "rust", "typescript-javascript", "java-spring", "kotlin",
+      "dotnet-csharp", "python", "swift-xcode", "dart-flutter",
+      "cpp-visual-studio", "ruby-rails", "php-symfony-laravel"
+    ],
+    "directly_ai_forward": ["moonbit", "mojo", "jetbrains-mps", "ilo"],
+    "counts": {"mainstream": 12, "directly_ai_forward": 4},
+    "unit": "A language plus its official or first-party toolchain where that is the practical developer product. Framework evidence is labeled and is not attributed to the language specification.",
+    "excluded": [
+      "Generic model quality rankings without language or toolchain design evidence",
+      "Community plugins presented as if they were first-party language commitments",
+      "Projects discoverable only through unverified promotional or aggregator pages",
+      "Claims about building AI applications treated as proof of AI-assisted coding quality"
+    ]
+  },
+  "method": {
+    "source_priority": [
+      "Official language, foundation, project, or toolchain documentation and release notes",
+      "Official repositories, benchmarks, and surveys with inspectable methods or assets",
+      "Vendor documentation for the first-party IDE or framework, explicitly labeled vendor evidence",
+      "Self-published experimental-project claims, explicitly labeled and never treated as independent validation"
+    ],
+    "inclusion_rule": "Record a claim when it changes a plausible adoption baseline, exposes a reusable design pattern, supplies contrary evidence, or represents a serious alternative architecture. Prefer sources published in the window and pin every source by publication or access date.",
+    "claim_dimensions": {
+      "language_design": "Source syntax, semantics, or constraints deliberately designed around agent authorship or verification.",
+      "compiler_semantic_service": "Compiler, language server, structured model, diagnostics, or machine-readable documentation exposed as agent grounding.",
+      "agent_integration": "Skills, MCP, ACP, IDE agents, or deterministic tools that let an agent inspect or act on a project.",
+      "ai_application_libraries": "Libraries for programs that call models or implement agents; recorded separately from AI-assisted programming.",
+      "marketing_position": "The public phrase or product thesis, which is evidence of positioning rather than effectiveness."
+    },
+    "delivery_states": [
+      "positioning-only", "experimental", "preview-or-alpha", "delivered",
+      "measured-vendor", "measured-project", "independently-reproduced"
+    ],
+    "measurement_rule": "A vendor benchmark, survey, demonstration, or product metric is retained with its scope and limitation; none is converted into cross-language superiority. No source in this survey independently reproduces an ANVL claim.",
+    "absence_language": "No comparable first-party language-level AI-native claim was located in the frozen official-source search. This is a scoped search result, not proof that no capability or claim exists.",
+    "accessed_on": "2026-08-18"
+  },
+  "ecosystems": [
+    {
+      "id": "go",
+      "class": "mainstream",
+      "language_design": "No special agent-only syntax; the claim rests on readable conventional code, a compact language, compatibility, and fast deterministic feedback.",
+      "compiler_semantic_service": "gofmt, go test, go vet, vulnerability analysis, profiling, and gopls form a cohesive first-party loop; gopls has experimental built-in MCP exposure.",
+      "agent_integration": "The official Go MCP SDK and gopls MCP work make existing semantic and engineering operations callable by agents.",
+      "ai_application_libraries": "The official Go MCP SDK supports implementing MCP clients and servers; this is adjacent to, not proof of, better code generation.",
+      "marketing_position": "Google explicitly positions Go as an ideal language for AI-assisted software engineering.",
+      "delivered_status": ["delivered", "measured-project"],
+      "measurement": "The 2025 Go Developer Survey had 5,379 respondents: 53% reported daily AI-tool use, but only 17% primarily used agentic tools; respondents also reported non-functional output, poor quality, and review burden. This is ecosystem survey evidence, not a controlled language comparison.",
+      "limitations": "The headline is first-party positioning. The survey supplies useful contrary evidence that agent use does not itself solve correctness or review cost.",
+      "sources": [
+        {"class": "official-position", "published_on": "2026-08-11", "title": "Why Go is an ideal language for AI-assisted software engineering", "url": "https://developers.googleblog.com/why-go-is-an-ideal-language-for-ai-assisted-software-engineering/"},
+        {"class": "official-project-update", "published_on": "2025-11-14", "title": "Sixteen Years of Go", "url": "https://go.dev/blog/16years"},
+        {"class": "official-survey", "published_on": "2026-01-21", "title": "Go Developer Survey 2025 Results", "url": "https://go.dev/blog/survey2025"}
+      ],
+      "anvl_response": {"parity_target": "A fast, coherent check-test-secure-profile-deploy loop usable by humans and agents.", "advantage_hypothesis": "Exact authority, bounded semantic slices, verified transactions, capability evidence, and replay can reduce invalid changes and reviewer work.", "frontier_candidate": "One deterministic semantic operation surface shared across CLI, editor, agents, proof tools, and operations.", "owners": ["M1E-003", "M1E-004", "COMP0", "ADOPT0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "rust",
+      "class": "mainstream",
+      "language_design": "Ownership, types, and explicit unsafe boundaries can constrain generated code, but the current language was not introduced as agent-specific.",
+      "compiler_semantic_service": "rustc diagnostics and rust-analyzer provide mature compiler and incremental semantic feedback.",
+      "agent_integration": "No comparable first-party language-level AI-native coding claim was located; agent support is largely supplied by general tools and the editor ecosystem.",
+      "ai_application_libraries": "The Rust Foundation positions Rust for reliable, efficient production AI systems, especially inference, edge, and safety-sensitive infrastructure.",
+      "marketing_position": "The strongest current official positioning concerns building AI systems, not proving Rust superior for AI-assisted authoring.",
+      "delivered_status": ["delivered", "positioning-only"],
+      "measurement": "The 2025 State of Rust survey reports agent-editor growth while canonical documentation and code remain important; it also records persistent resource and debugging pain. It is not a causal AI-coding benchmark.",
+      "limitations": "The Foundation position statement explicitly does not necessarily represent the Rust Project. Building AI infrastructure and assisting programmers are distinct claims.",
+      "sources": [
+        {"class": "foundation-position", "published_on": "2025-05-08", "title": "Rust and AI Position Statement", "url": "https://rustfoundation.org/resource/rust-and-ai-position-statement/"},
+        {"class": "official-survey", "published_on": "2026-03-02", "title": "2025 State of Rust Survey Results", "url": "https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/"}
+      ],
+      "anvl_response": {"parity_target": "Strong safety diagnostics and dependable incremental semantic tooling.", "advantage_hypothesis": "Explicit obligations and effects can make the reason a change is safe and authorized easier for agents and reviewers to inspect.", "frontier_candidate": "Proof-carrying semantic repair with bounded explanations rather than compiler rejection alone.", "owners": ["M1E-003", "M1E-004", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "typescript-javascript",
+      "class": "mainstream",
+      "language_design": "TypeScript adds gradual static structure to JavaScript but has not changed its surface language specifically for agents.",
+      "compiler_semantic_service": "The native TypeScript 7 compiler and language server target materially lower latency and memory while retaining project-scale semantic services.",
+      "agent_integration": "Broad editor and agent integrations consume TypeScript language services; the product thesis explicitly links faster semantic feedback to next-generation AI tools.",
+      "ai_application_libraries": "Large JavaScript AI-library availability is ecosystem context, not language-level evidence.",
+      "marketing_position": "Microsoft presents native TypeScript as infrastructure for faster editors, builds, and AI tools rather than calling the syntax AI-native.",
+      "delivered_status": ["delivered", "measured-project"],
+      "measurement": "TypeScript 7 reports about 10x speedups on common workloads, validation on over 20,000 tests and real projects, and large reductions in language-server failures and crashes.",
+      "limitations": "Reported measurements are first-party. At the frozen date, programmatic API compatibility and some embedded-language support remained incomplete.",
+      "sources": [
+        {"class": "official-engineering-plan", "published_on": "2025-03-11", "title": "A 10x Faster TypeScript", "url": "https://devblogs.microsoft.com/typescript/typescript-native-port/"},
+        {"class": "official-release", "published_on": "2026-07-08", "title": "Announcing TypeScript 7.0", "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/"}
+      ],
+      "anvl_response": {"parity_target": "Low-latency, low-memory project-scale semantic feedback and stable editor coexistence.", "advantage_hypothesis": "Explicit snapshot, authority, and completeness metadata can make interactive results reproducible across clients.", "frontier_candidate": "Incremental proof and effect deltas as ordinary language-service results.", "owners": ["M1E-003", "M1E-004", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "java-spring",
+      "class": "mainstream",
+      "language_design": "Java itself has no located agent-specific language redesign in the window.",
+      "compiler_semantic_service": "Spring Tools exposes resolved classpaths, Boot versions, bean models, problems, quick fixes, and project analytics through language tooling and experimental MCP.",
+      "agent_integration": "Spring's agent and MCP work favors provider-neutral access to project semantics; Java coding-agent benchmarks are being treated as a separate engineering problem.",
+      "ai_application_libraries": "Spring AI and the Java MCP SDK are substantial libraries for building AI applications and agents.",
+      "marketing_position": "The Spring ecosystem argues that enterprise Java needs agent-aware tools and benchmarks; it does not establish Java syntax as AI-native.",
+      "delivered_status": ["experimental", "delivered", "measured-vendor"],
+      "measurement": "Spring published benchmark work showing that task completion can hide instruction-adherence and code-quality differences, and highlighted a large Java-versus-Python benchmark gap that needs direct investigation.",
+      "limitations": "Spring is a framework and tools authority, not the Java language authority. Benchmark results are vendor/project evidence and may measure repository familiarity as much as language properties.",
+      "sources": [
+        {"class": "official-benchmark-position", "published_on": "2025-10-28", "title": "Agents and Benchmarks", "url": "https://spring.io/blog/2025/10/28/agents-and-benchmarks/"},
+        {"class": "official-tooling-update", "published_on": "2025-12-04", "title": "Towards Spring Tools 5: Agentic Coding", "url": "https://spring.io/blog/2025/12/04/towards-spring-tools-5-part3/"},
+        {"class": "official-release", "published_on": "2026-06-12", "title": "Spring AI 2.0.0 GA", "url": "https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/"}
+      ],
+      "anvl_response": {"parity_target": "Framework- and build-aware semantic grounding with reproducible build, test, and repair actions.", "advantage_hypothesis": "Language-defined effects, requirements, and exact project snapshots can reduce framework inference and unsafe hidden context.", "frontier_candidate": "A typed semantic graph that spans language, packages, configuration, and deployment without making a framework the authority.", "owners": ["M1E-003", "M1E-004", "M7", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "kotlin",
+      "class": "mainstream",
+      "language_design": "Kotlin emphasizes readability, safety, and concise conventional code rather than agent-only syntax.",
+      "compiler_semantic_service": "The official alpha LSP, machine-readable kdoc.jar direction, and unified toolchain expose compiler and documentation context beyond a single IDE.",
+      "agent_integration": "Official portable Kotlin Agent Skills target Junie, Claude Code, Codex, Gemini, and Copilot, while ACP and LSP pursue provider and editor choice.",
+      "ai_application_libraries": "Kotlin documents libraries for AI applications separately from coding-agent support.",
+      "marketing_position": "Kotlin's current strategy explicitly connects trusted, reviewable code and open tool interfaces with AI-assisted development.",
+      "delivered_status": ["preview-or-alpha", "delivered", "measured-vendor"],
+      "measurement": "The official Kotlin Benchmark contains 105 repository-level tasks with container validation; the initial reported result was 90/105. JetBrains also reports large development-cycle data, but both remain vendor evidence.",
+      "limitations": "The LSP is alpha; benchmark success does not establish maintenance quality, cost, generality, or independent comparative advantage.",
+      "sources": [
+        {"class": "official-strategy", "published_on": "2026-05", "title": "KotlinConf 2026 Keynote Highlights", "url": "https://blog.jetbrains.com/kotlin/2026/05/kotlinconf26-keynote-highlights/"},
+        {"class": "official-documentation", "published_on": "2026-06-02", "title": "Kotlin AI agent skills", "url": "https://kotlinlang.org/docs/kotlin-ai-skills.html"},
+        {"class": "official-benchmark", "published_on": "2026-07", "title": "The Kotlin Benchmark", "url": "https://blog.jetbrains.com/kotlin/2026/07/introducing-the-kotlin-benchmark-evaluate-ai-coding-agents-on-real-world-kotlin-tasks/"}
+      ],
+      "anvl_response": {"parity_target": "Portable versioned guidance, open semantic tooling, machine-readable API documentation, and repository-level evaluation.", "advantage_hypothesis": "Generating guidance and documentation from the same authority graph can make staleness and unsupported assumptions detectable.", "frontier_candidate": "Authority-derived skills with automatic no-skill ablations and semantic-coverage reports.", "owners": ["M1E-003", "M1E-004", "M7", "ADOPT0", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "dotnet-csharp",
+      "class": "mainstream",
+      "language_design": "C# continues to evolve safety and expressiveness, but the located AI work is toolchain guidance rather than agent-specific syntax.",
+      "compiler_semantic_service": "Roslyn and the dotnet CLI provide structured diagnostics, compilation, tests, formatting, and project operations that skills can invoke.",
+      "agent_integration": "The official dotnet/skills repository supplies portable, versioned guidance for several agent families; the .NET Agent Framework ships a production Agent Skills API with approvals and controlled execution.",
+      "ai_application_libraries": ".NET Agent Framework, Microsoft.Extensions.AI, and MCP support target AI-application development.",
+      "marketing_position": "Microsoft positions the .NET ecosystem as both agent-extensible and suitable for production agent applications.",
+      "delivered_status": ["delivered", "measured-vendor"],
+      "measurement": "Skill contributions are expected to identify a concrete model gap and validate accuracy and efficiency against a no-skill baseline; public dashboard trends remain project-controlled evidence.",
+      "limitations": "Portable instructions improve model behavior but are not semantic authority. Effectiveness varies by model, agent, repository, and version.",
+      "sources": [
+        {"class": "official-documentation", "published_on": "2026-03-09", "title": "Extend your coding agent with .NET Skills", "url": "https://devblogs.microsoft.com/dotnet/extend-your-coding-agent-with-dotnet-skills/"},
+        {"class": "official-repository", "published_on": "current", "title": "dotnet/skills", "url": "https://github.com/dotnet/skills"},
+        {"class": "official-release", "published_on": "2026-07-07", "title": "Agent Skills for .NET is released", "url": "https://devblogs.microsoft.com/agent-framework/agent-skills-for-net-is-now-released/"}
+      ],
+      "anvl_response": {"parity_target": "Cross-agent, version-matched, minimally loaded guidance with deterministic underlying tools and measured no-skill comparisons.", "advantage_hypothesis": "Authority-linked skills can prove their edition, coverage, and command provenance instead of relying on prose alone.", "frontier_candidate": "Generate and test skills as derived artifacts of language rules and package schemas.", "owners": ["M7", "ADOPT0", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "python",
+      "class": "mainstream",
+      "language_design": "No comparable PSF language-level AI-native coding claim was located in the frozen official-source search.",
+      "compiler_semantic_service": "Python has broad lint, type-check, test, debug, and editor ecosystems, but no single cohesive first-party semantic operation surface equivalent to the strongest integrated baselines.",
+      "agent_integration": "IDE vendors provide planning, editing, and testing agents; these are vendor integrations rather than Python language guarantees.",
+      "ai_application_libraries": "Python remains the dominant language ecosystem for machine learning and model tooling in current surveys.",
+      "marketing_position": "Positioning centers on AI/ML ecosystem breadth and approachability, not a new language contract for agents.",
+      "delivered_status": ["delivered"],
+      "measurement": "The PSF/JetBrains developer survey is useful ecosystem evidence but its relevant collection predates this survey window and does not isolate AI-assisted programming quality.",
+      "limitations": "Library prevalence, model training exposure, and simple syntax can aid agents but do not by themselves establish reliable semantic grounding or lower review cost.",
+      "sources": [
+        {"class": "official-partner-survey-adjacent", "published_on": "2025", "title": "Python Developers Survey 2024", "url": "https://lp.jetbrains.com/python-developers-survey-2024/"},
+        {"class": "vendor-ide-release", "published_on": "2025-04", "title": "PyCharm 2025.1", "url": "https://blog.jetbrains.com/pycharm/2025/04/pycharm-2025-1/"}
+      ],
+      "anvl_response": {"parity_target": "Approachable syntax, fast scripting, excellent library reach, and low-friction agent use.", "advantage_hypothesis": "Early exact types, effects, package provenance, and deterministic tools can retain approachability while reducing runtime discovery and environmental ambiguity.", "frontier_candidate": "Gradually disclose verified semantic depth without requiring a dynamic-language failure cycle.", "owners": ["M1E-004", "M7", "COMP0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "swift-xcode",
+      "class": "mainstream",
+      "language_design": "Swift safety, concurrency, and readability are relevant constraints, but the current AI push is delivered primarily through Xcode.",
+      "compiler_semantic_service": "Xcode agents can use build, test, diagnostics, Apple documentation, device inspection, and performance reports as project context.",
+      "agent_integration": "Xcode 26-era releases add configurable models, OpenAI and Anthropic agents, external MCP, multiple conversations, built-in guidance, and skills.",
+      "ai_application_libraries": "Apple platform model frameworks are outside this coding-assistance comparison.",
+      "marketing_position": "Apple presents agentic coding as a native development-environment workflow grounded in platform tools.",
+      "delivered_status": ["delivered"],
+      "measurement": "The sources demonstrate product capability but publish no frozen independent cross-language productivity or correctness comparison.",
+      "limitations": "The strongest integration is Xcode- and Apple-platform-specific; model, subscription, device, and platform availability can constrain portability.",
+      "sources": [
+        {"class": "official-release-history", "published_on": "2025-06-to-2026-06", "title": "Xcode updates", "url": "https://developer.apple.com/documentation/Updates/Xcode"},
+        {"class": "official-video", "published_on": "2026", "title": "Agentic coding in Xcode", "url": "https://developer.apple.com/videos/play/tech-talks/111428/"}
+      ],
+      "anvl_response": {"parity_target": "An agent can build, test, inspect, debug, profile, and consult exact platform documentation in one loop.", "advantage_hypothesis": "The same loop can remain editor-, model-, operating-system-, and deployment-target-neutral with explicit capability boundaries.", "frontier_candidate": "Portable runtime evidence snapshots linked back to exact source semantics and verified changes.", "owners": ["M1E-003", "M7", "ADOPT0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "dart-flutter",
+      "class": "mainstream",
+      "language_design": "Dart has not adopted an agent-only language surface; current differentiation comes from an integrated tool and live-runtime model.",
+      "compiler_semantic_service": "The experimental Dart and Flutter MCP servers expose analyze, fix, symbols, documentation, package operations, tests, formatting, and running-application state.",
+      "agent_integration": "Official portable Flutter and Dart Agent Skills use progressive disclosure and work across multiple coding agents.",
+      "ai_application_libraries": "Flutter AI Toolkit and ecosystem libraries support AI applications but are separate from coding-agent grounding.",
+      "marketing_position": "Flutter presents AI tooling as a first-party end-to-end developer workflow.",
+      "delivered_status": ["experimental", "delivered"],
+      "measurement": "Official documentation describes evaluations and tool coverage, but no independent language-level productivity comparison was located.",
+      "limitations": "MCP is experimental and documented runtime-driving features have web and input limitations.",
+      "sources": [
+        {"class": "official-documentation", "published_on": "2026-08-05", "title": "Flutter and Dart agent skills", "url": "https://docs.flutter.dev/ai/agent-skills"},
+        {"class": "official-documentation", "published_on": "2026-07-30", "title": "Dart and Flutter MCP server", "url": "https://docs.flutter.dev/ai/mcp-server"},
+        {"class": "official-release", "published_on": "2026-02-11", "title": "Announcing Dart 3.11", "url": "https://dart.dev/blog/announcing-dart-3-11"}
+      ],
+      "anvl_response": {"parity_target": "Portable skills plus semantic, package, test, and live-runtime operations.", "advantage_hypothesis": "Capability-gated runtime inspection and transaction receipts can make live agent actions safer and replayable.", "frontier_candidate": "Unify source, semantic, UI/runtime, and deployment snapshots without granting implicit ambient control.", "owners": ["M1E-003", "M7", "ADOPT0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "cpp-visual-studio",
+      "class": "mainstream",
+      "language_design": "C and C++ have no central agent-native redesign; explicit types and toolchain metadata are used by vendor agents.",
+      "compiler_semantic_service": "Visual Studio exposes C++ IntelliSense, build optimization, modernization, unit tests, debugger, and profiler capabilities to agents.",
+      "agent_integration": "Copilot agents, custom agents, skills, MCP, planning, cloud agents, debugger agent, and profiler agent form a broad IDE workflow.",
+      "ai_application_libraries": "Not material to this assessment.",
+      "marketing_position": "Microsoft positions Visual Studio as an agentic development environment for large native codebases.",
+      "delivered_status": ["delivered", "preview-or-alpha"],
+      "measurement": "Product releases report capabilities and selected performance baselines, not an independent controlled C++-versus-language comparison.",
+      "limitations": "The integration is vendor-, IDE-, account-, and sometimes subscription-dependent; C++ memory and build complexity remain part of the agent task.",
+      "sources": [
+        {"class": "official-tooling-update", "published_on": "2025-10-29", "title": "New GitHub Copilot capabilities for C++ developers", "url": "https://devblogs.microsoft.com/cppblog/new-github-copilot-capabilities-for-c-developers-upgrade-msvc-improve-build-performance-and-refactor-c-code/"},
+        {"class": "official-release", "published_on": "2026-05-27", "title": "What's new for C++ developers in Visual Studio 2026", "url": "https://devblogs.microsoft.com/cppblog/whats-new-for-c-developers-in-visual-studio-2026-18-1-18-6/"}
+      ],
+      "anvl_response": {"parity_target": "Large-project build, test, debug, profile, modernize, and review operations accessible to agents.", "advantage_hypothesis": "Safe-by-default semantics and explicit effects can reduce the unsafe search space while retaining native interoperability.", "frontier_candidate": "Verified mixed-language modernization plans that preserve behavior and expose every remaining unsafe obligation.", "owners": ["MIG0", "MIG1", "M7", "COMP0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "ruby-rails",
+      "class": "mainstream",
+      "language_design": "Ruby remains human-oriented; Rails conventions constrain application structure and reduce the choices an agent must infer.",
+      "compiler_semantic_service": "Ruby IDE tooling is improving semantic search, language-engine speed, and database-aware MCP, but the language lacks a single authoritative compiler surface.",
+      "agent_integration": "Rails' first-party positioning treats convention over configuration and concise full-stack code as agent acceleration; RubyMine adds ACP-based multi-agent workflows.",
+      "ai_application_libraries": "Rails can host AI applications, but that is not the primary evidence used here.",
+      "marketing_position": "The current Rails homepage explicitly says conventions and token-efficient code accelerate agents and prevent unmaintainable generated systems.",
+      "delivered_status": ["positioning-only", "delivered"],
+      "measurement": "No independent benchmark supporting the current token-efficiency or maintainability marketing claim was located.",
+      "limitations": "Framework conventions are a real workflow baseline but do not prove runtime efficiency, generality, semantic safety, or lower total review cost.",
+      "sources": [
+        {"class": "official-current-position", "published_on": "current", "title": "Ruby on Rails homepage", "url": "https://rubyonrails.org"},
+        {"class": "vendor-ide-release", "published_on": "2026-03", "title": "RubyMine 2026.1", "url": "https://blog.jetbrains.com/ruby/2026/03/rubymine-2026-1-ai-chat-upgrades-new-code-insight-stable-remote-development-and-more/"}
+      ],
+      "anvl_response": {"parity_target": "A convention-rich, low-friction full-stack path whose defaults keep agents and humans on maintainable rails.", "advantage_hypothesis": "Typed capability packs and generated project guidance can retain convention while making deviations, effects, and operational costs explicit.", "frontier_candidate": "Evidence-qualified domain packs whose conventions are machine-checkable rather than framework folklore.", "owners": ["DOM0", "M7", "ADOPT0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "php-symfony-laravel",
+      "class": "mainstream",
+      "language_design": "PHP itself has no located agent-specific language redesign in the window.",
+      "compiler_semantic_service": "Laravel Boost exposes version-aware documentation, schema, logs, tests, Tinker, and project guidance through MCP; PhpStorm exposes inspections, quick fixes, and structural or semantic search.",
+      "agent_integration": "Symfony UX publishes portable version-targeted Agent Skills, while Laravel Boost supplies framework-aware MCP guidance and actions.",
+      "ai_application_libraries": "Symfony AI and the Laravel AI SDK explicitly support AI-native application construction.",
+      "marketing_position": "Frameworks claim AI-native applications and agent-accelerated workflows; those claims must not be attributed to PHP language semantics.",
+      "delivered_status": ["experimental", "preview-or-alpha", "delivered"],
+      "measurement": "No frozen independent comparison of these framework workflows was located.",
+      "limitations": "Framework version coupling and third-party services can make guidance stale; MCP actions need explicit project, credential, and data boundaries.",
+      "sources": [
+        {"class": "official-initiative", "published_on": "2025-07-11", "title": "Kicking off the Symfony AI Initiative", "url": "https://symfony.com/blog/kicking-off-the-symfony-ai-initiative"},
+        {"class": "official-documentation", "published_on": "2026-03-06", "title": "Introducing AI Skills for Symfony UX", "url": "https://symfony.com/blog/introducing-ai-skills-for-symfony-ux"},
+        {"class": "official-current-product", "published_on": "current", "title": "Laravel Boost", "url": "https://laravel.com/blog/announcing-laravel-boost"},
+        {"class": "official-current-product", "published_on": "current", "title": "Laravel AI SDK", "url": "https://laravel.com/ai"}
+      ],
+      "anvl_response": {"parity_target": "Version-aware framework guidance, documentation, project state, and safe executable actions.", "advantage_hypothesis": "Authority-pinned domain packs and capability grants can detect stale guidance and prevent ambient access.", "frontier_candidate": "Generate framework and agent surfaces from typed capability-pack contracts with conformance and provenance.", "owners": ["DOM0", "M7", "ADOPT0", "proof-applications"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "moonbit",
+      "class": "directly-ai-forward",
+      "language_design": "MoonBit explicitly explores transformer-aware source structure and a language/toolchain co-designed for AI-assisted development.",
+      "compiler_semantic_service": "The project reports fast syntax and semantic sampling, integrated testing and security, and multi-target compiler feedback.",
+      "agent_integration": "The toolchain is presented as an integrated compiler-active loop rather than a prompt-only layer.",
+      "ai_application_libraries": "Not the basis of the claim.",
+      "marketing_position": "MoonBit explicitly uses AI-native language-toolchain positioning.",
+      "delivered_status": ["experimental", "measured-project"],
+      "measurement": "Project reports and the SWE-AGI preprint supply young-ecosystem construction tasks and measured results, but no independent general-purpose comparison.",
+      "limitations": "The core design sources predate the window and are retained because they remain the current official thesis. Reported gains need reproduction on fair, useful workloads.",
+      "sources": [
+        {"class": "official-design-adjacent", "published_on": "2024", "title": "Exploring the design of an AI-Native Language Toolchain", "url": "https://www.moonbitlang.com/blog/moonbit-ai"},
+        {"class": "official-design-adjacent", "published_on": "2024", "title": "The future of programming languages in the era of LLM", "url": "https://www.moonbitlang.com/blog/ai-coding"},
+        {"class": "preprint", "published_on": "2026", "title": "SWE-AGI", "url": "https://arxiv.org/abs/2602.09447"}
+      ],
+      "anvl_response": {"parity_target": "Fast compiler-active assistance across syntax, semantics, tests, security, and targets.", "advantage_hypothesis": "Explicit authority, completeness, capabilities, replay, and independent oracles can make the loop safer and more auditable.", "frontier_candidate": "Verified semantic transactions and task-specific semantic slices rather than token-oriented source redesign alone.", "owners": ["M1E-003", "M1E-004", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "mojo",
+      "class": "directly-ai-forward",
+      "language_design": "Mojo combines Python-like familiarity with systems and heterogeneous-compute ambitions; the language is not agent-only.",
+      "compiler_semantic_service": "Compiler and package knowledge are delivered to agents through version-matched Modular skills.",
+      "agent_integration": "Official skills target sparse or stale model knowledge and support migration and CPU/GPU workflows.",
+      "ai_application_libraries": "Mojo targets AI infrastructure and kernels as well as coding-agent use.",
+      "marketing_position": "Modular presents AI-agent-assisted translation as an adoption and migration path.",
+      "delivered_status": ["delivered", "measured-vendor"],
+      "measurement": "Official demonstrations report migration results; they are not independent comparisons and may depend on curated tasks and agent setup.",
+      "limitations": "A fast-moving young language makes version pinning essential. Migration demonstrations do not prove general semantic preservation or whole-system superiority.",
+      "sources": [
+        {"class": "official-demonstration", "published_on": "2026-05-13", "title": "Translating to Mojo via AI Agents", "url": "https://www.modular.com/blog/translating-to-mojo-via-ai-agents"},
+        {"class": "official-repository", "published_on": "current", "title": "Modular skills", "url": "https://github.com/modular/skills"}
+      ],
+      "anvl_response": {"parity_target": "Approachable migration, version-correct agent knowledge, and heterogeneous targets.", "advantage_hypothesis": "A staged foreign semantic graph and proof obligations can make translation claims auditable and separate compatibility from safety lifting.", "frontier_candidate": "Verified mixed-language migration whose remaining semantic gaps are first-class artifacts.", "owners": ["MIG0", "MIG1", "ADOPT0", "COMP0"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "jetbrains-mps",
+      "class": "directly-ai-forward",
+      "language_design": "MPS is a projectional language workbench in which programs are structured models rather than authoritative text files.",
+      "compiler_semantic_service": "The Projectional Agent Toolkit exposes nodes, concepts, properties, references, navigation, generation, and execution through MCP.",
+      "agent_integration": "Agents operate on the program model rather than editing opaque serialized XML.",
+      "ai_application_libraries": "Not material to the claim.",
+      "marketing_position": "MPS presents structured semantic editing as a direct answer to agent interaction with projectional languages.",
+      "delivered_status": ["delivered"],
+      "measurement": "The release demonstrates capability but supplies no independent comparison of correctness, usability, latency, or maintenance.",
+      "limitations": "MPS is a specialized workbench, not evidence that text should be removed from a general-purpose language or that agents should own authority.",
+      "sources": [
+        {"class": "official-release", "published_on": "2026-07", "title": "MPS 2026.1 released", "url": "https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/"}
+      ],
+      "anvl_response": {"parity_target": "Structured, concept-aware agent operations that preserve valid program models.", "advantage_hypothesis": "ANVL can offer semantic node operations and verified structural patches while preserving ordinary readable source as authority.", "frontier_candidate": "Bidirectional source and semantic projections with exact round trips, snapshot preconditions, and proof-carrying edits.", "owners": ["M1E-003", "M1E-004"], "accepted_design_rework": "none"}
+    },
+    {
+      "id": "ilo",
+      "class": "directly-ai-forward",
+      "language_design": "ilo is an experimental language explicitly designed for AI agents rather than humans, using token-minimal prefixes, compact names, single-character types, and JSON-oriented data.",
+      "compiler_semantic_service": "Its Rust compiler supplies deterministic compilation, but the public thesis emphasizes compact source more than a rich semantic protocol.",
+      "agent_integration": "The source language itself is treated as the agent interface.",
+      "ai_application_libraries": "Not material to the claim.",
+      "marketing_position": "The project directly claims agent-only, token-efficient language design.",
+      "delivered_status": ["experimental", "positioning-only"],
+      "measurement": "No independent evidence was located that token-minimal source lowers verified task cost, defects, or review burden after prompts, tools, retries, and maintenance are included.",
+      "limitations": "Self-published experimental evidence; human readability, ecosystem compatibility, debugging, governance, and long-term maintenance are unresolved.",
+      "sources": [
+        {"class": "self-published-experimental", "published_on": "2026", "title": "ilo: A Programming Language for AI Agents", "url": "https://ilo-lang.ai/"}
+      ],
+      "anvl_response": {"parity_target": "No machine-only source-syntax parity target; measure the claimed compactness benefit as a research control.", "advantage_hypothesis": "Human-readable source plus compact typed semantic slices can lower total verified task tokens without sacrificing reviewability.", "frontier_candidate": "Dynamically generate minimal task-specific semantic views instead of permanently minimizing the human language.", "owners": ["M1E-004", "COMP0", "custom-tokenizer-research"], "accepted_design_rework": "none; deliberately decline agent-only source as the default"}
+    }
+  ],
+  "cross_ecosystem_findings": [
+    {"id": "F01", "finding": "The dominant mainstream strategy is to expose existing deterministic compiler, language-server, build, test, documentation, debugger, profiler, and runtime capabilities to agents, not to redesign syntax for models.", "anvl_owner": ["M1E-003", "M7", "ADOPT0"]},
+    {"id": "F02", "finding": "Portable version-matched Agent Skills are rapidly becoming an adoption floor across Kotlin, .NET, Dart/Flutter, Symfony, and Mojo.", "anvl_owner": ["M7", "ADOPT0"]},
+    {"id": "F03", "finding": "LSP, MCP, and ACP are complementary transport or integration layers; none should become semantic authority.", "anvl_owner": ["M1E-002", "M1E-003"]},
+    {"id": "F04", "finding": "Fast project-scale semantic feedback is a product feature for humans and agents, with TypeScript providing the strongest current published compiler and language-server scale evidence in this survey.", "anvl_owner": ["M1E-004", "COMP0"]},
+    {"id": "F05", "finding": "The credible workflow extends beyond generation into build, test, debug, profile, package, deploy, runtime inspection, and recovery.", "anvl_owner": ["M7", "proof-applications", "ADOPT0"]},
+    {"id": "F06", "finding": "First-party machine-readable documentation and version-specific guidance are direct defenses against stale model knowledge.", "anvl_owner": ["M7", "ADOPT0"]},
+    {"id": "F07", "finding": "Repository-level validated benchmarks are replacing toy completion examples, but freshness, cost, maintainability, security, and independent reproduction remain weak across the market.", "anvl_owner": ["M1E-004", "COMP0"]},
+    {"id": "F08", "finding": "Building AI applications and making programming reliable for AI agents are routinely conflated and must remain separate claims.", "anvl_owner": ["ADOPT0", "public-claims"]},
+    {"id": "F09", "finding": "Human readability and reviewability are explicit selling points for Go, Kotlin, and Rails; agent-only token-minimal syntax is a frontier control rather than an established baseline.", "anvl_owner": ["M1E-004", "COMP0"]},
+    {"id": "F10", "finding": "Provider neutrality, offline operation, approvals, vulnerability and supply-chain checks, credential boundaries, and auditable actions are differentiators rather than optional polish.", "anvl_owner": ["M7", "ADOPT0", "regulated-pilots"]},
+    {"id": "F11", "finding": "Current survey evidence still reports non-functional output, poor quality, and review burden, so adoption claims must measure verified outcomes rather than agent usage or generated lines.", "anvl_owner": ["M1E-004", "COMP0", "ADOPT0"]}
+  ],
+  "retrospective": {
+    "accepted_design_rework_required": false,
+    "reason": "ANVL's accepted direction already matches the durable market pattern while adding stricter authority: readable human source, exact typed semantic views, deterministic diagnostics and tools, versioned snapshots, completeness metadata, verified transactions, provider-neutral protocols, explicit requirements and grants, provenance, and replay. No surveyed capability contradicts the source semantics or the selected transport-neutral protocol kernel.",
+    "evidence_additions_not_rework": [
+      {"owner": "M1E-003", "addition": "Expose typed semantic queries and structured node operations through the selected protocol kernel."},
+      {"owner": "M1E-004", "addition": "Measure source-only versus semantic-service performance, including a human-readable-source versus compact-semantic-view control."},
+      {"owner": "M7", "addition": "Ship machine-readable package and API documentation plus build, test, debug, profile, package, deployment, and runtime-inspection operations."},
+      {"owner": "ADOPT0", "addition": "Generate version-matched portable agent skills from authority, test them against a no-skill baseline across multiple agent families, and document offline and provider-neutral operation."},
+      {"owner": "COMP0", "addition": "Run live version-pinned cross-language correction-loop comparisons reporting correctness, cost, latency, memory, failures, maintenance quality, and review burden."},
+      {"owner": "proof-applications", "addition": "Exercise live runtime, debugging, profiling, operations, migration, and recovery rather than code generation alone."}
+    ],
+    "reopen_triggers": [
+      "A material baseline cannot be supported through the selected transport-neutral semantic kernel without vendor-specific hidden authority.",
+      "Exact snapshots, semantic slices, or verification impose prohibitive measured latency or memory on representative interactive workloads.",
+      "Authority-derived skills cannot remain version-correct, provider-neutral, progressively disclosed, and usable without a model service.",
+      "Representative agent workflows require ambient state or permissions that cannot be expressed through ANVL requirements, grants, snapshots, and receipts.",
+      "A reproduced competitor result shows that an intentionally declined design, including agent-only source, materially improves verified whole-task outcomes without unacceptable human, safety, portability, or maintenance regressions."
+    ]
+  },
+  "claim_boundary": "This survey establishes a dated comparison floor and roadmap ownership. It does not establish ANVL implementation, parity, superiority, independent reproduction, pilot validation, production readiness, market demand, or language-wide AI-native status."
+}

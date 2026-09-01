@@ -1,0 +1,44 @@
+{
+  "schema": "anvl-agent-usability-scoring-freeze/1",
+  "experiment_id": "agent-usability-001",
+  "status": "ready_unscored",
+  "scored": false,
+  "frozen_on": "2026-09-01",
+  "authority": {
+    "decision": "spec/decisions/0035-causal-agent-benchmark.md",
+    "execution_amendment": "experiments/agent-usability-001/execution-amendment-002.json",
+    "owner": "hereswilson",
+    "approval_date": "2026-09-01"
+  },
+  "files": {
+    "Cargo.lock": "sha256:0a1b18120e41dcf06e0e8f59907b396d4df2f5001abb22b6d4dcebac0cda8fde",
+    "experiments/agent-usability-001/conditions.json": "sha256:42ade3dc59ef85125a78794393a918e19cfea97187f199e81869016830202c12",
+    "experiments/agent-usability-001/task-families.json": "sha256:7b20604f17506b373d20a2b430669ce6164498a402f8956931413e985fdf5554",
+    "experiments/agent-usability-001/task-corpus.json": "sha256:32ccbce6128fd8f7e852e6443de540c239db3cf98d4169a9e4e85ee650fbb07e",
+    "experiments/agent-usability-001/harness.ps1": "sha256:ef51126779fa3977db88a111935eec1423b09d6aad5291673eb819d9a390574b",
+    "experiments/agent-usability-001/scored-prompt.txt": "sha256:867cedb04cadcc3cb0dae49af9bb0fd5d6fa4ab3c6c06e945b554bd191edf328",
+    "experiments/agent-usability-001/runner.ps1": "sha256:5ef81bf2f9ac0728f4ad5baa3ca1d15eb3c29d502e420da39aa501d7975bfa15",
+    "experiments/agent-usability-001/codex-launcher.ps1": "sha256:643ee7f567961ebfbe9c38e73a390b397d1794227d4c8cdb7c73a5ba379f23f9",
+    "experiments/agent-usability-001/windows-process-job.ps1": "sha256:a4ada50e0879cadee5344969fb477763ab7e7786e222839f359ce0a026d792fd",
+    "experiments/agent-usability-001/execution-amendment-002.json": "sha256:9ffa2e03fcdbeea783aa22686177a89159f47b1297f60fc3da253d63de7738b7",
+    "crates/anvl-service/src/bin/anvl-benchmark-mcp.rs": "sha256:fbfbf0190ac8aec95551818686862bfbf8c802a166f03dcc0d807ac7a0eb6a84"
+  },
+  "platform_binaries": {
+    "windows_hidden_oracle": {
+      "path": "target/debug/anvl.exe",
+      "sha256": "sha256:2feaf9e60fad62faef3e3eca8f92e8b545e067ced48609b3ca0290819866747d"
+    }
+  },
+  "neutral_prompt": {
+    "one_template_for_all_conditions": true,
+    "treatment_recommendations": false,
+    "condition_specific_instruction": false
+  },
+  "tool_facade": {
+    "C0": ["anvl_check", "anvl_hidden_test"],
+    "C1": ["anvl_check", "anvl_hidden_test", "anvl_slice", "anvl_explain", "anvl_hole_complete"],
+    "C2": ["anvl_check", "anvl_hidden_test", "anvl_slice", "anvl_explain", "anvl_hole_complete", "anvl_patch_propose", "anvl_patch_validate", "anvl_patch_approval_check", "anvl_patch_apply", "anvl_patch_replay"],
+    "C3": []
+  },
+  "execution_gate": "Score mode remains disabled unless the operator supplies -ExecuteScoredRollout and a durable batch path; this freeze records no score."
+}

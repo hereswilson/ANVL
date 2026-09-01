@@ -1,0 +1,43 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-capability-lineage/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attenuation_depth": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "grant": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "parent": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revocation_epoch": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-capability-lineage/1"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "parent",
+    "grant",
+    "attenuation_depth",
+    "revocation_epoch"
+  ],
+  "title": "anvl-capability-lineage",
+  "type": "object"
+}

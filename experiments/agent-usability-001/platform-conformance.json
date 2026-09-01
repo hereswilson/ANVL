@@ -1,0 +1,51 @@
+{
+  "schema": "anvl-agent-usability-platform-conformance/1",
+  "experiment_id": "agent-usability-001",
+  "status": "windows_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced",
+  "corpus_stdout_hash": "sha256:598f88337d730916397676deb734711afcbcd9a0015cb082aab44fde60373d94",
+  "windows": {
+    "command": "pwsh -NoProfile -File experiments/agent-usability-001/oracle-pilot.ps1",
+    "powershell": "7.6.5",
+    "cargo": "1.96.0 (30a34c682 2026-05-25)",
+    "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+    "cargo_lock_sha256": "0a1b18120e41dcf06e0e8f59907b396d4df2f5001abb22b6d4dcebac0cda8fde",
+    "harness_tasks": 100,
+    "schedule_cells": 240,
+    "source_change_gold_validated": 65,
+    "seeded_source_mutations_killed": 195,
+    "process_tree_enforcement": "windows_job_object_process_tree",
+    "hardening_suite": "experiments/agent-usability-001/codex-launcher-tests.ps1"
+  },
+  "ubuntu_wsl": {
+    "command": "Windows PowerShell harness -Mode Corpus streamed to CARGO_NET_OFFLINE=true python3 experiments/agent-usability-001/linux-oracle-pilot.py --oracle-pilot; Linux Cargo uses --locked --offline and target/m1e004-wsl",
+    "kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64",
+    "python": "3.12.3",
+    "cargo": "1.96.0 (30a34c682 2026-05-25)",
+    "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+    "network": "locked_offline",
+    "cargo_lock_sha256": "0a1b18120e41dcf06e0e8f59907b396d4df2f5001abb22b6d4dcebac0cda8fde",
+    "corpus_stdout_hash": "sha256:598f88337d730916397676deb734711afcbcd9a0015cb082aab44fde60373d94",
+    "harness_tasks": 100,
+    "source_change_gold_validated": 65,
+    "seeded_source_mutations_killed": 195,
+    "structured_answer_tasks": 20,
+    "abstention_tasks": 15,
+    "dependency_change": false,
+    "hardening_command": "CARGO_TARGET_DIR=/tmp/anvl-m1e004-hardening-target cargo test --manifest-path /mnt/c/Users/Wilson/dev/repos/AILang/Cargo.toml -p anvl-service --bin anvl-benchmark-mcp --locked --offline --quiet",
+    "hardening_output_hash": "sha256:df166913f47ff1f04202cae9b31df67ed272d692d99a0023a8117dc3029100dd"
+  },
+  "exact_analysis_reproduction": {
+    "status": "byte_identical_across_powershell_independent_python_and_ubuntu_wsl",
+    "reference_counts": {"minus_one":20,"zero":60,"plus_one":20},
+    "point_estimate": "0.00",
+    "interval95": ["-0.12", "0.12"],
+    "canonical_output_hash": "sha256:c86d6a5a21a2dfcbe393dc779687c9358753395c2999e0492eef85edc95657f4",
+    "windows_powershell": "experiments/agent-usability-001/exact-bootstrap.ps1",
+    "independent_python": "experiments/agent-usability-001/linux-exact-bootstrap.py",
+    "ubuntu_wsl_python": "3.12.3",
+    "seed": "not_applicable_exact_enumeration",
+    "monte_carlo_replicates": 0
+  },
+  "scored_artifact_identity": null,
+  "claim": "The frozen corpus and unscored gold/mutation oracle reproduce on Windows and Ubuntu/WSL; the dependency-locked facade also compiles and tests offline in WSL, while Windows tests reproduce its platform-specific aggregate process-tree enforcement and immutable scored-batch seam. No real participant rollout, score, or treatment claim exists."
+}

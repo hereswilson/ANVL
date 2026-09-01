@@ -1,0 +1,78 @@
+{
+  "schema": "anvl-semantic-transaction-production-measurements/1",
+  "task": "M1E-003",
+  "profile": "optimized release, warm in-process, full-recompute reference path",
+  "host": "Windows workspace host; Rust release profile; 2026-08-20",
+  "transaction_workload": {
+    "iterations": 50,
+    "services_per_iteration": 4,
+    "transaction_methods": 5,
+    "methods": ["anvl/patch/propose", "anvl/patch/validate", "anvl/patch/approval/check", "anvl/patch/apply", "anvl/patch/replay"],
+    "minimum_elapsed_ns": 2280300,
+    "median_elapsed_ns": 3264300,
+    "maximum_elapsed_ns": 3978600,
+    "input_bytes": 33900,
+    "output_bytes": 38275,
+    "retained_transport_bytes": 83220,
+    "repeated_full_context_occurrences": 14,
+    "canonical_transaction_sha256": "sha256:51585281d2caac46dd0ac4368664c3d5e3c09d80343c2da8d2b793ba4f5d434c"
+  },
+  "read_only_regression_workload": {
+    "iterations": 100,
+    "minimum_elapsed_ns": 272300,
+    "median_elapsed_ns": 396400,
+    "maximum_elapsed_ns": 685900,
+    "input_bytes": 2760,
+    "output_bytes": 10581,
+    "retained_transport_bytes": 22488,
+    "canonical_transcript_sha256": "sha256:2795461e2b56a491737138cdb2ebc1fac2d54f1ce68ce0f96a97785527b30485"
+  },
+  "ubuntu_wsl_release": {
+    "network": "locked_offline",
+    "iterations": 50,
+    "minimum_elapsed_ns": 2375884,
+    "median_elapsed_ns": 2671560,
+    "maximum_elapsed_ns": 3749277,
+    "canonical_transaction_sha256": "sha256:51585281d2caac46dd0ac4368664c3d5e3c09d80343c2da8d2b793ba4f5d434c",
+    "release_executable_bytes": 5933472,
+    "test_process_peak_resident_kb": 8172
+  },
+  "memory_and_context": {
+    "windows_release_test_peak_working_set_bytes": 10850304,
+    "measurement_executable": "target/release/deps/protocol_service-0775dadd858818e2.exe",
+    "allocation_scope": "The test reports exact retained input plus output buffer capacity and direct process peak working set. Compiler-internal peak heap and allocation-call counts are not instrumented because an unsafe global allocator hook would violate the milestone boundary.",
+    "full_recomputation": true,
+    "cache_authority": false
+  },
+  "structural_proxies": {
+    "release_executable_bytes": 5390848,
+    "service_library_source_bytes": 140893,
+    "focused_test_source_bytes": 58302,
+    "m1e_003_new_direct_third_party_dependencies": 0,
+    "m1e_003_new_locked_third_party_packages": 0,
+    "m1e_003_new_internal_path_dependencies": ["anvl-semantic"],
+    "unsafe_blocks_in_checked_service_closure": 0
+  },
+  "dependencies": {
+    "direct_third_party": ["serde=1.0.228", "serde_json=1.0.151"],
+    "m1e_003_note": "Decision 0034 reuses the already locked M1E-002 JSON boundary and existing workspace compiler crates; it adds no registry dependency.",
+    "integrity": "Every registry package is version-locked with a Cargo.lock checksum and the dependency tree resolves with --locked --offline.",
+    "unsafe_scan": "No unsafe block occurs in anvl-service or its checked compiler path crates.",
+    "advisory_boundary": "The same-day M1E-002 RustSec review remains applicable because M1E-003 adds no registry package. cargo-audit is not installed, so this is not an exhaustive automated no-advisory claim."
+  },
+  "limit_behavior": [
+    "all requests intersect dimensional limits with the server ceiling",
+    "proposal binds context, snapshot, limits, edit count, replacement size, and response identity",
+    "slice omissions are explicit and complete_only rejects a truncated projection",
+    "validation runs a complete full-recompute compiler state and rejected receipts cannot apply",
+    "apply constructs and revalidates the candidate before checking the response bound and committing once",
+    "replay accepts ordinary records and exact source only and retains no live document or model state"
+  ],
+  "interpretation": "This is a deterministic regression baseline for a tiny one-document program, not a throughput, large-workspace, concurrency, energy, crash-durability, real-user productivity, production-stability, or superiority result. Full recomputation is deliberately retained until M1E-004 or later evidence shows an incremental design preserves the same authority and replay invariants at lower total cost.",
+  "upgrade_triggers": [
+    "Full recomputation dominates representative end-to-end verified-change latency or memory.",
+    "Repeated exact context or immutable records dominate model tokens or transport bytes after compact descriptors are tested.",
+    "The release binary or dependency closure exceeds an agreed deployment or supply-chain budget.",
+    "A persistent snapshot or incremental fact design passes every stale-state, invalidation, replay, and atomicity detector with measurably lower cost."
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "calls": [
+    {
+      "index": 1,
+      "method": "anvl_explain",
+      "status": "error"
+    },
+    {
+      "index": 2,
+      "method": "anvl_slice",
+      "status": "error"
+    },
+    {
+      "index": 3,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 4,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 5,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 6,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 7,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 8,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 9,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 10,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 11,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 12,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 13,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 14,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 15,
+      "method": "anvl_check",
+      "status": "ok"
+    },
+    {
+      "index": 16,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 17,
+      "method": "anvl_check",
+      "status": "ok"
+    },
+    {
+      "index": 18,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 19,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 20,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 21,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 22,
+      "method": "anvl_patch_propose",
+      "status": "error"
+    },
+    {
+      "index": 23,
+      "method": "anvl_hole_complete",
+      "status": "error"
+    }
+  ],
+  "condition": "C2",
+  "schema": "anvl-benchmark-mcp-audit/1",
+  "source_hash": "sha256:6598fa5eb93f6eff862d7fc4c5bf62c58dac3f66e8fef1f4b6f0406b64b9addc"
+}

@@ -1,0 +1,51 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-method-availability/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "method": {
+      "pattern": "^anvl/[a-z]+(?:/[a-z]+)*$",
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "m1e_002",
+        "m1e_003",
+        "m1e_003_required",
+        "unsupported"
+      ]
+    },
+    "request_schema": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "result_schema": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-protocol-method-availability/1"
+    },
+    "status": {
+      "enum": [
+        "enabled",
+        "unavailable",
+        "unsupported"
+      ]
+    },
+    "version": {
+      "const": "1"
+    }
+  },
+  "required": [
+    "schema",
+    "method",
+    "version",
+    "status",
+    "reason",
+    "request_schema",
+    "result_schema"
+  ],
+  "title": "anvl-protocol-method-availability",
+  "type": "object"
+}

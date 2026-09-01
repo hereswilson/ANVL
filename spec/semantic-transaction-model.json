@@ -63,7 +63,9 @@
   "phases": [
     "propose",
     "validate",
-    "apply"
+    "approve",
+    "apply",
+    "replay"
   ],
   "required_transaction_fields": [
     "authority_preconditions",

@@ -1,0 +1,97 @@
+{
+  "schema": "anvl-competitive-floor-addendum/1",
+  "task": "M1E-002",
+  "recorded_on": "2026-08-18",
+  "timing": "post_scoring_pre_owner_promotion",
+  "frozen_experiment_unchanged": true,
+  "purpose": "Audit the selected compiler-service architecture against current end-to-end and directly AI-oriented product baselines without retroactively changing the preregistered candidate scores.",
+  "sources": [
+    {
+      "baseline": "Go and gopls",
+      "pin": "Google Go article 2026-08-11 and current gopls release documentation accessed 2026-08-18",
+      "locators": [
+        "https://developers.googleblog.com/why-go-is-an-ideal-language-for-ai-assisted-software-engineering/",
+        "https://go.dev/gopls/"
+      ],
+      "floor": "Low-friction LSP integration, broad navigation/completion/diagnostic/refactoring features, fast compiler feedback, cohesive tooling, compatibility, and a maintained support policy.",
+      "limit": "Official positioning and documentation establish a product floor, not an independent ANVL comparison."
+    },
+    {
+      "baseline": "Rust and rust-analyzer",
+      "pin": "current rust-analyzer architecture, manual, and installation documentation accessed 2026-08-18",
+      "locators": [
+        "https://rust-analyzer.github.io/book/contributing/architecture.html",
+        "https://rust-analyzer.github.io/manual.html"
+      ],
+      "floor": "Incremental in-memory semantic analysis, transport separation, cancellation, refactoring, completion, formatting, diagnostics, and multi-editor LSP support.",
+      "limit": "Architecture documentation is a precedent; Rust safety, ecosystem maturity, and user productivity do not transfer to ANVL."
+    },
+    {
+      "baseline": "TypeScript language service and tsserver",
+      "pin": "TypeScript main language-service and server protocol documentation accessed 2026-08-18; executable version must be frozen at COMP0",
+      "locators": [
+        "https://github.com/microsoft/TypeScript/wiki/Using-the-Language-Service-API",
+        "https://github.com/microsoft/TypeScript/blob/main/src/server/protocol.ts"
+      ],
+      "floor": "Fast incremental editor services, a mature server protocol, broad editor integration, and incremental adoption inside existing JavaScript projects.",
+      "limit": "A moving main-branch document is not a benchmark pin and tsserver state is not ANVL semantic or application authority."
+    },
+    {
+      "baseline": "MoonBit",
+      "pin": "MoonBit v0.10.5 documentation plus 2024 AI-toolchain articles, accessed 2026-08-18",
+      "locators": [
+        "https://docs.moonbitlang.com/en/latest/",
+        "https://www.moonbitlang.com/blog/moonbit-ai",
+        "https://www.moonbitlang.com/blog/ai-coding"
+      ],
+      "floor": "An integrated multi-target toolchain, fast analysis, tested editor experience, AI-oriented semantic feedback, and published agent/software-construction demonstrations.",
+      "limit": "Project-reported experiments and a young ecosystem require independent reproduction; they do not establish universal language superiority."
+    },
+    {
+      "baseline": "Mojo",
+      "pin": "Mojo 1.0 beta-era article and official modular/skills repository accessed 2026-08-18; executable version must be frozen at COMP0",
+      "locators": [
+        "https://www.modular.com/blog/translating-to-mojo-via-ai-agents",
+        "https://github.com/modular/skills"
+      ],
+      "floor": "Familiar migration, heterogeneous compute targets, and version-matched portable agent skills that correct sparse, stale, or non-idiomatic model knowledge.",
+      "limit": "Vendor and community demonstrations do not establish general migration correctness, performance, or agent productivity."
+    }
+  ],
+  "assessment": [
+    {
+      "area": "editor_service_architecture",
+      "current_status": "design_target",
+      "parity_floor": "local LSP lifecycle, document synchronization, diagnostics, navigation-ready semantic state, bounded cancellation, and editor-neutral installation",
+      "m1e2_response": "The selected transport-neutral kernel with a local LSP 3.18 facade is compatible with this floor, but M1E-002 initially enables only bounded parse, analyze, diagnostic, and cost operations.",
+      "gap_owner": "M1E-002 implementation and later first-party editor packaging"
+    },
+    {
+      "area": "compiler_active_agent_loop",
+      "current_status": "design_target",
+      "parity_floor": "fast actionable feedback during generation or repair",
+      "m1e2_response": "Exact snapshot, authority, completeness, and diagnostic responses provide the read-only base; slices, explanations, holes, validation, and apply remain unavailable until M1E-003.",
+      "gap_owner": "M1E-003 and M1E-004"
+    },
+    {
+      "area": "agent_onboarding",
+      "current_status": "design_target",
+      "parity_floor": "version-matched tested guidance that corrects stale model knowledge across agent products",
+      "m1e2_response": "The provider-neutral service and authority pins prevent one vendor skill from becoming truth, but M1E-002 does not ship the public agent adoption kit.",
+      "gap_owner": "ADOPT0 under ADOPT-015"
+    },
+    {
+      "area": "beyond_baseline",
+      "current_status": "hypothesis",
+      "parity_floor": "credible end-to-end correction workflow",
+      "m1e2_response": "Self-describing snapshots, honest completeness, immutable transaction stages, requirement/grant separation, and model-independent replay are plausible advantages that remain unproven until M1E-003, M1E-004, COMP0, and external review.",
+      "gap_owner": "M1E-003, M1E-004, COMP0, and ADOPT0"
+    }
+  ],
+  "architecture_impact": {
+    "candidate_or_score_changed": false,
+    "reason": "The newly recorded products reinforce the already selected separation between incremental semantic analysis, an LSP facade, provider-neutral compiler services, and later agent adapters. None supplies contrary evidence that session state, LSP metadata, prompts, or skills should become ANVL authority.",
+    "redo_trigger": "Reopen the M1E-002 selection if production evidence shows the transport-neutral kernel prevents baseline editor behavior, exceeds its feedback or memory budget, cannot support a version-matched provider-neutral agent kit, or requires hidden session state for correctness.",
+    "claim": "No current parity, advantage, adoption, or superiority claim follows from this addendum."
+  }
+}

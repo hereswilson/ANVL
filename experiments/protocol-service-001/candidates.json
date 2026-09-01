@@ -1,0 +1,71 @@
+{
+  "schema": "anvl-protocol-service-candidates/1",
+  "experiment_id": "protocol-service-001",
+  "candidates": [
+    {
+      "id": "lsp_custom_methods_as_canonical_protocol",
+      "description": "Use LSP 3.18 initialize, document synchronization, custom anvl/* methods, WorkspaceEdit, and opaque data as the canonical editor and agent protocol.",
+      "strengths": ["direct editor ecosystem fit", "one lifecycle and transport", "standard cancellation, progress, diagnostics, edits, and client capabilities"],
+      "risks": ["editor coordinates and notifications become too close to authority", "one-tool session and workspace-edit semantics do not cover exact multi-client transactions", "opaque data recreates missing native schemas", "poor generic agent discovery outside editors"]
+    },
+    {
+      "id": "mcp_2026_07_28_tools_as_canonical_protocol",
+      "description": "Expose compiler operations only as final MCP 2026-07-28 stateless tools with JSON Schema inputs/outputs and add an editor bridge.",
+      "strengths": ["broad agent ecosystem", "self-describing per-request protocol facts", "standard discovery, tools, input/output schemas, and remote authorization path", "stateless horizontal scaling"],
+      "risks": ["does not provide LSP synchronized editor semantics", "tool descriptions and annotations are untrusted", "HTTP authorization and extension surface are unnecessary locally", "rapidly evolving adapter would become compiler authority"]
+    },
+    {
+      "id": "grpc_protobuf_service_with_editor_bridge",
+      "description": "Define canonical Protobuf messages and a gRPC service with unary/streaming methods, generated clients, and a separate LSP bridge.",
+      "strengths": ["strong generated IDL", "efficient binary transport and streaming", "mature deadlines, status, and multi-language clients"],
+      "risks": ["conflicts with the accepted JSON-RPC/LSP basis", "large HTTP/2, codegen, async, and dependency surface", "Protobuf serialization is not canonical identity", "still needs exact ANVL authority, transaction, and grant semantics"]
+    },
+    {
+      "id": "stateful_anvl_jsonrpc_with_lsp_and_mcp_adapters",
+      "description": "Make a custom stateful ANVL JSON-RPC session canonical, keep document and authority context in session state, and translate LSP and MCP to it.",
+      "strengths": ["matches the bootstrap registry", "small local JSON-RPC implementation", "exact native schemas can cover missing semantics", "adapters remain possible"],
+      "risks": ["hidden session state can become authority", "reconnect, replay, scale, and multiple-client behavior are harder", "duplicates lifecycle state across LSP and ANVL", "MCP final architecture moved away from this model"]
+    },
+    {
+      "id": "self_describing_snapshot_kernel_with_stateful_lsp_and_stateless_mcp_facades",
+      "description": "Define one transport-neutral strict ANVL service kernel whose requests bind authority, snapshots, limits, and availability; implement a stateful LSP 3.18 stdio façade now and a stateless MCP 2026-07-28 tool façade later. Session caches accelerate but never authorize.",
+      "strengths": ["native byte and authority semantics stay exact", "LSP and MCP each retain their ecosystem-native lifecycle", "explicit snapshots survive reconnect and multi-client proposals", "requirements/grants and propose/validate/approve/apply remain separate", "remote and binary transports can be added without changing semantic authority"],
+      "risks": ["more explicit envelope bytes per request", "requires precise adapter loss and lifecycle mapping", "two façade models need conformance tests", "content-addressed records and grants add schema surface"]
+    }
+  ],
+  "component_alternatives": {
+    "incomplete_programs": [
+      "analysis-only typed holes with build rejection",
+      "sealed partial syntax with explicit approximate analysis and no dynamic meaning",
+      "Hazel-style statically and dynamically meaningful incomplete programs",
+      "capability-sealed executable hole closures with explicit obligations"
+    ],
+    "transactions": [
+      "LSP WorkspaceEdit or text patch plus post-hoc validation",
+      "separate feature-local proposal records",
+      "one mutable universal semantic transaction",
+      "four immutable content-linked stages with independently versioned typed payloads"
+    ],
+    "capabilities": [
+      "per-method access control lists",
+      "source effects as permission",
+      "transport OAuth scopes as permission",
+      "typed transitive requirements plus independently issued attenuating grants and lifecycle adapters"
+    ],
+    "document_sync": [
+      "full text only",
+      "incremental LSP changes trusted by version",
+      "incremental changes rechecked against exact base version/content and resulting hash",
+      "stateless full snapshot on every query"
+    ]
+  },
+  "recommended_composition_hypothesis": {
+    "architecture": "self_describing_snapshot_kernel_with_stateful_lsp_and_stateless_mcp_facades",
+    "incomplete_programs": "analysis-only typed holes plus negotiated sealed partial syntax reported as approximate; no live execution",
+    "transactions": "four immutable content-linked stages with source-edit payload v1 and versioned future payload kinds",
+    "capabilities": "typed requirements and deltas separate from independently issued attenuating grants",
+    "document_sync": "full open plus exact-base incremental changes; session cache is convenience, exact version/content hash is authority",
+    "transport_now": "bounded local LSP 3.18 JSON-RPC over stdio",
+    "transport_later": "MCP 2026-07-28 tools over the identical checked kernel after M1E-003 methods exist and an actual agent host is tested"
+  }
+}

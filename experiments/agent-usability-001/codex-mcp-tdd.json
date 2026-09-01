@@ -1,0 +1,30 @@
+{
+  "schema": "anvl-codex-mcp-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "Bounded MCP adapter over existing ANVL workspace crates, including common opaque hidden-test feedback for calibration and scored execution.",
+  "red": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-mcp-tests.ps1"],
+    "exit_code": 1,
+    "output_hash": "sha256:2cee72129cb8d90114ae60a4a62636bdca2802505b95063a0aa3894585a362ff",
+    "expected_failure": "Bounded Codex MCP adapter is missing."
+  },
+  "green": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-mcp-tests.ps1"],
+    "exit_code": 0,
+    "output_hash": "sha256:97f308675a5b559ae0fe9be1fa7337bec0250fadd848e4a4f75cbcadc728bfd8"
+  },
+  "coverage": [
+    "C0 exposes only ordinary bounded compiler checking",
+    "C1 adds exactly slice, explanation, and typed-hole reads",
+    "C2 adds exactly the five verified transaction stages",
+    "C3 raw projection is generated once without a live tool",
+    "ordinary checking uses complete build mode and returns diagnostics without semantic facts",
+    "complete candidates are converted to exact semantic or typed-hole syntax anchors by the host",
+    "proposal, validation, approval, application, and replay artifacts remain behind compact opaque handles",
+    "approval is independently created and checked by authenticated host authority",
+    "apply is atomic and replay performs no second mutation",
+    "tool audit excludes complete source text and private-oracle detail"
+  ],
+  "dependencies_added": [],
+  "workspace_dependencies_added": ["anvl-change"]
+}

@@ -11,6 +11,7 @@ $decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/d
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
 $coreVersion = "0.3.2"
+$protocolVersion = "0.4.0"
 $edition = "core0-2026"
 $externalAssets = @(
     [ordered]@{
@@ -154,7 +155,7 @@ function Get-RuleDomain([string]$Id) {
         '^(NAM|TYP|GEN|CST|OWN|ACC|LIFE|OP|MAT)$' { "static_semantics"; break }
         '^(EXP|ERR|EFF|CON|ALC|DYN|INT|FLT|TXT|ARR|PAN|PRE)$' { "dynamic_semantics"; break }
         '^(TSG|VIEW|SER|SSA)$' { "representation"; break }
-        '^(DIA|PRO|AGT|PAT)$' { "agent_protocol"; break }
+        '^(DIA|PRO|AGT|PAT|STAB)$' { "agent_protocol"; break }
         '^(PORT|CPU|BACKEND|LLVM|WASM|FFI|ABI|PROV)$' { "platform"; break }
         '^(BOOT|REPRO)$' { "bootstrap"; break }
         '^(MODE|LIB|RUNTIME|TOOL|SUPPLY|LEAN|DOMAIN|ADOPT|MIG)$' { "ecosystem"; break }
@@ -912,11 +913,11 @@ function Build-Bundle([string]$OutputRoot) {
         schema = "anvl-conversation-traceability/$releaseVersion"
         policy = "completeness_and_change_control_not_core_semantics"
         themes = @(
-            [ordered]@{ id = "CT-001"; theme = "AI-native and token-efficient programming"; governing_result = "Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-001", "PRO-002", "AGENT-LIFE-002"); decision_ids = @("0009", "0019") },
+            [ordered]@{ id = "CT-001"; theme = "AI-native and token-efficient programming"; governing_result = "Human source plus typed semantic views, slices, structural patches, verified semantic transactions, and task-level token metrics."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-001", "PRO-002", "AGENT-LIFE-002"); decision_ids = @("0009", "0019", "0033", "0034") },
             [ordered]@{ id = "CT-002"; theme = "High-level and low-level unification"; governing_result = "Core SSA and staged lowering bridge readable source to native and portable backends without hidden semantic changes."; primary_locations = @("Parts III, VII, and IX"); rule_ids = @("AGENT-007", "TSG-001"); decision_ids = @("0007", "0008") },
             [ordered]@{ id = "CT-003"; theme = "Hoare-aligned safety"; governing_result = "Non-null values, Option and Result, explicit effects and contracts, and no safe undefined behavior."; primary_locations = @("Parts I, II, and IV"); rule_ids = @("TST-002", "TST-004"); decision_ids = @("0006") },
             [ordered]@{ id = "CT-004"; theme = "Best ideas from established languages"; governing_result = "Evidence-based selection under one constitution, with serious baselines and a first-principles candidate at irreversible frontiers rather than wholesale feature accumulation."; primary_locations = @("Parts I, VI, X, and XII"); rule_ids = @("LAB-001", "LAB-002"); decision_ids = @("0017", "0019") },
-            [ordered]@{ id = "CT-005"; theme = "Diagnostics and explanations for agents and humans"; governing_result = "Causal structured diagnostics, bounded explanations, ranked repairs, semantic impact, and a versioned machine protocol."; primary_locations = @("Part III"); rule_ids = @("PRO-001", "PRO-002"); decision_ids = @("0009", "0019") },
+            [ordered]@{ id = "CT-005"; theme = "Diagnostics and explanations for agents and humans"; governing_result = "Causal structured diagnostics, bounded explanations, ranked repairs, semantic impact, and a versioned machine protocol."; primary_locations = @("Part III"); rule_ids = @("PRO-001", "PRO-002"); decision_ids = @("0009", "0019", "0033", "0034") },
             [ordered]@{ id = "CT-006"; theme = "Cross-platform and processor support"; governing_result = "Target descriptors, support tiers, baselines, multiversioning, portable components, and native backends remain separable."; primary_locations = @("Part VII"); rule_ids = @("MODE-002", "AGENT-007"); decision_ids = @("0007", "0008") },
             [ordered]@{ id = "CT-007"; theme = "Bootstrap and self-hosting"; governing_result = "Reproducible staged bootstrap, convergence, diverse double compilation, and explicit certificates reduce distinct trust risks."; primary_locations = @("Part VIII"); rule_ids = @("BOOT-001", "BOOT-002", "BOOT-003", "BOOT-004", "BOOT-005"); decision_ids = @("0006", "0008") },
             [ordered]@{ id = "CT-008"; theme = "Adaptive optimization"; governing_result = "Validated candidates, explicit objectives, replayable tuning, obligation evidence, and a baseline fallback keep search outside the trusted kernel."; primary_locations = @("Part IX"); rule_ids = @("OPT-001", "OPT-002", "LAB-REVIEW-001"); decision_ids = @("0006", "0017", "0019") },
@@ -929,30 +930,36 @@ function Build-Bundle([string]$OutputRoot) {
             [ordered]@{ id = "CT-015"; theme = "Broad application domains"; governing_result = "Embedded, OS, web, mobile, AI and ML, IoT, and other claims require evidence-qualified capability packs outside Core-0."; primary_locations = @("Part XIII"); rule_ids = @("DOMAIN-001", "DOMAIN-002", "DOMAIN-003", "DOMAIN-004", "DOMAIN-005", "DOMAIN-006"); decision_ids = @("0010") },
             [ordered]@{ id = "CT-016"; theme = "Small, fast, simple, and capable"; governing_result = "A freestanding pay-for-use runtime, footprint gates, cost attribution, and complexity budgets constrain growth."; primary_locations = @("Part XIII"); rule_ids = @("LEAN-001", "LEAN-004", "LEAN-005", "LEAN-006", "LEAN-007", "LEAN-008", "LEAN-009", "LEAN-010"); decision_ids = @("0006", "0019") },
             [ordered]@{ id = "CT-017"; theme = "Easy to build and adopt"; governing_result = "First-party tooling, migration, early reference applications, onboarding, and measured pilots provide evidence before broad claims."; primary_locations = @("Parts IX, XI, and XIII"); rule_ids = @("MIG-009", "DOMAIN-001"); decision_ids = @("0010", "0019") },
-            [ordered]@{ id = "CT-018"; theme = "Verified semantic transactions and shared obligations"; governing_result = "Humans and optional agents propose changes outside a small deterministic kernel; authority, impact, obligations, evidence, approval, and rollback are checked before atomic application across the lifecycle."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-004", "PAT-001", "PAT-002", "PAT-003"); decision_ids = @("0009", "0019") }
+            [ordered]@{ id = "CT-018"; theme = "Verified semantic transactions and shared obligations"; governing_result = "Humans and optional agents propose changes outside a small deterministic kernel; authority, impact, obligations, evidence, approval, and rollback are checked before atomic application across the lifecycle."; primary_locations = @("Parts 0, III, and X"); rule_ids = @("AGENT-LIFE-001", "AGENT-LIFE-002", "AGENT-LIFE-003", "AGENT-LIFE-004", "PAT-001", "PAT-002", "PAT-003"); decision_ids = @("0009", "0019", "0033", "0034") },
+            [ordered]@{ id = "CT-019"; theme = "Competitive floor and innovation ratchet"; governing_result = "Current end-to-end language and toolchain leaders set a refreshed adoption floor; ANVL separately tests measurable advantages and first-principles candidates before evidence-scoped public claims."; primary_locations = @("Parts X, XI, XII, and XIII"); rule_ids = @("ADOPT-009", "ADOPT-010", "ADOPT-011", "ADOPT-012", "ADOPT-013", "ADOPT-014", "ADOPT-015", "ADOPT-016", "ADOPT-017"); decision_ids = @("0010", "0017", "0019") },
+            [ordered]@{ id = "CT-020"; theme = "Authority-bounded recovery and recovered design knowledge"; governing_result = "Subsystems name legitimate and quarantined states, explicit fault spans, finite convergence and closure, no-authority recovery, and executable fault injection; historical and adjacent ideas are adopted only with changed conditions, modern owners, conservative baselines, conflicts, evidence, and kill criteria."; primary_locations = @("Parts X and XII"); rule_ids = @("STAB-001", "STAB-002", "STAB-003", "STAB-004", "RESEARCH-001", "RESEARCH-003"); decision_ids = @("0019", "0033") }
         )
     })
 
+    $protocolMethodRows = @(
+        [ordered]@{ name = "anvl/initialize"; purpose = "Negotiate schema versions, authority hashes, supported views, limits, and security policy."; operation_class = "initialization"; document_version = "not_applicable"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP initialize initializationOptions.anvl"; request_schema = 'protocol-payloads.schema.json#/$defs/initialize_request'; result_schema = 'protocol-payloads.schema.json#/$defs/initialize_result' },
+        [ordered]@{ name = "anvl/document/open"; purpose = "Open source text as a versioned in-memory document."; operation_class = "document"; document_version = "returns_new"; authority_class = "session_write"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP textDocument/didOpen"; request_schema = 'protocol-payloads.schema.json#/$defs/document_open_request'; result_schema = 'protocol-payloads.schema.json#/$defs/document_open_result' },
+        [ordered]@{ name = "anvl/document/change"; purpose = "Apply versioned text edits to an in-memory document and return syntax reuse information."; operation_class = "document"; document_version = "required_base_and_returns_new"; authority_class = "session_write"; transaction_role = "propose"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP textDocument/didChange"; request_schema = 'protocol-payloads.schema.json#/$defs/document_change_request'; result_schema = 'protocol-payloads.schema.json#/$defs/document_change_result' },
+        [ordered]@{ name = "anvl/parse"; purpose = "Return full-fidelity syntax or a requested subtree, including recovery nodes."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/parse_request'; result_schema = 'protocol-payloads.schema.json#/$defs/parse_result' },
+        [ordered]@{ name = "anvl/analyze"; purpose = "Return diagnostics and typed semantic nodes for a document or scope."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/analyze_request'; result_schema = 'protocol-payloads.schema.json#/$defs/analyze_result' },
+        [ordered]@{ name = "anvl/slice"; purpose = "Return a deterministic sufficient semantic slice under declared limits."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/slice_request'; result_schema = 'protocol-payloads.schema.json#/$defs/slice_result' },
+        [ordered]@{ name = "anvl/explain"; purpose = "Explain a diagnostic, rule, type, effect, access, or obligation from generated authority and checked facts."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/explain_request'; result_schema = 'protocol-payloads.schema.json#/$defs/explain_result' },
+        [ordered]@{ name = "anvl/hole/complete"; purpose = "Return a bounded unranked set of individually checked typed-hole candidates."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "propose"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/hole_complete_request'; result_schema = 'protocol-payloads.schema.json#/$defs/hole_complete_result' },
+        [ordered]@{ name = "anvl/patch/propose"; purpose = "Construct an immutable proposal bound to exact source or sealed-hole anchors and an exact base snapshot."; operation_class = "change_proposal"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "propose"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_propose_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_propose_result' },
+        [ordered]@{ name = "anvl/patch/validate"; purpose = "Validate a semantic transaction against an isolated complete compiler state and report impact and obligations."; operation_class = "change_validation"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "validate"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_validate_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_validate_result' },
+        [ordered]@{ name = "anvl/patch/approval/check"; purpose = "Check an externally issued approval and capability grant against current authenticated host authority without minting authority."; operation_class = "authorization"; document_version = "required_base"; authority_class = "workspace_write"; transaction_role = "approve"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_approval_check_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_approval_check_result' },
+        [ordered]@{ name = "anvl/patch/apply"; purpose = "Atomically apply a previously validated transaction when exact authority and snapshot preconditions still hold."; operation_class = "change_application"; document_version = "required_base_and_returns_new"; authority_class = "workspace_write"; transaction_role = "apply"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_apply_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_apply_result' },
+        [ordered]@{ name = "anvl/patch/replay"; purpose = "Recompute and verify ordinary transaction records and exact source inputs without mutating live state."; operation_class = "verification"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "replay"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_replay_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_replay_result' },
+        [ordered]@{ name = "anvl/cost"; purpose = "Report source and semantic size, changed-node count, compile work, resource obligations, and selected runtime cost explanations."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/cost_request'; result_schema = 'protocol-payloads.schema.json#/$defs/cost_result' }
+    )
     Add-Json "protocol-methods.json" ([ordered]@{
         schema = "anvl-protocol-methods/$releaseVersion"
-        protocol_version = $coreVersion
+        protocol_version = $protocolVersion
         transport = "JSON-RPC 2.0"
-        baseline = "LSP 3.18 compatible transport style"
-        status = "bootstrap_method_registry"
-        payload_schema_gate = "M1E-002"
-        methods = @(
-            [ordered]@{ name = "anvl/initialize"; purpose = "Negotiate schema versions, authority hashes, supported views, limits, and security policy."; operation_class = "initialization"; document_version = "not_applicable"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/document/open"; purpose = "Open source text as a versioned in-memory document."; operation_class = "document"; document_version = "returns_new"; authority_class = "session_write"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/document/change"; purpose = "Apply versioned text edits to an in-memory document and return syntax reuse information."; operation_class = "document"; document_version = "required_base_and_returns_new"; authority_class = "session_write"; transaction_role = "propose"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/parse"; purpose = "Return full-fidelity syntax or a requested subtree, including recovery nodes."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/analyze"; purpose = "Return diagnostics and typed semantic nodes for a document or scope."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/slice"; purpose = "Return a deterministic sufficient semantic slice under declared limits."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/explain"; purpose = "Explain a diagnostic, rule, lowering decision, type, effect, access, obligation, or ownership transition."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/hole/complete"; purpose = "Return typed-hole obligations and candidate in-scope constructions under declared limits."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "propose"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/patch/validate"; purpose = "Validate a semantic transaction against an isolated complete compiler state and report impact and obligations."; operation_class = "change_validation"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "validate"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/patch/apply"; purpose = "Atomically apply a previously validated transaction when authority, version, hash, capability, evidence, and approval preconditions still hold."; operation_class = "change_application"; document_version = "required_base_and_returns_new"; authority_class = "workspace_write"; transaction_role = "apply"; request_schema = "deferred"; result_schema = "deferred" },
-            [ordered]@{ name = "anvl/cost"; purpose = "Report source and semantic size, changed-node count, compile work, resource obligations, and selected runtime cost explanations."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; request_schema = "deferred"; result_schema = "deferred" }
-        )
+        baseline = "transport-neutral kernel with LSP 3.18 stdio facade"
+        status = "implemented_m1e_003_verified_transactions"
+        payload_schema_gate = "satisfied_M1E-003"
+        methods = $protocolMethodRows
     })
 
     Add-Json "semantic-transaction-model.json" ([ordered]@{
@@ -960,7 +967,7 @@ function Build-Bundle([string]$OutputRoot) {
         status = "research_architecture_baseline"
         thesis = "Humans and optional agents propose capability-safe, evidence-carrying semantic transactions outside a small deterministic kernel; only the kernel validates obligations and authorizes atomic application."
         trust_boundary = "deterministic_validator"
-        phases = @("propose", "validate", "apply")
+        phases = @("propose", "validate", "approve", "apply", "replay")
         lifecycle_scopes = @("source", "dependencies", "artifacts", "infrastructure", "authority", "external_state")
         obligation_domains = @("type", "effect", "access", "contract", "resource", "interface_evolution", "unsafe_ffi", "package_supply_chain", "build", "deployment", "authority")
         discharge_modes = @("static_check", "mechanized_proof", "independent_semantics", "translation_validation", "conformance_test", "checked_runtime_guard", "human_approval")
@@ -996,25 +1003,28 @@ function Build-Bundle([string]$OutputRoot) {
     $protocolMethod = [ordered]@{
         type = "object"
         additionalProperties = $false
-        required = @("name", "purpose", "operation_class", "document_version", "authority_class", "transaction_role", "request_schema", "result_schema")
+        required = @("name", "purpose", "operation_class", "document_version", "authority_class", "transaction_role", "availability", "availability_reason", "transport_mapping", "request_schema", "result_schema")
         properties = [ordered]@{
             name = [ordered]@{ type = "string"; pattern = '^anvl/[a-z]+(?:/[a-z]+)*$' }
             purpose = [ordered]@{ type = "string"; minLength = 1 }
-            operation_class = [ordered]@{ enum = @("initialization", "document", "analysis", "change_validation", "change_application") }
+            operation_class = [ordered]@{ enum = @("initialization", "document", "analysis", "change_proposal", "change_validation", "authorization", "change_application", "verification") }
             document_version = [ordered]@{ enum = @("not_applicable", "required_base", "returns_new", "required_base_and_returns_new") }
             authority_class = [ordered]@{ enum = @("read_only", "session_write", "workspace_write") }
-            transaction_role = [ordered]@{ enum = @("none", "propose", "validate", "apply") }
-            request_schema = [ordered]@{ const = "deferred" }
-            result_schema = [ordered]@{ const = "deferred" }
+            transaction_role = [ordered]@{ enum = @("none", "propose", "validate", "approve", "apply", "replay") }
+            availability = [ordered]@{ enum = @("enabled", "unavailable") }
+            availability_reason = [ordered]@{ enum = @("M1E-002", "M1E-003") }
+            transport_mapping = [ordered]@{ type = "string"; minLength = 1 }
+            request_schema = [ordered]@{ type = "string"; pattern = '^protocol-payloads\.schema\.json#/\$defs/[a-z][a-z0-9_]*$' }
+            result_schema = [ordered]@{ type = "string"; pattern = '^protocol-payloads\.schema\.json#/\$defs/[a-z][a-z0-9_]*$' }
         }
     }
     $schemas["protocol-methods.schema.json"] = New-StrictSchema "anvl-protocol-methods" @("schema", "protocol_version", "transport", "baseline", "status", "payload_schema_gate", "methods") ([ordered]@{
         schema = [ordered]@{ const = "anvl-protocol-methods/$releaseVersion" }
-        protocol_version = [ordered]@{ const = $coreVersion }
+        protocol_version = [ordered]@{ const = $protocolVersion }
         transport = [ordered]@{ const = "JSON-RPC 2.0" }
-        baseline = [ordered]@{ const = "LSP 3.18 compatible transport style" }
-        status = [ordered]@{ const = "bootstrap_method_registry" }
-        payload_schema_gate = [ordered]@{ const = "M1E-002" }
+        baseline = [ordered]@{ const = "transport-neutral kernel with LSP 3.18 stdio facade" }
+        status = [ordered]@{ const = "implemented_m1e_003_verified_transactions" }
+        payload_schema_gate = [ordered]@{ const = "satisfied_M1E-003" }
         methods = [ordered]@{ type = "array"; minItems = 1; items = $protocolMethod }
     })
     $schemas["semantic-transaction-model.schema.json"] = New-StrictSchema "anvl-semantic-transaction-model" @("schema", "status", "thesis", "trust_boundary", "phases", "lifecycle_scopes", "obligation_domains", "discharge_modes", "obligation_states", "required_transaction_fields", "invariants", "frontier_ids") ([ordered]@{
@@ -1022,7 +1032,7 @@ function Build-Bundle([string]$OutputRoot) {
         status = [ordered]@{ const = "research_architecture_baseline" }
         thesis = [ordered]@{ type = "string"; minLength = 1 }
         trust_boundary = [ordered]@{ const = "deterministic_validator" }
-        phases = [ordered]@{ type = "array"; minItems = 3; uniqueItems = $true; items = [ordered]@{ enum = @("propose", "validate", "apply") } }
+        phases = [ordered]@{ type = "array"; minItems = 5; uniqueItems = $true; items = [ordered]@{ enum = @("propose", "validate", "approve", "apply", "replay") } }
         lifecycle_scopes = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("source", "dependencies", "artifacts", "infrastructure", "authority", "external_state") } }
         obligation_domains = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("type", "effect", "access", "contract", "resource", "interface_evolution", "unsafe_ffi", "package_supply_chain", "build", "deployment", "authority") } }
         discharge_modes = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("static_check", "mechanized_proof", "independent_semantics", "translation_validation", "conformance_test", "checked_runtime_guard", "human_approval") } }
@@ -1031,6 +1041,597 @@ function Build-Bundle([string]$OutputRoot) {
         invariants = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ enum = @("ai_is_optional", "proposer_cannot_self_authorize", "unknown_authority_fields_fail_closed", "validation_uses_complete_compiler_state", "budget_limited_validation_cannot_apply", "apply_is_atomic", "unresolved_obligations_remain_explicit", "evidence_is_replayable", "capability_delta_is_transitive", "rollback_is_declared_before_apply") } }
         frontier_ids = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = [ordered]@{ type = "string"; pattern = '^F-[A-Z0-9-]+$' } }
     })
+
+    $nonEmptyString = [ordered]@{ type = "string"; minLength = 1 }
+    $protocolContextProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-context/1" }
+        protocol_version = [ordered]@{ const = $protocolVersion }
+        profile = [ordered]@{ const = "core0-analysis" }
+        specification_graph_hash = $hashString
+        rule_set_hash = $hashString
+        semantic_configuration_hash = $hashString
+        diagnostic_registry_hash = $hashString
+        schema_set_hash = $hashString
+        edition = [ordered]@{ const = $edition }
+    }
+    $protocolContext = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @($protocolContextProperties.Keys)
+        properties = $protocolContextProperties
+    }
+    $schemas["protocol-context.schema.json"] = New-StrictSchema "anvl-protocol-context" @($protocolContextProperties.Keys) $protocolContextProperties
+
+    $snapshotProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-snapshot/1" }
+        document = [ordered]@{ type = "string"; minLength = 1; maxLength = 4096 }
+        version = [ordered]@{ type = "integer"; minimum = 0 }
+        content_hash = $hashString
+        byte_length = [ordered]@{ type = "integer"; minimum = 0 }
+        generation = [ordered]@{ type = "integer"; minimum = 1 }
+        state = [ordered]@{ enum = @("operational", "quarantined") }
+    }
+    $snapshot = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "document", "version", "content_hash")
+        properties = $snapshotProperties
+    }
+    $schemas["protocol-snapshot.schema.json"] = New-StrictSchema "anvl-protocol-snapshot" @("schema", "document", "version", "content_hash") $snapshotProperties
+
+    $limitNames = @("max_header_bytes", "max_message_bytes", "max_json_depth", "max_json_items", "max_documents", "max_source_bytes", "max_edits", "max_response_bytes", "max_operations", "max_nodes", "max_diagnostics")
+    $limitProperties = [ordered]@{}
+    foreach ($name in $limitNames) { $limitProperties[$name] = [ordered]@{ type = "integer"; minimum = 1 } }
+    $protocolLimits = [ordered]@{ type = "object"; additionalProperties = $false; required = $limitNames; properties = $limitProperties }
+    $schemas["protocol-limits.schema.json"] = New-StrictSchema "anvl-protocol-limits" $limitNames $limitProperties
+
+    $completenessProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-completeness/1" }
+        status = [ordered]@{ enum = @("complete", "approximate", "budget_limited") }
+        reason = $nonEmptyString
+        minimality = [ordered]@{ const = "not_claimed" }
+        omissions = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @("kind", "reason"); properties = [ordered]@{ kind = $nonEmptyString; reason = $nonEmptyString } } }
+    }
+    $protocolCompleteness = [ordered]@{ type = "object"; additionalProperties = $false; required = @($completenessProperties.Keys); properties = $completenessProperties }
+
+    $protocolErrorCodes = @(
+        "ambiguous_hole", "ambiguous_hole_anchor", "approval_revoked", "approval_scope_mismatch",
+        "authenticated_host_required", "budget_limited", "candidate_source_rejected", "complete_build_required",
+        "complete_slice_unavailable", "complete_syntax_required", "const_config_failed", "document_generation_overflow",
+        "document_version_overflow", "duplicate_schema", "hole_span_invalid", "hole_type_unknown",
+        "initialize_already_received", "invalid_analysis_limits", "invalid_analyze_query", "invalid_authority",
+        "invalid_authority_hash", "invalid_completeness_policy", "invalid_cost_query", "invalid_edit_boundary",
+        "invalid_edit_range", "invalid_explain_query", "invalid_hole_query", "invalid_input",
+        "invalid_json_shape", "invalid_lifecycle", "invalid_limits", "invalid_params",
+        "invalid_parse_query", "invalid_patch_proposal", "invalid_request", "invalid_revocation_record",
+        "invalid_semantic_limits", "invalid_slice_query", "invalid_snapshot", "invalid_source_edits",
+        "invalid_transaction_base", "invalid_transaction_identity", "invalid_transaction_validation", "invalid_utf8",
+        "json_depth_limit", "json_item_limit", "lex_failed", "method_not_found",
+        "method_unavailable", "missing_document", "module_identity_missing", "notification_required",
+        "obligation_rule_missing", "parse_failed", "protocol_mismatch", "quarantined_document",
+        "replay_application_mismatch", "replay_base_mismatch", "replay_stage_mismatch", "request_cancelled",
+        "resolve_failed", "response_limit_before_commit", "semantic_anchor_missing", "semantic_context_failed",
+        "semantic_materialization_failed", "server_not_initialized", "stale_anchor_bytes", "stale_authority_context",
+        "stale_semantic_anchor", "stale_snapshot", "stale_transaction_base", "stale_transaction_snapshot",
+        "transaction_already_applied", "transaction_limits_mismatch", "transport_mapping_only", "tree_projection_limit",
+        "type_check_failed", "unknown_explanation_subject", "unknown_hole", "unknown_query",
+        "unknown_slice_root", "unsupported_anchor_kind", "unsupported_authority_context", "unsupported_capability_mapping",
+        "unsupported_schema"
+    )
+    $errorProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-error/1" }
+        code = [ordered]@{ enum = $protocolErrorCodes }
+        reason = $nonEmptyString
+        retryable = [ordered]@{ type = "boolean" }
+    }
+    $schemas["protocol-error.schema.json"] = New-StrictSchema "anvl-protocol-error" @("schema", "code") $errorProperties
+
+    $availabilityProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-protocol-method-availability/1" }
+        method = [ordered]@{ type = "string"; pattern = '^anvl/[a-z]+(?:/[a-z]+)*$' }
+        version = [ordered]@{ const = "1" }
+        status = [ordered]@{ enum = @("enabled", "unavailable", "unsupported") }
+        reason = [ordered]@{ enum = @("m1e_002", "m1e_003", "m1e_003_required", "unsupported") }
+        request_schema = $nonEmptyString
+        result_schema = $nonEmptyString
+    }
+    $methodAvailability = [ordered]@{ type = "object"; additionalProperties = $false; required = @($availabilityProperties.Keys); properties = $availabilityProperties }
+    $schemas["protocol-method-availability.schema.json"] = New-StrictSchema "anvl-protocol-method-availability" @($availabilityProperties.Keys) $availabilityProperties
+
+    $sourceEdit = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("byte_start", "byte_end", "original_hash", "replacement_utf8")
+        properties = [ordered]@{
+            byte_start = [ordered]@{ type = "integer"; minimum = 0 }
+            byte_end = [ordered]@{ type = "integer"; minimum = 0 }
+            original_hash = $hashString
+            replacement_utf8 = [ordered]@{ type = "string" }
+        }
+    }
+    $sourceEditPayloadProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-source-edit-payload/1" }
+        id = $hashString
+        document = $nonEmptyString
+        base_version = [ordered]@{ type = "integer"; minimum = 0 }
+        base_content_hash = $hashString
+        edits = [ordered]@{ type = "array"; items = $sourceEdit }
+    }
+    $sourceEditPayload = [ordered]@{ type = "object"; additionalProperties = $false; required = @($sourceEditPayloadProperties.Keys); properties = $sourceEditPayloadProperties }
+
+    $capabilityRequirementProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-requirement/1" }
+        id = $hashString
+        source = $nonEmptyString
+        resource = $nonEmptyString
+        actions = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }
+        scope = $nonEmptyString
+        policy = $nonEmptyString
+        transitive = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+    }
+    $capabilityRequirement = [ordered]@{ type = "object"; additionalProperties = $false; required = @($capabilityRequirementProperties.Keys); properties = $capabilityRequirementProperties }
+    $schemas["capability-requirement.schema.json"] = New-StrictSchema "anvl-capability-requirement" @($capabilityRequirementProperties.Keys) $capabilityRequirementProperties
+
+    $capabilityDeltaProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-delta/1" }
+        id = $hashString
+        before = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        after = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        added = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        removed = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+    }
+    $capabilityDelta = [ordered]@{ type = "object"; additionalProperties = $false; required = @($capabilityDeltaProperties.Keys); properties = $capabilityDeltaProperties }
+    $schemas["capability-delta.schema.json"] = New-StrictSchema "anvl-capability-delta" @($capabilityDeltaProperties.Keys) $capabilityDeltaProperties
+
+    $capabilityGrantProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-grant/1" }
+        id = $hashString
+        issuer = $nonEmptyString
+        subject = $nonEmptyString
+        audience = $nonEmptyString
+        resource = $nonEmptyString
+        actions = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }
+        scope = $nonEmptyString
+        policy = $nonEmptyString
+        not_before = [ordered]@{ type = "integer"; minimum = 0 }
+        expires_at = [ordered]@{ type = "integer"; minimum = 0 }
+        revocation_epoch = [ordered]@{ type = "integer"; minimum = 0 }
+        approval = $hashString
+    }
+    $capabilityGrant = [ordered]@{ type = "object"; additionalProperties = $false; required = @($capabilityGrantProperties.Keys); properties = $capabilityGrantProperties }
+    $schemas["capability-grant.schema.json"] = New-StrictSchema "anvl-capability-grant" @($capabilityGrantProperties.Keys) $capabilityGrantProperties
+
+    $capabilityRevocationProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-revocation/1" }
+        id = $hashString
+        grant = $hashString
+        lineage = $hashString
+        issuer = $nonEmptyString
+        generation = [ordered]@{ type = "integer"; minimum = 0 }
+        reason = $nonEmptyString
+    }
+    $schemas["capability-revocation.schema.json"] = New-StrictSchema "anvl-capability-revocation" @($capabilityRevocationProperties.Keys) $capabilityRevocationProperties
+
+    $capabilityLineageProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-lineage/1" }
+        id = $hashString
+        parent = [ordered]@{ type = @("string", "null"); pattern = '^sha256:[0-9a-f]{64}$' }
+        grant = $hashString
+        attenuation_depth = [ordered]@{ type = "integer"; minimum = 0 }
+        revocation_epoch = [ordered]@{ type = "integer"; minimum = 0 }
+    }
+    $schemas["capability-lineage.schema.json"] = New-StrictSchema "anvl-capability-lineage" @($capabilityLineageProperties.Keys) $capabilityLineageProperties
+
+    $proposalProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-proposal/1" }
+        id = $hashString
+        proposer = $nonEmptyString
+        intent = $nonEmptyString
+        context = $protocolContext
+        bases = [ordered]@{ type = "array"; minItems = 1; items = $snapshot }
+        payload = $sourceEditPayload
+        declared_requirements = [ordered]@{ type = "array"; items = $capabilityRequirement }
+        claimed_impact = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        rollback_preimage_hash = $hashString
+    }
+    $transactionProposal = [ordered]@{ type = "object"; additionalProperties = $false; required = @($proposalProperties.Keys); properties = $proposalProperties }
+    $schemas["transaction-proposal.schema.json"] = New-StrictSchema "anvl-transaction-proposal" @($proposalProperties.Keys) $proposalProperties
+
+    $validationProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-validation-receipt/1" }
+        id = $hashString
+        proposal = $hashString
+        validator = $nonEmptyString
+        authority_context_hash = $hashString
+        status = [ordered]@{ enum = @("accepted", "rejected", "incomplete") }
+        complete = [ordered]@{ type = "boolean" }
+        capability_delta = $capabilityDelta
+        obligations = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        evidence = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+    }
+    $validationReceipt = [ordered]@{ type = "object"; additionalProperties = $false; required = @($validationProperties.Keys); properties = $validationProperties }
+    $schemas["transaction-validation-receipt.schema.json"] = New-StrictSchema "anvl-transaction-validation-receipt" @($validationProperties.Keys) $validationProperties
+
+    $approvalProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-approval-grant/1" }
+        id = $hashString
+        proposal = $hashString
+        validation = $hashString
+        approver = $nonEmptyString
+        subject = $nonEmptyString
+        audience = $nonEmptyString
+        scope = $nonEmptyString
+        capability_delta = $hashString
+        policy = $nonEmptyString
+        valid_after = [ordered]@{ type = "integer"; minimum = 0 }
+        expires_at = [ordered]@{ type = "integer"; minimum = 0 }
+        revocation_epoch = [ordered]@{ type = "integer"; minimum = 0 }
+    }
+    $approvalGrant = [ordered]@{ type = "object"; additionalProperties = $false; required = @($approvalProperties.Keys); properties = $approvalProperties }
+    $schemas["transaction-approval-grant.schema.json"] = New-StrictSchema "anvl-transaction-approval-grant" @($approvalProperties.Keys) $approvalProperties
+
+    $applicationProperties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-application-receipt/1" }
+        id = $hashString
+        proposal = $hashString
+        validation = $hashString
+        approval = $hashString
+        pre_generation = [ordered]@{ type = "integer"; minimum = 0 }
+        rollback_hash = $hashString
+        outcome = [ordered]@{ enum = @("committed", "rolled_back", "not_applied") }
+        post_generation = [ordered]@{ type = @("integer", "null"); minimum = 0 }
+    }
+    $applicationReceipt = [ordered]@{ type = "object"; additionalProperties = $false; required = @($applicationProperties.Keys); properties = $applicationProperties }
+    $schemas["transaction-application-receipt.schema.json"] = New-StrictSchema "anvl-transaction-application-receipt" @($applicationProperties.Keys) $applicationProperties
+
+    # Version 1 transaction records remain readable historical data. Only these
+    # separately versioned Decision 0034 records are accepted by live change methods.
+    $transactionSnapshot = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @($snapshotProperties.Keys)
+        properties = $snapshotProperties
+    }
+    $sourceAnchorV2Properties = [ordered]@{
+        kind = [ordered]@{ enum = @("semantic", "syntax") }
+        node_id = $hashString
+        node_kind = $nonEmptyString
+        node_content_hash = $hashString
+        ordinal_path = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 0 } }
+        byte_start = [ordered]@{ type = "integer"; minimum = 0 }
+        byte_end = [ordered]@{ type = "integer"; minimum = 0 }
+        original_hash = $hashString
+        provenance_document = [ordered]@{ type = @("string", "null") }
+        provenance_version = [ordered]@{ type = @("integer", "null"); minimum = 0 }
+    }
+    $sourceAnchorV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($sourceAnchorV2Properties.Keys); properties = $sourceAnchorV2Properties }
+    $schemas["source-anchor-v2.schema.json"] = New-StrictSchema "anvl-source-anchor-v2" @($sourceAnchorV2Properties.Keys) $sourceAnchorV2Properties
+
+    $sourceEditV2 = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("operation", "anchor", "replacement_utf8")
+        properties = [ordered]@{
+            operation = [ordered]@{ const = "replace_node" }
+            anchor = $sourceAnchorV2
+            replacement_utf8 = [ordered]@{ type = "string" }
+        }
+    }
+    $sourceEditPayloadV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-source-edit-payload/2" }
+        id = $hashString
+        document = $nonEmptyString
+        base_version = [ordered]@{ type = "integer"; minimum = 0 }
+        base_generation = [ordered]@{ type = "integer"; minimum = 1 }
+        base_content_hash = $hashString
+        base_byte_length = [ordered]@{ type = "integer"; minimum = 0 }
+        edits = [ordered]@{ type = "array"; minItems = 1; items = $sourceEditV2 }
+    }
+    $sourceEditPayloadV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($sourceEditPayloadV2Properties.Keys); properties = $sourceEditPayloadV2Properties }
+    $schemas["source-edit-payload-v2.schema.json"] = New-StrictSchema "anvl-source-edit-payload-v2" @($sourceEditPayloadV2Properties.Keys) $sourceEditPayloadV2Properties
+
+    $rollbackPlanV2 = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("strategy", "preimage_hash")
+        properties = [ordered]@{ strategy = [ordered]@{ const = "validated_inverse_transaction" }; preimage_hash = $hashString }
+    }
+    $proposalV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-proposal/2" }
+        id = $hashString
+        proposer = $nonEmptyString
+        intent = [ordered]@{ type = "string"; minLength = 1; maxLength = 512 }
+        context = $protocolContext
+        bases = [ordered]@{ type = "array"; minItems = 1; maxItems = 1; items = $transactionSnapshot }
+        limits = $protocolLimits
+        payload = $sourceEditPayloadV2
+        declared_requirements = [ordered]@{ type = "array"; minItems = 1; items = $capabilityRequirement }
+        claimed_impact = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        rollback = $rollbackPlanV2
+    }
+    $transactionProposalV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($proposalV2Properties.Keys); properties = $proposalV2Properties }
+    $schemas["transaction-proposal-v2.schema.json"] = New-StrictSchema "anvl-transaction-proposal-v2" @($proposalV2Properties.Keys) $proposalV2Properties
+
+    $capabilityDeltaV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-capability-delta/2" }
+        id = $hashString
+        before = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        after = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        added = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        removed = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+        requirements = [ordered]@{ type = "array"; items = $capabilityRequirement }
+    }
+    $capabilityDeltaV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($capabilityDeltaV2Properties.Keys); properties = $capabilityDeltaV2Properties }
+    $schemas["capability-delta-v2.schema.json"] = New-StrictSchema "anvl-capability-delta-v2" @($capabilityDeltaV2Properties.Keys) $capabilityDeltaV2Properties
+
+    $validationV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-validation-receipt/2" }
+        id = $hashString
+        proposal = $hashString
+        validator = [ordered]@{ const = "anvl-service:complete-compiler" }
+        authority_context_hash = $hashString
+        status = [ordered]@{ enum = @("accepted", "rejected") }
+        complete = [ordered]@{ const = $true }
+        base = $transactionSnapshot
+        candidate = $transactionSnapshot
+        interface_before = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        interface_after = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        capability_delta = $capabilityDeltaV2
+        obligations = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        evidence = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $hashString }
+    }
+    $validationReceiptV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($validationV2Properties.Keys); properties = $validationV2Properties }
+    $schemas["transaction-validation-receipt-v2.schema.json"] = New-StrictSchema "anvl-transaction-validation-receipt-v2" @($validationV2Properties.Keys) $validationV2Properties
+
+    $approvalV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-approval-grant/2" }
+        id = $hashString
+        proposal = $hashString
+        validation = $hashString
+        capability_delta = $hashString
+        issuer = $nonEmptyString
+        approver = $nonEmptyString
+        subject = $nonEmptyString
+        audience = $nonEmptyString
+        resource = $nonEmptyString
+        actions = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }
+        scope = $nonEmptyString
+        policy = $nonEmptyString
+        valid_from_generation = [ordered]@{ type = "integer"; minimum = 1 }
+        valid_through_generation = [ordered]@{ type = "integer"; minimum = 1 }
+        parent = [ordered]@{ type = @("string", "null"); pattern = '^sha256:[0-9a-f]{64}$' }
+        attenuation_depth = [ordered]@{ type = "integer"; minimum = 0 }
+        revocation_epoch = [ordered]@{ type = "integer"; minimum = 0 }
+    }
+    $approvalGrantV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($approvalV2Properties.Keys); properties = $approvalV2Properties }
+    $schemas["transaction-approval-grant-v2.schema.json"] = New-StrictSchema "anvl-transaction-approval-grant-v2" @($approvalV2Properties.Keys) $approvalV2Properties
+
+    $applicationV2Properties = [ordered]@{
+        schema = [ordered]@{ const = "anvl-transaction-application-receipt/2" }
+        id = $hashString
+        proposal = $hashString
+        validation = $hashString
+        approval = $hashString
+        pre = $transactionSnapshot
+        post = $transactionSnapshot
+        rollback_preimage_hash = $hashString
+        outcome = [ordered]@{ const = "committed" }
+        replay_evidence = $hashString
+    }
+    $applicationReceiptV2 = [ordered]@{ type = "object"; additionalProperties = $false; required = @($applicationV2Properties.Keys); properties = $applicationV2Properties }
+    $schemas["transaction-application-receipt-v2.schema.json"] = New-StrictSchema "anvl-transaction-application-receipt-v2" @($applicationV2Properties.Keys) $applicationV2Properties
+
+    $workUsed = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("operations", "nodes", "diagnostics", "response_bytes")
+        properties = [ordered]@{
+            operations = [ordered]@{ type = "integer"; minimum = 0 }
+            nodes = [ordered]@{ type = "integer"; minimum = 0 }
+            diagnostics = [ordered]@{ type = "integer"; minimum = 0 }
+            response_bytes = [ordered]@{ type = "integer"; minimum = 0 }
+        }
+    }
+    $queryBase = [ordered]@{
+        context = $protocolContext
+        snapshot = $snapshot
+        limits = $protocolLimits
+        completeness_policy = [ordered]@{ enum = @("complete_only", "allow_approximate") }
+        scope = [ordered]@{ const = "document" }
+    }
+    $parseRequestProperties = [ordered]@{} + $queryBase
+    $parseRequestProperties.view = [ordered]@{ enum = @("full_fidelity", "summary") }
+    $parseRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($parseRequestProperties.Keys); properties = $parseRequestProperties }
+    $analyzeRequestProperties = [ordered]@{} + $queryBase
+    $analyzeRequestProperties.view = [ordered]@{ const = "surface" }
+    $analyzeRequestProperties.phases = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+    $analyzeRequestProperties.roots = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+    $analyzeRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($queryBase.Keys); properties = $analyzeRequestProperties }
+    $costRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($queryBase.Keys); properties = $queryBase }
+    $sliceRequestProperties = [ordered]@{} + $queryBase
+    $sliceRequestProperties.roots = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }
+    $sliceRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($sliceRequestProperties.Keys); properties = $sliceRequestProperties }
+    $explainRequestProperties = [ordered]@{} + $queryBase
+    $explainRequestProperties.subject = $nonEmptyString
+    $explainRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($explainRequestProperties.Keys); properties = $explainRequestProperties }
+    $holeRequestProperties = [ordered]@{} + $queryBase
+    $holeRequestProperties.cursor = [ordered]@{ type = "integer"; minimum = 0 }
+    $holeRequestProperties.subject = $nonEmptyString
+    $holeCompleteRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($queryBase.Keys); properties = $holeRequestProperties; oneOf = @([ordered]@{ required = @("cursor") }, [ordered]@{ required = @("subject") }) }
+
+    $proposedEdit = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("operation", "anchor_kind", "byte_start", "byte_end", "replacement_utf8")
+        properties = [ordered]@{
+            operation = [ordered]@{ const = "replace_node" }
+            anchor_kind = [ordered]@{ enum = @("semantic", "syntax") }
+            byte_start = [ordered]@{ type = "integer"; minimum = 0 }
+            byte_end = [ordered]@{ type = "integer"; minimum = 0 }
+            replacement_utf8 = [ordered]@{ type = "string" }
+        }
+    }
+    $patchProposeRequestProperties = [ordered]@{
+        context = $protocolContext
+        snapshot = $snapshot
+        limits = $protocolLimits
+        proposer = $nonEmptyString
+        intent = [ordered]@{ type = "string"; minLength = 1; maxLength = 512 }
+        edits = [ordered]@{ type = "array"; minItems = 1; items = $proposedEdit }
+        declared_actions = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @("document:write", "program:effect:alloc", "program:effect:io", "program:effect:panic") } }
+        claimed_impact = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+        rollback = [ordered]@{ const = "validated_inverse_transaction" }
+    }
+    $patchProposeRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @("context", "snapshot", "limits", "proposer", "intent", "edits", "claimed_impact", "rollback"); properties = $patchProposeRequestProperties }
+    $patchValidateRequestProperties = [ordered]@{ context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; proposal = $transactionProposalV2 }
+    $patchValidateRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($patchValidateRequestProperties.Keys); properties = $patchValidateRequestProperties }
+    $patchApplyRequestProperties = [ordered]@{ context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; proposal = $transactionProposalV2; validation = $validationReceiptV2; approval = $approvalGrantV2; revocations = [ordered]@{ type = "array"; items = [ordered]@{ type = "object"; additionalProperties = $false; required = @($capabilityRevocationProperties.Keys); properties = $capabilityRevocationProperties } }; current_revocation_epoch = [ordered]@{ type = "integer"; minimum = 0 } }
+    $patchApplyRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($patchApplyRequestProperties.Keys); properties = $patchApplyRequestProperties }
+    $patchReplayRequestProperties = [ordered]@{ context = $protocolContext; limits = $protocolLimits; base_source = [ordered]@{ type = "string" }; proposal = $transactionProposalV2; validation = $validationReceiptV2; approval = $approvalGrantV2; application = $applicationReceiptV2 }
+    $patchReplayRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($patchReplayRequestProperties.Keys); properties = $patchReplayRequestProperties }
+
+    $diagnosticRecord = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("code", "severity", "phase", "complete")
+        properties = [ordered]@{
+            code = $nonEmptyString; severity = [ordered]@{ enum = @("error", "warning", "info", "hint") }; phase = $nonEmptyString; complete = [ordered]@{ type = "boolean" }
+            byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 }; expression = $nonEmptyString
+            expected_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }; actual_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }
+        }
+    }
+    $parseElement = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("kind", "name", "byte_start", "byte_end")
+        properties = [ordered]@{ kind = [ordered]@{ enum = @("node", "leaf") }; name = $nonEmptyString; byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 }; text = [ordered]@{ type = "string" } }
+    }
+    $parseResult = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("schema", "build_accepted", "recovered", "elements", "diagnostics")
+        properties = [ordered]@{ schema = [ordered]@{ const = "anvl-parse-result/1" }; build_accepted = [ordered]@{ type = "boolean" }; recovered = [ordered]@{ type = "boolean" }; elements = [ordered]@{ type = "array"; items = $parseElement }; diagnostics = [ordered]@{ type = "array"; items = $diagnosticRecord } }
+    }
+    $semanticFact = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind")
+        properties = [ordered]@{ kind = [ordered]@{ enum = @("declaration", "expression") }; symbol = $nonEmptyString; id = $nonEmptyString; canonical_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }; effects = [ordered]@{ type = "array"; uniqueItems = $true; items = [ordered]@{ enum = @("io", "alloc", "panic") } } }
+    }
+    $holeRecord = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("name", "expression", "expected_type_hex", "complete")
+        properties = [ordered]@{ name = $nonEmptyString; expression = $nonEmptyString; expected_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})*$' }; complete = [ordered]@{ const = $false } }
+    }
+    $analyzeResult = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("schema", "build_accepted", "semantic_facts", "holes", "diagnostics")
+        properties = [ordered]@{ schema = [ordered]@{ const = "anvl-analyze-result/1" }; build_accepted = [ordered]@{ type = "boolean" }; semantic_facts = [ordered]@{ type = "array"; items = $semanticFact }; holes = [ordered]@{ type = "array"; items = $holeRecord }; diagnostics = [ordered]@{ type = "array"; items = $diagnosticRecord } }
+    }
+    $costWork = [ordered]@{ type = "object"; additionalProperties = $false; required = @("operations", "nodes", "diagnostics", "response_bytes"); properties = $workUsed.properties }
+    $costResult = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("schema", "source_bytes", "syntax_elements", "semantic_facts", "diagnostics", "parse_work", "analysis_work")
+        properties = [ordered]@{ schema = [ordered]@{ const = "anvl-cost-result/1" }; source_bytes = [ordered]@{ type = "integer"; minimum = 0 }; syntax_elements = [ordered]@{ type = "integer"; minimum = 0 }; semantic_facts = [ordered]@{ type = "integer"; minimum = 0 }; diagnostics = [ordered]@{ type = "integer"; minimum = 0 }; parse_work = $costWork; analysis_work = $costWork }
+    }
+    $provenanceRecord = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("kind")
+        properties = [ordered]@{
+            kind = [ordered]@{ enum = @("source", "derived") }
+            document = $nonEmptyString; document_version = [ordered]@{ type = "integer"; minimum = 0 }
+            byte_start = [ordered]@{ type = "integer"; minimum = 0 }; byte_end = [ordered]@{ type = "integer"; minimum = 0 }
+            rule_id = $nonEmptyString; operation = $nonEmptyString
+            inputs = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 0 } }
+        }
+    }
+    $sliceValue = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "roots", "symbols", "subjects", "node_hashes", "provenance", "minimality")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-slice-result/1" }
+            roots = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }
+            symbols = [ordered]@{ type = "array"; uniqueItems = $true; items = $nonEmptyString }
+            subjects = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+            node_hashes = [ordered]@{ type = "array"; uniqueItems = $true; items = $hashString }
+            provenance = [ordered]@{ type = "array"; items = $provenanceRecord }
+            minimality = [ordered]@{ const = "not_claimed" }
+        }
+    }
+    $nullableRule = [ordered]@{ oneOf = @(
+        [ordered]@{ type = "null" },
+        [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "domain", "section"); properties = [ordered]@{ id = $nonEmptyString; domain = $nonEmptyString; section = $nonEmptyString; requirement_markdown = $nonEmptyString; source_path = $nonEmptyString; source_line = [ordered]@{ type = "integer"; minimum = 1 } } }
+    ) }
+    $obligationExplanation = [ordered]@{ type = "object"; additionalProperties = $false; required = @("id", "rule_id", "kind", "milestone", "expectation"); properties = [ordered]@{ id = $nonEmptyString; rule_id = $nonEmptyString; kind = $nonEmptyString; milestone = $nonEmptyString; expectation = $nonEmptyString } }
+    $nullableObligations = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "array"; items = $obligationExplanation }) }
+    $nullableDiagnostic = [ordered]@{ oneOf = @(
+        [ordered]@{ type = "null" },
+        [ordered]@{ type = "object"; additionalProperties = $false; required = @("code", "category", "summary", "observed_facts"); properties = [ordered]@{ code = $nonEmptyString; category = $nonEmptyString; summary = $nonEmptyString; observed_facts = [ordered]@{ type = "array"; items = $diagnosticRecord } } }
+    ) }
+    $nullableSemantic = [ordered]@{ oneOf = @([ordered]@{ type = "null" }, [ordered]@{ type = "object"; additionalProperties = $false; required = @("symbol", "subject"); properties = [ordered]@{ symbol = $nonEmptyString; subject = $hashString } }) }
+    $explainValue = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "subject", "authority", "rule", "obligations", "diagnostic", "semantic", "invented_causes")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-explain-result/1" }; subject = $nonEmptyString
+            authority = [ordered]@{ type = "object"; additionalProperties = $false; required = @("rule_set_hash", "semantic_configuration_hash", "diagnostic_registry_hash"); properties = [ordered]@{ rule_set_hash = $hashString; semantic_configuration_hash = $hashString; diagnostic_registry_hash = $hashString } }
+            rule = $nullableRule; obligations = $nullableObligations; diagnostic = $nullableDiagnostic; semantic = $nullableSemantic
+            invented_causes = [ordered]@{ const = $false }
+        }
+    }
+    $holeCandidate = [ordered]@{ type = "object"; additionalProperties = $false; required = @("replacement_utf8", "candidate_content_hash", "build_accepted", "authority", "ordering"); properties = [ordered]@{ replacement_utf8 = [ordered]@{ type = "string" }; candidate_content_hash = $hashString; build_accepted = [ordered]@{ const = $true }; authority = [ordered]@{ const = "none" }; ordering = [ordered]@{ const = "canonical_utf8" } } }
+    $holeValue = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("schema", "snapshot", "hole", "ambiguity", "candidates", "candidate_limit", "ranking_authority")
+        properties = [ordered]@{
+            schema = [ordered]@{ const = "anvl-hole-complete-result/1" }; snapshot = $snapshot
+            hole = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "expression", "expected_type_hex", "anchor"); properties = [ordered]@{ name = $nonEmptyString; expression = $nonEmptyString; expected_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})+$' }; anchor = $sourceAnchorV2 } }
+            ambiguity = [ordered]@{ const = "explicit_unranked_frontier" }
+            candidates = [ordered]@{ type = "array"; items = $holeCandidate }
+            candidate_limit = [ordered]@{ type = "integer"; minimum = 1; maximum = 16 }
+            ranking_authority = [ordered]@{ const = $false }
+        }
+    }
+    function New-QueryResult([string]$Method, [object]$Result) {
+        [ordered]@{
+            type = "object"; additionalProperties = $false
+            required = @("schema", "context", "snapshot", "limits", "work_used", "completeness", "method", "method_version", "result")
+            properties = [ordered]@{ schema = [ordered]@{ const = "anvl-protocol-response/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; completeness = $protocolCompleteness; method = [ordered]@{ const = $Method }; method_version = [ordered]@{ const = "1" }; result = $Result }
+        }
+    }
+    $sliceResult = New-QueryResult "anvl/slice" $sliceValue
+    $explainResult = New-QueryResult "anvl/explain" $explainValue
+    $holeCompleteResult = New-QueryResult "anvl/hole/complete" $holeValue
+
+    $patchProposeResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "work_used", "proposal"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-propose-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; proposal = $transactionProposalV2 } }
+    $patchValidateResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "work_used", "validation"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-validate-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; validation = $validationReceiptV2 } }
+    $patchApprovalCheckResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "applicable", "proposal", "validation", "approval", "authenticated_by", "authority_minted_by_service"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-approval-check-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; applicable = [ordered]@{ const = $true }; proposal = $hashString; validation = $hashString; approval = $hashString; authenticated_by = [ordered]@{ const = "external_trusted_host" }; authority_minted_by_service = [ordered]@{ const = $false } } }
+    $patchApplyResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "application"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-apply-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; application = $applicationReceiptV2 } }
+    $patchReplayResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "limits", "verified", "mutation_performed", "proposal", "validation", "approval", "application", "replay_evidence", "host_authentication"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-replay-result/1" }; context = $protocolContext; limits = $protocolLimits; verified = [ordered]@{ const = $true }; mutation_performed = [ordered]@{ const = $false }; proposal = $hashString; validation = $hashString; approval = $hashString; application = $hashString; replay_evidence = $hashString; host_authentication = [ordered]@{ const = "historical_external_record_not_reauthenticated" } } }
+    $unavailableResult = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "work_used", "completeness", "method", "method_version", "failure")
+        properties = [ordered]@{ schema = [ordered]@{ const = "anvl-protocol-response/1" }; context = $protocolContext; snapshot = $snapshot; limits = $protocolLimits; work_used = $workUsed; completeness = $protocolCompleteness; method = $nonEmptyString; method_version = [ordered]@{ const = "1" }; failure = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "code", "reason", "retryable"); properties = $errorProperties } }
+    }
+    $initializeRequestProperties = [ordered]@{ context = $protocolContext; required_schemas = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }; requested_limits = $protocolLimits }
+    $initializeRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($initializeRequestProperties.Keys); properties = $initializeRequestProperties }
+    $initializeResultProperties = [ordered]@{ schema = [ordered]@{ const = "anvl-initialize-result/1" }; context = $protocolContext; lsp_version = [ordered]@{ const = "3.18" }; core_source_semantics = [ordered]@{ const = $coreVersion }; limits = $protocolLimits; schemas = [ordered]@{ type = "array"; minItems = 1; uniqueItems = $true; items = $nonEmptyString }; methods = [ordered]@{ type = "array"; minItems = 14; maxItems = 14; items = $methodAvailability } }
+    $initializeResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @($initializeResultProperties.Keys); properties = $initializeResultProperties }
+    $documentOpenRequestProperties = [ordered]@{ document = $nonEmptyString; language = [ordered]@{ const = "anvl" }; version = [ordered]@{ type = "integer"; minimum = 0 }; text = [ordered]@{ type = "string" }; content_hash = $hashString }
+    $documentOpenRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($documentOpenRequestProperties.Keys); properties = $documentOpenRequestProperties }
+    $documentOpenResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("snapshot"); properties = [ordered]@{ snapshot = $snapshot } }
+    $documentChangeRequestProperties = [ordered]@{ base = $snapshot; version = [ordered]@{ type = "integer"; minimum = 1 }; result_content_hash = $hashString; edits = [ordered]@{ type = "array"; minItems = 1; items = $sourceEdit } }
+    $documentChangeRequest = [ordered]@{ type = "object"; additionalProperties = $false; required = @($documentChangeRequestProperties.Keys); properties = $documentChangeRequestProperties }
+    $documentChangeResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("snapshot", "reused_nodes", "reused_bytes"); properties = [ordered]@{ snapshot = $snapshot; reused_nodes = [ordered]@{ type = "integer"; minimum = 0 }; reused_bytes = [ordered]@{ type = "integer"; minimum = 0 } } }
+
+    $payloadDefinitions = [ordered]@{
+        initialize_request = $initializeRequest; initialize_result = $initializeResult
+        document_open_request = $documentOpenRequest; document_open_result = $documentOpenResult
+        document_change_request = $documentChangeRequest; document_change_result = $documentChangeResult
+        parse_request = $parseRequest; parse_result = $parseResult
+        analyze_request = $analyzeRequest; analyze_result = $analyzeResult
+        slice_request = $sliceRequest; slice_result = $sliceResult
+        explain_request = $explainRequest; explain_result = $explainResult
+        hole_complete_request = $holeCompleteRequest; hole_complete_result = $holeCompleteResult
+        patch_propose_request = $patchProposeRequest; patch_propose_result = $patchProposeResult
+        patch_validate_request = $patchValidateRequest; patch_validate_result = $patchValidateResult
+        patch_approval_check_request = $patchApplyRequest; patch_approval_check_result = $patchApprovalCheckResult
+        patch_apply_request = $patchApplyRequest; patch_apply_result = $patchApplyResult
+        patch_replay_request = $patchReplayRequest; patch_replay_result = $patchReplayResult
+        cost_request = $costRequest; cost_result = $costResult
+        unavailable_result = $unavailableResult
+    }
+    $schemas["protocol-payloads.schema.json"] = [ordered]@{
+        '$schema' = "https://json-schema.org/draft/2020-12/schema"
+        '$id' = "https://anvl.dev/schemas/anvl-protocol-payloads/1"
+        title = "anvl-protocol-payloads"
+        type = "object"
+        additionalProperties = $false
+        required = @("schema")
+        properties = [ordered]@{ schema = [ordered]@{ const = "anvl-protocol-payloads/1" } }
+        '$defs' = $payloadDefinitions
+    }
 
     $schemas["spec-graph.schema.json"] = New-StrictSchema "anvl-spec-graph" @("schema", "specification_version", "core_source_semantics", "edition", "release_date", "status", "migration", "generation", "rule_set_hash", "semantic_configuration_hash", "rule_count", "obligation_count", "diagnostic_count", "schema_ids", "normative_assets", "known_limits") ([ordered]@{
         schema = [ordered]@{ const = "anvl-spec-graph/$releaseVersion" }; specification_version = [ordered]@{ const = $releaseVersion }; core_source_semantics = [ordered]@{ const = $coreVersion }; edition = [ordered]@{ const = $edition }; release_date = [ordered]@{ type = "string"; format = "date" }; status = $string
@@ -2209,8 +2810,8 @@ function Build-Bundle([string]$OutputRoot) {
         known_limits = @(
             "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
             "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
-            "The protocol registry fixes method identities and authority classes, while exact request and result payload schemas remain blocked on the M1E-002 design gate.",
-            "The semantic-transaction model fixes cross-lifecycle invariants, obligation domains, and discharge modes; exact instance and kind-specific semantic payload schemas remain blocked on the named M1B, M1C, and M1E frontiers.",
+            "M1E-002 fixes the exact-snapshot local LSP facade; M1E-003 enables bounded slicing, explanation, typed-hole completion, and verified propose, validate, external-approval-check, one-document in-memory apply, and replay stages.",
+            "Version-1 transaction records remain readable but non-applicable; M1E-003 live changes use separately versioned node-anchored records, while disk, multi-document, durable, remote, cryptographic-identity, and external-effect application remain deferred.",
             "M1C-002 fixes AllocError constructors and internal executable/runtime observation schemas. These inspection schemas do not publish an M1E wire protocol, ABI, package, cache, or live-host adapter contract."
         )
     }

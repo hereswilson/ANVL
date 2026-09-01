@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-011",
+  "status": "complete",
+  "objective": "Establish a dated, source-backed survey of how mainstream and AI-forward language ecosystems positioned and delivered AI-assisted development from 2025-01-01 through 2026-08-18, then assign each material competitive gap to an ANVL milestone.",
+  "non_goals": [
+    "No claim that vendor positioning proves language superiority, agent productivity, or ANVL parity.",
+    "No attempt to rank every language, model, IDE, agent, framework, or community plugin.",
+    "No source-semantic, compiler, protocol, experiment-score, or accepted architecture change.",
+    "No inference that absence of a located first-party claim proves that no claim or capability exists."
+  ],
+  "rules": [
+    "AGENT-001", "AGENT-003", "AGENT-004", "AGENT-006", "AGENT-009",
+    "AGENT-011", "AGENT-014", "LAB-001", "LAB-002", "LAB-004",
+    "PROOF-002", "PROOF-003", "PROOF-004", "RESEARCH-001", "RESEARCH-002",
+    "ADOPT-009", "ADOPT-010", "ADOPT-011", "ADOPT-012", "ADOPT-013",
+    "ADOPT-014", "ADOPT-015", "ADOPT-016", "ADOPT-017"
+  ],
+  "depends_on": ["PROCESS-010"],
+  "allowed_paths": [
+    "README.md", "anvl_unified_development_guide_v0_4.md",
+    "conformance/cases/index.json", "conformance/implementations/stage0.json",
+    "crates/anvl-spec/src/generated.rs", "evidence/agent/PROCESS-011.json",
+    "experiments/constant-engine-001/results.json",
+    "experiments/pattern-usefulness-001/results.json",
+    "research/ai-native-positioning-2025-2026.json",
+    "semantics/independent/fixtures/checked-i8-add.json",
+    "semantics/independent/fixtures/checked-i8-add.expected.json",
+    "spec/**", "tasks/PROCESS-011.json"
+  ],
+  "acceptance": [
+    "The survey freezes its dates, ecosystem scope, claim taxonomy, source classes, inclusion rule, and absence-language limitation.",
+    "At least twelve mainstream and three directly AI-forward language or toolchain ecosystems are assessed using primary or official sources wherever a current first-party claim is recorded.",
+    "Each assessment separates language design, compiler or semantic service, agent integration, AI-application libraries, marketing position, delivered status, measurement, limitations, and the ANVL response owner.",
+    "The guide summarizes the market patterns, adds newly material baselines, and points to the survey without turning vendor claims into authority or parity evidence.",
+    "The retrospective states whether any accepted ANVL design requires rework and names concrete reopen triggers rather than rewarding novelty alone.",
+    "Generated authority, hashes, evidence, Windows validation, and locked/offline Ubuntu/WSL validation reconcile without semantic behavior changes."
+  ],
+  "required_outputs": [
+    "anvl_unified_development_guide_v0_4.md",
+    "research/ai-native-positioning-2025-2026.json",
+    "tasks/PROCESS-011.json", "evidence/agent/PROCESS-011.json",
+    "spec/spec-graph.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "This is a research and authority-documentation update. It records a passing baseline, adds dated evidence, regenerates derived authority, and must not manufacture an implementation failure."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": ["owner_decision"]
+  }
+}

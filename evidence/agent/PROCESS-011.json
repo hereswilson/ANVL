@@ -1,0 +1,91 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-011",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first minimal research update, dated primary and official sources, explicit claim taxonomy, source and limitation labeling, milestone ownership, no-rework-without-incompatibility retrospective, and repository-owner authority"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-003", "AGENT-004", "AGENT-006", "AGENT-009",
+      "AGENT-011", "AGENT-014", "LAB-001", "LAB-002", "LAB-004",
+      "PROOF-002", "PROOF-003", "PROOF-004", "RESEARCH-001", "RESEARCH-002",
+      "ADOPT-009", "ADOPT-010", "ADOPT-011", "ADOPT-012", "ADOPT-013",
+      "ADOPT-014", "ADOPT-015", "ADOPT-016", "ADOPT-017"
+    ],
+    "context_hash": "sha256:c4f18500238657ba35b4fa962a3f7a16f6418d0cc9c425f67c1e01b2d3d81537"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/PROCESS-011.json",
+      "experiments/constant-engine-001/results.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "research/ai-native-positioning-2025-2026.json",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/**", "tasks/PROCESS-011.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "evidence/agent/PROCESS-011.json#review"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["pwsh", "survey-structure-validation"],
+      "exit_code": 0,
+      "output_hash": "sha256:c1fc9b824b5663baf7067fd1cef8e991b1d11dadfc4a4aef46412910f8194236"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 4,
+      "output_hash": "sha256:f972e98dca45c56a846a34882b260d47cc8bab5c71b68d721334b026d147dd12"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:ae0c05c5e1840e4afdebe13bb2b7e6e0ef40014187bde5ba2e16c861a4a7f175"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5c06ff4068f98f58eba1936bc125d837480a58e0b0121c3bcc634eab0555bf88"
+    }
+  ],
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": ["pwsh", "survey-structure-validation"],
+      "exit_code": 0,
+      "output_hash": "sha256:c1fc9b824b5663baf7067fd1cef8e991b1d11dadfc4a4aef46412910f8194236"
+    }
+  },
+  "results": {
+    "tests_passed": 7,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The frozen survey covers twelve mainstream and four directly AI-forward ecosystems using 38 pinned official, primary, vendor-first-party, or explicitly labeled experimental sources. It is broad but not an assertion that every language, claim, plugin, or regional ecosystem was discovered.",
+    "Official positioning, release metrics, surveys, demonstrations, and vendor benchmarks remain scoped evidence. None establishes ANVL implementation, parity, superiority, independent reproduction, pilot validation, production validation, funding, or market traction.",
+    "The survey separates language design, semantic tooling, agent integration, and AI-application libraries because current marketing often conflates them.",
+    "The retrospective found no accepted source-semantic or architecture contradiction. The guide, generated authority, current manifests, selected experiment results, and independent fixture metadata were rebound without changing source behavior, cases, implementation claims, selected candidates, scores, or semantic configuration.",
+    "M1E-003, M1E-004, M7, ADOPT0, COMP0, migration work, proof applications, external users, and regulated qualifications remain the named implementation and evidence owners."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner authorization; Codex research, documentation, traceability, and retrospective audit",
+    "status": "complete_owner_authorized_windows_and_locked_offline_linux_reproduced"
+  }
+}

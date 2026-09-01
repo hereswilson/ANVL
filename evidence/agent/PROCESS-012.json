@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-012",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail-guided minimal governed addition; TDD focused contract; primary and authoritative historical sources; explicit assumptions, failure boundaries, disposition owners, and no authority from recovery"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-003", "AGENT-004", "AGENT-006", "AGENT-009",
+      "AGENT-011", "AGENT-014", "AGENT-LIFE-002", "AGENT-LIFE-006",
+      "LAB-001", "LAB-002", "LAB-004", "PROOF-002", "PROOF-003",
+      "PROOF-004", "RESEARCH-001", "RESEARCH-002", "TST-003", "TST-005",
+      "STAB-001", "STAB-002", "STAB-003", "STAB-004"
+    ],
+    "context_hash": "sha256:ee88d280a8652c7d54c65ff7595a55bc3125429c90de23d76dc811d639d40442"
+  },
+  "changes": {
+    "files": [
+      "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/implementations/stage0.json",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/PROCESS-012.json",
+      "experiments/constant-engine-001/results.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "experiments/protocol-service-001/owner-review.json",
+      "experiments/protocol-service-001/proposal.md",
+      "experiments/protocol-service-001/review-packet.md",
+      "experiments/protocol-service-001/results.json",
+      "experiments/protocol-service-001/stabilization-addendum.json",
+      "research/historical-concepts-2026.json", "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "spec/**", "tasks/M1E-002.json", "tasks/PROCESS-012.json",
+      "tools/historical-concepts-check.ps1", "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "evidence/agent/PROCESS-012.json#review"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/historical-concepts-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:b785ba27a260ad413949b3a076f09d574ae538cab00a42b4beeeaa4d286c2386"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/historical-concepts-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:1e7c3018ab6f42305301eb6f277c554811e8048548eb539a1a4e4e6d40e0527b"
+    },
+    {
+      "argv": ["pwsh", "aggregate-windows-validation"],
+      "exit_code": 0,
+      "output_hash": "sha256:26c9f8eb31660671c532d51f7032e3be429d2c0afb8bd9ed90ccbd3f007eaeab"
+    },
+    {
+      "argv": ["wsl.exe", "locked-offline-Ubuntu-aggregate-validation"],
+      "exit_code": 0,
+      "output_hash": "sha256:99710399e49eccf6fd065983d19014356cf1d8542b66df779fb0138ee6a7b68b"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/historical-concepts-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:b785ba27a260ad413949b3a076f09d574ae538cab00a42b4beeeaa4d286c2386",
+      "expected_failure": "The new check rejected the missing historical research record before any research, stabilization rules, or M1E-002 convergence contract existed."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/historical-concepts-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:1e7c3018ab6f42305301eb6f277c554811e8048548eb539a1a4e4e6d40e0527b"
+    }
+  },
+  "results": {
+    "tests_passed": 24,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The audit evaluates nineteen purpose-selected concepts and twenty-four primary or authoritative sources; it is broad across relevant layers but is not an exhaustive history of computing.",
+    "Only authority-bounded stabilization, sound-approximation discipline, and software-renewal gates are newly selected for formalization; most other ideas are already embodied, assigned to later experiments, deferred, or explicitly declined as authority substrates.",
+    "The M1E-002 addendum is a production requirement, not evidence that the still-unimplemented compiler service already converges under injected faults.",
+    "Self-stabilization excludes corrupted validators or roots of trust, lost authoritative source, continuing hostile faults, permanent resource starvation, distributed consensus, and automatic repair of source, permission, approval, or external effects.",
+    "No Core-0 source syntax or semantics, runtime behavior, conformance case, implementation claim, experiment score, or selected architecture changed."
+  ],
+  "review": {
+    "reviewer": "hereswilson repository-owner request; Codex primary-source audit, bounded design integration, and TDD validation",
+    "status": "complete_owner_authorized_windows_and_locked_offline_linux_reproduced"
+  }
+}

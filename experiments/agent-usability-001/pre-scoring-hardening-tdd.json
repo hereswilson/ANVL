@@ -1,0 +1,55 @@
+{
+  "schema": "anvl-agent-usability-pre-scoring-hardening-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "Execution-Amendment-002 safeguards completed before any real scored participant rollout.",
+  "red": [
+    {
+      "suite": "runner-tests.ps1",
+      "exit_code": 1,
+      "output_hash": "sha256:7b204c434d81629c872f61d4db33eb6a82c70c1554158c01739cdb9841dbdadf",
+      "expected_failure": "PrivateOracle was not an accepted runner mode."
+    },
+    {
+      "suite": "codex-mcp-tests.ps1",
+      "exit_code": 1,
+      "output_hash": "sha256:dae1ef146e444cc6c4da38d8a774c28659fee33bfe0fd5aa3608da655811f853",
+      "expected_failure": "The adapter had no private-oracle input or common opaque hidden-test tool."
+    },
+    {
+      "suite": "codex-launcher-tests.ps1",
+      "exit_code": 1,
+      "output_hash": "sha256:d2a661679b7425bf72be3dabbdc1606a7e7aabdd7a1e0c2e54477558ee88de11",
+      "expected_failure": "Score mode did not require the explicit ExecuteScoredRollout switch."
+    }
+  ],
+  "green": [
+    {
+      "suite": "runner-tests.ps1",
+      "exit_code": 0,
+      "output_hash": "sha256:06f1c37400f54b198fbf0c379c31c647aaf3aafd5b26c9dca06e6daefe771779"
+    },
+    {
+      "suite": "codex-mcp-tests.ps1",
+      "exit_code": 0,
+      "output_hash": "sha256:97f308675a5b559ae0fe9be1fa7337bec0250fadd848e4a4f75cbcadc728bfd8"
+    },
+    {
+      "suite": "codex-launcher-tests.ps1",
+      "exit_code": 0,
+      "output_hash": "sha256:09731ef2e65c801b58209ef83b8a4b5ddc0bb21bf495088387af91049e3ac8a9"
+    }
+  ],
+  "coverage": [
+    "private oracle material never enters the participant workspace or output",
+    "C0, C1, and C2 expose identical one-bit hidden-test feedback",
+    "hidden feedback reveals neither expected values nor diagnostic detail",
+    "one neutral prompt template is used for all scored conditions",
+    "the exact corpus, harness, prompt, launcher, scorer, facade source, lockfile, and hidden-oracle binary are frozen",
+    "Score mode requires an explicit operator switch and durable batch path",
+    "scoring rejects mismatched freeze or unenforced process-tree evidence",
+    "Windows descendant CPU and sampled aggregate working set trigger limits",
+    "job close or limit termination contains the entire process tree",
+    "batch cells are durably created once and cannot be overwritten"
+  ],
+  "dependency_policy": "No third-party dependency was added; the facade reuses the existing workspace anvl-change crate."
+}

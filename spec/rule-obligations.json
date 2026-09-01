@@ -92,6 +92,69 @@
       "rule_id": "ADOPT-008"
     },
     {
+      "expectation": "Current comparison floor. Before designing, promoting, or publicly positioning a material developer-facing capability, the project MUST record the strongest relevant current mainstream and directly AI-oriented comparators, exact versions and access dates, evidenced strengths and limits, ANVL's current status, and the milestone responsible for closing or deliberately declining each material gap. The record is refreshed before its experiment and public preview and whenever a comparator materially changes.",
+      "id": "OBL-ADOPT-009",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-009"
+    },
+    {
+      "expectation": "Parity, advantage, frontier. Each such review MUST define an end-to-end parity target, at least one falsifiable beyond-baseline advantage hypothesis, a conservative control, and at least one serious first-principles or synthesized candidate. A competitor feature is not copied into Core or a stable profile without passing the ordinary constitution, cost, migration, and promotion gates.",
+      "id": "OBL-ADOPT-010",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-010"
+    },
+    {
+      "expectation": "End-to-end parity. A similarly named feature, compiling demo, or isolated microbenchmark MUST NOT establish parity. Applicable installation, learning, editing, checking, testing, debugging, dependency, security, packaging, deployment, migration, operation, support, and recovery work is measured through a useful verified outcome.",
+      "id": "OBL-ADOPT-011",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-011"
+    },
+    {
+      "expectation": "Fair and fresh comparison. Cross-language evidence MUST pin toolchains, agents, prompts or policies, tasks, correctness oracles, dependencies, targets, hardware, limits, tuning effort, repetitions, and dates; publish failures and unsupported cases; distinguish vendor reports from ANVL reproduction; and reopen after a material baseline, evaluator, or workload change.",
+      "id": "OBL-ADOPT-012",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-012"
+    },
+    {
+      "expectation": "Evidence-scoped public claims. `design target`, `implemented`, `measured`, `independently reproduced`, `pilot validated`, and `production validated` are distinct claim states. Public ANVL capability claims using `AI-native`, parity, safer, faster, more efficient, more productive, general-purpose, or superiority language MUST name the state, scope, evidence, comparator where applicable, and known limitations; the literal project-name expansion is identified as a design target, and marketing text or model output never becomes language authority.",
+      "id": "OBL-ADOPT-013",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-013"
+    },
+    {
+      "expectation": "Hard constraints and advantage gate. No aggregate score or token, speed, size, or convenience gain may compensate for a correctness, safety, security, authority, compatibility, or declared resource failure. Broad competitive positioning requires the applicable parity floor plus a reproduced meaningful advantage on at least one important dimension with all material regressions visible; otherwise ANVL reports the gap and keeps the baseline or foreign component.",
+      "id": "OBL-ADOPT-014",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-014"
+    },
+    {
+      "expectation": "Provider-neutral agent adoption kit. A public toolchain preview MUST ship version-matched, tested, authority-linked agent guidance and examples for multiple agent families; detect stale edition or tool knowledge; expose the same deterministic commands to humans and non-agent clients; and remain useful without a model service. Prompt text, model confidence, or a vendor-specific skill cannot grant authority or satisfy semantic validation.",
+      "id": "OBL-ADOPT-015",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-015"
+    },
+    {
+      "expectation": "Developer preview bundle. A public preview MUST provide one supported installation path, a five-minute executable quickstart, editor integration, checked tutorials and examples, an agent-assisted walkthrough, a limitations page, compatibility and security policies, reproducible benchmark reports, a public roadmap, and a contribution path before ease-of-adoption claims.",
+      "id": "OBL-ADOPT-016",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-016"
+    },
+    {
+      "expectation": "Regulated and public-sector boundary. Claims for regulated or public-sector adoption MUST cover offline and vendored operation, reproducible inspectable builds, model-provider independence, long-term support, provenance and signed updates, policy and audit export, accessibility, data and credential boundaries, and deployment jurisdiction where applicable. Legal compliance, cryptographic validation, certification, accreditation, and procurement approval require the named qualified external authority and cannot be self-attested by an agent or repository record.",
+      "id": "OBL-ADOPT-017",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-017"
+    },
+    {
       "expectation": "Specification authority. An agent MUST NOT invent behavior that is absent or ambiguous. It records an ambiguity proposal with alternatives, affected rules, tests, and a recommended default.",
       "id": "OBL-AGENT-001",
       "kind": "review",
@@ -1569,21 +1632,21 @@
       "rule_id": "PAR-006"
     },
     {
-      "expectation": "Preconditions. Every operation names document, base_version, target node_id, and expected content_hash. A mismatch rejects the patch without partial application.",
+      "expectation": "Preconditions. Every operation names an exact document version, generation, content hash, byte length, target node identity and kind, node-content hash, UTF-8 byte range, and original-byte hash. Semantic anchors additionally match compiler provenance; syntax anchors are limited to exact sealed typed-hole nodes. A stale, ambiguous, recovered, incomplete, out-of-range, or mismatched anchor rejects before candidate construction and never falls back to text search.",
       "id": "OBL-PAT-001",
       "kind": "protocol",
       "milestone": "M1E",
       "rule_id": "PAT-001"
     },
     {
-      "expectation": "Atomicity. All operations in one patch apply atomically to an isolated document version. Validation occurs before commit. Rename operations use symbol identity and update all resolved references in the requested scope.",
+      "expectation": "Atomicity. All non-overlapping operations in one proposal first construct and completely validate one isolated candidate. The M1E-003 bootstrap applies only to one open in-memory document and performs exactly one version-and-generation transition after every precondition, response bound, validation receipt, and external approval check succeeds; any failure preserves the exact pre-state. Broader workspace transactions and rename are deferred until separately specified.",
       "id": "OBL-PAT-002",
       "kind": "protocol",
       "milestone": "M1E",
       "rule_id": "PAT-002"
     },
     {
-      "expectation": "Security. The server enforces capability policy for file scope, build/test execution, network/host effects, unsafe authority, and package changes. Core-0 patches cannot introduce deferred features.",
+      "expectation": "Security. The deterministic service derives capability requirements from the checked candidate and compares them exactly with the proposal. Application requires a separately configured trusted host and an externally issued grant whose issuer, approver, subject, audience, resource, actions, scope, policy, generation interval, lineage, attenuation, and revocation epoch all match current authority. The proposer cannot self-authorize, unknown mappings fail closed, and the default command-line service has no application authority. Core-0 patches cannot introduce deferred features.",
       "id": "OBL-PAT-003",
       "kind": "protocol",
       "milestone": "M1E",
@@ -1618,14 +1681,14 @@
       "rule_id": "PRE-001"
     },
     {
-      "expectation": "Protocol conformance. Before any Core-0 agent server is accepted, M1E-002 MUST publish exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`; the server MUST validate against them, negotiate protocol version 0.3.1 during anvl/initialize, reject stale document versions, and return JSON-RPC errors for malformed or unsupported operations rather than guessing client intent. The bootstrap method registry alone is not implementation-conformance evidence.",
+      "expectation": "Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.0 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority.",
       "id": "OBL-PRO-001",
       "kind": "protocol",
       "milestone": "M1E",
       "rule_id": "PRO-001"
     },
     {
-      "expectation": "Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node/byte/time budgets, not a theoretically smallest slice. Responses include `complete`, `budget_exhausted`, included roots, and summaries of omitted dependencies. Final patch validation always uses complete compiler state.",
+      "expectation": "Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node, byte, operation, and response budgets, not a theoretically smallest slice. Responses carry an exact `complete`, `approximate`, or `budget_limited` status, included roots, explicit omissions, and `minimality: not_claimed`. `complete_only` rejects any omitted dependency. Final patch validation always uses complete compiler state.",
       "id": "OBL-PRO-002",
       "kind": "protocol",
       "milestone": "M1E",
@@ -1693,6 +1756,13 @@
       "kind": "review",
       "milestone": "ongoing",
       "rule_id": "RESEARCH-002"
+    },
+    {
+      "expectation": "Before a difficult-to-reverse frontier is promoted, its research MUST search relevant historical and adjacent disciplines as well as current leaders, and record the original problem, why each recovered candidate was limited, material conditions that changed, enduring mechanism, ANVL conflicts, conservative baseline, owner and earliest gate, falsifiable success evidence, and kill or reopen criterion. Historical importance, novelty, agent enthusiasm, or precedent MUST NOT grant semantic or operational authority.",
+      "id": "OBL-RESEARCH-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "RESEARCH-003"
     },
     {
       "expectation": "A later workstream may prototype early, but it cannot become a release dependency before its declared prerequisites and semantic gates pass.",
@@ -1847,6 +1917,34 @@
       "kind": "property",
       "milestone": "M1D",
       "rule_id": "SSA-004"
+    },
+    {
+      "expectation": "Explicit stabilization contract. A subsystem described as self-stabilizing, convergent, self-healing, or automatically recoverable MUST name its legitimate operational and safe-degraded states, authoritative and reconstructible state, included and excluded fault span, scheduling and quiescence assumptions, and the milestone that owns executable evidence.",
+      "id": "OBL-STAB-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-001"
+    },
+    {
+      "expectation": "Convergence and closure. From every state in the declared fault span, the subsystem MUST reach a named legitimate state within a stated operation or resource bound, or enter explicit fail-closed quarantine; every permitted transition from a legitimate state MUST preserve its invariants. Wall-clock liveness claims require separately evidenced resource and scheduling assumptions.",
+      "id": "OBL-STAB-002",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-002"
+    },
+    {
+      "expectation": "Authority and cascade boundary. Recovery MUST NOT synthesize or widen source, semantic truth, capabilities, approval, identity, keys, or external-effect success. Replay and compensation MUST be idempotent or explicitly deduplicated, recovery MUST use ordinary validators, and retry, restart, repair, and compensation cascades MUST have scoped blast radii and hard bounds.",
+      "id": "OBL-STAB-003",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-003"
+    },
+    {
+      "expectation": "Executable recovery evidence. Before promotion, fault injection MUST cover every included fault class, convergence transition, closure invariant, quarantine path, restart/replay path, cascade bound, and an adversarial mutation for authority creation; exclusions and unsupported recovery states remain observable in schemas, diagnostics, runbooks, and claims.",
+      "id": "OBL-STAB-004",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-004"
     },
     {
       "expectation": "Provenance plus secure distribution. Reproducible/SLSA provenance does not replace repository compromise resistance; public package clients verify both artifact provenance and TUF-style update metadata.",

@@ -1,0 +1,141 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-transaction-application-receipt-v2/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "outcome": {
+      "const": "committed"
+    },
+    "post": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "document": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "schema": {
+          "const": "anvl-protocol-snapshot/1"
+        },
+        "state": {
+          "enum": [
+            "operational",
+            "quarantined"
+          ]
+        },
+        "version": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema",
+        "document",
+        "version",
+        "content_hash",
+        "byte_length",
+        "generation",
+        "state"
+      ],
+      "type": "object"
+    },
+    "pre": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "document": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "schema": {
+          "const": "anvl-protocol-snapshot/1"
+        },
+        "state": {
+          "enum": [
+            "operational",
+            "quarantined"
+          ]
+        },
+        "version": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema",
+        "document",
+        "version",
+        "content_hash",
+        "byte_length",
+        "generation",
+        "state"
+      ],
+      "type": "object"
+    },
+    "proposal": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "replay_evidence": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "rollback_preimage_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-transaction-application-receipt/2"
+    },
+    "validation": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "proposal",
+    "validation",
+    "approval",
+    "pre",
+    "post",
+    "rollback_preimage_hash",
+    "outcome",
+    "replay_evidence"
+  ],
+  "title": "anvl-transaction-application-receipt-v2",
+  "type": "object"
+}

@@ -1,6 +1,9 @@
 # ANVL
 
-ANVL (pronounced "anvil") is the AI-Native Versatile Language.
+ANVL (pronounced "anvil") is the AI-Native Versatile Language. “AI-Native”
+is the project identity and a governed design target, not a present claim of
+competitive parity, productivity, or superiority; implemented and measured
+status is reported below.
 
 ## Status
 
@@ -13,15 +16,15 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:fa6afb4571a3c99707a4483a05ce06b784e83c0dec25335955ae407da323997d` |
-| Rule set | `sha256:503618d8509d5fc3b161c616ea2bf0c54ee937dc4c10cb687f3f714c387220eb` |
+| Specification graph | `sha256:f9ee7cfe34b61f7950f8ac1db732f18ca757eee68fb7c08551a0792509824071` |
+| Rule set | `sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
-`spec/rule-coverage.json` report records 297/297 rules with registered,
+`spec/rule-coverage.json` report records 311/311 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 115/297
-obligations. The conformance runners cover 101 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 121/311
+obligations. The conformance runners cover 102 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
@@ -130,10 +133,10 @@ Accepted Decision 0019 completes the project-wide course correction without
 rewriting the completed foundations. Generated conversation traceability now
 binds 18 project themes to rules and decisions. The structured bootstrap
 protocol registry records method identity, document/version behavior,
-authority class, and semantic-transaction role while honestly deferring exact
-request/result payloads to M1E-002. The generated semantic-transaction model
-unifies propose/validate/apply, lifecycle authority, impact, obligations,
-evidence, approval, and rollback around a deterministic validation kernel.
+authority class, semantic-transaction role, availability, transport mapping,
+and exact M1E-002/M1E-003 payload references. The generated semantic-transaction
+model separates propose, validate, external approval, atomic apply, and
+verification-only replay around a deterministic validation kernel.
 
 Ten new design frontiers move obligation representation, ownership/memory,
 semantic identity, incomplete programs, transaction payloads, capability
@@ -272,8 +275,71 @@ the existing compiler phases, all 48 frozen cases and 30 reviewed mutations,
 fail-closed schemas, bounded measurements, and matching Windows plus
 locked/offline Ubuntu/WSL artifacts cover this contract without a new
 dependency or unsafe code. Eleven focused report tests include hostile public
-input that must return errors without panicking. This is not yet a server or patch-application
-authority; the next guide task is M1E-002: the versioned service protocol.
+input that must return errors without panicking. Accepted Decision 0033 and
+M1E-002 now add a self-describing transport-neutral compiler-service kernel
+with a strict local LSP 3.18 stdio facade, exact authority and snapshot binding,
+quarantined stale changes, UTF-8/UTF-16 projection, and bounded parse, analyze,
+and cost queries. Accepted Decision 0034 and M1E-003 advance the protocol to
+0.4.0 without changing Core-0 source semantics 0.3.2. Twenty-two fail-closed
+schemas and fourteen enabled methods now add deterministic semantic slices,
+generated-authority explanations, bounded unranked typed-hole candidates, exact
+node-anchored proposals, complete isolated validation, derived capability
+deltas, external-host approval checks, one-document in-memory atomic apply, and
+verification-only replay. Version-1 transaction records remain readable but
+cannot apply.
+
+The default stdio service still has no application authority; only an embedding
+host configured with exact owner, issuer, audience, policy, lineage, and
+revocation authority can commit one already-open in-memory document. No
+workspace or disk I/O, network, process, telemetry, build, credential, signing,
+or hidden rollback path was added. Nineteen focused tests, 48/48 production
+mutation detectors, 130 combined frozen cases, 84 linked mutations, no new
+M1E-003 registry dependency, release measurements, and the same canonical
+transaction transcript pass on Windows and locked/offline Ubuntu/WSL. The
+supporting experiment covers 24 hard constraints, 66 M1E-003 cases, 48
+mutations, 46 sources, five integrated designs, five controlled comparisons,
+and a 4,096-state independent applicability model with exactly one valid apply
+state. These are bounded local correctness and regression claims, not remote,
+MCP, crash-durability, production-stability, real-user productivity, or
+superiority claims. The next guide task is M1E-004: measured human/agent causal
+usability and value over the verified service.
+
+M1E-004 is now owner-approved under Decision 0035 but deliberately unscored. The
+frozen design contains 100 deterministic tasks balanced across diagnosis,
+typed holes, refactoring, impact review, and hostile authority handling. It
+compares source-only with the full verified semantic workflow on every task and
+uses a balanced 20-task subset to separate compact semantic reads from raw
+semantic volume. Sixty-five source-changing gold solutions and 195 seeded
+mutations pass the unscored oracle audit; 20 structured-review and 15 required-
+abstention tasks have explicit deterministic outcomes. After a pre-approval
+integral-serialization correction, the same corpus hash, 65 gold validations,
+and 195 rejected mutations reproduce on Windows and a Linux-built
+locked/offline Ubuntu/WSL compiler. A fresh isolated agent condition is required
+because the research session inspected the generator and gold. Decision 0035,
+approved by repository owner `hereswilson` on 2026-08-20, authorizes fail-first
+runner construction and protocol-conforming execution. The post-approval runner
+is now TDD-green for oracle-free packet preparation and deterministic change,
+answer, abstention, security, budget, contamination, and replay checks. A
+genuinely isolated fresh participant condition, scored evidence, and every
+usability or advantage claim remain pending; approval and runner readiness are
+not positive results. A pre-scoring audit also found that the analysis named a
+"frozen seed" without binding a bootstrap seed or replicate count. The pending
+clarification now owner-approves exact seed-free enumeration of the discrete
+paired task bootstrap, avoiding both an invented post-approval seed and Monte
+Carlo error. The analyzer now passes fail-first tests and its PowerShell,
+independent Python, and Ubuntu/WSL outputs are byte-identical. Aggregate scoring
+still awaits a genuinely isolated fresh participant condition.
+
+PROCESS-012 and PROCESS-013 now add a governed historical-recovery track.
+The first audit formalizes authority-bounded stabilization and assigns nineteen
+resilience and design concepts. The broader possibility radar covers fifty-one
+ideas from ten disciplines and fifty-three primary or authoritative sources,
+recording why each idea was limited, what changed, where it conflicts with
+ANVL, and how it could be falsified. Thirteen cross-era syntheses are assigned
+to M1E-003/M1E-004, M1F through M3, M6, M7, proof applications, and adoption
+evaluation. They are experiments with ordinary baselines and kill criteria,
+not Core-0 changes, implementation claims, or permission to bypass Decisions
+0033/0034 or the remaining M1E-004 and later gates.
 
 ## Governance
 
@@ -287,5 +353,14 @@ authority; the next guide task is M1E-002: the versioned service protocol.
   ecosystem choices require primary-source alternatives, a pre-registered
   experiment or stronger evidence, migration and rollback, and owner approval
   before their latest safe point.
+- Competitive development: current mainstream and directly AI-oriented
+  toolchains set a refreshed end-to-end floor. ANVL separately records parity
+  targets, falsifiable advantage hypotheses, first-principles candidates, and
+  evidence-scoped public claim maturity; no present parity or superiority is
+  implied.
+- Historical recovery: difficult-to-reverse frontiers search both current
+  leaders and relevant older or adjacent disciplines, record why a candidate
+  was previously constrained and what changed, then compare it with the
+  simplest credible baseline under an owned success and kill criterion.
 
 The provider-neutral entry point for future CI is `scripts/check.ps1`.

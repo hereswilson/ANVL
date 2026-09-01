@@ -1,0 +1,46 @@
+{
+  "schema": "anvl-agent-usability-analysis-clarification/1",
+  "experiment_id": "agent-usability-001",
+  "status": "approved_pre_scoring_amendment",
+  "discovered_on": "2026-08-20",
+  "timing": "After Decision 0035 approval and runner TDD, before any participant rollout or score.",
+  "gap": "analysis-plan.json requests a 95 percent task-block bootstrap interval using the frozen seed, but the frozen artifacts bind neither a bootstrap seed nor a Monte Carlo replicate count.",
+  "unchanged": [
+    "100 exact task identities and all task bytes",
+    "C0/C2 primary contrast and C1/C3 ablations",
+    "secure-success primary outcome",
+    "equally task-weighted paired C2-C0 estimand",
+    "one confirmatory comparison and all claim boundaries",
+    "conditions, budgets, stopping, exclusions, and hidden oracles"
+  ],
+  "options": [
+    {
+      "id": "exact_discrete_task_bootstrap",
+      "recommended": true,
+      "method": "For the 100 paired differences in {-1,0,1}, compute the exact distribution of the mean of 100 draws with replacement from the empirical task distribution. Use standard-library arbitrary-precision integer dynamic programming and the first cumulative values at or above 1/40 and 39/40 as the 2.5 and 97.5 percent type-1 quantiles.",
+      "advantages": ["no invented seed", "no Monte Carlo error", "deterministic and offline", "exactly represents the declared task-block resampling distribution", "only 201 reachable sums per dynamic-programming layer"],
+      "costs": ["requires a small post-approval analysis implementation", "the frozen phrase using the frozen seed must be explicitly superseded rather than silently reinterpreted"]
+    },
+    {
+      "id": "hash_derived_monte_carlo",
+      "recommended": false,
+      "method": "Derive a pseudorandom seed from the frozen corpus hash and select a fixed replicate count before scoring.",
+      "advantages": ["familiar bootstrap implementation", "seed derives from pre-score bytes"],
+      "costs": ["replicate count and generator remain new choices", "adds Monte Carlo error and runtime", "generator/version portability must be frozen"]
+    },
+    {
+      "id": "paired_analytic_interval",
+      "recommended": false,
+      "method": "Replace the bootstrap with an analytic paired-proportion interval.",
+      "advantages": ["simple and deterministic"],
+      "costs": ["changes the preregistered inferential method more substantially", "requires choosing among several interval conventions"]
+    }
+  ],
+  "recommendation": "Approve exact_discrete_task_bootstrap as a pre-scoring Decision 0035 analysis amendment, then implement it fail-first and reproduce identical aggregate bytes on Windows and locked/offline Ubuntu/WSL.",
+  "approval": {
+    "required": true,
+    "reviewer": "hereswilson",
+    "status": "approved",
+    "reviewed_on": "2026-08-21"
+  }
+}

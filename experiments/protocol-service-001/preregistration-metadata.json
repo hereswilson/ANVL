@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-preregistration-metadata/1",
+  "experiment_id": "protocol-service-001",
+  "task_id": "M1E-002",
+  "status": "protocol_frozen_after_authority_audit_and_exploratory_research_before_candidate_scoring_models_wire_experiment_results_owner_decision_or_production",
+  "frozen_on": "2026-08-18",
+  "base_commit": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "exploratory_research_disclosure": "The local authority, version, method-registry, transaction, capability, implementation, and dependency audit plus an initial scan of final LSP 3.18, final MCP 2026-07-28, JSON-RPC 2.0, JSON and JSON Schema, gRPC/Protobuf, Cap'n Proto, typed-hole and incomplete-program research, semantic/edit transactions, content-addressed provenance, capability security, supply-chain policy, workspace trust, and agent-tool threats preceded this freeze. Candidate scores, executable state and wire models, holdout execution, results, owner selection, Decision 0033, exact public schemas, fail-first production tests, dependency choice, and server implementation remained unknown. This is not claimed as a before-all-research preregistration.",
+  "frozen_files": [
+    "manifest.json",
+    "audit.json",
+    "candidates.json",
+    "research-protocol.json",
+    "cases.json",
+    "holdouts.json"
+  ],
+  "frozen_hashes": {
+    "manifest.json": "sha256:8dbfc9910815438b75ca4221870324eb9f80631e52859dbcc23433e3bd1f7786",
+    "audit.json": "sha256:1981f6dc8ce37713393e0fc98609b7b11b3b4065c8ab3e447febe4446b530066",
+    "candidates.json": "sha256:d5833613c21c01734c32cacde7b5c464feb3ab0cddca734602a1e7a35dca2807",
+    "research-protocol.json": "sha256:e5b60cd4c74e037bc36c1df7e591191bed49e4c7a314c436509c18a84a246648",
+    "cases.json": "sha256:e6c579da9dfc3c840609bd0a2c9fc9930977b750211406c482430344a49d9f55",
+    "holdouts.json": "sha256:b10b2677502c43fff6b9d0c1630835f2e1f69a328b03ac7282aa0fa556e82122"
+  },
+  "owner_variables": [
+    "transport-neutral strict service kernel versus LSP-only, MCP-only, gRPC, or hidden-state standalone JSON-RPC authority",
+    "standard LSP initialize mapping and correction of stale 0.3.1 protocol prose to live 0.3.2 authority",
+    "self-describing authority/snapshot/limit envelopes with non-authoritative session caches",
+    "bounded local stdio, framing, lifecycle, cancellation, errors, document quarantine, and method availability",
+    "analysis-only holes plus optional sealed approximate recovery versus live incomplete execution",
+    "four immutable content-linked transaction stages and independently versioned typed payloads",
+    "separate transitive capability requirements, deltas, independently issued grants, attenuation, and revocation",
+    "LSP 3.18 implementation now and final MCP 2026-07-28 adapter later over identical native types",
+    "exact schemas for all registry methods with validate/apply explicitly unavailable until M1E-003",
+    "standard-library framing prototype, production JSON dependency decision, migration, rollback, and reopen triggers"
+  ],
+  "change_policy": "Corrections after freeze require a numbered amendment retaining original hashes and the reason. Research findings may populate research.json and results.json, and executable scripts may evaluate the frozen inputs, but no result may rewrite frozen candidates, hard constraints, cases, mutations, or scoring policy.",
+  "amendments": [],
+  "approval_required": true
+}

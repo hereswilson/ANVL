@@ -1,0 +1,80 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1E-003",
+  "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "result_revision": "worktree-m1e-003-complete",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail plus ANVL authority-first preregistered research and experimentation, primary and official sources, contrary evidence, explicit alternative comparisons, repository-owner promotion, fail-first production TDD, security mutation hardening, dependency minimization, bounded measurements, and Windows plus locked/offline Ubuntu/WSL reproduction"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-001", "AGENT-002", "AGENT-003", "AGENT-004", "AGENT-005", "AGENT-006",
+      "AGENT-SEC-001", "AGENT-SEC-002", "AGT-001", "AGT-002", "AGT-003",
+      "PAT-001", "PAT-002", "PAT-003", "GOV-001", "GOV-002", "HASH-001",
+      "PRO-001", "PRO-002", "REPRO-001", "SUPPLY-001", "TSG-001", "TSG-003",
+      "TSG-004", "TSG-005", "TSG-006", "TST-001", "TST-002", "TST-003",
+      "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003",
+      "LAB-004", "LAB-005", "LAB-REVIEW-001", "STAB-001", "STAB-002",
+      "STAB-003", "STAB-004", "RESEARCH-001", "RESEARCH-002", "LEAN-005", "LEAN-008"
+    ],
+    "context_hash": "sha256:f36dea39d35289b1ac39bcb0be612d43cee8c177feb6ccd2ac1a6457df5177ba"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock", "README.md", "anvl_unified_development_guide_v0_4.md",
+      "conformance/cases/index.json", "conformance/cases/protocol-service/index.json",
+      "conformance/implementations/stage0.json", "crates/anvl-service/**",
+      "crates/anvl-spec/src/generated.rs", "evidence/agent/M1E-003.json",
+      "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**",
+      "experiments/pattern-usefulness-001/results.json", "experiments/semantic-transaction-001/**",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json", "spec/**",
+      "tasks/M1E-003.json", "tools/protocol-conformance.ps1", "tools/schema-check.ps1",
+      "tools/specgen.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": ["cargo", "test", "-q", "-p", "anvl-service", "--test", "protocol_service", "--locked", "--offline"],
+      "exit_code": 0,
+      "output_hash": "sha256:387e0eb4b178ce4c2ee91c4f3e956b69240b03c6fe7bf7ecfff50fa24558464a"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "-p", "anvl-service", "--test", "protocol_service", "m1e_003_queries_are_bounded_deterministic_and_read_only", "--", "--exact", "--nocapture"],
+      "exit_code": 101,
+      "output_hash": "sha256:7059511f193adbff9245263862443acc2dce8ddc428d5a07ea962ef3deb759f0",
+      "expected_failure": "Normalized preserved failure: The frozen query test expected protocol 0.4.0 while the service still reported 0.3.2. The full raw terminal log was not retained."
+    },
+    "green": {
+      "argv": ["cargo", "test", "-p", "anvl-service", "--test", "protocol_service", "m1e_003_queries_are_bounded_deterministic_and_read_only", "--", "--exact", "--nocapture"],
+      "exit_code": 0,
+      "output_hash": "sha256:93133efdff63668c405ac0b856a7c1af93bffe87610523f646977df3a78a542d"
+    }
+  },
+  "results": {
+    "tests_passed": 19,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The production-tdd.json record preserves four exact fail-first commands, exit codes, and observed failure meanings. Raw red logs were not retained; the development red output_hash covers the explicitly labeled normalized preserved failure sentence, not a claimed raw terminal capture.",
+    "The 66 frozen cases, 48 mutations, five designs, five controlled comparisons, 46 sources, and 4,096-state applicability model are bounded evidence, not exhaustive formal verification, independent-person review, real-user evidence, production stability, or superiority evidence.",
+    "The approval boundary checks externally issued grants but intentionally makes no actor-authentication, credential-storage, signing, or cryptographic-identity claim; absence of an authenticated host fails closed.",
+    "Application is atomic only for one already-open in-memory document. Disk, crash durability, multi-document state, workspace traversal, package/build/deploy actions, network services, and external effects remain unavailable.",
+    "Version-1 transaction records remain readable but non-applicable; protocol 0.4.0 uses separately versioned node-anchored v2 transaction records while Core source semantics remain 0.3.2.",
+    "Release measurements cover one representative warm full-recompute workload and direct retained transport buffers. They do not establish concurrent throughput, full-workspace memory, allocator-wide counts, energy use, or performance advantage.",
+    "No registry dependency or unsafe block was added. The existing locked serde/serde_json boundary and compiler crates remain the reviewed dependency closure.",
+    "M1E-004 causal usability and agent benchmarks, MCP host behavior, remote security, broader capability lineage, durable application, and public parity claims retain separate gates."
+  ],
+  "review": {
+    "reviewer": "hereswilson approved Decision 0034; Codex production TDD, security, resource, cross-host, and authority reconciliation self-review",
+    "status": "approved_implemented_platform_reproduced"
+  }
+}

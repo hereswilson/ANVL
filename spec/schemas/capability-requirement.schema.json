@@ -1,0 +1,59 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-capability-requirement/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "policy": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "resource": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-capability-requirement/1"
+    },
+    "scope": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "source": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "transitive": {
+      "items": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "source",
+    "resource",
+    "actions",
+    "scope",
+    "policy",
+    "transitive"
+  ],
+  "title": "anvl-capability-requirement",
+  "type": "object"
+}

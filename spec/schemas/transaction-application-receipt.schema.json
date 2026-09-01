@@ -1,0 +1,61 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-transaction-application-receipt/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "committed",
+        "rolled_back",
+        "not_applied"
+      ]
+    },
+    "post_generation": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pre_generation": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "proposal": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "rollback_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-transaction-application-receipt/1"
+    },
+    "validation": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "proposal",
+    "validation",
+    "approval",
+    "pre_generation",
+    "rollback_hash",
+    "outcome",
+    "post_generation"
+  ],
+  "title": "anvl-transaction-application-receipt",
+  "type": "object"
+}

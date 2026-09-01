@@ -1,0 +1,61 @@
+{
+  "schema": "anvl-protocol-service-audit/1",
+  "experiment_id": "protocol-service-001",
+  "audited_on": "2026-08-18",
+  "base_commit": "be46317b2af53b189480d4f407cdc3a18d3ac881",
+  "authority": [
+    {"id":"A01","source":"anvl_unified_development_guide_v0_4.md sections 17, 18, 46, and 62","finding":"Requires JSON-RPC, LSP 3.18, authority-pinned initialization, bounded slices, analysis-only holes, structural patch preconditions, atomicity, and capability policy."},
+    {"id":"A02","source":"spec/protocol-methods.json and its schema","finding":"Fixes eleven method identities, document-version behavior, authority class, and transaction role at protocol 0.3.2 while deferring every payload schema to M1E-002."},
+    {"id":"A03","source":"spec/semantic-transaction-model.json and Decision 0019","finding":"Fixes propose/validate/apply separation, deterministic validation, explicit obligations, replay, transitive capability deltas, rollback, and no self-authorization without selecting exact payloads."},
+    {"id":"A04","source":"Decisions 0020, 0027, 0029, and 0032","finding":"Provides exact semantic identities, typed obligation envelopes, private linked change capsules, diagnostic reports, and pure adapters while explicitly withholding M1E public wire authority."},
+    {"id":"A05","source":"F-M1E-AGENT-PROTOCOL, F-M1E-INCOMPLETE-PROGRAMS, F-M1E-SEMANTIC-TRANSACTIONS, and F-M1E-CAPABILITY-LINEAGE","finding":"Require competing designs and owner promotion before public schemas or authority-bearing actions."}
+  ],
+  "conflicts": [
+    {"id":"C01","conflict":"The guide says initialization pins protocol/Core 0.3.1, while generated machine authority, grammar, rules, schema constants, and the protocol registry are 0.3.2.","required_resolution":"Promoted authority must pin the live spec graph and correct the stale prose to 0.3.2; no compatibility alias may silently accept 0.3.1."},
+    {"id":"C02","conflict":"The bootstrap registry names anvl/initialize, while LSP requires standard initialize to be the first lifecycle request and rejects pre-initialize custom requests.","required_resolution":"Define one native initialization type, map it through standard LSP initialize extension fields, and reserve anvl/initialize for a non-LSP/direct service façade rather than running two competing LSP handshakes."},
+    {"id":"C03","conflict":"PRO-001 requires errors for malformed or unsupported operations, while LSP didOpen/didChange/didClose are notifications that cannot receive JSON-RPC responses.","required_resolution":"Treat LSP notifications as non-authoritative synchronization inputs, quarantine invalid synchronized state, and require explicit requests for authority-bearing success/failure."},
+    {"id":"C04","conflict":"M1E-002 says publish exact schemas, but patch validation/application implementation belongs to M1E-003.","required_resolution":"Publish closed request/result and transaction schemas plus declared method availability now; implement only initialization, document synchronization, and read-only analysis in M1E-002, with validate/apply unavailable until their own TDD gate."},
+    {"id":"C05","conflict":"LSP 3.18 assumes one server serves one tool and has no protocol for document locking across tools, while ANVL plans editor and agent clients.","required_resolution":"Keep one-writer document generations behind explicit snapshots and make other clients query or propose against exact hashes; do not infer concurrency safety from LSP sessions."},
+    {"id":"C06","conflict":"The design ledger warns against a 2026 MCP release candidate; final MCP 2026-07-28 is now released and removed protocol sessions and initialize.","required_resolution":"Pin research to final 2026-07-28, keep it an adapter, and carry explicit snapshot handles and authority context per tool request rather than copying obsolete session behavior."},
+    {"id":"C07","conflict":"LSP positions are negotiated UTF code-unit coordinates, while ANVL authority is UTF-8 bytes.","required_resolution":"Convert only against the exact synchronized snapshot and reject invalid boundaries; never hash or authorize an editor position."},
+    {"id":"C08","conflict":"spec/schemas/capability.schema.json describes compile/runtime capability requirements but not actor grants, issuer authority, attenuation, revocation, or lifecycle lineage.","required_resolution":"Keep requirements and grants as distinct schemas and types; metadata can declare requirements but only an independently validated grant authorizes an operation."}
+  ],
+  "implementation_inventory": [
+    {"area":"transport","state":"absent","evidence":"No JSON-RPC or LSP server crate, framing parser, lifecycle machine, or stdio service exists."},
+    {"area":"documents","state":"partial reusable seam","evidence":"anvl-syntax provides source snapshots, line indexes, full-fidelity parsing, formatting, and incremental reparse, but no multi-client protocol document store."},
+    {"area":"diagnostics","state":"ready transport-neutral seam","evidence":"anvl-diagnostic provides bounded reports and pure snapshot-pinned LSP projection models without a server or JSON dependency."},
+    {"area":"semantic queries","state":"ready bounded internal seams","evidence":"resolver, type, semantic, runtime, and SSA crates expose checked deterministic structures and limits but no public request payloads."},
+    {"area":"transactions","state":"private evidence only","evidence":"anvl-change and Decision 0029 implement four linked private capsules for one bounded create-only vertical; the bytes are explicitly not M1E protocol authority."},
+    {"area":"capabilities","state":"bounded requirement evidence only","evidence":"effects and verified-change adapters distinguish requirements and a private grant, but no public issuer/revocation/lifecycle grant schema exists."},
+    {"area":"dependencies","state":"minimal","evidence":"Workspace production dependencies remain effectively standard library plus sha2; no serde, JSON-RPC, async, LSP, HTTP, OAuth, or telemetry stack is present."}
+  ],
+  "gaps": [
+    {"id":"G01","gap":"Exact request/result schemas and reusable envelope definitions for all eleven registry methods."},
+    {"id":"G02","gap":"A bounded duplicate-key-rejecting JSON parser/serializer decision and JSON-RPC/LSP framing limits."},
+    {"id":"G03","gap":"A single lifecycle state machine for pre-initialize, active, shutdown, exit, cancellation, and invalid sequences."},
+    {"id":"G04","gap":"Standard LSP initialize mapping to exact ANVL authority and schema negotiation without a conflicting second handshake."},
+    {"id":"G05","gap":"Full and incremental document synchronization with version, content-hash, encoding, and invalid-change quarantine."},
+    {"id":"G06","gap":"Stable application error taxonomy separated from JSON-RPC and LSP reserved errors."},
+    {"id":"G07","gap":"Exact enabled, unavailable, experimental, and future method capability semantics."},
+    {"id":"G08","gap":"Cancellation and deterministic budget behavior that cannot publish wall-clock-selected semantic authority."},
+    {"id":"G09","gap":"Exact parse/analyze/slice/explain/hole/cost scope, limit, completeness, omission, and result schemas."},
+    {"id":"G10","gap":"Recovered partial syntax and typed-hole response semantics separated from complete build state."},
+    {"id":"G11","gap":"Public typed multi-payload proposal, validation receipt, approval grant, and application receipt schemas."},
+    {"id":"G12","gap":"Public capability requirement, delta, grant, attenuation, revocation, policy, and lineage schemas."},
+    {"id":"G13","gap":"Transitive source/dependency/build/runtime/deploy adapter registry and unknown-mapping behavior."},
+    {"id":"G14","gap":"One-writer/multiple-reader snapshot and replay behavior across editor and future agent clients."},
+    {"id":"G15","gap":"Workspace-root, URI normalization, symlink, virtual-document, and untrusted-workspace policy."},
+    {"id":"G16","gap":"MCP 2026-07-28 adapter retention/loss map and explicit non-authority contract."},
+    {"id":"G17","gap":"Representative framing, repeated-context, message-size, state-count, and dependency cost evidence."},
+    {"id":"G18","gap":"Malformed, oversized, stale, replay, confused-deputy, self-approval, revocation, and capability-widening adversaries."},
+    {"id":"G19","gap":"Fail-first production TDD boundary and exact implementation scope after owner approval."},
+    {"id":"G20","gap":"Windows and locked/offline Ubuntu/WSL protocol transcript reproduction."}
+  ],
+  "preserved_boundaries": [
+    "Source bytes and accepted semantic decisions remain authoritative.",
+    "Compiler-private IDs, caches, and change-capsule encodings remain private.",
+    "M1E-001 diagnostic reports remain transport neutral and LSP/SARIF projections stay one-way.",
+    "Agents are optional proposers and cannot validate, approve, grant, or apply by assertion.",
+    "M1E-003 owns live patch validation/application implementation and M1E-004 owns productivity claims."
+  ]
+}

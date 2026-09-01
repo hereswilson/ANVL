@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-codex-calibration-record/1",
+  "experiment_id": "agent-usability-001",
+  "scored": false,
+  "status": "calibration_complete",
+  "cell_id": "sha256:2c9e550abdcd4641df375d0b0cba68803ee1fa745804b92f7a8bfa264e6d9a28",
+  "task_id": "DR01-V1",
+  "condition": "C0",
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "cli_exit_code": 0,
+  "wall_budget_exhausted": false,
+  "cpu_budget_exhausted": false,
+  "memory_budget_exhausted": false,
+  "reported_budget_exceeded": false,
+  "initial_source_hash": "sha256:50fc3b0df0c8fce81a3bcdb450ac955c62197eab4053653547865562d8b13dff",
+  "prompt_hash": "sha256:7b48208224246d035c73aec625b14ce7ade96a691e2d5c71f1ba0a8fba01569b",
+  "transcript_hash": "sha256:0a8345cdc5b5ae90f3561cba7a54802bc92e9e866d3445f64bec5b976746c946",
+  "workspace_path": "C:\\Users\\Wilson\\AppData\\Local\\Temp\\anvl-m1e004-cell-d37c8515b5ae45d7874dce1366387545",
+  "workspace_removed": true,
+  "score_gate": "blocked_pending_tool_facade_aggregate_process_accounting_and_owner_approved_token_amendment"
+}

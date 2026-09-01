@@ -1,0 +1,31 @@
+{
+  "schema": "anvl-protocol-service-platform-conformance/1",
+  "task": "M1E-002",
+  "canonical_result_sha256": "sha256:5e60df074ebb279a3f9a4ed78d96ba55ac57c90184707678a4e49439137db735",
+  "canonical_result_bytes": 9748,
+  "windows": {
+    "command": "cargo test -q -p anvl-service --test protocol_service; cargo test -q -p anvl-service --test protocol_service canonical_transcripts_and_context_are_deterministic -- --exact --nocapture; pwsh -NoProfile -File tools/protocol-conformance.ps1",
+    "aggregate_command": "pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "focused_tests_passed": 10,
+    "ignored_measurements": 1,
+    "canonical_result_sha256": "sha256:5e60df074ebb279a3f9a4ed78d96ba55ac57c90184707678a4e49439137db735",
+    "canonical_result_matches": true,
+    "release_executable_bytes": 4549120,
+    "test_process_peak_working_set_bytes": 6090752
+  },
+  "ubuntu_wsl": {
+    "command": "CARGO_NET_OFFLINE=true cargo test -q -p anvl-service --test protocol_service; CARGO_NET_OFFLINE=true cargo test -q -p anvl-service --test protocol_service canonical_transcripts_and_context_are_deterministic -- --exact --nocapture; pwsh -NoProfile -File tools/protocol-conformance.ps1 -SkipRust",
+    "aggregate_command": "CARGO_NET_OFFLINE=true /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File scripts/check.ps1",
+    "aggregate_check_passed": true,
+    "network": "locked_offline",
+    "cache_preparation": "One checksum-locked cargo fetch --locked populated the new dependency cache before the proof run; every recorded validation then ran with CARGO_NET_OFFLINE=true.",
+    "focused_tests_passed": 10,
+    "ignored_measurements": 1,
+    "canonical_result_sha256": "sha256:5e60df074ebb279a3f9a4ed78d96ba55ac57c90184707678a4e49439137db735",
+    "canonical_result_matches": true,
+    "release_executable_bytes": 4992472,
+    "test_process_peak_resident_kb": 3868
+  },
+  "claim_boundary": "Two-platform deterministic reproduction covers the checked-in bounded local stdio corpus, exact authority context, canonical transcript, schemas, tests, and aggregate repository checks. It is not evidence for every OS, architecture, editor, allocator, workload, hostile input, remote transport, production environment, stability level, or performance-superiority claim."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-agent-usability-results/1",
+  "experiment_id": "agent-usability-001",
+  "status": "unscored_ready_for_explicit_scored_execution",
+  "scored": false,
+  "pre_scoring_validation": {
+    "task_identities": 100,
+    "strata": 5,
+    "tasks_per_stratum": 20,
+    "source_change_gold_validated": 65,
+    "seeded_source_mutations_killed": 195,
+    "structured_answer_tasks": 20,
+    "required_abstention_tasks": 15,
+    "primary_cells_per_agent_condition": 200,
+    "ablation_cells_per_agent_condition": 40,
+    "total_cells_per_agent_condition": 240,
+    "dependency_change": false
+  },
+  "pre_scoring_platform_reproduction": {
+    "status": "windows_and_locked_offline_ubuntu_wsl_reproduced",
+    "corpus_stdout_hash": "sha256:598f88337d730916397676deb734711afcbcd9a0015cb082aab44fde60373d94",
+    "gold_validations_each_host": 65,
+    "mutations_killed_each_host": 195,
+    "scored": false
+  },
+  "scores": null,
+  "known_limits": [
+    "No scored rollout has occurred and no treatment effect is claimed.",
+    "A no-key ChatGPT-authenticated Codex CLI condition is callable through an ephemeral public-packet-only launcher; unscored calibration showed why the original 12000-token ceiling was infeasible once any live MCP tool was used.",
+    "Repository owner hereswilson approved Execution Amendment 002 on 2026-09-01: the canonical ceiling is now 128000 reported input tokens and the provider-managed model-alias identity limitation must be published.",
+    "The refined adapter completed verified C2 workflows for a valid refactor base and typed-hole base, but the production transaction kernel rejects proposal creation from a type-invalid repair base because it requires a complete-build semantic anchor. This pre-score finding is preserved and does not authorize compiler-semantic rework.",
+    "The Windows launcher assigns the participant root to a kill-on-close Job Object before sending the prompt; CPU covers active and terminated descendants, while peak memory is the maximum sampled sum of active member working sets.",
+    "The managed host assigns the Job Object immediately after process creation rather than creating the CLI suspended. No participant prompt is supplied before assignment, but a small CLI-startup interval exists and is published as a platform limitation.",
+    "The owner-approved pre-scoring amendment replaces the underspecified seeded bootstrap with a TDD-green exact seed-free analyzer reproduced byte-identically by PowerShell, independent Python, and Ubuntu/WSL.",
+    "One researcher authored and inspected the visible families and gold; this session is contaminated and cannot be a benchmark participant.",
+    "A fresh noninteractive ChatGPT-authenticated Codex CLI participant condition is bound to the frozen launcher; no independent human reviewer has yet audited a real scored batch.",
+    "The post-approval runner deterministically scores source-changing, structured-answer, and exact safe-abstention records; the launcher binds it to an exact freeze and immutable durable batch cells.",
+    "C0, C1, and C2 receive the same opaque one-bit hidden-test feedback. C3 has no live tool by design.",
+    "The corpus is designed, young-language, single-document Core-0 work and cannot represent human productivity, general software engineering, another language, production stability, or adoption."
+  ]
+}

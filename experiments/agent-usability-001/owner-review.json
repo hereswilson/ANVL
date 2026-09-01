@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-owner-review/1",
+  "experiment_id": "agent-usability-001",
+  "approval": "approved",
+  "reviewer": "hereswilson",
+  "decision": "0035",
+  "reviewed_on": "2026-08-20",
+  "proposal_hash": "sha256:ad385582d4805523b0da627b2dadf269c179288a6323d62b498a4ebde83bae65",
+  "review_packet_hash": "sha256:e958583daeb5d0741d8fa3175ef8ac8da05f748e3da5a76a433e52d4becddaa2",
+  "scope": "Fixed 100-task paired corpus, 20-task ablation subset, correctness-first outcomes, hidden deterministic oracles, isolated fresh-agent execution, bounded resources, no-population claims, publication, rollback, and reopen boundary."
+}

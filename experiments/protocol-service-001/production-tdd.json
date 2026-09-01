@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-protocol-service-production-tdd/1",
+  "task": "M1E-002",
+  "strategy": "fail_first_tdd",
+  "governing_command": "cargo test -p anvl-service --test protocol_service",
+  "red": {
+    "expected_failure": "The frozen exact-snapshot transcript test was invoked before the production service package existed, so Cargo could not select anvl-service.",
+    "exit_code": 1,
+    "normalized_output_sha256": "sha256:3303c8dcdc9afaca3832b3b9ef25a7265bdb0fdc5ca6ef20c2aecc479e0a7cc5"
+  },
+  "hardening_red": {
+    "command": "cargo test -p anvl-service --test protocol_service",
+    "exit_code": 101,
+    "failed": 2,
+    "findings": [
+      "Duplicate Content-Type headers were accepted instead of rejecting ambiguous framing.",
+      "Analysis used a fixed service module path and rejected a valid source-declared module identity."
+    ]
+  },
+  "green": {
+    "command": "cargo test -q -p anvl-service --test protocol_service",
+    "normalization": "CRLF to LF and elapsed seconds to <elapsed>",
+    "exit_code": 0,
+    "normalized_output_sha256": "sha256:e3f24673d3f37b524d450ca610a411d33cef10714fd8586ea90b37ba88d58ec7",
+    "passed": 10,
+    "failed": 0,
+    "ignored_measurements": 1
+  },
+  "governing_behaviors": [
+    "strict bounded LSP and JSON-RPC framing, lifecycle, duplicate, batch, and cancellation behavior",
+    "exact authority initialization and no protocol downgrade",
+    "version-and-hash document synchronization, quarantine, full resynchronization, and UTF-16 projection",
+    "snapshot-pinned parse, analysis-only typed holes, attributed cost, and deterministic replay",
+    "typed unavailability without mutation and closed transaction/capability records",
+    "hostile public input returns bounded typed failures without panic"
+  ],
+  "note": "The package-selection failure is the preserved first red for the frozen governing boundary. The later two-test hardening red demonstrates behavior-level faults found after the initial vertical slice; all production fixes remain exercised through the same test target."
+}
