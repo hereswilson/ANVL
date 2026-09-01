@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-independent-semantics-preregistration-amendment/1",
+  "experiment_id": "independent-semantics-001",
+  "amendment": 2,
+  "recorded_on": "2026-09-01",
+  "reason": "The first post-freeze prototype mutation run showed Q02-right-to-left changed no projected observation. P07 used two identical host request labels and commutative addition, so reversing evaluation merely assigned the same ordered responses to the opposite operands and still returned 3 with the same event list.",
+  "observed_first_run": {"baseline_cases_agree":16,"mutations_killed_by_python":5,"mutations_killed_by_powershell":5,"surviving_equivalent_probe_mutation":"Q02-right-to-left"},
+  "change": "Change only P07's left and right host operation labels from identical 'next' requests to distinct 'left' and 'right' requests. The expected result, response values, event values, transition budget, mutation definition, candidates, and every production criterion remain unchanged.",
+  "unchanged": ["candidate set","production claimed subset","48 fixed cases","8 metamorphics","8 holdouts","24 production mutations","4 certificate hypotheses","weights","budgets","stopping rules","claim boundaries"],
+  "result_state": "Both prototype sources and one baseline-plus-mutation run existed. No candidate score, timing result, certificate result, owner decision, production test, or production result existed.",
+  "authority_effect": "None; this makes the already frozen evaluation-order mutation observable and grants no production authority."
+}

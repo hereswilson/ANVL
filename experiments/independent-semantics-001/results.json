@@ -1,0 +1,53 @@
+{
+  "schema": "anvl-independent-semantics-results/1",
+  "experiment_id": "independent-semantics-001",
+  "completed_on": "2026-09-01",
+  "research_counts": {"sources":34,"external_primary_or_official":28,"research_or_mechanized":18,"contrary_findings":32,"strata":12},
+  "hard_constraint_results": [
+    {"candidate":"C01","status":"survives","notes":"Dependency-free, input-driven, different implementation language and runtime, both hosts, broad planned observation."},
+    {"candidate":"C02","status":"survives","notes":"Dependency-free and executable, but weaker environment and authorship diversity than C01."},
+    {"candidate":"C03","status":"survives_research_only","notes":"Credible executable-semantics option; new unavailable runtime prevents a cost-equivalent local prototype."},
+    {"candidate":"C04","status":"survives_research_only","notes":"Credible executable/proof option; largest new tool and backend surface."},
+    {"candidate":"C05","status":"survives_research_only","notes":"Best narrow future mechanization candidate; absent on both hosts and not yet shown uniquely useful."},
+    {"candidate":"C06","status":"survives_research_only","notes":"Mature proof/extraction path with extra target runtime and no local toolchain."},
+    {"candidate":"C07","status":"survives_research_only","notes":"Mature HOL/codegen path with the largest distribution among proof candidates."},
+    {"candidate":"C08","status":"survives_research_only","notes":"Multi-prover breadth but high generated-correlation and supply-chain cost."},
+    {"candidate":"C09","status":"survives_research_only","notes":"Strong ISA precedent but poor source-language fit."},
+    {"candidate":"C10","status":"survives_staged_only","notes":"Strongest assurance ceiling, but frozen rules prohibit paying the Lean cost until a narrow layer shows unique value."},
+    {"candidate":"C11","status":"rejected","notes":"Fails IMP-004 and ORACLE-001 independence."},
+    {"candidate":"C12","status":"rejected_as_sole_oracle","notes":"Cannot provide broad source semantics and has no measured unique detector yet."}
+  ],
+  "weighted_scores": [
+    {"candidate":"C01","scores":{"independence":5,"claimed_observation_coverage":5,"executable_feedback":5,"mechanized_assurance":1,"two_host_reproducibility":5,"supply_chain_and_trusted_base":5,"implementation_and_maintenance_cost":5,"certificate_fit":2},"weighted_total":137},
+    {"candidate":"C02","scores":{"independence":4,"claimed_observation_coverage":4,"executable_feedback":5,"mechanized_assurance":1,"two_host_reproducibility":3,"supply_chain_and_trusted_base":4,"implementation_and_maintenance_cost":4,"certificate_fit":2},"weighted_total":111},
+    {"candidate":"C03","scores":{"independence":5,"claimed_observation_coverage":4,"executable_feedback":5,"mechanized_assurance":2,"two_host_reproducibility":2,"supply_chain_and_trusted_base":2,"implementation_and_maintenance_cost":2,"certificate_fit":2},"weighted_total":99},
+    {"candidate":"C04","scores":{"independence":4,"claimed_observation_coverage":4,"executable_feedback":5,"mechanized_assurance":4,"two_host_reproducibility":2,"supply_chain_and_trusted_base":1,"implementation_and_maintenance_cost":1,"certificate_fit":4},"weighted_total":96},
+    {"candidate":"C05","scores":{"independence":5,"claimed_observation_coverage":3,"executable_feedback":4,"mechanized_assurance":5,"two_host_reproducibility":2,"supply_chain_and_trusted_base":3,"implementation_and_maintenance_cost":2,"certificate_fit":4},"weighted_total":107},
+    {"candidate":"C06","scores":{"independence":5,"claimed_observation_coverage":3,"executable_feedback":3,"mechanized_assurance":5,"two_host_reproducibility":2,"supply_chain_and_trusted_base":2,"implementation_and_maintenance_cost":1,"certificate_fit":4},"weighted_total":95},
+    {"candidate":"C07","scores":{"independence":5,"claimed_observation_coverage":3,"executable_feedback":3,"mechanized_assurance":5,"two_host_reproducibility":2,"supply_chain_and_trusted_base":1,"implementation_and_maintenance_cost":1,"certificate_fit":4},"weighted_total":91},
+    {"candidate":"C08","scores":{"independence":4,"claimed_observation_coverage":3,"executable_feedback":4,"mechanized_assurance":5,"two_host_reproducibility":1,"supply_chain_and_trusted_base":1,"implementation_and_maintenance_cost":1,"certificate_fit":4},"weighted_total":86},
+    {"candidate":"C09","scores":{"independence":4,"claimed_observation_coverage":2,"executable_feedback":4,"mechanized_assurance":4,"two_host_reproducibility":1,"supply_chain_and_trusted_base":2,"implementation_and_maintenance_cost":1,"certificate_fit":3},"weighted_total":80},
+    {"candidate":"C10","scores":{"independence":5,"claimed_observation_coverage":5,"executable_feedback":5,"mechanized_assurance":5,"two_host_reproducibility":4,"supply_chain_and_trusted_base":3,"implementation_and_maintenance_cost":2,"certificate_fit":5},"weighted_total":131}
+  ],
+  "sensitivity": [
+    {"analysis":"frozen_weights","ranking":["C01","C10","C02","C05","C03","C04","C06","C07","C08","C09"],"winner":"C01"},
+    {"analysis":"equal_weights","ranking":["C10","C01","C05","C02","C04=C06","C03=C07","C08","C09"],"winner":"C10"},
+    {"analysis":"double_assurance_weight","ranking":["C10","C01","C05","C02","C06","C04","C07","C03","C08","C09"],"winner":"C10"},
+    {"analysis":"double_supply_chain_and_maintenance_weights","ranking":["C01","C10","C02","C05","C03","C06","C04","C07","C08","C09"],"winner":"C01"},
+    {"analysis":"drop_prototype_timing","ranking":["C01","C10","C02","C05","C03","C04","C06","C07","C08","C09"],"winner":"C01"}
+  ],
+  "selection": {
+    "production_proposal":"C01 Python standard-library explicit abstract machine",
+    "staged_complement":"Keep C05 Lean 4 as a separately approved narrow mechanization trigger, producing C10 only if a theorem or certificate adds unique evidence within budget.",
+    "corpus_boundary":"Versioned experiment-only typed semantic programs shared as front-end data; source and SSA Rust adapters construct and execute their own representations and never compute expected outcomes.",
+    "certificate_boundary":"Evaluate K01-K04 after the baseline exists; retain only unique, under-budget detectors. Certificate-only C12 remains rejected.",
+    "reason":"C01 is the frozen-weight winner, passes every executable probe, kills all six final probe mutations, reproduces natively on both hosts, adds no runtime dependency, and preserves the cheapest rollback. Assurance-heavy sensitivities favor the staged hybrid, so Lean remains a named trigger rather than being discarded or prematurely installed."
+  },
+  "rejected_or_deferred": [
+    "C11 is invalid as M1F evidence even though source/SSA differential tests remain mandatory baseline evidence.",
+    "C12 cannot replace broad independent execution and earns no retention before unique defect evidence.",
+    "C02 remains a useful independent-check implementation language but is not selected for the broad model because Python provides more native host diversity and faster feedback.",
+    "C03-C09 are not declared inferior generally; they are deferred because current claimed coverage, installed-tool, supply-chain, and maintenance evidence does not beat C01 at M1F-0.1."
+  ],
+  "claim":"This result selects a proposal for owner review. It changes no compiler behavior, approves no dependency, proves no semantic theorem, supplies no M1F corpus agreement, and is not independent-person review."
+}

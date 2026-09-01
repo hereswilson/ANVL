@@ -20,7 +20,11 @@ $mutations = Read-Json "mutations.json"
 $certificates = Read-Json "certificate-hypotheses.json"
 $probes = Read-Json "probe-cases.json"
 $amendment = Read-Json "preregistration-amendment-001.json"
+$amendment2 = Read-Json "preregistration-amendment-002.json"
 $freeze = Read-Json "preregistration-metadata.json"
+$research = Read-Json "research.json"
+$probeResults = Read-Json "probe-results.json"
+$results = Read-Json "results.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -39,12 +43,80 @@ Assert (@($certificates.hypotheses).Count -ge 4) "M1F certificate hypotheses reg
 Assert (@($probes.cases).Count -eq 16) "M1F probe corpus regressed."
 Assert (@($probes.probe_mutations).Count -eq 6) "M1F probe mutation set regressed."
 Assert ($amendment.result_state -clike "No Python or PowerShell prototype source*") "M1F pre-result amendment boundary drifted."
+Assert ($amendment2.observed_first_run.surviving_equivalent_probe_mutation -ceq "Q02-right-to-left") "M1F probe-fix history drifted."
 Assert (@($freeze.frozen_files).Count -eq 9) "M1F freeze file set drifted."
 Assert ($task.status -in @("in_progress", "complete")) "M1F research task status is invalid."
 Assert (@($task.completion_dependencies.external).Count -eq 0) "M1F research subtask must not claim an external dependency."
 Assert (@($evidence.external_validations).Count -eq 0) "M1F research must not claim external validation."
 
+$strata = @($research.sources.strata | ForEach-Object { $_ } | Sort-Object -Unique)
+$externalSources = @($research.sources | Where-Object { $_.class -cne "local_authority" -and $_.class -cne "local_evidence" })
+$mechanizedSources = @($research.sources | Where-Object { $_.class -ceq "research_or_mechanized" })
+$contrarySources = @($research.sources | Where-Object { $_.contrary })
+Assert (@($research.sources).Count -ge $protocol.source_policy.minimum_sources) "M1F research source floor failed."
+Assert ($externalSources.Count -ge $protocol.source_policy.minimum_external_primary_or_official) "M1F external source floor failed."
+Assert ($mechanizedSources.Count -ge $protocol.source_policy.minimum_research_or_mechanized) "M1F research/mechanized source floor failed."
+Assert ($contrarySources.Count -ge $protocol.source_policy.minimum_contrary_findings) "M1F contrary source floor failed."
+Assert ($strata.Count -eq @($protocol.coverage_strata).Count) "M1F research strata are incomplete."
+Assert (@($research.sources | Where-Object { [string]::IsNullOrWhiteSpace($_.locator) -or [string]::IsNullOrWhiteSpace($_.pin) -or [string]::IsNullOrWhiteSpace($_.finding) -or [string]::IsNullOrWhiteSpace($_.caution) }).Count -eq 0) "M1F research source detail is incomplete."
+
+$weights = $protocol.candidate_scoring.weights
+foreach ($row in $results.weighted_scores) {
+    $total = 0
+    foreach ($property in $weights.PSObject.Properties) {
+        $scoreProperty = $row.scores.PSObject.Properties[$property.Name]
+        Assert ($null -ne $scoreProperty) "M1F candidate $($row.candidate) lacks score $($property.Name)."
+        $score = [int]$scoreProperty.Value
+        Assert ($score -ge 0 -and $score -le 5) "M1F candidate $($row.candidate) score is out of range."
+        $total += [int]$property.Value * $score
+    }
+    Assert ($total -eq [int]$row.weighted_total) "M1F candidate $($row.candidate) weighted total drifted."
+}
+$winner = @($results.weighted_scores | Sort-Object -Property @{Expression={-[int]$_.weighted_total}}, @{Expression={$_.candidate}})[0]
+Assert ($winner.candidate -ceq "C01") "M1F frozen-weight winner drifted."
+Assert ($results.selection.production_proposal -clike "C01 Python*") "M1F proposal selection drifted."
+Assert (Test-Path -LiteralPath (Join-Path $root "proposal.md") -PathType Leaf) "M1F owner proposal is missing."
+
+function Canon([object]$value) { $value | ConvertTo-Json -Compress -Depth 30 }
+function Run-Probe([string]$implementation, [string]$mutant) {
+    if ($implementation -ceq "python") {
+        $arguments = @((Join-Path $root "probe.py"))
+        if ($mutant) { $arguments += @("--mutant", $mutant) }
+        $output = & python @arguments
+    }
+    else {
+        $arguments = @("-NoProfile", "-File", (Join-Path $root "probe.ps1"))
+        if ($mutant) { $arguments += @("-Mutant", $mutant) }
+        $output = & pwsh @arguments
+    }
+    if ($LASTEXITCODE -ne 0) { throw "M1F $implementation probe failed: $mutant" }
+    $output | ConvertFrom-Json
+}
+
+foreach ($implementation in @("python", "powershell")) {
+    $baseline = Run-Probe $implementation ""
+    Assert (@($baseline.cases).Count -eq @($probes.cases).Count) "M1F $implementation probe case count drifted."
+    foreach ($row in $baseline.cases) {
+        $expected = @($probes.cases | Where-Object { $_.id -ceq $row.id })[0].expected
+        Assert ((Canon $row) -ceq (Canon $expected)) "M1F $implementation baseline mismatch: $($row.id)"
+    }
+    foreach ($mutation in $probes.probe_mutations) {
+        $mutated = Run-Probe $implementation ([string]$mutation.id)
+        $changed = 0
+        foreach ($row in $mutated.cases) {
+            $expected = @($probes.cases | Where-Object { $_.id -ceq $row.id })[0].expected
+            if ((Canon $row) -cne (Canon $expected)) { $changed++ }
+        }
+        Assert ($changed -eq [int]$probeResults.final_run.mutation_changed_case_counts.$implementation.($mutation.id)) "M1F $implementation mutation result drifted: $($mutation.id)"
+        Assert ($changed -gt 0) "M1F $implementation mutation survived: $($mutation.id)"
+    }
+}
+
+Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe-cases.json")).Hash.ToLowerInvariant() -ceq $probeResults.corpus.sha256) "M1F probe corpus hash drifted."
+Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe.py")).Hash.ToLowerInvariant() -ceq $probeResults.implementation.python.sha256) "M1F Python probe hash drifted."
+Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe.ps1")).Hash.ToLowerInvariant() -ceq $probeResults.implementation.powershell.sha256) "M1F PowerShell probe hash drifted."
+
 $ids = @($cases.fixed_cases.id) + @($cases.metamorphic_relations.id) + @($holdouts.holdouts.id) + @($mutations.mutations.id) + @($certificates.hypotheses.id)
 Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifiers must be unique across case classes."
 
-Write-Host "M1F-001 preregistration verified: $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, $(@($certificates.hypotheses).Count) certificate hypotheses."
+Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, and two 16-case/six-mutant probes; proposal C01."

@@ -7,14 +7,21 @@
   "inputs": {"spec_rules":["DYN-002","FORMAL-001","IMP-004","ORACLE-001","TST-003","TST-004","TST-006"],"context_hash":"sha256:0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd"},
   "changes": {"files":["experiments/independent-semantics-001/**","tasks/M1F-001R.json","evidence/agent/M1F-001R.json","scripts/check.ps1"],"semantic_change":false},
   "external_validations": [],
-  "commands": [{"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:15f3712623754675342b9f2bbb9590fce8c6be05bd3566aa23952ce84c4b637f"}],
-  "development": {"strategy":"validation_first","red":null,"green":{"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:15f3712623754675342b9f2bbb9590fce8c6be05bd3566aa23952ce84c4b637f"}},
-  "results": {"tests_passed":1,"tests_failed":0,"schema_valid":true},
-  "known_limits": [
-    "This record currently covers audit and preregistration; candidate results and the owner proposal remain in progress.",
-    "The freeze is visible and authored by the implementing agent, not independently sealed.",
-    "Python and PowerShell are available for executable probes, while Lean, Rocq, Isabelle, Redex, K, Lem, and Sail are not installed on either required host.",
-    "No production behavior, M1F corpus agreement, certificate value, owner decision, or independent-person review is claimed."
+  "commands": [
+    {"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:d844d0ff9eb64afd541dd9aaed65fd20439e369561e4a234417f06d037163dd5"},
+    {"argv":["python","experiments/independent-semantics-001/probe.py"],"exit_code":0,"output_hash":"sha256:5b162679f5723e58ad60f4b841f18757f752a5277f33128e26a486ec4d56da3a"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/probe.ps1"],"exit_code":0,"output_hash":"sha256:440d04fc0c09d8cacc09ec9076ac787fa6ae10f81ac57710f7563a50ea1708e8"},
+    {"argv":["wsl.exe","-d","Ubuntu","--","bash","-lc","cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 experiments/independent-semantics-001/probe.py"],"exit_code":0,"output_hash":"sha256:5b162679f5723e58ad60f4b841f18757f752a5277f33128e26a486ec4d56da3a"},
+    {"argv":["wsl.exe","-d","Ubuntu","--","bash","-lc","cd /mnt/c/Users/Wilson/dev/repos/AILang && /home/wilson/.cache/anvl-pwsh-7.6.4/pwsh -NoProfile -File experiments/independent-semantics-001/probe.ps1"],"exit_code":0,"output_hash":"sha256:440d04fc0c09d8cacc09ec9076ac787fa6ae10f81ac57710f7563a50ea1708e8"}
   ],
-  "review": {"reviewer":"Codex research self-audit only","status":"in_progress"}
+  "development": {"strategy":"validation_first","red":null,"green":{"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:d844d0ff9eb64afd541dd9aaed65fd20439e369561e4a234417f06d037163dd5"}},
+  "results": {"tests_passed":44,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "This record covers research and prototypes only; it selects a production proposal but creates no Decision 0036, compiler behavior, M1F agreement, or completion claim.",
+    "The freeze is visible and authored by the implementing agent, not independently sealed.",
+    "Python and PowerShell reproduced the 16-case/six-mutant probe on Windows and Ubuntu/WSL, while Lean, Rocq, Isabelle, Redex, K, Lem, and Sail are not installed on either required host.",
+    "The first probe run exposed one equivalent evaluation-order mutant; Amendment 2 preserves the result and makes only that intended order distinction observable.",
+    "No production behavior, M1F corpus agreement, certificate value, owner decision, proof, or independent-person review is claimed."
+  ],
+  "review": {"reviewer":"Codex research self-audit only","status":"complete_pending_repository_owner_decision_for_M1F-001"}
 }

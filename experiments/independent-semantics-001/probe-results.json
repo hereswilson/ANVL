@@ -1,0 +1,31 @@
+{
+  "schema": "anvl-independent-semantics-probe-results/1",
+  "experiment_id": "independent-semantics-001",
+  "completed_on": "2026-09-01",
+  "corpus": {"cases":16,"mutations":6,"sha256":"f9c825eb5efcde8ce3a8ae59dfbf9298052f1246ac36717e0194b2c665430cf8"},
+  "first_run": {"baseline_agreements":{"python":16,"powershell":16},"mutation_kills":{"python":5,"powershell":5},"survivor":"Q02-right-to-left","disposition":"equivalent probe mutant caused by identical host labels plus commutative addition; preserved in preregistration-amendment-002.json"},
+  "final_run": {
+    "baseline_mismatches":{"python":0,"powershell":0,"cross_implementation":0},
+    "mutation_changed_case_counts": {
+      "python":{"Q01-wrap-integers":3,"Q02-right-to-left":1,"Q03-eager-short-circuit":1,"Q04-accept-extra-host":1,"Q05-fallible-oom-aborts":1,"Q06-limit-as-panic":1},
+      "powershell":{"Q01-wrap-integers":3,"Q02-right-to-left":1,"Q03-eager-short-circuit":1,"Q04-accept-extra-host":1,"Q05-fallible-oom-aborts":1,"Q06-limit-as-panic":1}
+    },
+    "mutation_kills":{"python":6,"powershell":6},
+    "deterministic_replay":{"python":true,"powershell":true},
+    "windows_ubuntu_wsl_byte_match":{"python":true,"powershell":true},
+    "output_sha256":{"python":"1f476166a245143df7981babe7d2be420eae02cacc33e2ccaaebedc6bac790a0","powershell":"36b9699fccc328918896336e546040c26be858cf105099f8203c93b5b7e0db13"}
+  },
+  "implementation": {
+    "python":{"sha256":"7e3dcba1eca6dcab9ac99586e717064c2a85d291b4d91760c27e99e3a1eeda68","bytes":8308,"nonblank_noncomment_lines":189,"dependencies":0,"unsafe_blocks":0},
+    "powershell":{"sha256":"dfab0ec9719444e0cf8a3810959f2aaa3421e1b44465331ca2437936cd646e40","bytes":8089,"nonblank_noncomment_lines":165,"dependencies":0,"unsafe_blocks":0}
+  },
+  "windows_process_smoke_timing": {
+    "method":"three warmups then 20 fresh-process runs over all 16 cases; development machine only",
+    "python":{"median_ms":84.278,"min_ms":80.111,"max_ms":103.601},
+    "powershell":{"median_ms":472.865,"min_ms":446.859,"max_ms":571.559},
+    "claim":"Startup-dominated local ergonomics evidence only; not production throughput, language performance, energy, or population evidence."
+  },
+  "tool_availability": {"windows":{"python":true,"powershell":true},"ubuntu_wsl":{"python":true,"powershell_cached_runtime":true},"mechanization_tools_installed":[]},
+  "finding":"Both dependency-free prototypes express the probe subset, match all expected observations, kill every final probe mutation, and reproduce on both hosts. Python uses 24 more nonblank/noncomment lines in this small prototype but starts about 5.6 times faster and is natively installed on both hosts; PowerShell on WSL relies on the existing cached runtime.",
+  "limitations":["The probe covers 16 deliberately small cases and obvious mutants, not the 48-case production claim or 256 generated programs.","Both prototypes were authored by one Codex session from the same frozen corpus and normative prose.","No proof assistant was installed or benchmarked; official architecture and local toolchain evidence inform only the predecision comparison.","No peak-memory measurement or superiority claim is made."]
+}
