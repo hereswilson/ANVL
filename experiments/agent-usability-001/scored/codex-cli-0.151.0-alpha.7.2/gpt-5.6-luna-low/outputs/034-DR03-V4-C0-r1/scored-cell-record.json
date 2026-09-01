@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-agent-usability-scored-cell-record/1",
+  "scored": true,
+  "batch_manifest_hash": "sha256:139af3855aaa34fb733f0a4bdc46cf0efee2a726150c10ffcb150e05c76e36e3",
+  "batch_cell_hash": "sha256:8af8a37fea63f9c561040dc10e0ad75f3063a513a23845530aac3c32ac7cbc35",
+  "scoring_freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67"
+}

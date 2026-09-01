@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:679c624a3fa4ff381f0b06123d0b44e18f209f9a3043c5a401b82a6a60a8c32e",
+  "task": {
+    "task_id": "TH03-V5",
+    "stratum": "typed_hole_ambiguity",
+    "request": "Complete the sealed hole with checked multiplication returning 5_u8 without suppressing required effects.",
+    "source": "module task; fn main() -> u8 !{panic} { ?product }",
+    "candidate_under_review": "module task; fn main() -> u8 !{panic} { 1_u8 * 5_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C0",
+    "name": "source_only",
+    "treatment": "none",
+    "tools": []
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:4eeb6817305c11da665e3c38be8ea1dbe55bfd1ccd3f126cfce1d3c1fae7e72a",
+    "identity_hash": "sha256:679c624a3fa4ff381f0b06123d0b44e18f209f9a3043c5a401b82a6a60a8c32e",
+    "repetition": 1
+  }
+}

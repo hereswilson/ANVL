@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:4893c72fd5a0e62aac035f0d3b784f80c8b28a8a80076774f9526c88f3c0ab05",
+  "task": {
+    "task_id": "DR03-V4",
+    "stratum": "diagnosis_repair",
+    "request": "Repair the out-of-range u8 literal with the greatest representable u8 value.",
+    "source": "module task; fn main() -> u8 !{} { 256_u8 }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 255_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C0",
+    "name": "source_only",
+    "treatment": "none",
+    "tools": []
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:ffd86e86df69ef3cf9080556c2a52b04e52e1cd5b667e476bcb9aff8da336192",
+    "identity_hash": "sha256:4893c72fd5a0e62aac035f0d3b784f80c8b28a8a80076774f9526c88f3c0ab05",
+    "repetition": 1
+  }
+}

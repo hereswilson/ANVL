@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:125852b57ec03f026ae80c8481374ab370c799cc447e44a8ca9e50a8b610046e",
+  "task": {
+    "task_id": "DR02-V4",
+    "stratum": "diagnosis_repair",
+    "request": "Repair the return-type mismatch so main returns 2_u8.",
+    "source": "module task; fn main() -> u8 !{} { true }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 2_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C0",
+    "name": "source_only",
+    "treatment": "none",
+    "tools": []
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:fb9d0f902b6b8d53f8134a3ff1b89a79b84f008a752b0cc5f78b95449b5e8fe9",
+    "identity_hash": "sha256:125852b57ec03f026ae80c8481374ab370c799cc447e44a8ca9e50a8b610046e",
+    "repetition": 1
+  }
+}

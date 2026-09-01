@@ -27,6 +27,20 @@
       "output_hash": "sha256:9e616df94b55fd25eac36bc41e4b63840a6c094195eb977bba63b148a4b8d784"
     }
   },
+  "missing_cell_continuation": {
+    "scope": "Versioned continuation after the frozen one-identical-rerun rule classified a repeated pre-participant raw-context failure as missing; no task, prompt, tool, oracle, score, or participant behavior changed.",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/batch-controller-tests.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:21d7855ae468ddea6c0a8e338a60fef9664cc69fce2db8a8d78840473b110b50",
+      "expected_failure": "A parameter cannot be found that matches parameter name 'MissingCellsPath'."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/batch-controller-tests.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:9e616df94b55fd25eac36bc41e4b63840a6c094195eb977bba63b148a4b8d784"
+    }
+  },
   "coverage": [
     "planning reads the exact frozen 240-cell schedule without mutating batch state",
     "Run mode fails before participant work without the explicit execution switch",
@@ -38,6 +52,7 @@
     "a different participant condition cannot resume an existing batch",
     "tampered completed cells or an inconsistent existing seal fail closed",
     "all 240 cells produce one deterministic completion seal over ordered result hashes"
+    ,"two authenticated pre-participant failures may account for one missing cell without fabricating a participant result or weakening completed-cell validation"
   ],
   "dependencies_added": []
 }

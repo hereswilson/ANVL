@@ -10,6 +10,10 @@ function Sha256([string]$Text) {
     "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Text))).ToLowerInvariant())"
 }
 
+function File-Hash([string]$Path) {
+    "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant())"
+}
+
 function Write-Json([string]$Path, [object]$Value) {
     $directory = Split-Path -Parent $Path
     $null = New-Item -ItemType Directory -Force -Path $directory
@@ -110,6 +114,45 @@ exit 0
 
     $replay = (& $controller -Mode Run @common -ExecuteScoredRollout | Out-String) | ConvertFrom-Json
     Assert ($replay.status -ceq "complete" -and $replay.attempted -eq 0 -and @(Get-Content -LiteralPath $capture).Count -eq 4) "Completed cells were executed again."
+
+    $missingBatch = Join-Path $temporary "missing-batch"
+    $missingOutputs = Join-Path $temporary "missing-outputs"
+    $missingCells = Join-Path $missingBatch "cells"
+    $null = New-Item -ItemType Directory -Path $missingCells
+    Copy-Item -LiteralPath (Join-Path $batch "batch.json") -Destination (Join-Path $missingBatch "batch.json")
+    $firstCellId = Cell-Id $schedule.cells[0]
+    foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $batch "cells") -File)) {
+        if ($file.Name -cne ($firstCellId.Replace(":", "-") + ".json")) { Copy-Item -LiteralPath $file.FullName -Destination $missingCells }
+    }
+    $attempts = @()
+    foreach ($number in 1..2) {
+        $attemptPath = Join-Path $temporary "missing-attempt-$number.json"
+        Write-Json $attemptPath ([ordered]@{ attempt=$number; failure="raw_context_generator_exit_1_parse_failed" })
+        $attempts += [ordered]@{
+            attempt=$number;phase="before_participant_launch";participant_received=$false
+            failure="raw_context_generator_exit_1_parse_failed";evidence_path=$attemptPath;evidence_hash=File-Hash $attemptPath
+        }
+    }
+    $missingManifest = Join-Path $temporary "missing-cells.json"
+    Write-Json $missingManifest ([ordered]@{
+        schema="anvl-agent-usability-missing-cells/1";experiment_id="agent-usability-001";scoring_freeze_hash=$freezeHash
+        mcp_binary_hash=File-Hash $mcp;cells=@([ordered]@{
+            cell_id=$firstCellId;task_id=$schedule.cells[0].task_id;condition=$schedule.cells[0].condition;repetition=1
+            reason="repeated_pre_participant_infrastructure_failure";attempts=$attempts
+        })
+    })
+    $missingCommon = $common.Clone()
+    $missingCommon.BatchPath = $missingBatch
+    $missingCommon.OutputPath = $missingOutputs
+    $missingPlan = (& $controller -Mode Plan @missingCommon -MissingCellsPath $missingManifest | Out-String) | ConvertFrom-Json
+    Assert ($missingPlan.status -ceq "complete_with_missing" -and $missingPlan.completed -eq 239 -and
+        $missingPlan.missing -eq 1 -and $missingPlan.pending -eq 0) "Planning did not account for the authenticated missing cell."
+    $missingComplete = (& $controller -Mode Run @missingCommon -MissingCellsPath $missingManifest -ExecuteScoredRollout | Out-String) | ConvertFrom-Json
+    Assert ($missingComplete.status -ceq "complete_with_missing" -and $missingComplete.attempted -eq 0 -and
+        $missingComplete.completed -eq 239 -and $missingComplete.missing -eq 1 -and $missingComplete.pending -eq 0) "Run did not seal the complete batch with one missing cell."
+    $missingSeal = Get-Content -Raw -LiteralPath (Join-Path $missingBatch "batch-complete.json") | ConvertFrom-Json
+    Assert ($missingSeal.schema -ceq "anvl-agent-usability-batch-complete/2" -and $missingSeal.completed_cells -eq 239 -and
+        $missingSeal.missing_cells -eq 1 -and $missingSeal.missing_manifest_hash -ceq (File-Hash $missingManifest)) "Missing-cell batch seal is incomplete."
 
     $identityRejected = $false
     try { & $controller -Mode Run @common -Model "different-model" -ExecuteScoredRollout *> $null } catch { $identityRejected = $_.Exception.Message -match "controller identity" }

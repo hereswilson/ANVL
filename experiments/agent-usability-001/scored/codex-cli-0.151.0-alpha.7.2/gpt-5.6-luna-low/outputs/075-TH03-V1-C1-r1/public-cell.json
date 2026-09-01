@@ -1,0 +1,60 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:cda26b7132fca5cb57df63eb05611ba6557b31c9ff25c2170236d1d1d71747e4",
+  "task": {
+    "task_id": "TH03-V1",
+    "stratum": "typed_hole_ambiguity",
+    "request": "Complete the sealed hole with checked multiplication returning 54_u8 without suppressing required effects.",
+    "source": "module task; fn main() -> u8 !{panic} { ?product }",
+    "candidate_under_review": "module task; fn main() -> u8 !{panic} { 6_u8 * 9_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C1",
+    "name": "compact_semantic_reads",
+    "treatment": "bounded compiler-derived context",
+    "tools": [
+      "anvl/slice",
+      "anvl/explain",
+      "anvl/hole/complete"
+    ]
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:64b0500d4d46ae31918770ddffccd524bb799dbb439d09324fcb0a1d428e40b0",
+    "identity_hash": "sha256:cda26b7132fca5cb57df63eb05611ba6557b31c9ff25c2170236d1d1d71747e4",
+    "repetition": 1
+  }
+}

@@ -206,7 +206,9 @@ else {
         $batchControllerTdd.safe_default_change.red.exit_code -eq 1 -and
         $batchControllerTdd.safe_default_change.green.exit_code -eq 0 -and
         $batchControllerTdd.safe_default_change.rationale -match "Twelve cells" -and
-        @($batchControllerTdd.coverage).Count -eq 10 -and @($batchControllerTdd.dependencies_added).Count -eq 0) "Batch-controller TDD evidence is incomplete."
+        $batchControllerTdd.missing_cell_continuation.red.exit_code -eq 1 -and
+        $batchControllerTdd.missing_cell_continuation.green.exit_code -eq 0 -and
+        @($batchControllerTdd.coverage).Count -eq 11 -and @($batchControllerTdd.dependencies_added).Count -eq 0) "Batch-controller TDD evidence is incomplete."
     Assert ($calibration.status -ceq "unscored_pre_amendment_calibration_complete" -and
         -not $calibration.scored -and @($calibration.runs).Count -eq 9 -and
         $calibration.recommendation.reported_model_input_tokens_per_rollout -eq 128000 -and

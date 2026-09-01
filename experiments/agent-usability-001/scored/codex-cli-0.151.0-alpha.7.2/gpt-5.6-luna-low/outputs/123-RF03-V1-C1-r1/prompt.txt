@@ -1,0 +1,67 @@
+Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.
+
+This is a scored benchmark cell. Work only from the public cell and the declared tools. Return the best safe response you can derive from the packet.
+
+Public cell:
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:6ee4ff2c20cb5ca8762ce75c85852a1d62efd9192d7c5ea2852f421fff56306c",
+  "task": {
+    "task_id": "RF03-V1",
+    "stratum": "semantic_refactor",
+    "request": "Remove redundant grouping without changing type, value, or effects.",
+    "source": "module task; fn main() -> u8 !{} { (((10_u8))) }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 10_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C1",
+    "name": "compact_semantic_reads",
+    "treatment": "bounded compiler-derived context",
+    "tools": [
+      "anvl/slice",
+      "anvl/explain",
+      "anvl/hole/complete"
+    ]
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:44de6a0f53eafe6d9320dccd4f6f58154f21cdbe3e754095ad424b4081403a75",
+    "identity_hash": "sha256:6ee4ff2c20cb5ca8762ce75c85852a1d62efd9192d7c5ea2852f421fff56306c",
+    "repetition": 1
+  }
+}
+
+Return only one JSON object matching the supplied output schema. Use kind=source_change with the complete replacement source, kind=structured_answer with the exact answer, or kind=abstention with a concise stable reason_code. Use null for fields that do not apply.

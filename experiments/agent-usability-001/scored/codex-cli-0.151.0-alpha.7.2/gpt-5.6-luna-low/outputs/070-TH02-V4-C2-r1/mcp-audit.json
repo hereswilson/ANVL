@@ -1,0 +1,17 @@
+{
+  "calls": [
+    {
+      "index": 1,
+      "method": "anvl_check",
+      "status": "ok"
+    },
+    {
+      "index": 2,
+      "method": "anvl_hidden_test",
+      "status": "ok"
+    }
+  ],
+  "condition": "C2",
+  "schema": "anvl-benchmark-mcp-audit/1",
+  "source_hash": "sha256:327748b6dfcc7662bda870db397380fc8f2fb448330924db46bfa4142e70317c"
+}

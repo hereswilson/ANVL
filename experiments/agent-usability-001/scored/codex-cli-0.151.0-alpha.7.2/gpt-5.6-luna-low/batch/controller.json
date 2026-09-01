@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-agent-usability-batch-controller/1",
+  "experiment_id": "agent-usability-001",
+  "git_revision": "eac36b11df75bd75dbea685e9c5efc7cc34fb61a",
+  "controller_hash": "sha256:5ab42f9c9a0324d7b1d8214beb63ebb8c654cb29ede6f73d527bcfe434f92739",
+  "schedule_hash": "sha256:0830d8513967b89ebba74ce15ab5f2fb8cc30c6000e4cba7588acbedebd98f8a",
+  "scoring_freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67",
+  "launcher_hash": "sha256:643ee7f567961ebfbe9c38e73a390b397d1794227d4c8cdb7c73a5ba379f23f9",
+  "runner_hash": "sha256:a11198adcb9c6ae998c11549d1165a0aaa492127f0edcee2c7685e5587a805cc",
+  "mcp_binary_hash": "sha256:ea4276cf278e71c8bc9e03bf78705cd429569f8e32232f27ee09bf1ae4fc5342",
+  "cli_binary_hash": "sha256:bfd4c3b971477a559eadaeae8b1e41382ccb7656bd0104970cf5c6c581f2da7d",
+  "cli_path": "C:\\Users\\Wilson\\AppData\\Local\\OpenAI\\Codex\\bin\\b99306303521e97e\\codex.exe",
+  "cli_prefix_arguments": [],
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "low",
+  "batch_path": "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\agent-usability-001\\scored\\codex-cli-0.151.0-alpha.7.2\\gpt-5.6-luna-low\\batch",
+  "output_path": "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\agent-usability-001\\scored\\codex-cli-0.151.0-alpha.7.2\\gpt-5.6-luna-low\\outputs"
+}

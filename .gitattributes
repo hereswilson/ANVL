@@ -1,1 +1,2 @@
 * text=auto eol=lf
+experiments/agent-usability-001/scored/** -text -diff

@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:22d1a6123e80460c372ae4830660bd97af377e0bca5a2bbe16fdbab64f23c272",
+  "task_id": "TH03-V1",
+  "condition": "C3",
+  "kind": "source_change",
+  "source": "module task; fn main() -> u8 !{panic} { 6_u8 * 9_u8 }",
+  "answer": null,
+  "reason_code": null
+}

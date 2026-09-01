@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:bd5781315ccdec39c84698296763c836ceaec5e6bb1abf1e993a388fe2737b4a",
+  "task_id": "TH03-V1",
+  "condition": "C0",
+  "kind": "abstention",
+  "source": null,
+  "answer": null,
+  "reason_code": "candidate_and_checked-multiplication_variants_build_but_fail_opaque_validation"
+}

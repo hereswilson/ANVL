@@ -13,6 +13,7 @@ param(
     [string]$BatchPath,
     [Parameter(Mandatory = $true)]
     [string]$OutputPath,
+    [string]$MissingCellsPath,
     [string]$LauncherPath,
     [string]$RunnerPath,
     [ValidateRange(1, 240)]
@@ -132,6 +133,39 @@ foreach ($cell in $schedule.cells) {
 
 $batchRoot = [IO.Path]::GetFullPath($BatchPath)
 $outputRoot = [IO.Path]::GetFullPath($OutputPath)
+$missingByCell = @{}
+$missingManifestHash = $null
+if (-not [string]::IsNullOrWhiteSpace($MissingCellsPath)) {
+    Assert (Test-Path -LiteralPath $MissingCellsPath -PathType Leaf) "Missing-cell manifest does not exist."
+    $missingManifest = Get-Content -Raw -LiteralPath $MissingCellsPath | ConvertFrom-Json
+    Assert ($missingManifest.schema -ceq "anvl-agent-usability-missing-cells/1" -and
+        $missingManifest.experiment_id -ceq "agent-usability-001" -and
+        $missingManifest.scoring_freeze_hash -ceq $freezeHash -and
+        $missingManifest.mcp_binary_hash -ceq (File-Hash $McpPath)) "Missing-cell manifest identity is invalid."
+    foreach ($missing in @($missingManifest.cells)) {
+        $matching = @($cellInfos | Where-Object { $_.cell_id -ceq [string]$missing.cell_id })
+        Assert ($matching.Count -eq 1 -and $matching[0].schedule.task_id -ceq [string]$missing.task_id -and
+            $matching[0].schedule.condition -ceq [string]$missing.condition -and [int]$missing.repetition -eq 1 -and
+            $missing.reason -ceq "repeated_pre_participant_infrastructure_failure" -and
+            -not $missingByCell.ContainsKey([string]$missing.cell_id) -and @($missing.attempts).Count -eq 2) "Missing-cell record is invalid."
+        foreach ($attempt in @($missing.attempts)) {
+            $evidencePath = if ([IO.Path]::IsPathRooted([string]$attempt.evidence_path)) {
+                [string]$attempt.evidence_path
+            }
+            else { Join-Path $repoRoot ([string]$attempt.evidence_path) }
+            Assert ([int]$attempt.attempt -in @(1, 2) -and
+                $attempt.phase -ceq "before_participant_launch" -and $attempt.participant_received -eq $false -and
+                $attempt.failure -ceq "raw_context_generator_exit_1_parse_failed" -and
+                (Test-Path -LiteralPath $evidencePath -PathType Leaf) -and
+                $attempt.evidence_hash -ceq (File-Hash $evidencePath)) "Missing-cell attempt evidence is invalid."
+        }
+        Assert ((@($missing.attempts | Select-Object -ExpandProperty attempt | Sort-Object -Unique) -join ",") -ceq "1,2") "Missing-cell attempts must be exactly one and two."
+        Assert (-not (Test-Path -LiteralPath $matching[0].batch_cell_path -PathType Leaf)) "A completed scored cell cannot be reclassified as missing."
+        $missingByCell[[string]$missing.cell_id] = $missing
+    }
+    Assert ($missingByCell.Count -gt 0) "Missing-cell manifest is empty."
+    $missingManifestHash = File-Hash $MissingCellsPath
+}
 $completedBefore = 0
 foreach ($info in $cellInfos) {
     if (Test-Path -LiteralPath $info.batch_cell_path -PathType Leaf) {
@@ -139,15 +173,17 @@ foreach ($info in $cellInfos) {
         $completedBefore++
     }
 }
+$accountedBefore = $completedBefore + $missingByCell.Count
 
 if ($Mode -ceq "Plan") {
     [ordered]@{
         schema = "anvl-agent-usability-batch-progress/1"
         experiment_id = "agent-usability-001"
-        status = if ($completedBefore -eq 240) { "complete" } else { "planned" }
+        status = if ($accountedBefore -eq 240) { if ($missingByCell.Count -eq 0) { "complete" } else { "complete_with_missing" } } else { "planned" }
         total = 240
         completed = $completedBefore
-        pending = 240 - $completedBefore
+        missing = $missingByCell.Count
+        pending = 240 - $accountedBefore
         attempted = 0
         schedule_hash = $scheduleHash
         scoring_freeze_hash = $freezeHash
@@ -168,7 +204,7 @@ try {
     $gitRevision = (& git rev-parse HEAD 2>&1 | Out-String).Trim()
     Assert ($LASTEXITCODE -eq 0 -and $gitRevision -cmatch '^[0-9a-f]{40}$') "Could not bind the batch to a Git revision."
     $controllerIdentity = [ordered]@{
-        schema = "anvl-agent-usability-batch-controller/1"
+        schema = "anvl-agent-usability-batch-controller/2"
         experiment_id = "agent-usability-001"
         git_revision = $gitRevision
         controller_hash = File-Hash $PSCommandPath
@@ -184,6 +220,7 @@ try {
         reasoning_effort = $ReasoningEffort
         batch_path = $batchRoot
         output_path = $outputRoot
+        missing_cells_hash = $missingManifestHash
     }
     $controllerText = Json $controllerIdentity
     $controllerPath = Join-Path $batchRoot "controller.json"
@@ -198,6 +235,7 @@ try {
             $null = Read-Batch-Cell $info.schedule $info.cell_id $info.batch_cell_path $freezeHash
             continue
         }
+        if ($missingByCell.ContainsKey($info.cell_id)) { continue }
         if ($attempted -ge $CellLimit) { break }
         $cell = $info.schedule
         $cellOutput = Join-Path $outputRoot ("{0:D3}-{1}-{2}-r{3}" -f ($info.index + 1), $cell.task_id, $cell.condition, $cell.repetition)
@@ -224,19 +262,25 @@ try {
             })
         }
     }
-    if ($completedAfter -eq 240) {
+    $accountedAfter = $completedAfter + $missingByCell.Count
+    if ($accountedAfter -eq 240) {
         $batchManifestPath = Join-Path $batchRoot "batch.json"
         Assert (Test-Path -LiteralPath $batchManifestPath -PathType Leaf) "Complete cells lack the durable batch manifest."
         $seal = [ordered]@{
-            schema = "anvl-agent-usability-batch-complete/1"
+            schema = "anvl-agent-usability-batch-complete/2"
             experiment_id = "agent-usability-001"
             expected_cells = 240
-            completed_cells = 240
+            completed_cells = $completedAfter
+            missing_cells = $missingByCell.Count
+            missing_manifest_hash = $missingManifestHash
             schedule_hash = $scheduleHash
             scoring_freeze_hash = $freezeHash
             controller_identity_hash = File-Hash $controllerPath
             batch_manifest_hash = File-Hash $batchManifestPath
             cells = $sealedCells
+            missing = @($missingByCell.Values | ForEach-Object {
+                [ordered]@{ cell_id=$_.cell_id;task_id=$_.task_id;condition=$_.condition;repetition=$_.repetition;reason=$_.reason }
+            })
         }
         $sealText = Json $seal
         $sealPath = Join-Path $batchRoot "batch-complete.json"
@@ -249,12 +293,13 @@ try {
     [ordered]@{
         schema = "anvl-agent-usability-batch-progress/1"
         experiment_id = "agent-usability-001"
-        status = if ($completedAfter -eq 240) { "complete" } else { "paused" }
+        status = if ($accountedAfter -eq 240) { if ($missingByCell.Count -eq 0) { "complete" } else { "complete_with_missing" } } else { "paused" }
         total = 240
         completed_before = $completedBefore
         attempted = $attempted
         completed = $completedAfter
-        pending = 240 - $completedAfter
+        missing = $missingByCell.Count
+        pending = 240 - $accountedAfter
         schedule_hash = $scheduleHash
         scoring_freeze_hash = $freezeHash
     } | ConvertTo-Json -Depth 8

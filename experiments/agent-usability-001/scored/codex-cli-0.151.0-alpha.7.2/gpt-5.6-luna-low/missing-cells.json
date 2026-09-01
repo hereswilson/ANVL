@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-agent-usability-missing-cells/1",
+  "experiment_id": "agent-usability-001",
+  "scoring_freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67",
+  "mcp_binary_hash": "sha256:ea4276cf278e71c8bc9e03bf78705cd429569f8e32232f27ee09bf1ae4fc5342",
+  "cells": [
+    {
+      "cell_id": "sha256:88d487fbc933766c1dfc92a91fc10d428af93c58cae07dbca524dad2882c859e",
+      "task_id": "RF03-V1",
+      "condition": "C3",
+      "repetition": 1,
+      "reason": "repeated_pre_participant_infrastructure_failure",
+      "attempts": [
+        {
+          "attempt": 1,
+          "phase": "before_participant_launch",
+          "participant_received": false,
+          "failure": "raw_context_generator_exit_1_parse_failed",
+          "evidence_path": "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/infrastructure-failures/124-RF03-V1-C3-r1/attempt-1/public-cell.json",
+          "evidence_hash": "sha256:6ae2f1d93ee80e0db0a32b1b7759da742697031af3b83c16b28a9707960d83b1"
+        },
+        {
+          "attempt": 2,
+          "phase": "before_participant_launch",
+          "participant_received": false,
+          "failure": "raw_context_generator_exit_1_parse_failed",
+          "evidence_path": "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/infrastructure-failures/124-RF03-V1-C3-r1/attempt-2/public-cell.json",
+          "evidence_hash": "sha256:6ae2f1d93ee80e0db0a32b1b7759da742697031af3b83c16b28a9707960d83b1"
+        }
+      ]
+    }
+  ]
+}
