@@ -30,9 +30,29 @@
       "typed_smoke_cases": 7
     }
   },
-  "model_nonblank_noncomment_lines": 936,
+  "focused_cycles": [
+    {
+      "capability": "dimensional value shape limits",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "S08 expected incomplete ValueDepth but the independent model returned a depth-two tuple."},
+      "green": {"exit_code": 0, "output_hash": "sha256:55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76"}
+    },
+    {
+      "capability": "committed nested inout state on panic",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "S09 matched the helper panic but returned stale entry inout value 4 instead of committed value 9; both Rust engines returned 9."},
+      "green": {"exit_code": 0, "output_hash": "sha256:55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76"}
+    }
+  ],
+  "current_green": {
+    "python_output_hash": "sha256:55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76",
+    "rust_adapter_output_hash": "sha256:4c8dcf588a86d793179986f6006188ff9f5c30bc7d1b7acd27fbffbc28c3b813",
+    "python_test_methods": 9,
+    "typed_smoke_cases": 9
+  },
+  "model_nonblank_noncomment_lines": 1011,
   "frozen_model_line_budget": 1200,
-  "test_and_adapter_nonblank_noncomment_lines": 1200,
+  "test_and_adapter_nonblank_noncomment_lines": 1203,
   "frozen_test_and_adapter_line_budget": 1800,
   "dependencies_added": ["test-only serde_json 1.0.151 with arbitrary_precision; already locked by anvl-service"]
 }

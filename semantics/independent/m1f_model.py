@@ -54,6 +54,16 @@ class Frame:
     environment: dict[str, Slot]
 
 
+class ValueStack(list[JSON]):
+    def __init__(self, charge: Any) -> None:
+        super().__init__()
+        self.charge = charge
+
+    def append(self, value: JSON) -> None:
+        self.charge(value)
+        super().append(value)
+
+
 def canonical_json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
@@ -266,7 +276,9 @@ class Machine:
             raise ModelError("limits must be nonnegative integers")
         self.mutant = mutant
         self.tasks: list[tuple[Any, ...]] = []
-        self.values: list[JSON] = []
+        self.value_bytes = 0
+        self.value_elements = 0
+        self.values: list[JSON] = ValueStack(self.charge_value)
         self.frames: list[Frame] = []
         self.transitions = 0
         self.host_cursor = 0
@@ -294,6 +306,47 @@ class Machine:
         if self.transitions >= self.limits["transitions"]:
             self.fail("limit", "Transitions", node)
         self.transitions += 1
+
+    def charge_value(self, root: JSON) -> None:
+        byte_count = 0
+        element_count = 0
+        maximum_depth = 0
+        pending = [(root, 1)]
+        while pending:
+            value, depth = pending.pop()
+            element_count += 1
+            maximum_depth = max(maximum_depth, depth)
+            kind = value["kind"]
+            if kind == "unit":
+                size = 0
+            elif kind == "bool":
+                size = 1
+            elif kind == "char":
+                size = 4
+            elif kind in {"signed", "unsigned"}:
+                width = value["width"]
+                size = int(width[5:] if width.startswith("usize") else width[1:]) // 8
+            elif kind in {"f32", "f64"}:
+                size = int(kind[1:]) // 8
+            elif kind == "text":
+                size = len(value["value"].encode("utf-8"))
+            else:
+                size = 0
+                children = value.get("elements", value.get("fields", []))
+                if kind == "variant" and value.get("payload") is not None:
+                    children = [value["payload"]]
+                elif kind == "box":
+                    children = [value["value"]]
+                pending.extend((child, depth + 1) for child in children)
+            byte_count += size
+        if maximum_depth > self.limits["value_depth"]:
+            self.fail("limit", "ValueDepth")
+        if self.value_elements + element_count > self.limits["value_elements"]:
+            self.fail("limit", "ValueElements")
+        if self.value_bytes + byte_count > self.limits["value_bytes"]:
+            self.fail("limit", "ValueBytes")
+        self.value_elements += element_count
+        self.value_bytes += byte_count
 
     def bind(self, binder: str, value: JSON, affine: bool) -> object:
         if binder not in self.frame.environment and len(self.frame.environment) >= self.limits["locals"]:
@@ -597,6 +650,32 @@ class Machine:
             for binder, slot in reversed(list(frame.environment.items())):
                 if slot.affine and slot.live:
                     self.cleanup.append(binder)
+
+    def commit_active_inouts(self, signal_kind: str) -> None:
+        if signal_kind == "panic" and self.mutant == "U09":
+            return
+        boundaries = {
+            task[1]: task[2]
+            for task in self.tasks
+            if task[0] == "definition_boundary"
+        }
+        for frame_index in range(len(self.frames) - 1, 0, -1):
+            context = boundaries.get(frame_index)
+            if context is None:
+                continue
+            frame = self.frames[frame_index]
+            parameters = frame.definition.get("parameters", [])
+            updates = [
+                frame.environment[row["binder"]].value
+                for row in parameters
+                if row["mode"] == "inout"
+            ]
+            cursor = 0
+            caller = self.frames[context["caller"]]
+            for argument in context["arguments"]:
+                if argument["mode"] == "inout":
+                    caller.environment[argument["place"]].value = copy.deepcopy(updates[cursor])
+                    cursor += 1
 
     def complete_definition(self, context: JSON | None, result: JSON) -> None:
         frame = self.frames.pop()
@@ -974,6 +1053,7 @@ class Machine:
             if self.allocator_cursor != len(self.case.get("allocator", [])):
                 self.fail("invalid", "ExtraAllocatorResponse")
         except Signal as signal:
+            self.commit_active_inouts(signal.kind)
             if signal.kind == "panic":
                 self.panic_unwind()
                 node = signal.node or {"_definition": self.case["entry"], "_ordinal": 0}
