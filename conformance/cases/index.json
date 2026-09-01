@@ -1,7 +1,7 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:683cd57da5763a1b1eb1ad80d743cb495fe03f0847075862db834a577a480c05",
+    "specification_graph_hash": "sha256:95e0c5996e5a170935bde779ce157bf2ae9f277e9d1fb542184f19e16aed2075",
     "rule_set_hash": "sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },

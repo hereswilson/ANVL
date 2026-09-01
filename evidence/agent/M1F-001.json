@@ -10,7 +10,7 @@
   },
   "inputs": {
     "spec_rules": ["DYN-002", "FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-003", "TST-004", "TST-006", "LAB-REVIEW-001"],
-    "context_hash": "sha256:683cd57da5763a1b1eb1ad80d743cb495fe03f0847075862db834a577a480c05"
+    "context_hash": "sha256:95e0c5996e5a170935bde779ce157bf2ae9f277e9d1fb542184f19e16aed2075"
   },
   "changes": {
     "files": [".gitignore", "tasks/M1F-001.json", "evidence/agent/M1F-001.json", "experiments/independent-semantics-001/**", "semantics/independent/**", "crates/anvl-ssa/**", "tools/independent-semantics.ps1"],
@@ -31,7 +31,7 @@
   "results": {"tests_passed": 10, "tests_failed": 0, "schema_valid": true},
   "known_limits": [
     "This in-progress record establishes the fail-first Python-machine slice and seven-case typed adapter smoke comparison only. It makes no frozen fixed-corpus, holdout, generated, mutation, metamorphic, full source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
-    "Preregistration Amendment 003 records the corrected Python unittest module boundary after the frozen discovery path was found to accept zero tests. Proposed Amendment 004 remains owner-gated because materializing a 32-bit text-capacity overflow would exceed 4 GiB and violate the frozen 256 MiB memory budget; no affected production result exists.",
+    "Preregistration Amendment 003 records the corrected Python unittest module boundary after the frozen discovery path was found to accept zero tests. Repository owner hereswilson approved Amendment 004's bounded_split before any affected result: materialized R04/X03 remain preserved symbolic witnesses, bounded executable replacements preserve the 48/8 counts, and U19 must be detected by the total portfolio without violating the 256 MiB memory budget.",
     "The Python machine uses 936 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; the combined test and future adapter budget remains separately gated.",
     "The Python tests plus Rust test-only adapter use 1,200 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency or public API.",
     "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",

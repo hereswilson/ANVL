@@ -22,7 +22,7 @@ $probes = Read-Json "probe-cases.json"
 $amendment = Read-Json "preregistration-amendment-001.json"
 $amendment2 = Read-Json "preregistration-amendment-002.json"
 $amendment3 = Read-Json "preregistration-amendment-003.json"
-$amendment4 = Read-Json "preregistration-amendment-004-proposal.json"
+$amendment4 = Read-Json "preregistration-amendment-004.json"
 $freeze = Read-Json "preregistration-metadata.json"
 $research = Read-Json "research.json"
 $probeResults = Read-Json "probe-results.json"
@@ -50,9 +50,13 @@ Assert ($amendment2.observed_first_run.surviving_equivalent_probe_mutation -ceq 
 Assert ($amendment3.status -ceq "recorded_harness_correction" -and
     $amendment3.corrected_command -join " " -ceq "python -m unittest semantics.independent.test_m1f_model" -and
     $amendment3.evidence.red_exit_code -eq 1 -and $amendment3.evidence.green_exit_code -eq 0) "M1F production TDD harness correction is incomplete."
-Assert ($amendment4.status -ceq "owner_review_required" -and
-    @($amendment4.options).Count -eq 3 -and
-    @($amendment4.options | Where-Object recommended).id -ceq "bounded_split" -and
+Assert ($amendment4.status -ceq "approved_before_affected_results" -and
+    $amendment4.selected_option -ceq "bounded_split" -and
+    @($amendment4.change).Count -eq 4 -and
+    $amendment4.approval.status -ceq "approved" -and
+    $amendment4.approval.reviewer -ceq "hereswilson" -and
+    $amendment4.approval.reviewed_on -ceq "2026-09-01" -and
+    $amendment4.approval.review_packet_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'amendment-004-review.md')).Hash.ToLowerInvariant())" -and
     $amendment4.result_state -match "No affected fixed-corpus") "M1F bounded-capacity amendment proposal is incomplete or prematurely approved."
 Assert (Test-Path -LiteralPath (Join-Path $root "amendment-004-review.md") -PathType Leaf) "M1F bounded-capacity owner packet is missing."
 Assert (@($freeze.frozen_files).Count -eq 9) "M1F freeze file set drifted."
@@ -92,6 +96,9 @@ Assert ($owner.approval -ceq "approved" -and $owner.reviewer -ceq "hereswilson" 
 Assert ($owner.proposal_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'proposal.md')).Hash.ToLowerInvariant())") "M1F proposal hash drifted."
 Assert ($owner.review_packet_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'review-packet.md')).Hash.ToLowerInvariant())") "M1F review packet hash drifted."
 Assert (Test-Path -LiteralPath (Join-Path $repoRoot "spec/decisions/0036-independent-executable-core-semantics.md") -PathType Leaf) "Approved Decision 0036 is missing."
+$decisionText = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/decisions/0036-independent-executable-core-semantics.md")
+Assert ($decisionText -match "Amendment 1: bounded 32-bit capacity evidence" -and
+    $decisionText -match "approved this amendment on 2026-09-01") "Decision 0036 does not record Amendment 004 owner authority."
 
 function Canon([object]$value) { $value | ConvertTo-Json -Compress -Depth 30 }
 function Run-Probe([string]$implementation, [string]$mutant) {

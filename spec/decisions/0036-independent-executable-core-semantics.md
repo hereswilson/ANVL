@@ -87,6 +87,36 @@ the owner review packet is bound by
 `sha256:97d3d7defb5ba92abc6fd2ccae4712d251503d2ce8a00027ba352728d7b109ca`.
 Repository owner `hereswilson` approved this decision on 2026-09-01.
 
+## Amendment 1: bounded 32-bit capacity evidence
+
+A post-approval, pre-affected-result audit found that frozen cases R04 and X03
+cannot materialize their 32-bit `try_text_concat` capacity overflow within the
+frozen 256 MiB peak-working-set budget. Both Rust machines derive capacity from
+the actual byte length of `RuntimeValue::Text`; the smallest overflowing input
+therefore requires more than 4 GiB of live text. No affected fixed-corpus,
+holdout, generated, mutation, metamorphic, certificate, measurement, platform,
+or production-agreement result existed when this conflict was found.
+
+R04, X03, and U19 remain preserved verbatim. One bounded target-32 text-concat
+program replaces R04 in the 48-case exact three-way count, and one bounded
+fallible text-allocation/cursor program replaces X03 in the eight-holdout exact
+three-way count. The original capacity boundary is instead evaluated as a
+separately labeled symbolic logical-length witness in the independent Python,
+source-runtime, and SSA-runtime implementations. It is never counted as
+ordinary same-program agreement.
+
+U19 intentionally survives the non-certificate baseline. K04 is evaluated only
+after that baseline and is retained only if its bounded balance certificate
+uniquely detects allocator consumption before `CapacityOverflow` and remains
+inside every frozen certificate budget. M1F cannot complete if the total
+portfolio does not detect U19.
+
+This amendment changes no language or runtime semantics, public observation,
+dependency, resource budget, remaining frozen case, mutation identity,
+certificate rule, claim boundary, or external-review gate. Repository owner
+`hereswilson` approved this amendment on 2026-09-01; the review packet is bound
+by `sha256:3a10fe00d30d879255ed24752fd2f96e22622b139a64f9ccf43fc35b1f840e6b`.
+
 ## Consequences
 
 ANVL gains a broad third execution path with a different implementation

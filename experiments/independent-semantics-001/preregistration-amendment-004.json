@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-independent-semantics-preregistration-amendment/1",
+  "experiment_id": "independent-semantics-001",
+  "amendment": 4,
+  "recorded_on": "2026-09-01",
+  "status": "approved_before_affected_results",
+  "reason": "R04 and X03 require a 32-bit try_text_concat capacity overflow. Both Rust interpreters derive capacity from the materialized UTF-8 byte length of RuntimeValue::Text, so reaching the first overflowing length requires more than 4 GiB of live text and necessarily violates the frozen 256 MiB peak-working-set budget.",
+  "result_state": "The independent Python model and seven-case typed adapter smoke comparison existed at approval. No affected fixed-corpus, holdout, generated, mutation, metamorphic, certificate, measurement, platform, or production agreement result existed.",
+  "selected_option": "bounded_split",
+  "change": [
+    "Preserve frozen R04, X03, and U19 verbatim in their original files and report why they cannot be ordinary materialized-program agreement cases under the frozen memory budget.",
+    "Use one new bounded target-32 try_text_concat executable case in place of R04 for the 48-case exact three-way count and one new bounded fallible text-allocation/cursor case in place of X03 for the eight-holdout exact three-way count.",
+    "Evaluate the original R04 and X03 intent with the same symbolic logical-length witness in the independent Python model and the separately implemented source and SSA capacity-arithmetic functions, including u32::MAX plus one and zero allocator consumption.",
+    "Leave U19 alive in the non-certificate baseline and evaluate K04 against it after that baseline. Retain K04 only if its bounded balance certificate uniquely detects consuming allocator input before a CapacityOverflow result and stays inside every frozen certificate budget."
+  ],
+  "tradeoff": "Language and runtime semantics, public observations, and the 256 MiB resource bound remain unchanged. R04 and X03 become separately labeled symbolic witnesses rather than ordinary same-program agreement, while replacement cases preserve the frozen executable counts. M1F cannot complete unless the total portfolio detects U19 within budget.",
+  "unchanged": ["all language semantics", "public source/SSA observation schemas", "Python architecture", "remaining 47 fixed cases", "remaining 7 holdouts", "all 8 metamorphics", "all 24 mutation identities", "all four certificate hypotheses", "line, dependency, unsafe, timing, artifact, and memory budgets", "external-review gate", "claim boundaries"],
+  "approval": {
+    "status": "approved",
+    "reviewer": "hereswilson",
+    "reviewed_on": "2026-09-01",
+    "review_packet": "experiments/independent-semantics-001/amendment-004-review.md",
+    "review_packet_hash": "sha256:3a10fe00d30d879255ed24752fd2f96e22622b139a64f9ccf43fc35b1f840e6b"
+  },
+  "authority_effect": "This owner-approved amendment supersedes only Decision 0036's exact-program accounting for R04 and X03. It grants no positive result, certificate retention, semantic change, public format, M1F completion, M2 authority, or independent-person review."
+}

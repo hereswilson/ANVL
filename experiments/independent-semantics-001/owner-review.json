@@ -8,5 +8,11 @@
   "approved_on": "2026-09-01",
   "proposal_hash": "sha256:5ae4570f0a7308384856c0aa1a08832657979a94b672aca20db0199e3e49251c",
   "review_packet_hash": "sha256:97d3d7defb5ba92abc6fd2ccae4712d251503d2ce8a00027ba352728d7b109ca",
+  "approved_amendments": [{
+    "id": "004",
+    "selected_option": "bounded_split",
+    "approved_on": "2026-09-01",
+    "review_packet_hash": "sha256:3a10fe00d30d879255ed24752fd2f96e22622b139a64f9ccf43fc35b1f840e6b"
+  }],
   "scope": "Decision 0036 and bounded M1F-0.1 fail-first implementation only; no positive agreement, proof, compiler/backend correctness, M2, public-format, certification, production-readiness, superiority, unsafe, FFI, atomic, concurrency, Lean-admission, or independent-person-review claim."
 }

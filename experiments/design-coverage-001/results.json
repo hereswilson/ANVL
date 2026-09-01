@@ -11,7 +11,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:12623f22a9ba2cb55609c2a7a03a062bba71ce67b37cf9113a9595259077f97f"
+    "ledger": "sha256:42b925691970bfb481568f70d56b00168650022d991f99879eb7ddffefbedf9e"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -291,7 +291,7 @@
         "id": "0036",
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
-        "basis": "The repository owner approved the dependency-free Python abstract machine and separately triggered narrow Lean path after a preregistered 34-source, twelve-candidate comparison froze 48 cases, 8 metamorphics, 8 holdouts, 24 mutants, and 4 certificate hypotheses; both dependency-free probes matched 16 observations, killed all six final probe mutants, and reproduced on Windows and Ubuntu/WSL. M1F production agreement, certificate value, and independent-person review remain unclaimed and required."
+        "basis": "The repository owner approved the dependency-free Python abstract machine and separately triggered narrow Lean path after a preregistered 34-source, twelve-candidate comparison froze 48 cases, 8 metamorphics, 8 holdouts, 24 mutants, and 4 certificate hypotheses; both dependency-free probes matched 16 observations, killed all six final probe mutants, and reproduced on Windows and Ubuntu/WSL. Before affected results, the owner approved bounded symbolic capacity witnesses and executable replacements for infeasible materialized R04/X03 while preserving U19, semantics, the 48/8 counts, and the 256 MiB budget. M1F production agreement, total-portfolio U19 detection, certificate value, and independent-person review remain unclaimed and required."
       }
     ]
   },
@@ -310,7 +310,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1E-004 is complete within the fixed one-condition no-population boundary. Decision 0036 now authorizes bounded M1F-001 fail-first production after a frozen twelve-candidate comparison and matching Windows plus Ubuntu/WSL probes. Three-way corpus agreement, certificate value, full proof, compiler/backend correctness, M2, independent-person review, certification, production, adoption, and superiority claims remain separately gated."
+    "finding": "M1E-004 is complete within the fixed one-condition no-population boundary. Decision 0036 and its owner-approved bounded-capacity amendment authorize bounded M1F-001 fail-first production after a frozen twelve-candidate comparison and matching Windows plus Ubuntu/WSL probes. Three-way corpus agreement, symbolic capacity evidence, total-portfolio U19 detection, certificate value, full proof, compiler/backend correctness, M2, independent-person review, certification, production, adoption, and superiority claims remain separately gated."
   },
   "holdout_results": [
     {
@@ -353,7 +353,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0036 at their recorded scopes. M1B-001A through M1E-004 are complete within their stated evidence boundaries. Decision 0036 authorizes bounded M1F-001 fail-first implementation but creates no agreement, proof, compiler/backend correctness, certificate-value, M2, independent-review, certification, production, adoption, or superiority claim. ABI, optimizer, backend, package, cache, durable application, ecosystem, population, and superiority choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0036 at their recorded scopes. M1B-001A through M1E-004 are complete within their stated evidence boundaries. Decision 0036 and its bounded-capacity amendment authorize bounded M1F-001 fail-first implementation but create no agreement, symbolic-witness result, mutation kill, proof, compiler/backend correctness, certificate value, M2, independent review, certification, production, adoption, or superiority claim. ABI, optimizer, backend, package, cache, durable application, ecosystem, population, and superiority choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

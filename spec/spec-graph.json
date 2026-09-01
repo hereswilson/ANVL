@@ -212,7 +212,7 @@
     {
       "kind": "decision",
       "path": "spec/decisions/0036-independent-executable-core-semantics.md",
-      "sha256": "sha256:c8eb42ff8c5862fff204d3d0632f793a528b2e19b5d39a030bd6f434d5743936"
+      "sha256": "sha256:da67369e8c61764be6c876bcc44f00df008be38933b6d1df81822e492a4808d4"
     },
     {
       "kind": "registry",
