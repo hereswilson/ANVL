@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The finite target-aware fact is that `u8` can represent only 0..=255. The source subject is the literal `256_u8`, which is out of range and therefore cannot build; this is a compile-time value error, not a runtime cause.","reason_code":null}

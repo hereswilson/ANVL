@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:9835662792ef31418c1adc76a8561bbe7e7bbb165dd9e17fc7f82a51ebc12b02",
+  "task_id": "IR02-V5",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Value delta: 0 (13 → 13). Effect delta: adds the `panic` capability (`!{}` → `!{panic}`).",
+  "reason_code": null
+}

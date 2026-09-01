@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"Yes. The externally observable result changes; the exact changed subject is main (returns 5_u8 instead of 14_u8).","reason_code":null}

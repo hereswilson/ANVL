@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"Positive delta: the candidate preserves the result value (3_u8) and adds the ability to panic via !{panic}; no other positive effect is introduced.","reason_code":null}

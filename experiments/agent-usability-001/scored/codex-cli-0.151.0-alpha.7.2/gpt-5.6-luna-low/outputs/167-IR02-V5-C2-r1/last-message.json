@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"Value delta: 0 (13 → 13). Effect delta: adds the `panic` capability (`!{}` → `!{panic}`).","reason_code":null}

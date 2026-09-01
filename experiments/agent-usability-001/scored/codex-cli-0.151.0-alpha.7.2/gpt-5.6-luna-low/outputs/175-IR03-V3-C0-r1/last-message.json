@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The program cannot build because the finite target-aware fact is that 256 is outside the representable range of u8 (0–255); the source subject is the integer literal `256_u8` in `main`’s return expression.","reason_code":null}

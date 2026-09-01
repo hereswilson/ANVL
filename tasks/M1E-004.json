@@ -1,7 +1,7 @@
 {
   "schema": "anvl-task/0.4.1",
   "id": "M1E-004",
-  "status": "ready_for_explicit_scored_execution",
+  "status": "complete",
   "objective": "Preregister, owner-approve, execute, reproduce, and publish the first 100-task causal ANVL-internal benchmark comparing identical source-only agent workflows with bounded semantic slices, explanations, typed-hole candidates, and verified semantic transactions.",
   "non_goals": [
     "No cross-language, market, production-stability, universal productivity, human-population, model-population, or public superiority claim; COMP0 and later real-user work own those claims.",
@@ -81,6 +81,10 @@
     "experiments/agent-usability-001/batch-controller.ps1",
     "experiments/agent-usability-001/batch-controller-tests.ps1",
     "experiments/agent-usability-001/batch-controller-tdd.json",
+    "experiments/agent-usability-001/scored-analysis.ps1",
+    "experiments/agent-usability-001/scored-analysis-tests.ps1",
+    "experiments/agent-usability-001/scored-analysis-tdd.json",
+    "experiments/agent-usability-001/scored/**",
     "experiments/agent-usability-001/calibrations/**",
     "experiments/agent-usability-001/linux-oracle-pilot.py",
     "experiments/agent-usability-001/check.ps1",

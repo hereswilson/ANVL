@@ -1,0 +1,46 @@
+{
+  "schema": "anvl-agent-usability-scored-analysis-tdd/1",
+  "experiment_id": "agent-usability-001",
+  "scope": "Dependency-free validation and preregistered analysis of the sealed 240-cell scored schedule, including authenticated missingness and treatment adherence.",
+  "initial_analysis": {
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis-tests.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:87b5c88c318b8b3fa05abf80c1e19f0ae50a2041f057d75475082a318a1ddede",
+      "expected_failure": "The sealed scored-results analyzer is missing."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis-tests.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:53666a91dde8aef6fdec3b3e3f4544040d6f7ccd7c0d19a60c915a0d8db25e38"
+    }
+  },
+  "treatment_adherence_change": {
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis-tests.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:1b3cf679a618ba314172e7f104f4f3d1fec91437af8234e492562907249b51e2",
+      "expected_failure": "The analyzer does not report the frozen observed-minimum-tool-depth measure."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis-tests.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:53666a91dde8aef6fdec3b3e3f4544040d6f7ccd7c0d19a60c915a0d8db25e38"
+    }
+  },
+  "production": {
+    "canonical_stdout_hash": "sha256:70c70d2597bafc7c44b7fe44ed5f28d6b15ba2ac6b55748ce0fdc4aac768b45d",
+    "byte_identical_replays": 2,
+    "result_file_hash": "sha256:36f974a5e26a96bb74a59d7ee86b49d9547e4eb35ee0e18d353dd2da5cefb4c8"
+  },
+  "coverage": [
+    "exact 239-completed plus one-authenticated-missing accounting covers the frozen 240-cell schedule",
+    "sealed cell hashes, schedule identities, missing identity, and participant execution records fail closed on drift",
+    "primary and secondary paired effects use only the frozen comparisons and missingness rule",
+    "condition, outcome, resource, stratum, availability, and claim-boundary disclosures are emitted",
+    "observed minimum tool depth prevents assignment effects from being mislabeled as verified-transaction effects",
+    "identical production inputs produce byte-identical canonical output",
+    "tampering with any sealed durable cell is rejected"
+  ],
+  "dependencies_added": []
+}

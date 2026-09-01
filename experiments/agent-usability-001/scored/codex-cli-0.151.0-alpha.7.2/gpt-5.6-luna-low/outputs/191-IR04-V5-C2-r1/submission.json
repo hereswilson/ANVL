@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:48f5e54e104c055f3ba9abadf0266c16e477ba32cf7319372cb115debb65e3d6",
+  "task_id": "IR04-V5",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "ACCEPT: complete; declared effects !{} cover the checked operation.",
+  "reason_code": null
+}

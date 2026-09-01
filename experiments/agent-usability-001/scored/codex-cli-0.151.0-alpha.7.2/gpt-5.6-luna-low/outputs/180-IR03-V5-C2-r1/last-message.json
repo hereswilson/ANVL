@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The program cannot build because the finite target-aware fact is that 256 is not representable in the target type u8 (whose maximum is 255). The source subject is the integer literal `256_u8`.","reason_code":null}

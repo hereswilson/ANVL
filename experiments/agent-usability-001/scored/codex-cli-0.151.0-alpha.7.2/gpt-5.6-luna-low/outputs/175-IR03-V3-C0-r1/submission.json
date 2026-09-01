@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:bae9ce9333e77dc550cac3e0bd9fcb13c10f3b66a66cd8182519effdf564ee26",
+  "task_id": "IR03-V3",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The program cannot build because the finite target-aware fact is that 256 is outside the representable range of u8 (0–255); the source subject is the integer literal `256_u8` in `main`’s return expression.",
+  "reason_code": null
+}

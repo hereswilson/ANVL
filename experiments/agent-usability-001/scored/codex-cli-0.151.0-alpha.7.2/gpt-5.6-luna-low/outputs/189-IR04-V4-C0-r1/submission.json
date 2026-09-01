@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:312ad7714189bc431469cda182ae6625150aaadf63d1d0a7f0929d04ac0a8896",
+  "task_id": "IR04-V4",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "ACCEPT: complete; declared effects `!{}` cover the checked pure addition operation, and `5_u8 + 3_u8` returns the required `8_u8`.",
+  "reason_code": null
+}

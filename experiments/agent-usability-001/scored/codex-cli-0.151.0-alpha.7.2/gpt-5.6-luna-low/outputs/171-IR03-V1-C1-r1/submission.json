@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:a02bb6df303cfb4b836ce85ebfff3df55644dbb6dfb740d8f5e0fae7da3fc561",
+  "task_id": "IR03-V1",
+  "condition": "C1",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The function’s return target is `u8`, but the source integer literal `256_u8` is outside the finite range of `u8` (0–255), so compilation fails. This is a source-level type/range error, not a runtime cause.",
+  "reason_code": null
+}

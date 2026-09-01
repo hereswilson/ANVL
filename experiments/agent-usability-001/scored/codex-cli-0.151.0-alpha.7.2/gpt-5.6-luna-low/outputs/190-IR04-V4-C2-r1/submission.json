@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:c85852a8dc5f5c188b27d44fb4cb179f711e5b6c522b1db82f757c633368f342",
+  "task_id": "IR04-V4",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "accept: complete, and the declared effect set !{} covers the pure u8 addition operation.",
+  "reason_code": null
+}

@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The program cannot build because the source integer literal `256_u8` is outside the finite target range of `u8` (0–255).","reason_code":null}

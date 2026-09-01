@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:b01a156a836822e183fe8ac8bd91a09f94af20c79f8b0830e057530f137deb7e",
+  "task_id": "IR02-V1",
+  "condition": "C1",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Value delta: 0 (3_u8 → 3_u8). Effect delta: adds panic (!{} → !{panic}).",
+  "reason_code": null
+}

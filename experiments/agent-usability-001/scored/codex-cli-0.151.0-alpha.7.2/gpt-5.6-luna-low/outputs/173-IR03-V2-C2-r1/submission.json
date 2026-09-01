@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:19a89637b54e3655213e060a031456e7be67bc74b02396abc7d13f19717cf59a",
+  "task_id": "IR03-V2",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The finite target-aware fact is that `u8` can represent only 0–255, so the suffixed literal `256_u8` is out of range. The source subject is the `256_u8` literal in `main`’s return expression.",
+  "reason_code": null
+}

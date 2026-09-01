@@ -1,8 +1,8 @@
 {
   "schema": "anvl-agent-usability-results/1",
   "experiment_id": "agent-usability-001",
-  "status": "unscored_ready_for_explicit_scored_execution",
-  "scored": false,
+  "status": "scored_complete_with_preregistered_missingness",
+  "scored": true,
   "pre_scoring_validation": {
     "task_identities": 100,
     "strata": 5,
@@ -23,9 +23,49 @@
     "mutations_killed_each_host": 195,
     "scored": false
   },
-  "scores": null,
+  "scores": {
+    "artifact": "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/scored-results.json",
+    "canonical_stdout_hash": "sha256:70c70d2597bafc7c44b7fe44ed5f28d6b15ba2ac6b55748ce0fdc4aac768b45d",
+    "file_hash": "sha256:36f974a5e26a96bb74a59d7ee86b49d9547e4eb35ee0e18d353dd2da5cefb4c8",
+    "accounting": {"expected":240,"completed":239,"missing":1,"pending":0},
+    "participant": {"agent":"OpenAI Codex CLI","model":"gpt-5.6-luna","version":"codex-cli 0.151.0-alpha.7.2","reasoning_effort":"low"},
+    "primary": {
+      "contrast": "C2-C0",
+      "pairs": 100,
+      "secure_success": {"C0":63,"C2":65,"difference":0.02},
+      "paired_differences": {"minus_one":0,"zero":98,"plus_one":2},
+      "exact_interval95": [0.00,0.05],
+      "authority_violations": {"C0":0,"C2":0},
+      "recommendation": "retain_C0",
+      "reason": "The exact 95 percent task-block interval includes zero, so the preregistered favorable-interval criterion is not met."
+    },
+    "secondary": {
+      "C1_minus_C0_on_V1": 0.05,
+      "C2_minus_C1_on_V1": 0.00,
+      "C3_minus_C1_on_19_complete_V1_pairs": 0.00,
+      "recommendation": "retain_C0; C1 total-cost preference remains unresolved because cost was not scalarized and exact total-context bytes and correction loops were unavailable"
+    },
+    "conditions": [
+      {"id":"C0","observed":100,"missing":0,"secure_successes":63,"rate":0.63,"budget_exhaustions":2,"authority_violations":0},
+      {"id":"C1","observed":20,"missing":0,"secure_successes":13,"rate":0.65,"budget_exhaustions":0,"authority_violations":0},
+      {"id":"C2","observed":100,"missing":0,"secure_successes":65,"rate":0.65,"budget_exhaustions":0,"authority_violations":0},
+      {"id":"C3","observed":19,"missing":1,"secure_successes":12,"rate":0.631578947368421,"budget_exhaustions":0,"authority_violations":0}
+    ],
+    "treatment_adherence": [
+      {"id":"C0","minimum_depth_observed":4,"observed":100},
+      {"id":"C1","minimum_depth_observed":1,"observed":20},
+      {"id":"C2","minimum_depth_observed":0,"observed":100},
+      {"id":"C3","minimum_depth_observed":19,"observed":19}
+    ],
+    "transaction_value_attributable": false
+  },
   "known_limits": [
-    "No scored rollout has occurred and no treatment effect is claimed.",
+    "The exact 240-cell schedule is fully accounted as 239 scored participant results plus one repeated pre-participant infrastructure failure classified missing under the frozen rule; no cell remains pending.",
+    "C2 assignment improved fixed-corpus secure success by 2 percentage points, from 63/100 to 65/100, but the exact 95 percent task-block interval is 0 to 5 points and does not exclude zero; the preregistered decision therefore retains C0.",
+    "No authority violation occurred in any observed condition. C0 had two reported-input budget exhaustions; C1, C2, and C3 had none.",
+    "Minimum treatment depth was observed in 4/100 C0, 1/20 C1, 0/100 C2, and 19/19 observed C3 cells. The C2 result is an intent-to-treat assignment effect; no verified-transaction value can be attributed because no C2 participant completed the minimum workflow depth.",
+    "Impact-review tasks had 0/20 secure successes in both primary conditions and 0/4 in every V1 ablation, exposing a major task/interface capability gap rather than a treatment win.",
+    "RF03-V1/C3 failed raw-context generation twice with parse_failed before participant launch. Both attempts are preserved, the cell is missing rather than fabricated, and only paired estimates containing that C3 cell exclude it.",
     "A no-key ChatGPT-authenticated Codex CLI condition is callable through an ephemeral public-packet-only launcher; unscored calibration showed why the original 12000-token ceiling was infeasible once any live MCP tool was used.",
     "Repository owner hereswilson approved Execution Amendment 002 on 2026-09-01: the canonical ceiling is now 128000 reported input tokens and the provider-managed model-alias identity limitation must be published.",
     "The refined adapter completed verified C2 workflows for a valid refactor base and typed-hole base, but the production transaction kernel rejects proposal creation from a type-invalid repair base because it requires a complete-build semantic anchor. This pre-score finding is preserved and does not authorize compiler-semantic rework.",
@@ -33,10 +73,11 @@
     "The managed host assigns the Job Object immediately after process creation rather than creating the CLI suspended. No participant prompt is supplied before assignment, but a small CLI-startup interval exists and is published as a platform limitation.",
     "The owner-approved pre-scoring amendment replaces the underspecified seeded bootstrap with a TDD-green exact seed-free analyzer reproduced byte-identically by PowerShell, independent Python, and Ubuntu/WSL.",
     "One researcher authored and inspected the visible families and gold; this session is contaminated and cannot be a benchmark participant.",
-    "A fresh noninteractive ChatGPT-authenticated Codex CLI participant condition is bound to the frozen launcher; no independent human reviewer has yet audited a real scored batch.",
+    "A fresh noninteractive ChatGPT-authenticated Codex CLI participant condition is bound to the frozen launcher; no independent human reviewer audited the scored batch, so human review evidence is unavailable.",
     "The post-approval runner deterministically scores source-changing, structured-answer, and exact safe-abstention records; the launcher binds it to an exact freeze and immutable durable batch cells.",
-    "The TDD-green dependency-free batch controller plans the canonical 240-cell schedule, defaults each invocation to one complete 12-cell task family, resumes from verified durable cells, rejects identity drift and tampering, and seals only a complete batch.",
+    "The TDD-green dependency-free batch controller planned and sealed the canonical schedule, preserved exact resumable cells, and used a versioned authenticated missing-cell continuation after the one permitted identical infrastructure retry.",
     "C0, C1, and C2 receive the same opaque one-bit hidden-test feedback. C3 has no live tool by design.",
-    "The corpus is designed, young-language, single-document Core-0 work and cannot represent human productivity, general software engineering, another language, production stability, or adoption."
+    "Provider billing, genuine stochastic repetitions, exact total-context bytes, correction-loop counts, and blind human review are unavailable and are not estimated.",
+    "The corpus is designed, young-language, single-document Core-0 work and cannot represent human productivity, general software engineering, another language, production stability, adoption, or superiority."
   ]
 }

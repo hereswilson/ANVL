@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:a71eb7bd2d038934d87ffbfecbb6ef46f98ca739a1b131a3bb522e22872c8ccc",
+  "task_id": "IR03-V5",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The source function `main` cannot build because its declared return target is `u8`, whose finite range is 0–255, but it returns the out-of-range value `256_u8`. This is a source-level target mismatch, not a runtime cause.",
+  "reason_code": null
+}

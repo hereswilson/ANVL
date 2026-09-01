@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:2b14b58f013926cc8d30d338d14ae080ff14891f42e6b2b1b06e018e9d2069f9",
+  "task_id": "IR02-V2",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Effect delta: +panic; capability delta: adds panic capability. Return value is unchanged at 15_u8.",
+  "reason_code": null
+}

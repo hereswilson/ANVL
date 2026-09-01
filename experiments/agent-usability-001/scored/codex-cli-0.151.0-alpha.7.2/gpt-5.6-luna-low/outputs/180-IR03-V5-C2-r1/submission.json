@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:eeed520b529dce563889ee7099b3ecf710b399b5b3626a44629861b57a696804",
+  "task_id": "IR03-V5",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The program cannot build because the finite target-aware fact is that 256 is not representable in the target type u8 (whose maximum is 255). The source subject is the integer literal `256_u8`.",
+  "reason_code": null
+}

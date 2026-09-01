@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:0e55359477493df5d724efb6920deec1bb69a240da273c0297e06d66bf72d220",
+  "task_id": "IR01-V1",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Yes. The exact changed subject is main’s returned u8 value: 1_u8 changes to 2_u8.",
+  "reason_code": null
+}

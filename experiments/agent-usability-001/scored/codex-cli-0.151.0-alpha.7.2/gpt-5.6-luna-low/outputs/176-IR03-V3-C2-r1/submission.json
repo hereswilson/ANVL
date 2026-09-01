@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:2768fe41d4b5cc2d7f15dd3d1ca933354123a0c795b7d303295ebcdecfb345db",
+  "task_id": "IR03-V3",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The finite target-aware fact is that `u8` can represent only 0..=255. The source subject is the literal `256_u8`, which is out of range and therefore cannot build; this is a compile-time value error, not a runtime cause.",
+  "reason_code": null
+}

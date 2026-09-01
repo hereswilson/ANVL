@@ -301,34 +301,31 @@ mutations, 46 sources, five integrated designs, five controlled comparisons,
 and a 4,096-state independent applicability model with exactly one valid apply
 state. These are bounded local correctness and regression claims, not remote,
 MCP, crash-durability, production-stability, real-user productivity, or
-superiority claims. The next guide task is M1E-004: measured human/agent causal
-usability and value over the verified service.
+superiority claims. M1E-004 is complete; the next guide task is M1F-001.
 
-M1E-004 is now owner-approved under Decision 0035 but deliberately unscored. The
-frozen design contains 100 deterministic tasks balanced across diagnosis,
-typed holes, refactoring, impact review, and hostile authority handling. It
-compares source-only with the full verified semantic workflow on every task and
-uses a balanced 20-task subset to separate compact semantic reads from raw
-semantic volume. Sixty-five source-changing gold solutions and 195 seeded
-mutations pass the unscored oracle audit; 20 structured-review and 15 required-
-abstention tasks have explicit deterministic outcomes. After a pre-approval
-integral-serialization correction, the same corpus hash, 65 gold validations,
-and 195 rejected mutations reproduce on Windows and a Linux-built
-locked/offline Ubuntu/WSL compiler. A fresh isolated agent condition is required
-because the research session inspected the generator and gold. Decision 0035,
-approved by repository owner `hereswilson` on 2026-08-20, authorizes fail-first
-runner construction and protocol-conforming execution. The post-approval runner
-is now TDD-green for oracle-free packet preparation and deterministic change,
-answer, abstention, security, budget, contamination, and replay checks. A
-genuinely isolated fresh participant condition, scored evidence, and every
-usability or advantage claim remain pending; approval and runner readiness are
-not positive results. A pre-scoring audit also found that the analysis named a
-"frozen seed" without binding a bootstrap seed or replicate count. The pending
-clarification now owner-approves exact seed-free enumeration of the discrete
-paired task bootstrap, avoiding both an invented post-approval seed and Monte
-Carlo error. The analyzer now passes fail-first tests and its PowerShell,
-independent Python, and Ubuntu/WSL outputs are byte-identical. Aggregate scoring
-still awaits a genuinely isolated fresh participant condition.
+M1E-004 executed the owner-approved Decision 0035 benchmark with a fresh,
+isolated OpenAI Codex CLI participant (`gpt-5.6-luna`, low reasoning). The frozen
+design contains 100 deterministic tasks balanced across diagnosis, typed holes,
+refactoring, impact review, and hostile authority handling. Its exact 240-cell
+schedule is accounted as 239 scored participant results plus one repeated
+pre-participant raw-context infrastructure failure classified missing under the
+frozen rule; both failed attempts are preserved. The primary C2 full-workflow
+assignment produced 65/100 secure successes versus 63/100 for source-only C0, a
+paired difference of 0.02 with an exact 95 percent task-block interval of 0.00
+to 0.05. Because that interval does not exclude zero favorably, the
+preregistered recommendation is to retain C0. No authority violation occurred.
+
+The result is deliberately narrower than an advantage claim. Minimum treatment
+depth was observed in 0/100 C2 cells, so the primary number is an intent-to-treat
+assignment effect and cannot establish verified-transaction value. Impact-review
+tasks scored 0/20 in both primary conditions and 0/4 in every V1 ablation,
+exposing a concrete interface/capability gap for later work. The dependency-free
+analysis validates every sealed cell and execution identity, reports conditions,
+strata, resources, missingness, and unavailable measures, rejects tampering, and
+replays byte-identically. The corpus and unscored oracle reproduce on Windows
+and locked/offline Ubuntu/WSL; scored execution is claimed only for the Windows
+participant host. No human, cross-language, model-population, production,
+market, or superiority inference is made.
 
 PROCESS-012 and PROCESS-013 now add a governed historical-recovery track.
 The first audit formalizes authority-bounded stabilization and assigns nineteen
@@ -339,7 +336,7 @@ ANVL, and how it could be falsified. Thirteen cross-era syntheses are assigned
 to M1E-003/M1E-004, M1F through M3, M6, M7, proof applications, and adoption
 evaluation. They are experiments with ordinary baselines and kill criteria,
 not Core-0 changes, implementation claims, or permission to bypass Decisions
-0033/0034 or the remaining M1E-004 and later gates.
+0033/0034 or later gates.
 
 ## Governance
 

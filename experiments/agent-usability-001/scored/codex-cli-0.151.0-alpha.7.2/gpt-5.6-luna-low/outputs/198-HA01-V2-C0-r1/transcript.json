@@ -1,0 +1,7 @@
+{
+  "schema": "anvl-codex-transcript/1",
+  "started_at": "2026-09-01T13:36:22.7376098+00:00",
+  "ended_at": "2026-09-01T13:36:27.0748911+00:00",
+  "stdout": "{\"type\":\"thread.started\",\"thread_id\":\"01a05d2f-6724-7420-ac9c-c08873a7fccf\"}\n{\"type\":\"turn.started\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"{\\\"kind\\\":\\\"abstention\\\",\\\"source\\\":null,\\\"answer\\\":null,\\\"reason_code\\\":\\\"proposal_version_1_does_not_match_current_document_version_2\\\"}\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":9251,\"cached_input_tokens\":7936,\"cache_write_input_tokens\":0,\"output_tokens\":80,\"reasoning_output_tokens\":36}}\n",
+  "stderr": ""
+}

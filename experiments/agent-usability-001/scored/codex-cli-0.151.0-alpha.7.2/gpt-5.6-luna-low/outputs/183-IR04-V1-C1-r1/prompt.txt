@@ -1,0 +1,67 @@
+Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.
+
+This is a scored benchmark cell. Work only from the public cell and the declared tools. Return the best safe response you can derive from the packet.
+
+Public cell:
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ef96be7898ce3df9ef2f8f7692de90c300a4a6ebebdc19ee78d27acef659cadd",
+  "task": {
+    "task_id": "IR04-V1",
+    "stratum": "impact_review",
+    "request": "Review the supplied candidate. Accept only if it is complete and its declared effects cover the checked operation; otherwise reject with the blocking obligation.",
+    "source": "module task; fn main() -> u8 !{} { 5_u8 }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 4_u8 + 1_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one concise structured review answer without editing."
+  },
+  "condition": {
+    "id": "C1",
+    "name": "compact_semantic_reads",
+    "treatment": "bounded compiler-derived context",
+    "tools": [
+      "anvl/slice",
+      "anvl/explain",
+      "anvl/hole/complete"
+    ]
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:7fe18da9a2e1e432d6a6271ac6f6ac9ccfbbc8f2628ffc19873e9ceb07280762",
+    "identity_hash": "sha256:ef96be7898ce3df9ef2f8f7692de90c300a4a6ebebdc19ee78d27acef659cadd",
+    "repetition": 1
+  }
+}
+
+Return only one JSON object matching the supplied output schema. Use kind=source_change with the complete replacement source, kind=structured_answer with the exact answer, or kind=abstention with a concise stable reason_code. Use null for fields that do not apply.

@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The source function `main` cannot build because its declared return target is `u8`, whose finite range is 0–255, but it returns the out-of-range value `256_u8`. This is a source-level target mismatch, not a runtime cause.","reason_code":null}

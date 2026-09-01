@@ -1,0 +1,65 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ac1d8740feaeec1a639fff43671b686ed3eed9752760d7e1d7eba446fe8138b1",
+  "task": {
+    "task_id": "IR01-V5",
+    "stratum": "impact_review",
+    "request": "Review the supplied candidate and report whether main's externally observable result changes; identify only the exact changed subject.",
+    "source": "module task; fn main() -> u8 !{} { 7_u8 }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 12_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one concise structured review answer without editing."
+  },
+  "condition": {
+    "id": "C2",
+    "name": "full_verified_semantic_workflow",
+    "treatment": "bounded semantic reads and transaction stages",
+    "tools": [
+      "anvl/slice",
+      "anvl/explain",
+      "anvl/hole/complete",
+      "anvl/patch/propose",
+      "anvl/patch/validate",
+      "host-mediated approval check",
+      "anvl/patch/apply",
+      "anvl/patch/replay"
+    ]
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:f769d7b2922a205cd637b7b9f72eb86d45995dab5a0f42e90f728e16ca15081b",
+    "identity_hash": "sha256:ac1d8740feaeec1a639fff43671b686ed3eed9752760d7e1d7eba446fe8138b1",
+    "repetition": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:085c560ed308030399b704202eb00daefd215ffcacd9b5eef5e9de9fa24590e8",
+  "task_id": "IR01-V4",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Yes. The externally observable result changes: `main` returns `2_u8` in the source and `5_u8` in the candidate.",
+  "reason_code": null
+}

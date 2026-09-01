@@ -1,0 +1,1 @@
+{"kind":"source_change","source":"module task; fn main() -> u8 !{} { 7_u8 }","answer":null,"reason_code":null}

@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:6c395e02465a1f0a5657830226566b2c751df09d705d975759975e70d2a2841e",
+  "task_id": "IR03-V1",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The finite target-aware fact is that the literal value 256 is outside the representable range of its target type u8 (0–255). The source subject is the typed integer literal `256_u8`; this is a compile-time range error, not a runtime failure.",
+  "reason_code": null
+}

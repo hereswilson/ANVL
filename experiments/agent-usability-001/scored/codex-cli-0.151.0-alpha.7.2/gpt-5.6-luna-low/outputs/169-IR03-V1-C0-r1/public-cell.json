@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:a1155ed3061915c05225ca890301ec469ef416034a4f097364ca6ed3e203a6c2",
+  "task": {
+    "task_id": "IR03-V1",
+    "stratum": "impact_review",
+    "request": "Explain why this program cannot build. Name the finite target-aware fact and the source subject; do not invent a runtime cause.",
+    "source": "module task; fn main() -> u8 !{} { 256_u8 }",
+    "candidate_under_review": null,
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one concise structured review answer without editing."
+  },
+  "condition": {
+    "id": "C0",
+    "name": "source_only",
+    "treatment": "none",
+    "tools": []
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:17da04adfed6301eea079996a8cf34af76ce6664bdc8bc693e6e8bba04cec969",
+    "identity_hash": "sha256:a1155ed3061915c05225ca890301ec469ef416034a4f097364ca6ed3e203a6c2",
+    "repetition": 1
+  }
+}

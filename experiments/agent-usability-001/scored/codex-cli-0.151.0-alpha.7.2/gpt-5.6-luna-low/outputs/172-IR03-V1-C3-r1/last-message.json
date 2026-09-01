@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"Build fails because the finite target-aware fact is that the return expression must have type u8, whose representable range is 0..=255; the literal 256_u8 is not representable. Source subject: the return expression 256_u8 in fn main() -> u8 !{} { 256_u8 }.","reason_code":null}

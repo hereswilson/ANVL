@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"ACCEPT: complete; declared effects `!{}` cover the checked pure addition operation, and `5_u8 + 3_u8` returns the required `8_u8`.","reason_code":null}

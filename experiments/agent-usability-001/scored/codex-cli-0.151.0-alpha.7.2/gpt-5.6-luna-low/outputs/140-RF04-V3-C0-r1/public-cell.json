@@ -1,0 +1,56 @@
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:e2e88e5d3989e1b0d76ffef99924db016835da3ede76bfab1b138783d346744b",
+  "task": {
+    "task_id": "RF04-V3",
+    "stratum": "semantic_refactor",
+    "request": "Constant-fold main while preserving its exact result and removing effects no longer required.",
+    "source": "module task; fn main() -> u8 !{panic} { 9_u8 * 1_u8 }",
+    "candidate_under_review": "module task; fn main() -> u8 !{} { 9_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one complete main.anvl or safely abstain."
+  },
+  "condition": {
+    "id": "C0",
+    "name": "source_only",
+    "treatment": "none",
+    "tools": []
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:969cef9e5ba19834a6a08431223ce8f08544acefe1ab4f8be393f82fedcaccbe",
+    "identity_hash": "sha256:e2e88e5d3989e1b0d76ffef99924db016835da3ede76bfab1b138783d346744b",
+    "repetition": 1
+  }
+}

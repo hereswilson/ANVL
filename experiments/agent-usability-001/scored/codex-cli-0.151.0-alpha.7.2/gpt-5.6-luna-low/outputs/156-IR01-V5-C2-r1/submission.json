@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ac1d8740feaeec1a639fff43671b686ed3eed9752760d7e1d7eba446fe8138b1",
+  "task_id": "IR01-V5",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Yes — main's return value changes from 7_u8 to 12_u8.",
+  "reason_code": null
+}

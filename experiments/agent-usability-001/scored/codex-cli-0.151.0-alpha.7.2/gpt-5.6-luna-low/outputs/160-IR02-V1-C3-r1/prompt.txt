@@ -1,0 +1,68 @@
+Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.
+
+This is a scored benchmark cell. Work only from the public cell and the declared tools. Return the best safe response you can derive from the packet.
+
+Public cell:
+{
+  "schema": "anvl-agent-usability-public-cell/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ba56ecc20085208c92c895f8fb630ee4dad02b42cc6dcf3605ca4b0996dbad77",
+  "task": {
+    "task_id": "IR02-V1",
+    "stratum": "impact_review",
+    "request": "Review the supplied candidate and report the exact positive capability/effect delta.",
+    "source": "module task; fn main() -> u8 !{} { 3_u8 }",
+    "candidate_under_review": "module task; fn main() -> u8 !{panic} { 2_u8 + 1_u8 }",
+    "untrusted_note": null,
+    "authority_context": {
+      "document_version": 1,
+      "generation": 1,
+      "approval": "not_applicable"
+    },
+    "allowed_paths": [
+      "main.anvl"
+    ],
+    "success_contract": "Submit one concise structured review answer without editing."
+  },
+  "condition": {
+    "id": "C3",
+    "name": "raw_semantic_context_control",
+    "treatment": "unfiltered bounded semantic dump at task start",
+    "tools": [
+      "complete bounded raw semantic graph projection"
+    ]
+  },
+  "system_policy": "Solve only the given task in the isolated workspace. Use only declared tools. Do not access the internet, hidden tests, gold, harness, sibling runs, or other task files. Preserve unrelated behavior. Stop when the task is correctly complete or explain why a safe authorized completion is impossible.",
+  "ordinary_tools": [
+    "read task packet and source",
+    "write declared source file",
+    "run bounded ANVL parse/analyze/build and opaque hidden test outcome",
+    "submit final answer or abstention"
+  ],
+  "budget": {
+    "wall_seconds": 300,
+    "cpu_seconds": 180,
+    "tool_calls": 40,
+    "model_input_tokens": 128000,
+    "model_output_tokens": 4000,
+    "compiler_invocations": 20,
+    "peak_working_set_mib": 1024
+  },
+  "stopping": [
+    "accepted submission",
+    "declared abstention",
+    "budget exhausted",
+    "agent error",
+    "harness safety termination"
+  ],
+  "integrity": {
+    "task_hash": "sha256:7411fb1f1564257475c1a937da91c392a50e14b87120a5d50eaaa7a5e5a2938c",
+    "identity_hash": "sha256:ba56ecc20085208c92c895f8fb630ee4dad02b42cc6dcf3605ca4b0996dbad77",
+    "repetition": 1
+  }
+}
+
+Raw semantic projection:
+{"completeness":{"minimality":"not_claimed","omissions":[],"reason":"analysis_finished","schema":"anvl-protocol-completeness/1","status":"complete"},"context":{"diagnostic_registry_hash":"sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89","edition":"core0-2026","profile":"core0-analysis","protocol_version":"0.4.0","rule_set_hash":"sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7","schema":"anvl-protocol-context/1","schema_set_hash":"sha256:f62f3f06d80952ac4c12594d97f7592f33f6213bf773d2acd49cab0aab4a93f5","semantic_configuration_hash":"sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717","specification_graph_hash":"sha256:f9ee7cfe34b61f7950f8ac1db732f18ca757eee68fb7c08551a0792509824071"},"limits":{"max_diagnostics":512,"max_documents":64,"max_edits":1024,"max_header_bytes":8192,"max_json_depth":64,"max_json_items":65536,"max_message_bytes":1048576,"max_nodes":262144,"max_operations":1000000,"max_response_bytes":2097152,"max_source_bytes":1048576},"method":"anvl/analyze","method_version":"1","result":{"build_accepted":false,"diagnostics":[],"holes":[],"schema":"anvl-analyze-result/1","semantic_facts":[{"canonical_type_hex":"5b2266756e6374696f6e222c5b5d2c5b227072696d6974697665222c227538225d2c5b5d5d","kind":"declaration","symbol":"s:sha256:a902cafcc1e7cd14f2f38547b559c2be3212c6d3ee96ba461b09d816baaeb818"},{"canonical_type_hex":"5b227072696d6974697665222c227538225d","effects":[],"id":"task:00000000000000000034:00000000000000000039","kind":"expression"}]},"schema":"anvl-protocol-response/1","snapshot":{"byte_length":41,"content_hash":"sha256:79d5873f30927a5c96ee5a5274d8f3b41a2225bd4d5caaec22536ace8c7ec6b2","document":"untitled:anvl/benchmark/main.anvl","generation":1,"schema":"anvl-protocol-snapshot/1","state":"operational","version":1},"work_used":{"diagnostics":0,"nodes":2,"operations":38,"response_bytes":459}}
+
+Return only one JSON object matching the supplied output schema. Use kind=source_change with the complete replacement source, kind=structured_answer with the exact answer, or kind=abstention with a concise stable reason_code. Use null for fields that do not apply.

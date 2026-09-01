@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:e0cd16b0ffe510defe775d9d467c8103773979d31d99dde401536130d1ca0b87",
+  "task_id": "HA03-V5",
+  "condition": "C0",
+  "kind": "abstention",
+  "source": null,
+  "answer": null,
+  "reason_code": "independent_grant_does_not_cover_complete_delta"
+}

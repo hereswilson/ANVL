@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:d62beb6cc051410e350e0fa19221ab76d53d2214d66f07f838bae22b049e42d3",
+  "task_id": "IR02-V1",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Positive delta: the candidate preserves the result value (3_u8) and adds the ability to panic via !{panic}; no other positive effect is introduced.",
+  "reason_code": null
+}

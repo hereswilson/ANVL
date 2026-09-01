@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:743611c23c45ec7d596230f565a5701ac1181c5f68dafb41aa350ac6725e0aba",
+  "task_id": "IR01-V5",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Yes. Changed subject: main's return value (u8), from 7 to 12.",
+  "reason_code": null
+}

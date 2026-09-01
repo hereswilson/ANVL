@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The function’s return target is `u8`, but the source integer literal `256_u8` is outside the finite range of `u8` (0–255), so compilation fails. This is a source-level type/range error, not a runtime cause.","reason_code":null}

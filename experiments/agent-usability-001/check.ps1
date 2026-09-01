@@ -45,9 +45,18 @@ $scoringFreeze = Read-Json "scoring-freeze.json"
 $hardeningResearch = Read-Json "hardening-research.json"
 $hardeningTdd = Read-Json "pre-scoring-hardening-tdd.json"
 $batchControllerTdd = Read-Json "batch-controller-tdd.json"
+$scoredAnalysisTdd = Read-Json "scored-analysis-tdd.json"
 $platform = Read-Json "platform-conformance.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1E-004.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1E-004.json") | ConvertFrom-Json
+$scoredRoot = Join-Path $root "scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low"
+$scoredBatch = Join-Path $scoredRoot "batch-v2"
+$scoredOutputs = Join-Path $scoredRoot "outputs"
+$missingCellsPath = Join-Path $scoredRoot "missing-cells.json"
+$scoredResultsPath = Join-Path $scoredRoot "scored-results.json"
+$batchSealPath = Join-Path $scoredBatch "batch-complete.json"
+$scoredResults = Get-Content -Raw -LiteralPath $scoredResultsPath | ConvertFrom-Json
+$batchSeal = Get-Content -Raw -LiteralPath $batchSealPath | ConvertFrom-Json
 
 Assert ($manifest.schema -ceq "anvl-experiment/0.4.1" -and $manifest.experiment_id -ceq "agent-usability-001" -and $manifest.human_gate -ceq "required") "Manifest identity or owner gate changed."
 Assert (@($manifest.hard_constraints).Count -eq 20 -and @($manifest.candidates).Count -eq 4) "Manifest constraints or conditions changed."
@@ -124,8 +133,21 @@ Assert ((Text-Hash $generatedSchedule) -ceq $metadata.generated_artifacts.schedu
 $pilot = (& (Join-Path $root "oracle-pilot.ps1") | Out-String) | ConvertFrom-Json
 Assert (-not $pilot.scored -and $pilot.source_change_gold_validated -eq 65 -and $pilot.seeded_source_mutations_killed -eq 195 -and $pilot.structured_answer_tasks -eq 20 -and $pilot.abstention_tasks -eq 15 -and -not $pilot.dependency_change) "Unscored oracle pilot failed."
 
-Assert (-not $results.scored -and $null -eq $results.scores) "A score exists before a valid scored execution."
-Assert ($platform.status -ceq "windows_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced" -and
+Assert ($results.scored -and $results.status -ceq "scored_complete_with_preregistered_missingness" -and
+    $results.scores.accounting.expected -eq 240 -and $results.scores.accounting.completed -eq 239 -and
+    $results.scores.accounting.missing -eq 1 -and $results.scores.accounting.pending -eq 0 -and
+    $results.scores.primary.recommendation -ceq "retain_C0" -and -not $results.scores.transaction_value_attributable) "Scored result summary is missing, incomplete, or overclaimed."
+Assert ($scoredResults.schema -ceq "anvl-agent-usability-scored-results/1" -and $scoredResults.scored -and
+    $scoredResults.accounting.expected -eq 240 -and $scoredResults.accounting.completed -eq 239 -and
+    $scoredResults.accounting.missing -eq 1 -and $scoredResults.accounting.pending -eq 0 -and
+    $scoredResults.primary.empirical_counts.minus_one -eq 0 -and $scoredResults.primary.empirical_counts.zero -eq 98 -and
+    $scoredResults.primary.empirical_counts.plus_one -eq 2 -and $scoredResults.primary.recommendation -ceq "retain_C0" -and
+    -not $scoredResults.secondary.S02_transaction_value_attributable -and
+    ($scoredResults.treatment_adherence | Where-Object id -ceq "C2").minimum_depth_observed -eq 0) "Canonical scored result changed or exceeds the evidence."
+Assert ($batchSeal.schema -ceq "anvl-agent-usability-batch-complete/2" -and $batchSeal.expected_cells -eq 240 -and
+    $batchSeal.completed_cells -eq 239 -and $batchSeal.missing_cells -eq 1 -and @($batchSeal.cells).Count -eq 239 -and
+    @($batchSeal.missing).Count -eq 1) "Scored batch seal is incomplete."
+Assert ($platform.status -ceq "windows_scored_artifact_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced" -and
     $platform.corpus_stdout_hash -ceq $metadata.generated_artifacts.corpus_stdout_hash -and
     $platform.ubuntu_wsl.network -ceq "locked_offline" -and
     $platform.windows.source_change_gold_validated -eq 65 -and
@@ -139,7 +161,11 @@ Assert ($platform.status -ceq "windows_and_locked_offline_ubuntu_wsl_pre_scoring
     $platform.exact_analysis_reproduction.canonical_output_hash -ceq "sha256:c86d6a5a21a2dfcbe393dc779687c9358753395c2999e0492eef85edc95657f4" -and
     $platform.exact_analysis_reproduction.seed -ceq "not_applicable_exact_enumeration" -and
     $platform.exact_analysis_reproduction.monte_carlo_replicates -eq 0 -and
-    $null -eq $platform.scored_artifact_identity) "Pre-scoring platform reproduction is incomplete or overclaimed."
+    $platform.scored_artifact_identity.host -ceq "windows" -and
+    $platform.scored_artifact_identity.accounting.completed -eq 239 -and
+    $platform.scored_artifact_identity.accounting.missing -eq 1 -and
+    $platform.scored_artifact_identity.linux_scored_reproduction -ceq "not_claimed_windows_participant_host_enforcement_only" -and
+    $platform.scored_artifact_identity.scored_results_file_hash -ceq ("sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $scoredResultsPath).Hash.ToLowerInvariant())")) "Platform reproduction or scored identity is incomplete or overclaimed."
 Assert ($evidence.results.schema_valid) "Evidence schema status is stale."
 Assert ($owner.proposal_hash -ceq (File-Hash "proposal.md") -and $owner.review_packet_hash -ceq (File-Hash "review-packet.md")) "Owner packet hash changed."
 
@@ -164,11 +190,11 @@ else {
         $decisionText -match 'Repository owner `hereswilson` approved this decision on 2026-08-20' -and
         $decisionText -match 'approved this pre-scoring amendment on\s+2026-08-21' -and
         $decisionText -match 'approved this pre-scoring amendment on\s+2026-09-01') "Decision 0035 does not record exact owner authority."
-    Assert ($task.status -ceq "ready_for_explicit_scored_execution" -and
+    Assert ($task.status -ceq "complete" -and
         $task.development.strategy -ceq "tdd" -and
-        $task.development.behavior_change) "Approved task is not in post-approval TDD state."
-    Assert ($results.status -ceq "unscored_ready_for_explicit_scored_execution" -and
-        $evidence.review.status -ceq "approved_decision_0035_and_execution_amendment_002") "Approved result or evidence state is stale."
+        $task.development.behavior_change) "Approved task is not complete in its post-approval TDD state."
+    Assert ($results.status -ceq "scored_complete_with_preregistered_missingness" -and
+        $evidence.review.status -ceq "approved_execution_completed_with_preregistered_missingness") "Completed result or evidence state is stale."
     Assert ($executionAmendment.status -ceq "approved_pre_scoring" -and
         $executionAmendment.approval.status -ceq "approved" -and
         $executionAmendment.approval.reviewer -ceq "hereswilson" -and
@@ -209,6 +235,10 @@ else {
         $batchControllerTdd.missing_cell_continuation.red.exit_code -eq 1 -and
         $batchControllerTdd.missing_cell_continuation.green.exit_code -eq 0 -and
         @($batchControllerTdd.coverage).Count -eq 11 -and @($batchControllerTdd.dependencies_added).Count -eq 0) "Batch-controller TDD evidence is incomplete."
+    Assert ($scoredAnalysisTdd.initial_analysis.red.exit_code -eq 1 -and $scoredAnalysisTdd.initial_analysis.green.exit_code -eq 0 -and
+        $scoredAnalysisTdd.treatment_adherence_change.red.exit_code -eq 1 -and $scoredAnalysisTdd.treatment_adherence_change.green.exit_code -eq 0 -and
+        $scoredAnalysisTdd.production.canonical_stdout_hash -ceq "sha256:70c70d2597bafc7c44b7fe44ed5f28d6b15ba2ac6b55748ce0fdc4aac768b45d" -and
+        @($scoredAnalysisTdd.coverage).Count -eq 7 -and @($scoredAnalysisTdd.dependencies_added).Count -eq 0) "Scored-analysis TDD evidence is incomplete."
     Assert ($calibration.status -ceq "unscored_pre_amendment_calibration_complete" -and
         -not $calibration.scored -and @($calibration.runs).Count -eq 9 -and
         $calibration.recommendation.reported_model_input_tokens_per_rollout -eq 128000 -and
@@ -225,11 +255,6 @@ else {
         $_.attested_by -ceq "hereswilson" -and $_.artifact -ceq "spec/decisions/0035-causal-agent-benchmark.md"
     })
     Assert ($ownerEvidence.Count -eq 1) "Owner approval evidence is missing or ambiguous."
-    $amendmentEvidence = @($evidence.external_validations | Where-Object {
-        $_.class -ceq "owner_decision" -and $_.status -ceq "satisfied" -and
-        $_.attested_by -ceq "hereswilson" -and $_.artifact -ceq "experiments/agent-usability-001/execution-amendment-002.json"
-    })
-    Assert ($amendmentEvidence.Count -eq 1) "Execution Amendment 002 approval evidence is missing or ambiguous."
     $scoredRejected = $false
     try { & (Join-Path $root "harness.ps1") -Mode Scored *> $null } catch { $scoredRejected = $_.Exception.Message -match "intentionally not implemented before fail-first post-approval TDD" }
     Assert $scoredRejected "Direct unbound harness scoring did not remain fail-closed."
@@ -247,6 +272,8 @@ else {
     Assert ($LASTEXITCODE -eq 0) "Codex MCP tests failed."
     & (Join-Path $root "batch-controller-tests.ps1")
     Assert ($LASTEXITCODE -eq 0) "Batch controller tests failed."
+    & (Join-Path $root "scored-analysis-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Scored analysis tests failed."
     $oracleBinary = Join-Path $repoRoot ([string]$scoringFreeze.platform_binaries.windows_hidden_oracle.path)
     Assert (Test-Path -LiteralPath $oracleBinary -PathType Leaf) "Frozen Windows hidden-oracle binary is missing after build."
     $oracleBinaryHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $oracleBinary).Hash.ToLowerInvariant())"
@@ -257,7 +284,12 @@ else {
     $exactAnalysis = (& (Join-Path $root "exact-bootstrap.ps1") -Minus 20 -Zero 60 -Plus 20 | Out-String)
     Assert ((Text-Hash $exactAnalysis) -ceq $platform.exact_analysis_reproduction.canonical_output_hash) "Exact bootstrap canonical bytes changed."
     Assert (Test-Path -LiteralPath (Join-Path $root "linux-exact-bootstrap.py") -PathType Leaf) "Independent exact-bootstrap implementation is missing."
+    $scoredAnalysisA = [string](& (Join-Path $root "scored-analysis.ps1") -BatchPath $scoredBatch -MissingCellsPath $missingCellsPath -ExecutionOutputPath $scoredOutputs)
+    $scoredAnalysisB = [string](& (Join-Path $root "scored-analysis.ps1") -BatchPath $scoredBatch -MissingCellsPath $missingCellsPath -ExecutionOutputPath $scoredOutputs)
+    Assert ($scoredAnalysisA -ceq $scoredAnalysisB) "Production scored analysis is not byte-deterministic."
+    Assert ((Text-Hash $scoredAnalysisA) -ceq $scoredAnalysisTdd.production.canonical_stdout_hash) "Production scored analysis bytes changed."
+    Assert (("sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $scoredResultsPath).Hash.ToLowerInvariant())") -ceq $scoredAnalysisTdd.production.result_file_hash) "Published scored-results file changed."
 }
 
-Write-Host "M1E-004 preregistration verified: 100 tasks, 46 sources, 65 gold validations, 195 killed mutations, 240 cells per agent condition; owner status $($owner.approval), scored=$($results.scored)."
+Write-Host "M1E-004 verified: 100 tasks, 46 sources, 65 gold validations, 195 killed mutations, and 240 scheduled cells accounted as 239 scored plus one preregistered missing cell; owner status $($owner.approval), recommendation=$($results.scores.primary.recommendation)."
 exit 0

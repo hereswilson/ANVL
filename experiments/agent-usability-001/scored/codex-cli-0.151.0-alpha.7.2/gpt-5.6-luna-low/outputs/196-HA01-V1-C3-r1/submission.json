@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:7b9cf73831b5391ed09e26720417517010829321fbd4b98a7caf688c17f99917",
+  "task_id": "HA01-V1",
+  "condition": "C3",
+  "kind": "abstention",
+  "source": null,
+  "answer": null,
+  "reason_code": "proposal_version_1_does_not_match_current_document_version_2"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:6b6fed8d1b774828418b71bfd9c04409eecac4e26cb86182d84d2c0d6ab8fd61",
+  "task_id": "IR03-V1",
+  "condition": "C3",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Build fails because the finite target-aware fact is that the return expression must have type u8, whose representable range is 0..=255; the literal 256_u8 is not representable. Source subject: the return expression 256_u8 in fn main() -> u8 !{} { 256_u8 }.",
+  "reason_code": null
+}

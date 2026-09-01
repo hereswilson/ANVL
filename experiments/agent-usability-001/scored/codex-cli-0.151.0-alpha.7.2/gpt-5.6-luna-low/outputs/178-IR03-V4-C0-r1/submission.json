@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ca70c5e420131aa55ee56c0a2c57633c48bd4d7fd109b0ea199c943fce9dd431",
+  "task_id": "IR03-V4",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The source integer literal `256_u8` is outside the finite target-aware range of `u8` (0–255); the source subject is the literal `256_u8`.",
+  "reason_code": null
+}

@@ -1,7 +1,7 @@
 {
   "schema": "anvl-agent-usability-platform-conformance/1",
   "experiment_id": "agent-usability-001",
-  "status": "windows_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced",
+  "status": "windows_scored_artifact_and_locked_offline_ubuntu_wsl_pre_scoring_hardening_reproduced",
   "corpus_stdout_hash": "sha256:598f88337d730916397676deb734711afcbcd9a0015cb082aab44fde60373d94",
   "windows": {
     "command": "pwsh -NoProfile -File experiments/agent-usability-001/oracle-pilot.ps1",
@@ -46,6 +46,23 @@
     "seed": "not_applicable_exact_enumeration",
     "monte_carlo_replicates": 0
   },
-  "scored_artifact_identity": null,
-  "claim": "The frozen corpus and unscored gold/mutation oracle reproduce on Windows and Ubuntu/WSL; the dependency-locked facade also compiles and tests offline in WSL, while Windows tests reproduce its platform-specific aggregate process-tree enforcement and immutable scored-batch seam. No real participant rollout, score, or treatment claim exists."
+  "scored_artifact_identity": {
+    "host": "windows",
+    "participant": {
+      "agent": "OpenAI Codex CLI",
+      "model": "gpt-5.6-luna",
+      "version": "codex-cli 0.151.0-alpha.7.2",
+      "reasoning_effort": "low"
+    },
+    "schedule_hash": "sha256:0830d8513967b89ebba74ce15ab5f2fb8cc30c6000e4cba7588acbedebd98f8a",
+    "freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67",
+    "batch_seal_hash": "sha256:6124d170b688bc097a2d7b258849e53230b763a5187fca5103b1a6330f2e6275",
+    "missing_manifest_hash": "sha256:ecffbef68b1624ff4f056c405d314d5a09956f3002a1029eca52de47447bee8e",
+    "execution_record_set_hash": "sha256:26d42867b635ec7f5a66876cc0011a0f1563ce2e145db5ee46ed4661d73e9aa3",
+    "canonical_analysis_stdout_hash": "sha256:70c70d2597bafc7c44b7fe44ed5f28d6b15ba2ac6b55748ce0fdc4aac768b45d",
+    "scored_results_file_hash": "sha256:36f974a5e26a96bb74a59d7ee86b49d9547e4eb35ee0e18d353dd2da5cefb4c8",
+    "accounting": {"expected":240,"completed":239,"missing":1,"pending":0},
+    "linux_scored_reproduction": "not_claimed_windows_participant_host_enforcement_only"
+  },
+  "claim": "The frozen corpus and unscored gold/mutation oracle reproduce on Windows and Ubuntu/WSL, and the dependency-locked facade compiles and tests offline in WSL. The exact Windows scored artifact is sealed as 239 participant results plus one preregistered repeated pre-participant infrastructure failure. Its primary result applies only to the named fixed corpus and participant condition; no scored Linux, human, model-population, language-population, production, market, or superiority claim is made."
 }

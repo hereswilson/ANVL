@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:7cec08b4242d4c74ebab56882294558b34342e17c9aa9865cea6d3381b09c212",
+  "task_id": "IR02-V5",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Positive delta: adds the `panic` effect capability; return value remains 13 (`8_u8 + 5_u8` = `13_u8`).",
+  "reason_code": null
+}

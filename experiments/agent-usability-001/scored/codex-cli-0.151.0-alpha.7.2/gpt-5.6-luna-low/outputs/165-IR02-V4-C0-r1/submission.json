@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:f5585d6166a947ae92c67b7fbb03771b7ac2df289937f9e398d8249f79667379",
+  "task_id": "IR02-V4",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Positive capability/effect delta: return value unchanged at 6_u8; effects increase from !{} to !{panic} (adds panic capability/effect).",
+  "reason_code": null
+}

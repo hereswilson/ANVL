@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-agent-usability-batch/1",
+  "experiment_id": "agent-usability-001",
+  "scoring_freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67",
+  "agent": "OpenAI Codex CLI",
+  "model": "gpt-5.6-luna",
+  "version": "codex-cli 0.151.0-alpha.7.2",
+  "reasoning_effort": "low",
+  "bundled_model_catalog_hash": "sha256:af2d90132dc7792b4737cce13c443aa159f8219a17bc29f445a847ddb1ba4728",
+  "cli_binary_hash": "sha256:bfd4c3b971477a559eadaeae8b1e41382ccb7656bd0104970cf5c6c581f2da7d",
+  "launcher_hash": "sha256:643ee7f567961ebfbe9c38e73a390b397d1794227d4c8cdb7c73a5ba379f23f9"
+}

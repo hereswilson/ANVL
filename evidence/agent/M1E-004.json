@@ -2,7 +2,7 @@
   "schema": "anvl-evidence/0.4.1",
   "task_id": "M1E-004",
   "base_revision": "be46317b2af53b189480d4f407cdc3a18d3ac881",
-  "result_revision": "worktree-m1e-004-ready-for-explicit-scored-execution",
+  "result_revision": "worktree-m1e-004-scored-complete",
   "agent": {
     "system": "OpenAI Codex desktop",
     "model": "runtime-managed researcher; excluded from scored participation because it inspected task generation and gold",
@@ -23,13 +23,6 @@
       "attestor_kind": "repository_owner",
       "attested_by": "hereswilson",
       "artifact": "spec/decisions/0035-causal-agent-benchmark.md"
-    },
-    {
-      "class": "owner_decision",
-      "status": "satisfied",
-      "attestor_kind": "repository_owner",
-      "attested_by": "hereswilson",
-      "artifact": "experiments/agent-usability-001/execution-amendment-002.json"
     }
   ],
   "commands": [
@@ -43,6 +36,8 @@
     ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/codex-mcp-tests.ps1"],"exit_code":0,"output_hash":"sha256:97f308675a5b559ae0fe9be1fa7337bec0250fadd848e4a4f75cbcadc728bfd8"}
     ,{"argv":["wsl.exe", "-d", "Ubuntu", "--", "env", "CARGO_TARGET_DIR=/tmp/anvl-m1e004-target", "/home/wilson/.cargo/bin/cargo", "test", "--manifest-path", "/mnt/c/Users/Wilson/dev/repos/AILang/Cargo.toml", "-p", "anvl-service", "--bin", "anvl-benchmark-mcp", "--locked", "--offline", "--quiet"],"exit_code":0,"output_hash":"sha256:df166913f47ff1f04202cae9b31df67ed272d692d99a0023a8117dc3029100dd"}
     ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/batch-controller-tests.ps1"],"exit_code":0,"output_hash":"sha256:a6019eb16005447905097efd62f4d8034948b72f3e39b5b61f93bc4981124e7c"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis-tests.ps1"],"exit_code":0,"output_hash":"sha256:53666a91dde8aef6fdec3b3e3f4544040d6f7ccd7c0d19a60c915a0d8db25e38"}
+    ,{"argv":["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/scored-analysis.ps1", "-BatchPath", "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/batch-v2", "-MissingCellsPath", "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/missing-cells.json", "-ExecutionOutputPath", "experiments/agent-usability-001/scored/codex-cli-0.151.0-alpha.7.2/gpt-5.6-luna-low/outputs"],"exit_code":0,"output_hash":"sha256:70c70d2597bafc7c44b7fe44ed5f28d6b15ba2ac6b55748ce0fdc4aac768b45d"}
   ],
   "development": {
     "strategy": "tdd",
@@ -58,18 +53,22 @@
       "output_hash": "sha256:06f1c37400f54b198fbf0c379c31c647aaf3aafd5b26c9dca06e6daefe771779"
     }
   },
-  "results": {"tests_passed":276,"tests_failed":0,"schema_valid":true},
+  "results": {"tests_passed":286,"tests_failed":0,"schema_valid":true},
   "known_limits": [
-    "Decision 0035 and Execution Amendment 002 are approved, and the complete pre-scoring hardening seam is TDD-green; M1E-004 itself remains incomplete until real participant batches are executed and analyzed.",
+    "Decision 0035 and Execution Amendment 002 are approved. The frozen schedule is completely accounted as 239 scored participant results plus one repeated pre-participant infrastructure failure classified missing under the frozen rule; no cell is pending.",
     "The repository owner approved exact seed-free bootstrap enumeration on 2026-08-21; its TDD-green PowerShell and independent Python implementations reproduce identical bytes on Windows and Ubuntu/WSL.",
-    "No scored rollout, treatment effect, scored Linux reproduction, independent reviewer, human study, cross-language result, production claim, or superiority claim exists.",
+    "The primary C2-minus-C0 fixed-corpus assignment effect is 0.02 with exact 95 percent task-block interval 0.00 to 0.05. Because the interval does not exclude zero favorably, the preregistered recommendation is retain C0.",
+    "Minimum treatment depth was observed in 0/100 C2 cells. The primary contrast is therefore an intent-to-treat assignment result and cannot establish verified-transaction value.",
+    "Impact-review secure success was 0/20 in C0 and C2 and 0/4 in each V1 ablation. This is published as a task/interface capability gap, not hidden as a treatment result.",
+    "No independent reviewer, human study, scored Linux reproduction, cross-language result, production claim, market claim, or superiority claim exists.",
     "The current research agent is contaminated by corpus/gold access; scored cells use separately launched fresh ephemeral sessions.",
     "Nine unscored no-key calibrations established exact client, transcript, token, tool, timing, and CLI-process resource records. The refined deepest successful workflows used 103075 and 101324 reported input tokens, establishing the basis for the owner-approved 128000 ceiling.",
     "The ChatGPT Codex condition exposes an exact alias/client/catalog configuration but not an immutable provider backend snapshot; that limitation remains explicit in the approved amendment and every batch identity.",
     "The facade passes locked/offline Ubuntu/WSL compilation and tests. Windows Job Objects enforce aggregate descendant accounting; memory remains a sampled aggregate working-set metric.",
     "The managed Windows host assigns the root immediately after creation and before participant input rather than using native suspended process creation; the bounded CLI-startup interval is a published limitation.",
-    "Score mode is ready but remains fail-closed without the explicit ExecuteScoredRollout switch, a verified scoring freeze, and non-overwritable durable batch storage. No real scored cell exists."
-    ,"The canonical batch controller is TDD-green and resumable, but only fixture cells have exercised it; the actual 240-cell participant rollout remains explicitly unstarted."
+    "Score mode remains fail-closed without the explicit ExecuteScoredRollout switch, a verified scoring freeze, and non-overwritable durable batch storage.",
+    "RF03-V1/C3 raw context failed twice before participant launch. Both attempts are preserved and authenticated; the cell is missing rather than fabricated and only the paired comparison containing it excludes it.",
+    "Provider billing, genuine stochastic repetitions, exact total-context bytes, correction-loop counts, and blind human review are unavailable and are not estimated."
   ],
-  "review": {"reviewer":"hereswilson","status":"approved_decision_0035_and_execution_amendment_002"}
+  "review": {"reviewer":"hereswilson","status":"approved_execution_completed_with_preregistered_missingness"}
 }

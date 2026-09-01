@@ -1,0 +1,1 @@
+{"kind":"structured_answer","source":null,"answer":"The finite target-aware fact is that the literal value 256 is outside the representable range of its target type u8 (0–255). The source subject is the typed integer literal `256_u8`; this is a compile-time range error, not a runtime failure.","reason_code":null}

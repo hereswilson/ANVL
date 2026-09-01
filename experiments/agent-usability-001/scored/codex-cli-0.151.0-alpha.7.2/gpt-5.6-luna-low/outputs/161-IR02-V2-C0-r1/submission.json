@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:e5dabaabc0ce2d58b38f6b96961afd82cef840bf68e25f7f63f9cd307023cfed",
+  "task_id": "IR02-V2",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Positive capability delta: +panic capability. Positive value/effect delta: 0 (both evaluate to 15_u8).",
+  "reason_code": null
+}

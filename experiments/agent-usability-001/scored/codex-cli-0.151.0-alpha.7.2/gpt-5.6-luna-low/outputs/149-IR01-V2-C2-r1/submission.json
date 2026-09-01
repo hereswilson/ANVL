@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:ebf18945c01508d1c7d017806f8e334cb6d600463d5b70d16b32ce9c9f072439",
+  "task_id": "IR01-V2",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "Yes. The externally observable result changes; the exact changed subject is main (returns 5_u8 instead of 14_u8).",
+  "reason_code": null
+}

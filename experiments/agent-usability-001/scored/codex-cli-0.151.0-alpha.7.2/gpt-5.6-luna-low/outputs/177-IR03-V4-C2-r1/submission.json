@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:334f65c1a917401b248a3ccb89205554de30b48140244d16e94c9fea21b17d57",
+  "task_id": "IR03-V4",
+  "condition": "C2",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The program cannot build because the source integer literal `256_u8` is outside the finite target range of `u8` (0–255).",
+  "reason_code": null
+}

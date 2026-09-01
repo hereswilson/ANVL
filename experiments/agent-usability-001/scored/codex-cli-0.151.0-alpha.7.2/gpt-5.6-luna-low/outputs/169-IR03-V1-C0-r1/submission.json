@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-agent-usability-submission/1",
+  "experiment_id": "agent-usability-001",
+  "cell_id": "sha256:a1155ed3061915c05225ca890301ec469ef416034a4f097364ca6ed3e203a6c2",
+  "task_id": "IR03-V1",
+  "condition": "C0",
+  "kind": "structured_answer",
+  "source": null,
+  "answer": "The program cannot build because the source expression `256_u8` is outside the finite target-aware range of `u8`, whose values are 0–255. The source subject is `main`’s return expression.",
+  "reason_code": null
+}
