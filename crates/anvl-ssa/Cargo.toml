@@ -11,3 +11,6 @@ anvl-diagnostic = { path = "../anvl-diagnostic" }
 anvl-runtime = { path = "../anvl-runtime" }
 anvl-semantic = { path = "../anvl-semantic" }
 anvl-type = { path = "../anvl-type" }
+
+[dev-dependencies]
+serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }

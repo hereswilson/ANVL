@@ -15,7 +15,24 @@
     "tests": 8,
     "coverage": ["closed-envelope rejection", "checked integer success and panic", "strict order and short circuit", "explicit locals, loop, break, and return", "aggregates, index, and match", "calls, runtime contracts, and entry inout", "exact host and allocator transcripts", "dimensional limit and canonical replay"]
   },
+  "adapter": {
+    "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+    "red": {
+      "exit_code": 101,
+      "output_hash": "sha256:0977a4f8baa0aca46f488c2503786297eaa4c6d7f95afb438bddef922f9f226a",
+      "observed_failure": "Rust E0583: the declared m1f_adapter module did not exist.",
+      "meaning": "The typed source/SSA adapter did not exist before its shared-fixture comparison test."
+    },
+    "green": {
+      "exit_code": 0,
+      "output_hash": "sha256:4c32fe72701d98d68c087f8f6d9e76554804d2cc159734a1ad3740064deb602c",
+      "tests": 1,
+      "typed_smoke_cases": 7
+    }
+  },
   "model_nonblank_noncomment_lines": 936,
   "frozen_model_line_budget": 1200,
-  "dependencies_added": []
+  "test_and_adapter_nonblank_noncomment_lines": 1200,
+  "frozen_test_and_adapter_line_budget": 1800,
+  "dependencies_added": ["test-only serde_json 1.0.151 with arbitrary_precision; already locked by anvl-service"]
 }

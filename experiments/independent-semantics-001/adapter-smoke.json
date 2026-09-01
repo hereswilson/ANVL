@@ -1,0 +1,106 @@
+{
+  "schema": "anvl-m1f-adapter-smoke/1",
+  "cases": [
+    {
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "S01-add",
+        "target_width": 64,
+        "entry": "main",
+        "definitions": [{
+          "id": "main",
+          "parameters": [],
+          "result_type": "i8",
+          "effects": ["panic"],
+          "requires": [],
+          "ensures": [],
+          "body": {
+            "op": "binary", "type": "i8", "effects": ["panic"], "operator": "add",
+            "left": {"op": "literal", "type": "i8", "effects": [], "value": 1},
+            "right": {"op": "literal", "type": "i8", "effects": [], "value": 2}
+          }
+        }],
+        "arguments": [], "host": [], "allocator": [], "limits": {}
+      },
+      "expected": {"schema":"anvl-m1f-observation/1","id":"S01-add","status":"complete","outcome":{"return":{"kind":"signed","width":"i8","value":3}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[],"inout_outputs":[]}
+    },
+    {
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "S02-overflow",
+        "target_width": 64,
+        "entry": "main",
+        "definitions": [{
+          "id": "main",
+          "parameters": [],
+          "result_type": "i8",
+          "effects": ["panic"],
+          "requires": [],
+          "ensures": [],
+          "body": {
+            "op": "binary", "type": "i8", "effects": ["panic"], "operator": "add",
+            "left": {"op": "literal", "type": "i8", "effects": [], "value": 127},
+            "right": {"op": "literal", "type": "i8", "effects": [], "value": 1}
+          }
+        }],
+        "arguments": [], "host": [], "allocator": [], "limits": {}
+      },
+      "expected": {"schema":"anvl-m1f-observation/1","id":"S02-overflow","status":"complete","outcome":{"panic":{"definition":"main","node_ordinal":2,"payload":"Overflow"}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[],"inout_outputs":[]}
+    },
+    {
+      "program": {
+        "schema": "anvl-m1f-program/1", "id": "S03-short-circuit", "target_width": 64, "entry": "main",
+        "definitions": [{"id":"main","parameters":[],"result_type":"bool","effects":["panic"],"requires":[],"ensures":[],"body":{
+          "op":"short_circuit","type":"bool","effects":["panic"],"operator":"and",
+          "left":{"op":"literal","type":"bool","effects":[],"value":false},
+          "right":{"op":"panic","type":"never","effects":["panic"],"payload":"Explicit:unselected"}
+        }}],
+        "arguments":[],"host":[],"allocator":[],"limits":{}
+      },
+      "expected":{"schema":"anvl-m1f-observation/1","id":"S03-short-circuit","status":"complete","outcome":{"return":{"kind":"bool","value":false}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[],"inout_outputs":[]}
+    },
+    {
+      "program": {
+        "schema":"anvl-m1f-program/1","id":"S04-host","target_width":64,"entry":"main",
+        "definitions":[{"id":"main","parameters":[],"result_type":"i8","effects":["io"],"requires":[],"ensures":[],"body":{"op":"host_call","type":"i8","effects":["io"],"capability":"test","operation":"read","arguments":[]}}],
+        "arguments":[],
+        "host":[{"ordinal":0,"capability":"test","operation":"read","arguments":[],"response":{"type":"i8","value":5}}],
+        "allocator":[],"limits":{}
+      },
+      "expected":{"schema":"anvl-m1f-observation/1","id":"S04-host","status":"complete","outcome":{"return":{"kind":"signed","width":"i8","value":5}},"limit":null,"invalid":null,"host_events":[{"ordinal":0,"capability":"test","operation":"read","arguments":[],"response":{"kind":"signed","width":"i8","value":5}}],"allocation_events":[],"inout_outputs":[]}
+    },
+    {
+      "program": {
+        "schema":"anvl-m1f-program/1","id":"S05-index","target_width":64,"entry":"main",
+        "definitions":[{"id":"main","parameters":[],"result_type":"i8","effects":["panic"],"requires":[],"ensures":[],"body":{
+          "op":"index","type":"i8","effects":["panic"],
+          "base":{"op":"array","type":{"array":{"element":"i8","length":2}},"effects":[],"elements":[{"op":"literal","type":"i8","effects":[],"value":4},{"op":"literal","type":"i8","effects":[],"value":7}]},
+          "index":{"op":"literal","type":"u32","effects":[],"value":1}
+        }}],
+        "arguments":[],"host":[],"allocator":[],"limits":{}
+      },
+      "expected":{"schema":"anvl-m1f-observation/1","id":"S05-index","status":"complete","outcome":{"return":{"kind":"signed","width":"i8","value":7}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[],"inout_outputs":[]}
+    },
+    {
+      "program": {
+        "schema":"anvl-m1f-program/1","id":"S06-inout-call","target_width":64,"entry":"main",
+        "definitions":[
+          {"id":"main","parameters":[{"binder":"entry","type":"i8","mode":"inout","ownership":"copy"}],"result_type":"i8","effects":["panic"],"requires":[],"ensures":[],"body":{"op":"call","type":"i8","effects":["panic"],"definition":"helper","arguments":[{"mode":"inout","place":"entry","value":{"op":"local_read","type":"i8","effects":[],"binder":"entry"}}]}},
+          {"id":"helper","parameters":[{"binder":"value","type":"i8","mode":"inout","ownership":"copy"}],"result_type":"i8","effects":["panic"],
+            "requires":[{"op":"contract","type":"unit","effects":["panic"],"phase":"requires","ordinal":0,"proof":"discharged","condition":{"op":"literal","type":"bool","effects":[],"value":true}}],"ensures":[],
+            "body":{"op":"block","type":"i8","effects":["panic"],"statements":[{"op":"local_write","type":"unit","effects":["panic"],"binder":"value","value":{"op":"binary","type":"i8","effects":["panic"],"operator":"add","left":{"op":"local_read","type":"i8","effects":[],"binder":"value"},"right":{"op":"literal","type":"i8","effects":[],"value":1}}}],"tail":{"op":"local_read","type":"i8","effects":[],"binder":"value"}}}
+        ],
+        "arguments":[{"type":"i8","value":4}],"host":[],"allocator":[],"limits":{}
+      },
+      "expected":{"schema":"anvl-m1f-observation/1","id":"S06-inout-call","status":"complete","outcome":{"return":{"kind":"signed","width":"i8","value":5}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[],"inout_outputs":[{"kind":"signed","width":"i8","value":5}]}
+    },
+    {
+      "program": {
+        "schema":"anvl-m1f-program/1","id":"S07-try-box-oom","target_width":64,"entry":"main",
+        "definitions":[{"id":"main","parameters":[],"result_type":{"nominal":"result"},"effects":["alloc"],"requires":[],"ensures":[],"body":{"op":"allocate","type":{"nominal":"result"},"effects":["alloc"],"operation":"try_box","arguments":[{"op":"literal","type":"i8","effects":[],"value":1}]}}],
+        "arguments":[],"host":[],"allocator":[{"ordinal":0,"operation":"try_box","logical_extent":1,"response":"failure"}],"limits":{}
+      },
+      "expected":{"schema":"anvl-m1f-observation/1","id":"S07-try-box-oom","status":"complete","outcome":{"return":{"kind":"variant","definition":"result","ordinal":1,"payload":{"kind":"variant","definition":"alloc_error","ordinal":0,"payload":null}}},"limit":null,"invalid":null,"host_events":[],"allocation_events":[{"ordinal":0,"operation":"try_box","fallible":true,"logical_extent":1,"response":"failure"}],"inout_outputs":[]}
+    }
+  ]
+}

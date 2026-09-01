@@ -20,19 +20,21 @@
     {"class": "owner_decision", "status": "satisfied", "attestor_kind": "repository_owner", "attested_by": "hereswilson", "artifact": "experiments/independent-semantics-001/owner-review.json"}
   ],
   "commands": [
-    {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"}
+    {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"},
+    {"argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"], "exit_code": 0, "output_hash": "sha256:4c32fe72701d98d68c087f8f6d9e76554804d2cc159734a1ad3740064deb602c"}
   ],
   "development": {
     "strategy": "tdd",
     "red": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 1, "output_hash": "sha256:2ef2be72ddea75a0a949698c8fb6d76b3c1befa9fdc0586522e18533bedcbff4", "expected_failure": "The unchanged test boundary failed to import semantics.independent.m1f_model because the approved production model did not exist."},
     "green": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"}
   },
-  "results": {"tests_passed": 8, "tests_failed": 0, "schema_valid": true},
+  "results": {"tests_passed": 10, "tests_failed": 0, "schema_valid": true},
   "known_limits": [
-    "This in-progress record establishes only the first fail-first Python-machine slice. It makes no fixed-corpus, holdout, generated, mutation, metamorphic, source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
+    "This in-progress record establishes the fail-first Python-machine slice and seven-case typed adapter smoke comparison only. It makes no frozen fixed-corpus, holdout, generated, mutation, metamorphic, full source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
     "The Python machine uses 936 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; the combined test and future adapter budget remains separately gated.",
+    "The Python tests plus Rust test-only adapter use 1,200 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency or public API.",
     "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",
     "Repository-owner approval satisfies Decision 0036 promotion only. Genuine independent-person or organization review remains unsatisfied and cannot be supplied by Codex or the owner."
   ],
-  "review": {"reviewer": "hereswilson approved Decision 0036; Codex fail-first implementation self-review", "status": "implementation_in_progress_python_model_slice_green"}
+  "review": {"reviewer": "hereswilson approved Decision 0036; Codex fail-first implementation self-review", "status": "implementation_in_progress_python_model_and_typed_adapter_smoke_green"}
 }

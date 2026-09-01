@@ -85,6 +85,7 @@ dependencies = [
  "anvl-runtime",
  "anvl-semantic",
  "anvl-type",
+ "serde_json",
 ]
 
 [[package]]

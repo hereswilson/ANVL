@@ -50,6 +50,8 @@
     "semantics/independent/m1f_model.py",
     "semantics/independent/test_m1f_model.py",
     "crates/anvl-ssa/tests/independent_semantics.rs",
+    "crates/anvl-ssa/tests/m1f_adapter.rs",
+    "experiments/independent-semantics-001/adapter-smoke.json",
     "tools/independent-semantics.ps1",
     "evidence/agent/M1F-001.json"
   ],

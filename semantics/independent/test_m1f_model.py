@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import unittest
+import json
+from pathlib import Path
 
 from semantics.independent.m1f_model import ModelError, canonical_json, observe
 
@@ -42,6 +44,13 @@ def program(
 
 
 class IndependentModelTests(unittest.TestCase):
+    def test_shared_adapter_smoke_fixture(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        fixture = json.loads((root / "experiments/independent-semantics-001/adapter-smoke.json").read_text(encoding="utf-8"))
+        self.assertEqual(fixture["schema"], "anvl-m1f-adapter-smoke/1")
+        for row in fixture["cases"]:
+            self.assertEqual(observe(row["program"]), row["expected"])
+
     def test_unknown_schema_fails_closed(self) -> None:
         case = program(literal("i8", 1))
         case["schema"] = "unknown"
