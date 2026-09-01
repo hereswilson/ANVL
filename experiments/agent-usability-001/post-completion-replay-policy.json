@@ -1,0 +1,14 @@
+{
+  "schema": "anvl-agent-usability-post-completion-replay-policy/1",
+  "experiment_id": "agent-usability-001",
+  "status": "historical_scoring_bundle_immutable",
+  "trigger": "A later accepted authority decision changes the current compiler binary after the scored M1E-004 batch is complete.",
+  "frozen_scoring_freeze_hash": "sha256:f6312b793456f3ae16410cffb10e55d9a1acb5b959edb506eda65ac466291d67",
+  "frozen_windows_scorer_hash": "sha256:2feaf9e60fad62faef3e3eca8f92e8b545e067ced48609b3ca0290819866747d",
+  "policy": "Never rebind, rescore, or rewrite the completed batch with a later compiler. Validate the immutable runner and scoring-freeze files, every stored cell and batch seal, the frozen scorer identity, and deterministic analysis. Run live runner fixture tests only when the current binary still equals the frozen scorer; otherwise current compiler tests run through the ordinary repository gate without being represented as M1E-004 scoring reproduction.",
+  "claims": [
+    "Skipping live runner fixtures after binary drift is not reproduction of the frozen scorer.",
+    "The completed scored cells remain bound to the original scoring-freeze hash.",
+    "No historical task, prompt, oracle, cell, score, missingness classification, result, or recommendation is changed."
+  ]
+}

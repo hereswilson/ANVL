@@ -1421,6 +1421,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "Repository owner hereswilson approved Decision 0035 on 2026-08-20 after review of the 46-source, 100-task, four-condition preregistration and matching Windows plus locked/offline Ubuntu/WSL pre-scoring oracle results. On 2026-08-21 the owner approved pre-scoring Amendment 1, replacing an underspecified seeded bootstrap with exact seed-free discrete enumeration before any rollout or score; its fail-first PowerShell analyzer and independent Python implementation reproduce identical bytes on Windows and Ubuntu/WSL. On 2026-09-01 the owner approved pre-scoring Amendment 2, raising only the reported input-token ceiling to 128000 and accepting the explicitly disclosed provider-snapshot limitation for the no-key Codex condition. Approval does not create a score, treatment effect, human result, cross-language result, or superiority claim."
+    },
+    {
+      "id": "0036",
+      "path": "spec/decisions/0036-independent-executable-core-semantics.md",
+      "content_hash": "sha256:c8eb42ff8c5862fff204d3d0632f793a528b2e19b5d39a030bd6f434d5743936",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S025", "S026", "S027"],
+      "alternatives_reviewed": ["Python standard-library explicit abstract machine", "PowerShell explicit abstract machine", "PLT Redex or K executable semantics", "Lean, Rocq, Isabelle, Lem, or Sail mechanization", "Python plus narrowly triggered Lean", "existing Rust source and SSA interpreters only", "certificate-only checker", "first-principles: dependency-free broad explicit machine plus evidence-triggered narrow mechanization"],
+      "executable_evidence": ["experiments/independent-semantics-001/check.ps1", "experiments/independent-semantics-001/research.json", "experiments/independent-semantics-001/results.json", "experiments/independent-semantics-001/probe.py", "experiments/independent-semantics-001/probe.ps1", "experiments/independent-semantics-001/probe-cases.json", "experiments/independent-semantics-001/probe-results.json", "experiments/independent-semantics-001/cases.json", "experiments/independent-semantics-001/holdouts.json", "experiments/independent-semantics-001/mutations.json", "experiments/independent-semantics-001/certificate-hypotheses.json"],
+      "migration_and_rollback": "Keep the Python model outside the compiler runtime. Remove the model and adapters while preserving research, disagreements, negative certificate evidence, and the M0 seed; leave source and SSA interpreters usable and M2 blocked.",
+      "revisit_triggers": ["Python cannot cover a claimed observation within the frozen line or resource budgets.", "A valid disagreement cannot be minimized or mutation, semantic-path, or feature-pair coverage plateaus.", "Python and Rust share hidden generated execution logic or the corpus envelope becomes a public format.", "A proof or semantics tool reaches equal coverage within twice the cost, a certificate uniquely detects a valid defect, or FORMAL-001 activates.", "A runtime dependency becomes necessary, two-host reproduction fails, or independent review finds correlated assumptions or overstated claims."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0036 on 2026-09-01 after a preregistered 34-source, twelve-candidate comparison with 48 fixed cases, 8 metamorphics, 8 holdouts, 24 semantic mutants, 4 certificate hypotheses, sensitivity analysis, and matching dependency-free Python and PowerShell 16-case/six-mutant probes on Windows and Ubuntu/WSL. Approval authorizes bounded fail-first M1F-001 production, not agreement, proof, compiler/backend correctness, M2, certification, superiority, or independent-person attestation."
     }
   ],
   "frontiers": [
@@ -1662,7 +1678,7 @@
       "id": "F-M1F-INDEPENDENT-SEMANTICS",
       "scope": "Independent executable or mechanized Core semantics, corpus generation, assumption ledger, and disagreement triage",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "Continuously as M1B semantics expand; full execution after M1C",
       "latest_safe_point": "Before M1F exit and any M2 backend correctness claim",
       "activation_tasks": ["M1F-001"],
@@ -1671,10 +1687,10 @@
       "blocking_effect": "M2 is blocked until agreement evidence and an independence dossier cover the declared subset and assumptions.",
       "owner_gate": "repository_owner",
       "source_ids": ["S025", "S026", "S027"],
-      "alternatives_to_compare": ["second implementation in another language", "mechanized executable semantics", "translation validation without an independent source oracle"],
+      "alternatives_to_compare": ["second implementation in another language", "mechanized executable semantics", "translation validation without an independent source oracle", "first-principles: dependency-free broad explicit machine plus evidence-triggered narrow mechanization"],
       "experiment_required": true,
       "migration_and_rollback": "Start with a small overlapping subset and publish disagreements; never widen the claim merely because both implementations share code or generated tables.",
-      "notes": "Verified projects show the strength and scope limits of mechanization; independence remains an explicit dossier property."
+      "notes": "Decision 0036 selects the dependency-free Python abstract machine after a frozen twelve-candidate, 34-source comparison and matching cross-host Python/PowerShell probes. The frontier remains active through fail-first production, exact three-way agreement, mutation/metamorphic/generated/resource evidence, certificate evaluation, the overlap dossier, and genuine independent-person review; M2 remains blocked."
     },
     {
       "id": "F-M2-PORTABLE",

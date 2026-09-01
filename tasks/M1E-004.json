@@ -75,6 +75,7 @@
     "experiments/agent-usability-001/execution-amendment-002.json",
     "experiments/agent-usability-001/scored-prompt.txt",
     "experiments/agent-usability-001/scoring-freeze.json",
+    "experiments/agent-usability-001/post-completion-replay-policy.json",
     "experiments/agent-usability-001/windows-process-job.ps1",
     "experiments/agent-usability-001/hardening-research.json",
     "experiments/agent-usability-001/pre-scoring-hardening-tdd.json",

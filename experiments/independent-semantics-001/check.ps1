@@ -78,10 +78,10 @@ Assert ($winner.candidate -ceq "C01") "M1F frozen-weight winner drifted."
 Assert ($results.selection.production_proposal -clike "C01 Python*") "M1F proposal selection drifted."
 Assert (Test-Path -LiteralPath (Join-Path $root "proposal.md") -PathType Leaf) "M1F owner proposal is missing."
 Assert (Test-Path -LiteralPath (Join-Path $root "review-packet.md") -PathType Leaf) "M1F owner review packet is missing."
-Assert ($owner.approval -ceq "pending" -and $null -eq $owner.reviewer -and $null -eq $owner.decision -and $null -eq $owner.approved_on) "M1F owner approval was inferred."
+Assert ($owner.approval -ceq "approved" -and $owner.reviewer -ceq "hereswilson" -and $owner.decision -ceq "0036" -and $owner.approved_on -ceq "2026-09-01") "M1F owner approval is missing."
 Assert ($owner.proposal_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'proposal.md')).Hash.ToLowerInvariant())") "M1F proposal hash drifted."
 Assert ($owner.review_packet_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'review-packet.md')).Hash.ToLowerInvariant())") "M1F review packet hash drifted."
-Assert (-not (Test-Path -LiteralPath (Join-Path $repoRoot "spec/decisions/0036-independent-executable-core-semantics.md"))) "Decision 0036 exists before owner approval."
+Assert (Test-Path -LiteralPath (Join-Path $repoRoot "spec/decisions/0036-independent-executable-core-semantics.md") -PathType Leaf) "Approved Decision 0036 is missing."
 
 function Canon([object]$value) { $value | ConvertTo-Json -Compress -Depth 30 }
 function Run-Probe([string]$implementation, [string]$mutant) {
@@ -125,4 +125,4 @@ Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe.ps1
 $ids = @($cases.fixed_cases.id) + @($cases.metamorphic_relations.id) + @($holdouts.holdouts.id) + @($mutations.mutations.id) + @($certificates.hypotheses.id)
 Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifiers must be unique across case classes."
 
-Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, two 16-case/six-mutant probes, proposal C01, and pending owner review."
+Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, two 16-case/six-mutant probes, and owner-approved Decision 0036."

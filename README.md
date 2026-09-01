@@ -16,7 +16,7 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:f9ee7cfe34b61f7950f8ac1db732f18ca757eee68fb7c08551a0792509824071` |
+| Specification graph | `sha256:683cd57da5763a1b1eb1ad80d743cb495fe03f0847075862db834a577a480c05` |
 | Rule set | `sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 

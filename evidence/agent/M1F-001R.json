@@ -21,7 +21,7 @@
     "The freeze is visible and authored by the implementing agent, not independently sealed.",
     "Python and PowerShell reproduced the 16-case/six-mutant probe on Windows and Ubuntu/WSL, while Lean, Rocq, Isabelle, Redex, K, Lem, and Sail are not installed on either required host.",
     "The first probe run exposed one equivalent evaluation-order mutant; Amendment 2 preserves the result and makes only that intended order distinction observable.",
-    "No production behavior, M1F corpus agreement, certificate value, owner decision, proof, or independent-person review is claimed."
+    "Decision 0036 is owner-approved, but no production behavior, M1F corpus agreement, certificate value, proof, or independent-person review is claimed."
   ],
-  "review": {"reviewer":"Codex research self-audit only","status":"complete_pending_repository_owner_decision_for_M1F-001"}
+  "review": {"reviewer":"hereswilson approved Decision 0036; Codex research self-audit only","status":"complete_owner_approved_for_M1F-001_production"}
 }

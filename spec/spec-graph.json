@@ -210,6 +210,11 @@
       "sha256": "sha256:30dde4c9549dfc0c2305d4b7e8b744b33347c160c3a9147572c88e001b2e1381"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0036-independent-executable-core-semantics.md",
+      "sha256": "sha256:c8eb42ff8c5862fff204d3d0632f793a528b2e19b5d39a030bd6f434d5743936"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"

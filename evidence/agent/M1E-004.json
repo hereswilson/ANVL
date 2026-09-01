@@ -56,6 +56,7 @@
   "results": {"tests_passed":286,"tests_failed":0,"schema_valid":true},
   "known_limits": [
     "Decision 0035 and Execution Amendment 002 are approved. The frozen schedule is completely accounted as 239 scored participant results plus one repeated pre-participant infrastructure failure classified missing under the frozen rule; no cell is pending.",
+    "Later authority decisions may change the current compiler binary. The completed batch remains bound to its immutable scoring-freeze and original scorer hashes; it is never rebound or rescored with a later compiler, and live runner fixtures are skipped when the current binary is not the frozen scorer.",
     "The repository owner approved exact seed-free bootstrap enumeration on 2026-08-21; its TDD-green PowerShell and independent Python implementations reproduce identical bytes on Windows and Ubuntu/WSL.",
     "The primary C2-minus-C0 fixed-corpus assignment effect is 0.02 with exact 95 percent task-block interval 0.00 to 0.05. Because the interval does not exclude zero favorably, the preregistered recommendation is retain C0.",
     "Minimum treatment depth was observed in 0/100 C2 cells. The primary contrast is therefore an intent-to-treat assignment result and cannot establish verified-transaction value.",
