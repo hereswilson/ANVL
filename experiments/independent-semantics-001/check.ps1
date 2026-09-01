@@ -25,6 +25,7 @@ $freeze = Read-Json "preregistration-metadata.json"
 $research = Read-Json "research.json"
 $probeResults = Read-Json "probe-results.json"
 $results = Read-Json "results.json"
+$owner = Read-Json "owner-review.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -76,6 +77,11 @@ $winner = @($results.weighted_scores | Sort-Object -Property @{Expression={-[int
 Assert ($winner.candidate -ceq "C01") "M1F frozen-weight winner drifted."
 Assert ($results.selection.production_proposal -clike "C01 Python*") "M1F proposal selection drifted."
 Assert (Test-Path -LiteralPath (Join-Path $root "proposal.md") -PathType Leaf) "M1F owner proposal is missing."
+Assert (Test-Path -LiteralPath (Join-Path $root "review-packet.md") -PathType Leaf) "M1F owner review packet is missing."
+Assert ($owner.approval -ceq "pending" -and $null -eq $owner.reviewer -and $null -eq $owner.decision -and $null -eq $owner.approved_on) "M1F owner approval was inferred."
+Assert ($owner.proposal_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'proposal.md')).Hash.ToLowerInvariant())") "M1F proposal hash drifted."
+Assert ($owner.review_packet_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'review-packet.md')).Hash.ToLowerInvariant())") "M1F review packet hash drifted."
+Assert (-not (Test-Path -LiteralPath (Join-Path $repoRoot "spec/decisions/0036-independent-executable-core-semantics.md"))) "Decision 0036 exists before owner approval."
 
 function Canon([object]$value) { $value | ConvertTo-Json -Compress -Depth 30 }
 function Run-Probe([string]$implementation, [string]$mutant) {
@@ -119,4 +125,4 @@ Assert ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root "probe.ps1
 $ids = @($cases.fixed_cases.id) + @($cases.metamorphic_relations.id) + @($holdouts.holdouts.id) + @($mutations.mutations.id) + @($certificates.hypotheses.id)
 Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifiers must be unique across case classes."
 
-Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, and two 16-case/six-mutant probes; proposal C01."
+Write-Host "M1F-001 research verified: $(@($research.sources).Count) sources, $(@($candidates.candidates).Count) candidates, $(@($cases.fixed_cases).Count) fixed cases, $(@($cases.metamorphic_relations).Count) metamorphics, $(@($holdouts.holdouts).Count) holdouts, $(@($mutations.mutations).Count) mutations, two 16-case/six-mutant probes, proposal C01, and pending owner review."
