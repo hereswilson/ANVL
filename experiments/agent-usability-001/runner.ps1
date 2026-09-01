@@ -1,9 +1,7 @@
 param(
-    [ValidateSet("Prepare", "PrivateOracle", "Score")]
+    [ValidateSet("BatchPrepare", "Prepare", "PrivateOracle", "Score")]
     [string]$Mode,
-    [Parameter(Mandatory = $true)]
     [string]$TaskId,
-    [Parameter(Mandatory = $true)]
     [ValidateSet("C0", "C1", "C2", "C3")]
     [string]$Condition,
     [string]$SubmissionPath,
@@ -59,6 +57,36 @@ Assert ($owner.approval -ceq "approved" -and $owner.reviewer -ceq "hereswilson" 
 $corpus = (& (Join-Path $root "harness.ps1") -Mode Corpus | Out-String) | ConvertFrom-Json
 $schedule = (& (Join-Path $root "harness.ps1") -Mode Schedule | Out-String) | ConvertFrom-Json
 $conditions = Read-Json (Join-Path $root "conditions.json")
+if ($Mode -ceq "BatchPrepare") {
+    $cells = foreach ($scheduled in $schedule.cells) {
+        $scheduledTask = $corpus.tasks | Where-Object { $_.public.task_id -ceq $scheduled.task_id }
+        $scheduledCondition = $conditions.conditions | Where-Object { $_.id -ceq $scheduled.condition }
+        Assert ($null -ne $scheduledTask -and @($scheduledTask).Count -eq 1 -and
+            $null -ne $scheduledCondition -and @($scheduledCondition).Count -eq 1 -and
+            [int]$scheduled.repetition -eq 1) "Canonical schedule contains an invalid cell."
+        $scheduledIdentity = [ordered]@{
+            experiment_id = "agent-usability-001"
+            task = $scheduledTask.public
+            condition = [ordered]@{ id = $scheduledCondition.id; tools = @($scheduledCondition.adds) }
+            system_policy = $conditions.shared.system_policy
+            budget = $conditions.shared.budgets
+            repetition = 1
+        }
+        [ordered]@{
+            task_id = [string]$scheduled.task_id
+            condition = [string]$scheduled.condition
+            repetition = 1
+            cell_id = Canonical-Hash $scheduledIdentity
+        }
+    }
+    [ordered]@{
+        schema = "anvl-agent-usability-prepared-schedule/1"
+        experiment_id = "agent-usability-001"
+        cells = @($cells)
+    } | ConvertTo-Json -Depth 12
+    exit 0
+}
+Assert (-not [string]::IsNullOrWhiteSpace($TaskId) -and -not [string]::IsNullOrWhiteSpace($Condition)) "$Mode mode requires task and condition identities."
 $task = $corpus.tasks | Where-Object { $_.public.task_id -ceq $TaskId }
 $conditionRecord = $conditions.conditions | Where-Object { $_.id -ceq $Condition }
 Assert ($null -ne $task -and @($task).Count -eq 1) "Unknown task identity: $TaskId"

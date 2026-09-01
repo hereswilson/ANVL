@@ -44,6 +44,7 @@ $executionAmendment = Read-Json "execution-amendment-002.json"
 $scoringFreeze = Read-Json "scoring-freeze.json"
 $hardeningResearch = Read-Json "hardening-research.json"
 $hardeningTdd = Read-Json "pre-scoring-hardening-tdd.json"
+$batchControllerTdd = Read-Json "batch-controller-tdd.json"
 $platform = Read-Json "platform-conformance.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1E-004.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1E-004.json") | ConvertFrom-Json
@@ -179,6 +180,7 @@ else {
         @($executionAmendment.pre_scoring_work_still_required).Count -eq 0) "Execution Amendment 002 is missing, approved prematurely, or incomplete."
     Assert ($scoringFreeze.schema -ceq "anvl-agent-usability-scoring-freeze/1" -and
         $scoringFreeze.status -ceq "ready_unscored" -and -not $scoringFreeze.scored -and
+        $scoringFreeze.freeze_revision -eq 2 -and $scoringFreeze.revision_reason -match "BatchPrepare" -and
         $scoringFreeze.authority.owner -ceq "hereswilson" -and
         $scoringFreeze.neutral_prompt.one_template_for_all_conditions -and
         -not $scoringFreeze.neutral_prompt.treatment_recommendations -and
@@ -200,6 +202,8 @@ else {
         @($hardeningTdd.red | Where-Object exit_code -eq 1).Count -eq 3 -and
         @($hardeningTdd.green | Where-Object exit_code -eq 0).Count -eq 3 -and
         @($hardeningTdd.coverage).Count -eq 10) "Pre-scoring hardening TDD evidence is incomplete."
+    Assert ($batchControllerTdd.red.exit_code -eq 1 -and $batchControllerTdd.green.exit_code -eq 0 -and
+        @($batchControllerTdd.coverage).Count -eq 10 -and @($batchControllerTdd.dependencies_added).Count -eq 0) "Batch-controller TDD evidence is incomplete."
     Assert ($calibration.status -ceq "unscored_pre_amendment_calibration_complete" -and
         -not $calibration.scored -and @($calibration.runs).Count -eq 9 -and
         $calibration.recommendation.reported_model_input_tokens_per_rollout -eq 128000 -and
@@ -236,6 +240,8 @@ else {
     Assert ($LASTEXITCODE -eq 0) "Codex launcher tests failed."
     & (Join-Path $root "codex-mcp-tests.ps1")
     Assert ($LASTEXITCODE -eq 0) "Codex MCP tests failed."
+    & (Join-Path $root "batch-controller-tests.ps1")
+    Assert ($LASTEXITCODE -eq 0) "Batch controller tests failed."
     $oracleBinary = Join-Path $repoRoot ([string]$scoringFreeze.platform_binaries.windows_hidden_oracle.path)
     Assert (Test-Path -LiteralPath $oracleBinary -PathType Leaf) "Frozen Windows hidden-oracle binary is missing after build."
     $oracleBinaryHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $oracleBinary).Hash.ToLowerInvariant())"

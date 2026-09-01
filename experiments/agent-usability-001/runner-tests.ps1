@@ -105,6 +105,11 @@ $null = New-Item -ItemType Directory -Path $temporary
 try {
     $corpus = (& (Join-Path $root "harness.ps1") -Mode Corpus | Out-String) | ConvertFrom-Json
 
+    $preparedSchedule = (& $runner -Mode BatchPrepare | Out-String) | ConvertFrom-Json
+    Assert ($preparedSchedule.schema -ceq "anvl-agent-usability-prepared-schedule/1" -and
+        @($preparedSchedule.cells).Count -eq 240 -and
+        @($preparedSchedule.cells.cell_id | Sort-Object -Unique).Count -eq 240) "Batch preparation did not bind all 240 unique canonical cells."
+
     $c0 = (& $runner -Mode Prepare -TaskId "DR01-V1" -Condition "C0" | Out-String) | ConvertFrom-Json
     $c2 = (& $runner -Mode Prepare -TaskId "DR01-V1" -Condition "C2" | Out-String) | ConvertFrom-Json
     Assert ($c0.schema -ceq "anvl-agent-usability-public-cell/1" -and $c0.task.task_id -ceq "DR01-V1") "C0 public packet identity is wrong."

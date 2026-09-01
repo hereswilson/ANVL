@@ -4,6 +4,8 @@
   "status": "ready_unscored",
   "scored": false,
   "frozen_on": "2026-09-01",
+  "freeze_revision": 2,
+  "revision_reason": "Added one read-only BatchPrepare projection for the TDD batch controller before any real scored cell; task, prompt, tool, oracle, eligibility, and scoring semantics are unchanged.",
   "authority": {
     "decision": "spec/decisions/0035-causal-agent-benchmark.md",
     "execution_amendment": "experiments/agent-usability-001/execution-amendment-002.json",
@@ -17,7 +19,7 @@
     "experiments/agent-usability-001/task-corpus.json": "sha256:32ccbce6128fd8f7e852e6443de540c239db3cf98d4169a9e4e85ee650fbb07e",
     "experiments/agent-usability-001/harness.ps1": "sha256:ef51126779fa3977db88a111935eec1423b09d6aad5291673eb819d9a390574b",
     "experiments/agent-usability-001/scored-prompt.txt": "sha256:867cedb04cadcc3cb0dae49af9bb0fd5d6fa4ab3c6c06e945b554bd191edf328",
-    "experiments/agent-usability-001/runner.ps1": "sha256:5ef81bf2f9ac0728f4ad5baa3ca1d15eb3c29d502e420da39aa501d7975bfa15",
+    "experiments/agent-usability-001/runner.ps1": "sha256:a11198adcb9c6ae998c11549d1165a0aaa492127f0edcee2c7685e5587a805cc",
     "experiments/agent-usability-001/codex-launcher.ps1": "sha256:643ee7f567961ebfbe9c38e73a390b397d1794227d4c8cdb7c73a5ba379f23f9",
     "experiments/agent-usability-001/windows-process-job.ps1": "sha256:a4ada50e0879cadee5344969fb477763ab7e7786e222839f359ce0a026d792fd",
     "experiments/agent-usability-001/execution-amendment-002.json": "sha256:9ffa2e03fcdbeea783aa22686177a89159f47b1297f60fc3da253d63de7738b7",
