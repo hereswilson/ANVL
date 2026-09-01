@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-001R",
+  "status": "in_progress",
+  "objective": "Audit and preregister M1F-001; research and experimentally compare independent executable, semantics-DSL, mechanized, hybrid, and certificate approaches; and present a bounded evidence-backed production proposal for owner decision without changing language or compiler behavior.",
+  "non_goals": [
+    "No production independent interpreter, proof-assistant dependency, public interchange format, source-language semantic change, M1F completion, or independent-review claim.",
+    "No candidate promotion, Decision 0036 acceptance, or certificate retention before frozen evidence and repository-owner review."
+  ],
+  "rules": ["DYN-002","FORMAL-001","IMP-004","ORACLE-001","TST-003","TST-004","TST-006","LAB-001","LAB-002","LAB-003","LAB-004","LAB-005","LAB-REVIEW-001"],
+  "depends_on": ["M0-006","M1C-002","M1D-002","M1E-004","PROCESS-009"],
+  "allowed_paths": ["evidence/agent/M1F-001R.json","experiments/independent-semantics-001/**","scripts/check.ps1","tasks/M1F-001R.json"],
+  "acceptance": [
+    "The audit identifies existing independent assets, exact M1F authority, implementation overlap, transport gaps, installed tools, authority questions, and the genuine external review boundary.",
+    "The preregistration freezes at least 12 candidates, 12 research strata, 48 fixed cases, 8 metamorphics, 8 holdouts, 24 semantic mutants, 4 certificate hypotheses, budgets, stopping rules, and claim boundaries before candidate or prototype results.",
+    "At least 28 current primary, official, research, mechanized, and local sources cover every stratum with explicit findings, cautions, and at least 14 contrary findings.",
+    "Dependency-free Python and PowerShell prototypes consume the same frozen probe corpus, reproduce exact outputs and mandatory probe mutations, and report two-host availability, code surface, and bounded timing without a performance-superiority claim.",
+    "Candidate scoring applies the frozen hard constraints, weights, and sensitivity analyses; a proposal records rejected controls, implementation overlap, migration, rollback, reopen triggers, and the independent-person review requirement.",
+    "No production behavior or dependency changes before repository-owner approval, and the aggregate repository gate passes before the research commit."
+  ],
+  "required_outputs": ["experiments/independent-semantics-001/manifest.json","experiments/independent-semantics-001/audit.json","experiments/independent-semantics-001/research-protocol.json","experiments/independent-semantics-001/candidates.json","experiments/independent-semantics-001/cases.json","experiments/independent-semantics-001/holdouts.json","experiments/independent-semantics-001/mutations.json","experiments/independent-semantics-001/certificate-hypotheses.json","experiments/independent-semantics-001/preregistration-metadata.json","experiments/independent-semantics-001/research.json","experiments/independent-semantics-001/probe-cases.json","experiments/independent-semantics-001/probe.py","experiments/independent-semantics-001/probe.ps1","experiments/independent-semantics-001/probe-results.json","experiments/independent-semantics-001/results.json","experiments/independent-semantics-001/proposal.md","experiments/independent-semantics-001/check.ps1","evidence/agent/M1F-001R.json"],
+  "constraints": {"semantic_change":false,"public_schema_change":false,"network":"allowed"},
+  "development": {"behavior_change":false,"strategy":"validation_first","rationale":"This predecision subtask records audit, research, frozen experimental design, prototypes, and a proposal only. M1F-001 production behavior remains separately fail-first TDD gated by the owner decision."},
+  "completion_dependencies": {"agent_executable":true,"external":[]}
+}

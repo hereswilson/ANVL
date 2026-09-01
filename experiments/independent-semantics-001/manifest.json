@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-experiment/0.4.1",
+  "experiment_id": "independent-semantics-001",
+  "human_gate": "required",
+  "question": "What is the smallest genuinely independent executable or mechanized Core-0 semantic model that can compare exact source and SSA observations, expose disagreements rather than correlate them away, and justify any certificate cost with unique defect detection?",
+  "baseline": "M0-006 provides only an independently written PowerShell checked-i8-add seed; M1C-002 and M1D-002 provide separately implemented Rust source and SSA interpreters, but they share Rust runtime values and observation structures and therefore do not satisfy IMP-004 or ORACLE-001.",
+  "hard_constraints": [
+    "The independent model may consume frozen typed semantic inputs and versioned schemas but may not import, call, translate through, generate from, or copy primary or SSA execution/result logic.",
+    "The claimed subset and every exclusion are frozen before production implementation and reported without implying full Core-0 proof, completeness, security certification, or backend correctness.",
+    "Complete agreement compares outcome value or exact PanicInfo or ResourceAbort, ordered host events, ordered allocation requests and responses, and ordered entry inout outputs; invalid or incomplete runs never count as agreement.",
+    "The model is deterministic, caller-bounded, fail closed on unknown input, uses no ambient host effects, and reports dimensional resource limits distinctly from language outcomes.",
+    "Mutation, metamorphic, differential, bounded generation or fuzzing, replay, minimization, feature-pair, semantic-path, and two-host evidence are required; raw case count is not an exit criterion.",
+    "Correlated inputs, shared schemas, shared test authorship, common normative text, and any adapter code are recorded in the overlap and assumptions dossier.",
+    "A certificate is retained only if a preregistered mutant or defect is detected uniquely beyond the independent model plus mutation, metamorphic, differential, and fuzz baselines and if its checker, trusted base, artifact size, and build/runtime cost remain within budget.",
+    "No new production dependency, proof assistant, solver, runtime, public interchange format, source-language semantic change, optimizer, backend, unsafe code, FFI, or concurrency is authorized without owner approval.",
+    "Repository-owner approval is required before Decision 0036 or production behavior; a genuine independent person or organization must attest the final provenance, overlap, assumptions, and corpus agreement before M1F acceptance.",
+    "Research and prototypes may not be represented as external independent review because the same Codex session authored or inspected them."
+  ],
+  "candidates": [
+    "broad:python_stdlib_abstract_machine",
+    "broad:powershell_abstract_machine",
+    "semantics_dsl:plt_redex",
+    "semantics_dsl:k_framework",
+    "mechanized:lean4_executable_definitions",
+    "mechanized:rocq_extraction",
+    "mechanized:isabelle_hol_codegen",
+    "multi_prover:lem",
+    "domain_specific:sail",
+    "hybrid:python_broad_plus_lean_narrow",
+    "control:source_ssa_only",
+    "control:certificate_only"
+  ],
+  "common_subset": "The frozen M1F-0.1 claim covers checked signed and unsigned arithmetic, exact booleans and comparisons, strict and short-circuit order, selected control paths, locals and entry inout, calls and return, contracts and structured panic, aggregates and indexing, host transcripts, allocation success/failure, ResourceAbort, target width, deterministic limits, canonical NaN, invalid-input rejection, and selected affine cleanup paths. Exclusions are explicit in cases.json and the final dossier.",
+  "metrics": [
+    "hard-constraint survival and independence audit",
+    "exact three-way source/SSA/independent agreement for complete claimed cases",
+    "invalid and incomplete non-agreement classification",
+    "semantic-rule, operation, path, feature-pair, abrupt-path, access-state, transcript, and limit coverage",
+    "frozen semantic-mutation kill matrix and unique detector attribution",
+    "metamorphic relation survival and deterministic minimized disagreements",
+    "bounded generated valid yield, duplicates, discards, and new path discovery",
+    "deterministic replay and byte-identical Windows plus locked/offline Ubuntu/WSL artifacts",
+    "implementation source lines, dependencies, unsafe blocks, trusted-base inventory, artifact bytes, clean/warm build time, execution time, and peak working set where measurable",
+    "certificate unique defect detection and marginal cost over the non-certificate baseline"
+  ],
+  "holdouts": "cases.json, holdouts.json, mutations.json, certificate-hypotheses.json, and preregistration-metadata.json are frozen after the disclosed authority/tool audit and initial primary-source scan, but before candidate scoring, prototype results, owner selection, Decision 0036, production tests, or implementation. They are visible and not independently sealed.",
+  "targets": [
+    "anvl-tsg-exec/0.2 source semantic observations",
+    "anvl-core-ssa/0.2 semantic observations",
+    "M1F-0.1 independent semantic model",
+    "future M2 backend comparisons without granting M2 correctness",
+    "Windows and locked/offline Ubuntu/WSL deterministic validation"
+  ],
+  "models_or_agents": [
+    "dependency-free executable prototypes over the frozen probe subset",
+    "separately implemented production oracle selected only after owner approval",
+    "seeded semantic mutants and metamorphic transformations",
+    "bounded deterministic semantic-program generation and minimization",
+    "small certificate prototypes evaluated against the same mutants",
+    "single Codex research and implementation pass plus repository-owner promotion; neither is independent-person attestation"
+  ],
+  "search_method": "Follow research-protocol.json. Combine exact local authority and implementation audit with official executable-semantics systems, proof assistants, verified compilers, translation validation, proof-carrying code, compiler differential and metamorphic testing, mutation, generation, reduction, trusted-base, portability, and supply-chain evidence. Record contrary findings and non-transferable assumptions. Popularity, formal branding, or agreement alone cannot decide selection.",
+  "selection": "Reject hard-constraint failures first. Prefer the smallest option that supplies real algorithmic diversity, covers the frozen observation subset, kills all mandatory semantic mutants, reproduces on both hosts, and stays within dependency and cost budgets. Add a narrow mechanized or certificate layer only when it produces unique defect evidence; otherwise retain it as a gated later option. Owner approval is required before promotion."
+}

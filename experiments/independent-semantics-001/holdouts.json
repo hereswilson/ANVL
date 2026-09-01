@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-independent-semantics-holdouts/1",
+  "experiment_id": "independent-semantics-001",
+  "frozen_on": "2026-09-01",
+  "holdouts": [
+    {"id":"X01-panicking-inout-ensures","features":["nested_call","inout","ensures","panic"],"expected_detector":"exact observation"},
+    {"id":"X02-short-circuit-extra-host","features":["short_circuit","unselected_host","extra_input"],"expected_detector":"strict transcript completion"},
+    {"id":"X03-fallible-capacity-no-consume","features":["try_text_concat","pointer32","capacity","allocator_cursor"],"expected_detector":"allocation event projection"},
+    {"id":"X04-false-guard-affine-cleanup","features":["match_guard","affine","fallback","drop"],"expected_detector":"path and cleanup observation"},
+    {"id":"X05-return-through-nested-block","features":["return","block","unselected_panic"],"expected_detector":"abrupt control"},
+    {"id":"X06-host-response-target-mismatch","features":["host","pointer_width","invalid"],"expected_detector":"input validation"},
+    {"id":"X07-resource-abort-committed-entry-inout","features":["inout","nested_call","resource_abort"],"expected_detector":"inout and resource projection"},
+    {"id":"X08-nan-in-aggregate-equality","features":["aggregate","f64","nan","equality"],"expected_detector":"exact numeric semantics"}
+  ],
+  "disclosure":"Visible holdouts prevent accidental training on production test names but are not secret or independently sealed; they are evidence against casual overfitting, not statistical generalization."
+}

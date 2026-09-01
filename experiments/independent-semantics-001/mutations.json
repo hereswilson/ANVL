@@ -1,0 +1,31 @@
+{
+  "schema": "anvl-independent-semantics-mutations/1",
+  "experiment_id": "independent-semantics-001",
+  "frozen_on": "2026-09-01",
+  "mutations": [
+    {"id":"U01","change":"checked signed add wraps instead of Overflow","required_detectors":["independent_oracle"]},
+    {"id":"U02","change":"division by zero returns zero","required_detectors":["independent_oracle"]},
+    {"id":"U03","change":"binary operands evaluate right-to-left","required_detectors":["trace_projection"]},
+    {"id":"U04","change":"short-circuit evaluates the unselected operand","required_detectors":["metamorphic_or_independent"]},
+    {"id":"U05","change":"if evaluates both branches","required_detectors":["trace_projection"]},
+    {"id":"U06","change":"return is treated as an ordinary block value","required_detectors":["independent_oracle"]},
+    {"id":"U07","change":"panic cleanup uses declaration order","required_detectors":["cleanup_projection"]},
+    {"id":"U08","change":"take leaves caller binding live","required_detectors":["access_or_cleanup_projection"]},
+    {"id":"U09","change":"inout update is lost on panic","required_detectors":["inout_projection"]},
+    {"id":"U10","change":"ensures runs before the body","required_detectors":["independent_oracle"]},
+    {"id":"U11","change":"discharged contract is skipped at runtime","required_detectors":["independent_oracle"]},
+    {"id":"U12","change":"record storage follows evaluation order instead of declaration ordinal","required_detectors":["independent_oracle"]},
+    {"id":"U13","change":"false match guard leaks its binding","required_detectors":["independent_oracle"]},
+    {"id":"U14","change":"bounds failure uses AssertionFailed","required_detectors":["panic_info_projection"]},
+    {"id":"U15","change":"host request match ignores arguments","required_detectors":["host_projection"]},
+    {"id":"U16","change":"extra host transcript entries are accepted","required_detectors":["invalid_projection"]},
+    {"id":"U17","change":"fallible OOM becomes ResourceAbort","required_detectors":["allocation_and_outcome_projection"]},
+    {"id":"U18","change":"infallible OOM unwinds affine cleanup","required_detectors":["resource_and_cleanup_projection"]},
+    {"id":"U19","change":"32-bit capacity overflow consumes allocator response","required_detectors":["allocation_projection"]},
+    {"id":"U20","change":"transition exhaustion becomes panic","required_detectors":["status_projection"]},
+    {"id":"U21","change":"larger limits change a previously complete result","required_detectors":["metamorphic"]},
+    {"id":"U22","change":"NaN result preserves arbitrary host payload","required_detectors":["exact_value_projection"]},
+    {"id":"U23","change":"pointer-sized input accepts the wrong target width","required_detectors":["invalid_projection"]},
+    {"id":"U24","change":"source-to-SSA call mode changes read to take","required_detectors":["differential_or_certificate"]}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-independent-semantics-audit/1",
+  "experiment_id": "independent-semantics-001",
+  "audited_on": "2026-09-01",
+  "base_revision": "5c86790470dcaee31e1a3751d234430750b36e0f",
+  "authority": [
+    {"path":"anvl_unified_development_guide_v0_4.md","sha256":"0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd","finding":"M1F requires a second executable semantic model or mechanized subset, exact claimed-corpus agreement, and an accepted overlap/assumptions dossier; certificates survive only on unique defect evidence and acceptable cost."},
+    {"path":"spec/spec-graph.json","sha256":"f9ee7cfe34b61f7950f8ac1db732f18ca757eee68fb7c08551a0792509824071","finding":"Generated Stage-0 authority currently ends at accepted Decision 0035 and leaves M1F next."},
+    {"path":"crates/anvl-runtime/src/lib.rs","sha256":"45f4b7fb0489bd34598fb1d262f165167344ba6ff6071a45700c2a19a3ad68f2","finding":"The primary source interpreter is safe Rust over a closed in-memory executable graph with explicit values, transcripts, inout outputs, panic/resource outcomes, and limits; it has no stable JSON decoder."},
+    {"path":"crates/anvl-ssa/src/interpreter.rs","sha256":"0efc2cb96cac825d8959d93362e70cfbe0591aaaa4b56c8df49351fc63c2975d","finding":"The direct SSA interpreter is separately implemented in Rust but shares runtime value and SemanticObservation types, so it is useful differential evidence but not the independent M1F oracle."}
+  ],
+  "existing_assets": [
+    {"path":"semantics/independent/model.ps1","status":"seed_only","finding":"Input-driven independent checked i8 addition and Overflow exist in PowerShell."},
+    {"path":"semantics/independent/dossier.json","status":"skeleton","finding":"Provenance, overlap, assumptions, and promotion gates exist but explicitly deny Core-0 conformance."},
+    {"path":"semantics/independent/reference-interpreter.ps1","status":"fixture_comparator","finding":"It compares eight frozen runtime summaries and does not evaluate arbitrary semantic input."},
+    {"path":"conformance/cases/runtime/index.json","status":"eight_summaries","finding":"It records eight scenario results plus Rust test names, not executable typed programs."},
+    {"path":"experiments/ssa-execution-001","status":"source_ssa_evidence","finding":"It freezes 40 cases, 24 mutations, and 27 generated source/SSA agreements but expressly withholds M1F independence."}
+  ],
+  "gaps": [
+    "No broad input-driven independent evaluator exists.",
+    "No frozen portable M1F semantic-program corpus feeds all three engines.",
+    "No exact three-way result artifact covers the TST-003 observation.",
+    "No M1F-specific mutation, metamorphic, fuzz/generation, minimization, resource, or two-host record exists.",
+    "No certificate hypothesis has been tested for marginal unique defect detection.",
+    "No final independent-person review artifact exists; the repository owner cannot self-attest that class."
+  ],
+  "tool_probe": {
+    "windows": {"python":"3.13.15","powershell":"7.x present","node":"present","java":"11 present","dotnet":"present","lean":"missing","rocq":"missing","isabelle":"missing","racket":"missing","k":"missing","lem":"missing","sail":"missing"},
+    "ubuntu_wsl": {"python":"3.12.3","powershell":"cached repository test runtime only","lean":"missing","rocq":"missing","isabelle":"missing","racket":"missing","k":"missing","lem":"missing","sail":"missing"},
+    "interpretation":"Python is already native on both required hosts. PowerShell is reproducible through the existing cached Linux runtime. Every proof/semantics framework would add a new toolchain before it can produce local evidence."
+  },
+  "authority_questions": [
+    "Whether M1F-0.1 should promote a dependency-free Python abstract machine as the broad oracle.",
+    "Whether to retain a narrow Lean 4 mechanization as a separately gated follow-up rather than an M1F completion dependency.",
+    "Whether an experiment-only typed semantic corpus envelope may be consumed by Rust test adapters and Python without becoming a public compiler interchange format.",
+    "Whether M1F completion remains externally pending until an independent person or organization reviews provenance, overlap, assumptions, and agreement."
+  ]
+}

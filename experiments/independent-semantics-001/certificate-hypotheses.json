@@ -1,0 +1,14 @@
+{
+  "schema": "anvl-independent-semantics-certificate-hypotheses/1",
+  "experiment_id": "independent-semantics-001",
+  "frozen_on": "2026-09-01",
+  "baseline_detectors": ["independent executable model","source-versus-SSA differential comparison","semantic mutations","metamorphic relations","bounded typed generation/fuzzing","deterministic minimization"],
+  "hypotheses": [
+    {"id":"K01","certificate":"typed checked-arithmetic derivation","claimed_unique_defects":["wrong result width or overflow premise despite coincidental sampled result"],"retain_if":"kills a frozen or newly minimized valid mutant missed by every baseline"},
+    {"id":"K02","certificate":"source-node to SSA-operation subject and mode mapping","claimed_unique_defects":["wrong call/access mode or semantic subject on a path not executed by the frozen input"],"retain_if":"kills U24 or another valid dormant-path mapping mutant missed by every baseline"},
+    {"id":"K03","certificate":"bounded control/contract path derivation","claimed_unique_defects":["misordered or omitted contract edge hidden by equal boolean outcomes"],"retain_if":"uniquely kills a valid path mutant without duplicating trace comparison"},
+    {"id":"K04","certificate":"resource and transcript consumption balance","claimed_unique_defects":["unused or doubly consumed transcript entry on an otherwise equal result"],"retain_if":"uniquely kills a valid balance mutant beyond exact event and invalid-input projections"}
+  ],
+  "cost_inventory": ["trusted checker code and dependencies","certificate producer code and dependencies","axioms/rules trusted by the checker","artifact bytes per case","clean and warm build time","check time and peak working set","debugging and version-migration burden"],
+  "decision_rule":"Retain only hypotheses satisfying unique detection and every frozen budget. Reject or defer zero-unique or over-budget certificates without weakening the baseline."
+}

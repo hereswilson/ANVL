@@ -1,0 +1,87 @@
+{
+  "schema": "anvl-independent-semantics-research-protocol/1",
+  "experiment_id": "independent-semantics-001",
+  "frozen_on": "2026-09-01",
+  "source_policy": {
+    "minimum_sources": 28,
+    "minimum_external_primary_or_official": 18,
+    "minimum_research_or_mechanized": 10,
+    "minimum_contrary_findings": 14,
+    "require_locator": true,
+    "require_access_date_or_version_pin": true,
+    "require_finding_and_caution": true,
+    "secondary_summaries_cannot_decide_behavior": true
+  },
+  "coverage_strata": [
+    "local_authority_and_current_implementation",
+    "oracle_independence_and_correlated_failures",
+    "executable_operational_semantics",
+    "proof_assistant_kernel_and_extraction",
+    "verified_compilation_and_translation_validation",
+    "proof_carrying_code_and_certificate_checkers",
+    "differential_metamorphic_and_mutation_testing",
+    "typed_generation_fuzzing_and_reduction",
+    "complete_observations_effects_allocations_and_inout",
+    "resource_bounds_determinism_and_security",
+    "cross_host_reproducibility_supply_chain_and_maintenance",
+    "contrary_cost_completeness_and_trusted_base_evidence"
+  ],
+  "hypotheses": [
+    {"id":"H01","statement":"A Python-standard-library explicit abstract machine gives materially more implementation and host diversity than another Rust or PowerShell-only fixture model while preserving offline two-host execution.","falsifier":"It cannot express or exactly reproduce the frozen TST-003 observation subset, fails mandatory mutants, or depends on Rust-produced results."},
+    {"id":"H02","statement":"A compact experiment-only typed semantic corpus envelope is sufficient shared front-end data and does not require stabilizing or serializing the entire compiler-private executable graph.","falsifier":"Adapters must compute expected outcomes, consume private execution state, or omit a claimed semantic distinction."},
+    {"id":"H03","statement":"A broad executable oracle plus mutation/metamorphic/differential/generation evidence dominates proof-assistant-first M1F delivery under current Core-0 risk and installed-tool constraints.","falsifier":"A mechanized candidate reaches equal claimed coverage and two-host reproducibility within 2.0 times implementation/build cost or finds a unique mandatory defect the broad baseline misses."},
+    {"id":"H04","statement":"A narrow Lean 4 layer is the best future mechanization complement because executable definitions and kernel-checked proofs can share one small model without making tactics trusted.","falsifier":"Rocq, Isabelle, Redex, K, or Lem provides a smaller trusted/build surface and equal executable theorem coverage on the frozen probe, or Lean cannot reproduce on both hosts within budget."},
+    {"id":"H05","statement":"Certificates should be rejected or deferred at M1F unless they uniquely kill a frozen defect not already killed by the non-certificate oracle portfolio.","falsifier":"A certificate uniquely detects at least one non-equivalent translation or safety mutant and stays within every frozen cost budget."},
+    {"id":"H06","statement":"Exact observation comparison and named semantic-path generation expose disagreements that value-only fixed examples miss.","falsifier":"Removing traces, inout, allocator responses, path coverage, and minimization kills the same mandatory mutants and discovers the same discrepancies."}
+  ],
+  "candidate_scoring": {
+    "scale": "0 to 5 per metric after hard-constraint rejection",
+    "weights": {"independence":5,"claimed_observation_coverage":5,"executable_feedback":4,"mechanized_assurance":3,"two_host_reproducibility":4,"supply_chain_and_trusted_base":4,"implementation_and_maintenance_cost":4,"certificate_fit":2},
+    "sensitivity": ["equal surviving-metric weights","double assurance weight","double maintenance and supply-chain weight","drop prototype timing"]
+  },
+  "prototype_protocol": {
+    "inputs":"probe-cases.json frozen before either implementation",
+    "implementations":["Python standard-library evaluator","PowerShell evaluator"],
+    "required_results":["exact output bytes","deterministic replay","mandatory probe mutant kills","source lines","startup plus 1000-evaluation median after five warmups","Windows and Ubuntu/WSL availability"],
+    "mechanization_probe":"Record installed-tool absence and official clean-install/build requirements; do not install a proof assistant before owner selection.",
+    "timing_claim":"Development-machine smoke evidence only, never a language or production-performance claim."
+  },
+  "production_tdd": {
+    "governing_command":"python -m unittest discover -s semantics/independent/tests -p test_*.py",
+    "red_requirement":"The unchanged governing command must fail because the production model or required semantics do not exist before implementation.",
+    "green_requirement":"The same command passes after implementation; focused red/green cycles remain inside the same boundary.",
+    "adapter_command":"cargo test -p anvl-ssa --test independent_semantics",
+    "aggregate_command":"pwsh -NoProfile -File scripts/check.ps1"
+  },
+  "budgets": {
+    "production_model_nonblank_noncomment_lines": 1200,
+    "production_test_and_adapter_nonblank_noncomment_lines": 1800,
+    "new_runtime_dependencies": 0,
+    "new_test_dependencies": 1,
+    "unsafe_blocks": 0,
+    "frozen_complete_cases_minimum": 48,
+    "generated_valid_cases_minimum": 256,
+    "generated_valid_yield_percent_minimum": 80,
+    "mandatory_semantic_mutation_kill_percent": 100,
+    "deterministic_replays": 3,
+    "single_host_model_seconds_p95": 10,
+    "single_host_peak_working_set_mib": 256,
+    "certificate_artifact_bytes_per_case_p95": 65536,
+    "certificate_check_time_over_baseline_ratio_p95": 2.0,
+    "certificate_build_time_seconds_clean": 120,
+    "certificate_trusted_checker_nonblank_noncomment_lines": 600
+  },
+  "stopping_rules": [
+    "Stop and request owner direction if the best surviving architecture changes language semantics, public interchange, a production dependency, or the accepted source/SSA observation boundary.",
+    "Stop candidate implementation after two independent hard-constraint failures; do not rescue it with post-hoc weights.",
+    "Stop and publish any valid three-way disagreement before widening the corpus; minimize and classify it without treating majority vote as truth.",
+    "Stop certificate work after the frozen hypotheses are tested if unique defect detection is zero or any trusted-base/build/artifact budget fails.",
+    "Stop M1F completion at the independent-review boundary; repository-owner approval and Codex review cannot substitute for an independent person or organization."
+  ],
+  "claim_boundaries": [
+    "Agreement is evidence only for the frozen claimed M1F-0.1 subset and generated domain.",
+    "No exhaustive equivalence, soundness, completeness, compiler correctness, backend correctness, security certification, unsafe/FFI/concurrency admission, production stability, or performance superiority follows.",
+    "A proof-assistant prototype proves only its stated theorem over its encoded model and does not prove the encoding matches ANVL without separate correspondence evidence.",
+    "Cross-host means this Windows machine and its locked/offline Ubuntu/WSL environment, not all operating systems or architectures."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-001R",
+  "base_revision": "5c86790470dcaee31e1a3751d234430750b36e0f",
+  "result_revision": "working-tree",
+  "agent": {"system":"OpenAI Codex desktop","model":"runtime-managed","policy":"ANVL authority-first preregistration, Ponytail minimal-dependency review, primary-source research, validation-first prototypes, frozen scoring and stopping rules, explicit claim boundaries, and no production promotion before owner approval"},
+  "inputs": {"spec_rules":["DYN-002","FORMAL-001","IMP-004","ORACLE-001","TST-003","TST-004","TST-006"],"context_hash":"sha256:0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd"},
+  "changes": {"files":["experiments/independent-semantics-001/**","tasks/M1F-001R.json","evidence/agent/M1F-001R.json","scripts/check.ps1"],"semantic_change":false},
+  "external_validations": [],
+  "commands": [{"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:15f3712623754675342b9f2bbb9590fce8c6be05bd3566aa23952ce84c4b637f"}],
+  "development": {"strategy":"validation_first","red":null,"green":{"argv":["pwsh","-NoProfile","-File","experiments/independent-semantics-001/check.ps1"],"exit_code":0,"output_hash":"sha256:15f3712623754675342b9f2bbb9590fce8c6be05bd3566aa23952ce84c4b637f"}},
+  "results": {"tests_passed":1,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "This record currently covers audit and preregistration; candidate results and the owner proposal remain in progress.",
+    "The freeze is visible and authored by the implementing agent, not independently sealed.",
+    "Python and PowerShell are available for executable probes, while Lean, Rocq, Isabelle, Redex, K, Lem, and Sail are not installed on either required host.",
+    "No production behavior, M1F corpus agreement, certificate value, owner decision, or independent-person review is claimed."
+  ],
+  "review": {"reviewer":"Codex research self-audit only","status":"in_progress"}
+}
