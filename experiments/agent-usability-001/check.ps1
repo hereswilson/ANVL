@@ -203,6 +203,9 @@ else {
         @($hardeningTdd.green | Where-Object exit_code -eq 0).Count -eq 3 -and
         @($hardeningTdd.coverage).Count -eq 10) "Pre-scoring hardening TDD evidence is incomplete."
     Assert ($batchControllerTdd.red.exit_code -eq 1 -and $batchControllerTdd.green.exit_code -eq 0 -and
+        $batchControllerTdd.safe_default_change.red.exit_code -eq 1 -and
+        $batchControllerTdd.safe_default_change.green.exit_code -eq 0 -and
+        $batchControllerTdd.safe_default_change.rationale -match "Twelve cells" -and
         @($batchControllerTdd.coverage).Count -eq 10 -and @($batchControllerTdd.dependencies_added).Count -eq 0) "Batch-controller TDD evidence is incomplete."
     Assert ($calibration.status -ceq "unscored_pre_amendment_calibration_complete" -and
         -not $calibration.scored -and @($calibration.runs).Count -eq 9 -and

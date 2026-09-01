@@ -13,12 +13,26 @@
     "exit_code": 0,
     "output_hash": "sha256:a6019eb16005447905097efd62f4d8034948b72f3e39b5b61f93bc4981124e7c"
   },
+  "safe_default_change": {
+    "rationale": "Twelve cells are one complete frozen task family, yielding 20 fixed, resumable, non-outcome-based invocations for the 240-cell rollout.",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/batch-controller-tests.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:77e4e577f921475b8593859a93618f29f7a82d858ca1584095be5de871948330",
+      "expected_failure": "CellLimit must default to one complete 12-cell task family."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/agent-usability-001/batch-controller-tests.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:9e616df94b55fd25eac36bc41e4b63840a6c094195eb977bba63b148a4b8d784"
+    }
+  },
   "coverage": [
     "planning reads the exact frozen 240-cell schedule without mutating batch state",
     "Run mode fails before participant work without the explicit execution switch",
     "one read-only runner projection binds all canonical schedule cells to their exact cell ids",
     "C0, C1, C2, and C3 map to ordinary, semantic, workflow, and raw launcher depths",
-    "CellLimit bounds one invocation without changing order or declaring completion",
+    "CellLimit defaults to one 12-cell task family and bounds one invocation without changing order or declaring completion",
     "resume skips structurally verified durable cells and executes only pending cells",
     "controller, Git, schedule, freeze, launcher, runner, adapter, CLI, model, and output identities are immutable per batch",
     "a different participant condition cannot resume an existing batch",

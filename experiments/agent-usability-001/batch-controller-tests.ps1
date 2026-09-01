@@ -21,6 +21,11 @@ function Cell-Id([object]$Cell) {
 }
 
 Assert (Test-Path -LiteralPath $controller -PathType Leaf) "M1E-004 batch controller is missing."
+$parseErrors = $null
+$controllerAst = [Management.Automation.Language.Parser]::ParseFile($controller, [ref]$null, [ref]$parseErrors)
+$cellLimitParameter = @($controllerAst.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -ceq "CellLimit" })
+Assert ($parseErrors.Count -eq 0 -and $cellLimitParameter.Count -eq 1 -and
+    $cellLimitParameter[0].DefaultValue.Extent.Text -ceq "12") "CellLimit must default to one complete 12-cell task family."
 
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ("anvl-m1e004-batch-controller-test-" + [Guid]::NewGuid().ToString("N"))
 $null = New-Item -ItemType Directory -Path $temporary

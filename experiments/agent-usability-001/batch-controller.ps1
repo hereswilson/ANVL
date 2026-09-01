@@ -16,7 +16,7 @@ param(
     [string]$LauncherPath,
     [string]$RunnerPath,
     [ValidateRange(1, 240)]
-    [int]$CellLimit = 240,
+    [int]$CellLimit = 12,
     [switch]$ExecuteScoredRollout
 )
 
