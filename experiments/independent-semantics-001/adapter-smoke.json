@@ -74,7 +74,7 @@
         "schema":"anvl-m1f-program/1","id":"S05-index","target_width":64,"entry":"main",
         "definitions":[{"id":"main","parameters":[],"result_type":"i8","effects":["panic"],"requires":[],"ensures":[],"body":{
           "op":"index","type":"i8","effects":["panic"],
-          "base":{"op":"array","type":{"array":{"element":"i8","length":2}},"effects":[],"elements":[{"op":"literal","type":"i8","effects":[],"value":4},{"op":"literal","type":"i8","effects":[],"value":7}]},
+          "base":{"op":"tuple","type":{"tuple":["i8","i8"]},"effects":[],"elements":[{"op":"literal","type":"i8","effects":[],"value":4},{"op":"literal","type":"i8","effects":[],"value":7}]},
           "index":{"op":"literal","type":"u32","effects":[],"value":1}
         }}],
         "arguments":[],"host":[],"allocator":[],"limits":{}
