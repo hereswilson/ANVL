@@ -15,7 +15,7 @@ use anvl_diagnostic::{
 };
 use anvl_runtime::{
     AllocationOperation, BinaryOperator, BinderId, CheckedPattern, ContractPhase, DefinitionIndex,
-    ExecutableGraph, MatchArm, NodeIndex, NodeSubject, PanicPayload,
+    ExecutableGraph, IntegerWidth, MatchArm, NodeIndex, NodeSubject, PanicPayload,
     ParameterMode as RuntimeParameterMode, PropagationFamily, RuntimeNominalSubjects, RuntimeValue,
     SemanticOp, ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
 };
@@ -218,6 +218,7 @@ pub enum Constant {
     Bool(bool),
     Signed { width: u16, value: i128 },
     Unsigned { width: u16, value: u128 },
+    Usize { width: u16, value: u128 },
     Float32(u32),
     Float64(u64),
     Character(char),
@@ -239,6 +240,7 @@ impl Constant {
             Self::Unsigned { width: 32, .. } => PrimitiveType::U32,
             Self::Unsigned { width: 64, .. } => PrimitiveType::U64,
             Self::Unsigned { .. } => PrimitiveType::U128,
+            Self::Usize { .. } => PrimitiveType::Usize,
             Self::Float32(_) => PrimitiveType::F32,
             Self::Float64(_) => PrimitiveType::F64,
             Self::Character(_) => PrimitiveType::Char,
@@ -251,6 +253,9 @@ impl Constant {
         match self {
             Self::Signed { width, value } => signed_fits(*width, *value),
             Self::Unsigned { width, value } => unsigned_fits(*width, *value),
+            Self::Usize { width, value } => {
+                matches!(width, 32 | 64) && unsigned_fits(*width, *value)
+            }
             _ => true,
         }
     }
@@ -3521,6 +3526,13 @@ fn lower_constant(value: &RuntimeValue) -> Option<Constant> {
         RuntimeValue::Bool(value) => Constant::Bool(*value),
         RuntimeValue::Character(value) => Constant::Character(*value),
         RuntimeValue::Signed { width, value } => Constant::Signed {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Unsigned {
+            width: width @ (IntegerWidth::Pointer32 | IntegerWidth::Pointer64),
+            value,
+        } => Constant::Usize {
             width: width.bits(),
             value: *value,
         },

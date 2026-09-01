@@ -44,6 +44,18 @@ def program(
 
 
 class IndependentModelTests(unittest.TestCase):
+    def test_production_corpus_is_complete_and_frozen(self) -> None:
+        from semantics.independent.m1f_suite import build_corpus
+
+        root = Path(__file__).resolve().parents[2]
+        frozen = json.loads((root / "experiments/independent-semantics-001/production-corpus.json").read_text(encoding="utf-8"))
+        current = build_corpus()
+        self.assertEqual(canonical_json(current), canonical_json(frozen))
+        self.assertEqual(len(current["fixed"]), 48)
+        self.assertEqual(len(current["holdouts"]), 8)
+        self.assertGreaterEqual(len(current["generated"]), 256)
+        self.assertEqual(len(current["metamorphics"]), 8)
+
     def test_shared_adapter_smoke_fixture(self) -> None:
         root = Path(__file__).resolve().parents[2]
         fixture = json.loads((root / "experiments/independent-semantics-001/adapter-smoke.json").read_text(encoding="utf-8"))

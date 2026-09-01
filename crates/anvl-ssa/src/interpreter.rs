@@ -6,10 +6,11 @@ use anvl_runtime::{
     PanicPayload, ResourceAbort, RuntimeValue, SemanticObservation, TargetPointerWidth,
     UnaryOperator,
 };
+use anvl_type::{CanonicalType, PrimitiveType};
 
 use super::{
     Block, CheckedOperation, Constant, Edge, EdgeArgument, Operation, PatternShape, PatternStep,
-    PatternValue, PureOperation, Terminator, ValueId, VerifiedFunction, VerifiedProgram,
+    PatternValue, PureOperation, SsaType, Terminator, ValueId, VerifiedFunction, VerifiedProgram,
 };
 
 #[derive(Clone, Debug)]
@@ -32,6 +33,7 @@ struct Frame<'program> {
     next_instruction: usize,
     values: BTreeMap<ValueId, MachineValue>,
     entry_inout: Box<[RuntimeValue]>,
+    entry_inout_ids: Box<[ValueId]>,
 }
 
 impl<'program> Frame<'program> {
@@ -56,12 +58,22 @@ impl<'program> Frame<'program> {
             .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
             .map(|(_, value)| value)
             .collect();
+        let entry_inout_ids = function
+            .function()
+            .signature()
+            .parameter_modes()
+            .iter()
+            .zip(block.parameters())
+            .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
+            .map(|(_, parameter)| parameter.id())
+            .collect();
         Self {
             function,
             block: 0,
             next_instruction: 0,
             values,
             entry_inout,
+            entry_inout_ids,
         }
     }
 
@@ -81,15 +93,21 @@ struct Continuation<'program> {
     caller: Frame<'program>,
     results: Box<[ValueId]>,
     checked: bool,
+    entry_inout_ordinals: Box<[Option<usize>]>,
 }
 
 fn root_inout(frame: &Frame<'_>, continuations: &[Continuation<'_>]) -> Box<[RuntimeValue]> {
-    continuations
-        .first()
-        .map_or(&frame.entry_inout, |continuation| {
-            &continuation.caller.entry_inout
-        })
-        .clone()
+    let mut current = frame.entry_inout.clone();
+    for continuation in continuations.iter().rev() {
+        let mut caller = continuation.caller.entry_inout.clone();
+        for (value, ordinal) in current.iter().zip(continuation.entry_inout_ordinals.iter()) {
+            if let Some(ordinal) = ordinal {
+                caller[*ordinal] = value.clone();
+            }
+        }
+        current = caller;
+    }
+    current
 }
 
 pub struct SsaInterpreter<'program> {
@@ -117,6 +135,15 @@ impl<'program> SsaInterpreter<'program> {
             .map(|(_, value)| value.clone())
             .collect::<Box<[_]>>();
         if entry.function().signature().parameters().len() != self.input.arguments().len()
+            || entry
+                .function()
+                .signature()
+                .parameters()
+                .iter()
+                .zip(self.input.arguments())
+                .any(|(ty, value)| {
+                    !value_matches_type(value, ty, self.program.target_pointer_width())
+                })
             || self
                 .input
                 .arguments()
@@ -212,10 +239,12 @@ impl<'program> SsaInterpreter<'program> {
                     }
                     Operation::EndAccess { .. } | Operation::Drop { .. } => {}
                     Operation::CommitEntryInout { ordinal, value } => {
-                        let value = frame.language(*value);
-                        frame.entry_inout
-                            [usize::try_from(*ordinal).expect("verified entry inout ordinal")] =
-                            value;
+                        let value_id = *value;
+                        let value = frame.language(value_id);
+                        let ordinal =
+                            usize::try_from(*ordinal).expect("verified entry inout ordinal");
+                        frame.entry_inout[ordinal] = value;
+                        frame.entry_inout_ids[ordinal] = value_id;
                     }
                     Operation::Copy { value } | Operation::Move { value } => {
                         let value = frame.values[value].clone();
@@ -593,10 +622,14 @@ impl<'program> SsaInterpreter<'program> {
                     Operation::Checked {
                         operation: super::CheckedOperation::Call { callee, .. },
                         arguments,
+                        argument_modes,
                         ..
                     }
                     | Operation::Call {
-                        callee, arguments, ..
+                        callee,
+                        arguments,
+                        argument_modes,
+                        ..
                     } => {
                         if continuations.len() + 1 >= self.input.limits().frames() {
                             return halted(
@@ -621,6 +654,14 @@ impl<'program> SsaInterpreter<'program> {
                             .program
                             .function(callee)
                             .expect("verified call target must exist");
+                        let entry_inout_ordinals = arguments
+                            .iter()
+                            .zip(argument_modes)
+                            .filter(|(_, mode)| **mode == anvl_runtime::ParameterMode::Inout)
+                            .map(|(value, _)| {
+                                frame.entry_inout_ids.iter().position(|root| root == value)
+                            })
+                            .collect();
                         let arguments = arguments
                             .iter()
                             .map(|value| frame.language(*value))
@@ -634,6 +675,7 @@ impl<'program> SsaInterpreter<'program> {
                             caller: frame,
                             results,
                             checked,
+                            entry_inout_ordinals,
                         });
                         frame = Frame::new(callee, arguments);
                     }
@@ -772,8 +814,9 @@ fn commit_pending_entry_inout(frame: &mut Frame<'_>) {
             return;
         };
         let ordinal = usize::try_from(*ordinal).expect("verified entry inout ordinal");
-        let value = frame.language(*value);
-        frame.entry_inout[ordinal] = value;
+        let value_id = *value;
+        frame.entry_inout[ordinal] = frame.language(value_id);
+        frame.entry_inout_ids[ordinal] = value_id;
         frame.next_instruction += 1;
     }
 }
@@ -1078,6 +1121,63 @@ fn value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool
     true
 }
 
+fn value_matches_type(value: &RuntimeValue, ty: &SsaType, target: TargetPointerWidth) -> bool {
+    let SsaType::Language(ty) = ty else {
+        return false;
+    };
+    match (value, ty) {
+        (RuntimeValue::Unit, CanonicalType::Primitive(PrimitiveType::Unit))
+        | (RuntimeValue::Bool(_), CanonicalType::Primitive(PrimitiveType::Bool))
+        | (RuntimeValue::Character(_), CanonicalType::Primitive(PrimitiveType::Char))
+        | (RuntimeValue::Float32(_), CanonicalType::Primitive(PrimitiveType::F32))
+        | (RuntimeValue::Float64(_), CanonicalType::Primitive(PrimitiveType::F64))
+        | (RuntimeValue::Text(_), CanonicalType::Primitive(PrimitiveType::Text)) => true,
+        (RuntimeValue::Signed { width, .. }, CanonicalType::Primitive(primitive)) => matches!(
+            (width, primitive),
+            (IntegerWidth::W8, PrimitiveType::I8)
+                | (IntegerWidth::W16, PrimitiveType::I16)
+                | (IntegerWidth::W32, PrimitiveType::I32)
+                | (IntegerWidth::W64, PrimitiveType::I64)
+                | (IntegerWidth::W128, PrimitiveType::I128)
+        ),
+        (RuntimeValue::Unsigned { width, .. }, CanonicalType::Primitive(primitive)) => {
+            match (width, primitive) {
+                (IntegerWidth::W8, PrimitiveType::U8)
+                | (IntegerWidth::W16, PrimitiveType::U16)
+                | (IntegerWidth::W32, PrimitiveType::U32)
+                | (IntegerWidth::W64, PrimitiveType::U64)
+                | (IntegerWidth::W128, PrimitiveType::U128) => true,
+                (IntegerWidth::Pointer32, PrimitiveType::Usize) => {
+                    target == TargetPointerWidth::W32
+                }
+                (IntegerWidth::Pointer64, PrimitiveType::Usize) => {
+                    target == TargetPointerWidth::W64
+                }
+                _ => false,
+            }
+        }
+        (RuntimeValue::Tuple(values), CanonicalType::Tuple(types)) => {
+            values.len() == types.len()
+                && values.iter().zip(types.iter()).all(|(value, ty)| {
+                    value_matches_type(value, &SsaType::Language(ty.clone()), target)
+                })
+        }
+        (RuntimeValue::Array(values), CanonicalType::Array { element, length }) => {
+            u64::try_from(values.len()).ok() == Some(*length)
+                && values.iter().all(|value| {
+                    value_matches_type(value, &SsaType::Language((**element).clone()), target)
+                })
+        }
+        (
+            RuntimeValue::Record { .. }
+            | RuntimeValue::Variant { .. }
+            | RuntimeValue::LogicalBox { .. },
+            CanonicalType::Nominal { .. },
+        ) => true,
+        _ => false,
+    }
+}
+
 fn halted(
     limit: Option<EvaluationLimit>,
     invalid: Option<InvalidInput>,
@@ -1192,6 +1292,14 @@ fn constant_value(constant: &Constant) -> RuntimeValue {
         },
         Constant::Unsigned { width, value } => RuntimeValue::Unsigned {
             width: integer_width(*width),
+            value: *value,
+        },
+        Constant::Usize { width, value } => RuntimeValue::Unsigned {
+            width: match width {
+                32 => IntegerWidth::Pointer32,
+                64 => IntegerWidth::Pointer64,
+                _ => unreachable!("verified usize constant width"),
+            },
             value: *value,
         },
         Constant::Float32(value) => RuntimeValue::Float32(*value),

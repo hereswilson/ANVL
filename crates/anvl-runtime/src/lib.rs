@@ -2298,6 +2298,8 @@ impl<'graph> Machine<'graph> {
                 }
                 if matches!(current, Signal::Panic(_)) {
                     self.unwind_panic();
+                } else if matches!(current, Signal::ResourceAbort(_)) {
+                    self.commit_abrupt_inout();
                 }
                 return self.finish(current);
             }
@@ -3491,6 +3493,28 @@ impl<'graph> Machine<'graph> {
                                 .push(self.graph.nodes[node.0 as usize].subject.clone());
                         }
                     }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn commit_abrupt_inout(&mut self) {
+        while let Some(continuation) = self.continuations.pop() {
+            match continuation {
+                Continuation::CallScope { saved, inout, .. } => self.close_call(saved, inout),
+                Continuation::EnsureSequence {
+                    result_binder,
+                    previous_result,
+                    saved,
+                    inout,
+                    ..
+                } => {
+                    self.environment.remove(&result_binder);
+                    if let Some(previous) = previous_result {
+                        self.environment.insert(result_binder, previous);
+                    }
+                    self.close_call(saved, inout);
                 }
                 _ => {}
             }

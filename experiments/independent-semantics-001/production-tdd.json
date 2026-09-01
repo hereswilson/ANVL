@@ -42,17 +42,58 @@
       "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
       "red": {"exit_code": 1, "observed_failure": "S09 matched the helper panic but returned stale entry inout value 4 instead of committed value 9; both Rust engines returned 9."},
       "green": {"exit_code": 0, "output_hash": "sha256:55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76"}
+    },
+    {
+      "capability": "frozen production corpus boundary",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "ModuleNotFoundError for semantics.independent.m1f_suite; the frozen production corpus did not exist."},
+      "green": {"exit_code": 0, "corpus_hash": "sha256:6537f0e0d8018af777967e5d6dc2669f8154cbe0d12414f426837d793863898a"}
+    },
+    {
+      "capability": "fail-closed invalid observation",
+      "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+      "red": {"exit_code": 101, "observed_failure": "H03 retained a stale Python return after ExtraHostResponse while both Rust engines suppressed the partial outcome."},
+      "green": {"exit_code": 0}
+    },
+    {
+      "capability": "language-level text allocation result",
+      "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+      "red": {"exit_code": 101, "observed_failure": "R04 exposed a Python logical box around successful text concatenation while both Rust engines returned text directly."},
+      "green": {"exit_code": 0}
+    },
+    {
+      "capability": "hostile SSA entry type rejection",
+      "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+      "red": {"exit_code": 101, "observed_failure": "I01 reached a verified checked operation with a Boolean in an i8 parameter and panicked inside the SSA host implementation."},
+      "green": {"exit_code": 0}
+    },
+    {
+      "capability": "committed nested inout state on resource abort",
+      "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+      "red": {"exit_code": 101, "observed_failure": "X07 returned stale entry inout value 4 from both Rust engines after the callee had committed 9 before OutOfMemory."},
+      "green": {"exit_code": 0}
+    },
+    {
+      "capability": "target-aware usize SSA constants",
+      "boundary": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"],
+      "red": {"exit_code": 101, "observed_failure": "G012 could not lower because pointer-sized usize identity collapsed to fixed u32 or u64 constant identity."},
+      "green": {"exit_code": 0}
     }
   ],
   "current_green": {
-    "python_output_hash": "sha256:55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76",
-    "rust_adapter_output_hash": "sha256:4c8dcf588a86d793179986f6006188ff9f5c30bc7d1b7acd27fbffbc28c3b813",
-    "python_test_methods": 9,
-    "typed_smoke_cases": 9
+    "corpus_hash": "sha256:6537f0e0d8018af777967e5d6dc2669f8154cbe0d12414f426837d793863898a",
+    "python_test_methods": 10,
+    "rust_test_methods": 2,
+    "typed_smoke_cases": 9,
+    "fixed_cases": 48,
+    "holdouts": 8,
+    "generated_cases": 256,
+    "metamorphic_relations": 8,
+    "three_way_disagreements": 0
   },
-  "model_nonblank_noncomment_lines": 1011,
+  "model_nonblank_noncomment_lines": 1017,
   "frozen_model_line_budget": 1200,
-  "test_and_adapter_nonblank_noncomment_lines": 1203,
+  "test_and_adapter_nonblank_noncomment_lines": 1561,
   "frozen_test_and_adapter_line_budget": 1800,
   "dependencies_added": ["test-only serde_json 1.0.151 with arbitrary_precision; already locked by anvl-service"]
 }

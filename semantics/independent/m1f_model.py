@@ -154,6 +154,8 @@ def _type_key(ty: Any) -> str:
 def _int_shape(ty: str, target_width: int) -> tuple[str, int]:
     if ty == "usize":
         return "unsigned", target_width
+    if ty in {"usize32", "usize64"}:
+        return "unsigned", int(ty[5:])
     if len(ty) >= 2 and ty[0] in "iu" and ty[1:].isdigit():
         bits = int(ty[1:])
         if bits in (8, 16, 32, 64, 128):
@@ -1019,7 +1021,11 @@ class Machine:
             self.heap_objects += 1
             if self.heap_objects > self.limits["heap_objects"]:
                 self.fail("limit", "HeapObjects", node)
-            value = {"kind": "box", "allocation_ordinal": self.allocator_cursor - 1, "value": arguments[-1] if operation.endswith("box") else {"kind": "text", "value": "".join(row["value"] for row in arguments)}}
+            value = (
+                {"kind": "box", "allocation_ordinal": self.allocator_cursor - 1, "value": arguments[-1]}
+                if operation.endswith("box")
+                else {"kind": "text", "value": "".join(row["value"] for row in arguments)}
+            )
             self.values.append(self.allocation_result(value, None) if fallible else value)
         else:
             raise ModelError("unknown allocator response")
@@ -1061,9 +1067,9 @@ class Machine:
             elif signal.kind == "resource":
                 outcome = {"resource_abort": signal.detail}
             elif signal.kind == "limit":
-                status, limit = "incomplete", signal.detail
+                status, outcome, limit = "incomplete", None, signal.detail
             elif signal.kind == "invalid":
-                status, invalid = "invalid", signal.detail
+                status, outcome, invalid = "invalid", None, signal.detail
             else:
                 raise ModelError(f"unhandled control signal: {signal.kind}") from signal
         return {

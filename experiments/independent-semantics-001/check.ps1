@@ -28,6 +28,8 @@ $research = Read-Json "research.json"
 $probeResults = Read-Json "probe-results.json"
 $results = Read-Json "results.json"
 $owner = Read-Json "owner-review.json"
+$productionTdd = Read-Json "production-tdd.json"
+$productionCorpus = Read-Json "production-corpus.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -144,6 +146,23 @@ Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifi
 
 $productionTask = Join-Path $repoRoot "tasks/M1F-001.json"
 if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
+    $corpusHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'production-corpus.json')).Hash.ToLowerInvariant())"
+    Assert ($productionCorpus.schema -ceq "anvl-m1f-production-corpus/1" -and $productionCorpus.seed -eq 36001001) "M1F production corpus identity drifted."
+    Assert (@($productionCorpus.fixed).Count -eq 48 -and @($productionCorpus.holdouts).Count -eq 8 -and @($productionCorpus.generated).Count -ge 256 -and @($productionCorpus.metamorphics).Count -eq 8) "M1F production corpus counts regressed."
+    Assert ((@($productionCorpus.fixed.program.id) -join "|") -ceq (@($cases.fixed_cases.id) -join "|")) "M1F fixed production identifiers drifted."
+    Assert ((@($productionCorpus.holdouts.program.id) -join "|") -ceq (@($holdouts.holdouts.id) -join "|")) "M1F holdout production identifiers drifted."
+    Assert ((@($productionCorpus.metamorphics.id) -join "|") -ceq (@($cases.metamorphic_relations.id) -join "|")) "M1F metamorphic production identifiers drifted."
+    Assert ($productionTdd.current_green.corpus_hash -ceq $corpusHash -and $productionTdd.current_green.three_way_disagreements -eq 0) "M1F production corpus evidence hash drifted."
+    function Count-Code([string]$path, [string]$commentPrefix) {
+        @((Get-Content -LiteralPath $path) | Where-Object { $_.Trim() -ne "" -and -not $_.Trim().StartsWith($commentPrefix) }).Count
+    }
+    $modelLines = Count-Code (Join-Path $repoRoot "semantics/independent/m1f_model.py") "#"
+    $testLines = (Count-Code (Join-Path $repoRoot "semantics/independent/m1f_suite.py") "#") +
+        (Count-Code (Join-Path $repoRoot "semantics/independent/test_m1f_model.py") "#") +
+        (Count-Code (Join-Path $repoRoot "crates/anvl-ssa/tests/m1f_adapter.rs") "//") +
+        (Count-Code (Join-Path $repoRoot "crates/anvl-ssa/tests/independent_semantics.rs") "//")
+    Assert ($modelLines -eq $productionTdd.model_nonblank_noncomment_lines -and $modelLines -le $productionTdd.frozen_model_line_budget) "M1F model line budget drifted."
+    Assert ($testLines -eq $productionTdd.test_and_adapter_nonblank_noncomment_lines -and $testLines -le $productionTdd.frozen_test_and_adapter_line_budget) "M1F test/adapter line budget drifted."
     & python -m unittest semantics.independent.test_m1f_model
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & cargo test -q -p anvl-ssa --test independent_semantics

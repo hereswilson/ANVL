@@ -30,12 +30,12 @@
   },
   "results": {"tests_passed": 10, "tests_failed": 0, "schema_valid": true},
   "known_limits": [
-    "This in-progress record establishes the fail-first Python-machine slice and nine-case typed adapter smoke comparison only. It makes no frozen fixed-corpus, holdout, generated, mutation, metamorphic, full source/SSA agreement, certificate, cross-host, proof, M1F-completion, or independent-review claim.",
+    "This in-progress record establishes exact independent-Python/source-Rust/SSA-Rust agreement for 48 frozen cases, 8 holdouts, 256 deterministic generated programs, 8 metamorphic relations, and the nine-case adapter smoke set. It makes no mutation, certificate, cross-host, proof, M1F-completion, or independent-review claim yet.",
     "Preregistration Amendment 003 records the corrected Python unittest module boundary after the frozen discovery path was found to accept zero tests. Repository owner hereswilson approved Amendment 004's bounded_split before any affected result: materialized R04/X03 remain preserved symbolic witnesses, bounded executable replacements preserve the 48/8 counts, and U19 must be detected by the total portfolio without violating the 256 MiB memory budget.",
-    "The Python model uses 1,011 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; fail-first hardening now covers cumulative value shape limits and committed nested inout propagation on panic.",
-    "The Python tests plus Rust test-only adapter use 1,203 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency or public API.",
+    "The Python model uses 1,017 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; fail-first hardening covers value shape limits, fail-closed invalid projection, direct text allocation values, explicit pointer widths, and committed nested inout propagation on panic and resource abort.",
+    "The corpus builder, Python tests, and Rust test-only adapter use 1,561 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency.",
     "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",
     "Repository-owner approval satisfies Decision 0036 promotion only. Genuine independent-person or organization review remains unsatisfied and cannot be supplied by Codex or the owner."
   ],
-  "review": {"reviewer": "hereswilson approved Decision 0036; Codex fail-first implementation self-review", "status": "implementation_in_progress_python_model_and_typed_adapter_smoke_green"}
+  "review": {"reviewer": "hereswilson approved Decision 0036 and Amendment 004; Codex fail-first implementation self-review", "status": "implementation_in_progress_three_way_corpus_green_mutation_and_certificate_work_pending"}
 }

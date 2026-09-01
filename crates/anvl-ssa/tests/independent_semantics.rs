@@ -21,3 +21,46 @@ fn source_and_ssa_match_the_independent_smoke_observations() {
         assert_eq!(&observations.ssa, expected);
     }
 }
+
+#[test]
+fn source_and_ssa_match_the_frozen_production_corpus() {
+    let corpus: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../experiments/independent-semantics-001/production-corpus.json"
+    )))
+    .expect("frozen M1F production corpus");
+    for group in ["fixed", "holdouts", "generated"] {
+        for row in corpus[group].as_array().expect("production case array") {
+            assert_case(row);
+        }
+    }
+    for row in corpus["metamorphics"]
+        .as_array()
+        .expect("metamorphic case array")
+    {
+        assert_case(&row["base"]);
+        assert_case(&row["variant"]);
+        assert_eq!(
+            without_id(&row["base"]["expected"]),
+            without_id(&row["variant"]["expected"])
+        );
+    }
+}
+
+fn assert_case(row: &Value) {
+    let expected = &row["expected"];
+    let id = row["program"]["id"].as_str().expect("production case id");
+    let observations = run_case(&row["program"])
+        .unwrap_or_else(|error| panic!("valid production M1F program {id}: {error}"));
+    assert_eq!(&observations.source, expected, "source case {id}");
+    assert_eq!(&observations.ssa, expected, "SSA case {id}");
+}
+
+fn without_id(value: &Value) -> Value {
+    let mut value = value.clone();
+    value
+        .as_object_mut()
+        .expect("observation object")
+        .remove("id");
+    value
+}
