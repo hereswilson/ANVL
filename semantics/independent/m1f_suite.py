@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import sys
+from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterator
 
-from semantics.independent.m1f_model import Machine, canonical_json, observe
+from semantics.independent.m1f_model import Machine, ModelError, canonical_json, observe
 
 
 JSON = dict[str, Any]
@@ -340,6 +343,46 @@ def observed(programs: list[JSON]) -> list[JSON]:
     return [{"program": case, "expected": observe(case)} for case in programs]
 
 
+def _reductions(node: JSON) -> Iterator[JSON]:
+    if node.get("op") == "let":
+        yield node["body"]
+    if node.get("op") == "block":
+        yield node["tail"]
+        for index in range(len(node["statements"])):
+            candidate = deepcopy(node)
+            del candidate["statements"][index]
+            yield candidate
+    for key in sorted(node):
+        child = node[key]
+        if isinstance(child, dict) and "op" in child:
+            for replacement in _reductions(child):
+                candidate = deepcopy(node)
+                candidate[key] = replacement
+                yield candidate
+
+
+def minimize_disagreement(source: JSON, disagrees: Callable[[JSON], bool]) -> JSON:
+    """Greedily remove typed wrappers while preserving a caller-defined disagreement."""
+    result = deepcopy(source)
+    changed = True
+    while changed:
+        changed = False
+        for index, definition_row in enumerate(result["definitions"]):
+            for body in _reductions(definition_row["body"]):
+                candidate = deepcopy(result)
+                candidate["definitions"][index]["body"] = body
+                try:
+                    preserved = disagrees(candidate)
+                except (KeyError, ModelError, TypeError, ValueError):
+                    preserved = False
+                if preserved:
+                    result, changed = candidate, True
+                    break
+            if changed:
+                break
+    return result
+
+
 def build_corpus() -> JSON:
     metamorphics = []
     for identifier, base, variant in metamorphic_programs():
@@ -351,6 +394,28 @@ def build_corpus() -> JSON:
         "holdouts": observed(holdout_programs()),
         "generated": observed(generated_programs()),
         "metamorphics": metamorphics,
+    }
+
+
+def replay_summary() -> JSON:
+    corpus = build_corpus()
+    rows = corpus["fixed"] + corpus["holdouts"] + corpus["generated"]
+    rows += [side for relation in corpus["metamorphics"] for side in (relation["base"], relation["variant"])]
+    observations = [observe(row["program"]) for row in rows]
+    generated_shapes = []
+    for row in corpus["generated"]:
+        value = deepcopy(row["program"])
+        value.pop("id")
+        generated_shapes.append(canonical_json(value))
+    return {
+        "schema": "anvl-m1f-replay-summary/1",
+        "canonical_corpus_hash": "sha256:" + hashlib.sha256(canonical_json(corpus).encode()).hexdigest(),
+        "canonical_observations_hash": "sha256:" + hashlib.sha256(canonical_json(observations).encode()).hexdigest(),
+        "observations": len(rows),
+        "exact_frozen_matches": sum(canonical_json(actual) == canonical_json(row["expected"]) for actual, row in zip(observations, rows)),
+        "complete_agreements": sum(row["status"] == "complete" for row in observations),
+        "nonagreement_classifications": sum(row["status"] != "complete" for row in observations),
+        "generated": {"attempted": 256, "valid": 256, "discarded": 0, "unique": len(set(generated_shapes))},
     }
 
 
@@ -388,5 +453,8 @@ def mutation_results() -> list[JSON]:
 
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parents[2] / "experiments/independent-semantics-001/production-corpus.json"
-    target.write_text(json.dumps(build_corpus(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if "--summary" in sys.argv:
+        print(canonical_json(replay_summary()))
+    else:
+        target = Path(__file__).resolve().parents[2] / "experiments/independent-semantics-001/production-corpus.json"
+        target.write_text(json.dumps(build_corpus(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-independent-semantics-platform-conformance/1",
+  "experiment_id": "independent-semantics-001",
+  "measured_on": "2026-09-01",
+  "command": ["pwsh","-NoProfile","-File","tools/independent-semantics.ps1"],
+  "network_mode": "cargo_locked_offline_and_no_python_network_access",
+  "new_runtime_packages": 0,
+  "hosts": [
+    {
+      "id": "windows",
+      "os": "Microsoft Windows 11 Home 10.0.26200 build 26200",
+      "architecture": "x86_64-pc-windows-msvc",
+      "python": "CPython 3.13.15",
+      "rustc": "1.96.0 ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96",
+      "cargo": "1.96.0 30a34c682 2026-05-25",
+      "python_tests": 14,
+      "rust_tests": 3,
+      "exit_code": 0
+    },
+    {
+      "id": "ubuntu_wsl",
+      "os": "Ubuntu 24.04.4 LTS",
+      "architecture": "x86_64-unknown-linux-gnu",
+      "python": "CPython 3.12.3",
+      "rustc": "1.96.0 ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96",
+      "cargo": "1.96.0 30a34c682 2026-05-25",
+      "python_tests": 14,
+      "rust_tests": 3,
+      "exit_code": 0
+    }
+  ],
+  "canonical_summary": {
+    "schema": "anvl-m1f-replay-summary/1",
+    "canonical_corpus_hash": "sha256:91be5e1310189f0d70c0062ad58e2a94be896ef0192ff4086bf55e4f5cbacec0",
+    "canonical_observations_hash": "sha256:b6956abe3ca21bd5ed307c541073083a09a1371ca1a5bfc4d230e1507e244531",
+    "observations": 328,
+    "exact_frozen_matches": 328,
+    "complete_agreements": 316,
+    "nonagreement_classifications": 12,
+    "generated": {"attempted":256,"valid":256,"discarded":0,"unique":221}
+  },
+  "replays_per_host": 3,
+  "byte_identical_between_hosts": true,
+  "result": "passed"
+}

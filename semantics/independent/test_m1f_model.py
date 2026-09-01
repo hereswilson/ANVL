@@ -62,6 +62,27 @@ class IndependentModelTests(unittest.TestCase):
         results = mutation_results()
         self.assertEqual([row["id"] for row in results if not row["detected"]], ["U19", "U24"])
 
+    def test_disagreement_reduction_is_deterministic_and_preserving(self) -> None:
+        from semantics.independent.m1f_suite import minimize_disagreement
+
+        divide = {"op": "binary", "type": "i8", "effects": ["panic"], "operator": "divide", "left": literal("i8", 7), "right": literal("i8", 0)}
+        wrapped = {"op": "block", "type": "i8", "effects": ["panic"], "statements": [literal("unit", None)], "tail": divide}
+        case = program({"op": "let", "type": "i8", "effects": ["panic"], "binder": "dead", "affine": False, "initializer": literal("bool", True), "body": wrapped}, effects=["panic"])
+        differs = lambda candidate: canonical_json(observe(candidate)) != canonical_json(observe(candidate, "U02"))
+        first = minimize_disagreement(case, differs)
+        second = minimize_disagreement(case, differs)
+        self.assertTrue(differs(first))
+        self.assertEqual(canonical_json(first), canonical_json(second))
+        self.assertEqual(first["definitions"][0]["body"], divide)
+
+    def test_production_replay_summary_is_byte_identical(self) -> None:
+        from semantics.independent.m1f_suite import replay_summary
+
+        replays = [canonical_json(replay_summary()) for _ in range(3)]
+        self.assertEqual(len(set(replays)), 1)
+        self.assertEqual(replay_summary()["complete_agreements"], 316)
+        self.assertEqual(replay_summary()["nonagreement_classifications"], 12)
+
     def test_k04_capacity_balance_certificate_kills_u19(self) -> None:
         from semantics.independent.m1f_certificate import check_capacity_certificate, produce_capacity_certificate
 

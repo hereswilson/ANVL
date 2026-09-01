@@ -32,6 +32,10 @@ $productionTdd = Read-Json "production-tdd.json"
 $productionCorpus = Read-Json "production-corpus.json"
 $productionMutations = Read-Json "production-mutations.json"
 $certificateResults = Read-Json "certificate-results.json"
+$productionMeasurements = Read-Json "production-measurements.json"
+$platformConformance = Read-Json "platform-conformance.json"
+$productionResults = Read-Json "production-results.json"
+$externalReview = Read-Json "external-review.json"
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -148,6 +152,7 @@ Assert (@($ids | Sort-Object -Unique).Count -eq $ids.Count) "M1F frozen identifi
 
 $productionTask = Join-Path $repoRoot "tasks/M1F-001.json"
 if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
+    $productionTaskRecord = Get-Content -Raw -LiteralPath $productionTask | ConvertFrom-Json
     $corpusHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'production-corpus.json')).Hash.ToLowerInvariant())"
     Assert ($productionCorpus.schema -ceq "anvl-m1f-production-corpus/1" -and $productionCorpus.seed -eq 36001001) "M1F production corpus identity drifted."
     Assert (@($productionCorpus.fixed).Count -eq 48 -and @($productionCorpus.holdouts).Count -eq 8 -and @($productionCorpus.generated).Count -ge 256 -and @($productionCorpus.metamorphics).Count -eq 8) "M1F production corpus counts regressed."
@@ -174,6 +179,35 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
     Assert ($testLines -eq $productionTdd.test_and_adapter_nonblank_noncomment_lines -and $testLines -le $productionTdd.frozen_test_and_adapter_line_budget) "M1F test/adapter line budget drifted."
     $checkerLines = Count-Code $checkerPath "#"
     Assert ($checkerLines -eq $certificateResults.k04.trusted_checker_nonblank_noncomment_lines -and $checkerLines -le $certificateResults.k04.trusted_checker_line_limit) "M1F certificate checker line budget drifted."
+    $toolPath = Join-Path $repoRoot "tools/independent-semantics.ps1"
+    $dossierPath = Join-Path $root "overlap-and-assumptions.md"
+    Assert ((Test-Path -LiteralPath $toolPath -PathType Leaf) -and (Test-Path -LiteralPath $dossierPath -PathType Leaf)) "M1F aggregate tool or overlap dossier is missing."
+    Assert ($productionMeasurements.result -ceq "within_all_frozen_budgets" -and
+        $productionMeasurements.implementation.python_model.sha256 -ceq (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot "semantics/independent/m1f_model.py")).Hash.ToLowerInvariant() -and
+        $productionMeasurements.implementation.aggregate_tool.sha256 -ceq (Get-FileHash -Algorithm SHA256 -LiteralPath $toolPath).Hash.ToLowerInvariant() -and
+        $productionMeasurements.implementation.python_model.nonblank_noncomment_lines -eq $modelLines -and
+        $productionMeasurements.implementation.test_and_adapter.nonblank_noncomment_lines -eq $testLines -and
+        $productionMeasurements.windows_model_p95_nearest_rank.seconds -le $productionMeasurements.budgets.single_host_model_seconds_p95 -and
+        $productionMeasurements.windows_model_p95_nearest_rank.peak_working_set_mib -le $productionMeasurements.budgets.single_host_peak_working_set_mib -and
+        $productionMeasurements.generated.valid_yield_percent -ge $productionMeasurements.budgets.generated_valid_yield_percent_minimum) "M1F production measurements or source bindings drifted."
+    $summary = (& python -m semantics.independent.m1f_suite --summary) | ConvertFrom-Json
+    Assert ($LASTEXITCODE -eq 0 -and $summary.canonical_corpus_hash -ceq $platformConformance.canonical_summary.canonical_corpus_hash -and
+        $summary.canonical_observations_hash -ceq $platformConformance.canonical_summary.canonical_observations_hash -and
+        $platformConformance.result -ceq "passed" -and $platformConformance.byte_identical_between_hosts -and
+        @($platformConformance.hosts).Count -eq 2 -and @($platformConformance.hosts | Where-Object { $_.exit_code -ne 0 }).Count -eq 0) "M1F canonical replay or two-host evidence drifted."
+    Assert ($productionResults.status -ceq "agent_work_complete_awaiting_independent_review" -and
+        $productionResults.comparison.exact_three_implementation_matches -eq 328 -and
+        $productionResults.comparison.complete_agreement_eligible -eq 316 -and
+        $productionResults.comparison.invalid_classifications_excluded_from_agreement -eq 8 -and
+        $productionResults.comparison.incomplete_classifications_excluded_from_agreement -eq 4 -and
+        @($productionResults.comparison.valid_three_way_disagreements).Count -eq 0 -and
+        $productionResults.mutations.total_portfolio_killed -eq 24 -and
+        $productionResults.metamorphic_and_reduction.seeded_reducer_probe.repeat_byte_identical) "M1F production result accounting drifted."
+    if ($productionTaskRecord.status -ceq "complete") {
+        Assert ($externalReview.status -ceq "accepted" -and $null -ne $externalReview.reviewer) "Complete M1F requires accepted independent review."
+    } else {
+        Assert ($productionTaskRecord.status -ceq "in_progress" -and $externalReview.status -ceq "pending" -and $null -eq $externalReview.reviewer) "In-progress M1F external-review boundary drifted."
+    }
     & python -m unittest semantics.independent.test_m1f_model
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & cargo test -q -p anvl-ssa --test independent_semantics

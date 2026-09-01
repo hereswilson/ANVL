@@ -21,22 +21,25 @@
   ],
   "commands": [
     {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"},
-    {"argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"], "exit_code": 0, "output_hash": "sha256:4c32fe72701d98d68c087f8f6d9e76554804d2cc159734a1ad3740064deb602c"}
+    {"argv": ["cargo", "test", "-p", "anvl-ssa", "--test", "independent_semantics"], "exit_code": 0, "output_hash": "sha256:4c32fe72701d98d68c087f8f6d9e76554804d2cc159734a1ad3740064deb602c"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/independent-semantics.ps1"], "exit_code": 0, "output_hash": "sha256:6a1eb8087dfa76490e571029dc64bea9f8d147ea9f34aa2e574eb237ec332960"}
   ],
   "development": {
     "strategy": "tdd",
     "red": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 1, "output_hash": "sha256:2ef2be72ddea75a0a949698c8fb6d76b3c1befa9fdc0586522e18533bedcbff4", "expected_failure": "The unchanged test boundary failed to import semantics.independent.m1f_model because the approved production model did not exist."},
     "green": {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"}
   },
-  "results": {"tests_passed": 15, "tests_failed": 0, "schema_valid": true},
+  "results": {"tests_passed": 17, "tests_failed": 0, "schema_valid": true},
   "known_limits": [
-    "This in-progress record establishes exact independent-Python/source-Rust/SSA-Rust agreement for 48 frozen cases, 8 holdouts, 256 deterministic generated programs, 8 metamorphic relations, and the nine-case adapter smoke set; all 24 mandatory mutants are killed by the total portfolio. It makes no cross-host, proof, M1F-completion, or independent-review claim yet.",
+    "Agent-executable M1F work is complete: independent-Python/source-Rust/SSA-Rust produce 328 exact classifications across 48 fixed cases, 8 holdouts, 256 deterministic generated programs, and both sides of 8 metamorphic relations. Only the 316 complete observations count as agreement; 8 invalid and 4 incomplete matches remain classification evidence only. The total portfolio kills all 24 mandatory mutants, and no valid three-way disagreement occurred.",
     "Preregistration Amendment 003 records the corrected Python unittest module boundary after the frozen discovery path was found to accept zero tests. Repository owner hereswilson approved Amendment 004's bounded_split before any affected result: materialized R04/X03 remain preserved symbolic witnesses, bounded executable replacements preserve the 48/8 counts, and U19 must be detected by the total portfolio without violating the 256 MiB memory budget.",
     "The Python model uses 1,057 nonblank noncomment lines against the frozen 1,200-line model budget and adds no package; fail-first hardening covers value shape limits, fail-closed invalid projection, direct text allocation values, explicit pointer widths, committed nested inout propagation, and 22 independent semantic mutation hooks.",
-    "The corpus builder, Python tests, and Rust test-only adapter use 1,635 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The K04 trusted checker is separately 38/600 lines. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency.",
+    "The corpus builder, Python tests, and Rust test-only adapter use 1,714 nonblank noncomment lines against the frozen 1,800-line test-and-adapter budget. The K04 trusted checker is separately 38/600 lines. The adapter adds only owner-approved serde_json 1.0.151 with arbitrary-precision parsing as a test dependency already present in Cargo.lock; it changes no compiler runtime dependency.",
     "K01, K02, and K03 are published zero-unique negative results. K04 alone is retained because it uniquely kills U19 with a 347-byte certificate, 0.132 p95 check/baseline ratio, no build or dependency, and independently implemented Python/source/SSA u32::MAX-plus-one witnesses.",
-    "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format.",
+    "Three deterministic replays and the locked/offline Windows plus Ubuntu/WSL runs produced byte-identical canonical corpus and observation hashes. The worst of five measured Windows Python runs was 0.566 seconds and 24.25 MiB; isolated Rust adapter build time was 14.47 seconds clean and 0.136 seconds warm.",
+    "The seeded U02 reducer removes four of ten syntax nodes deterministically while preserving DivideByZero-panic versus zero-return disagreement. There were no real valid disagreements to minimize. Generated yield was 256/256 with 221 unique programs after removing IDs, 35 duplicates, no discards, and no new named semantic path; no broader fuzz-coverage claim follows.",
+    "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format. Windows and WSL share one physical machine and mounted tree; the three implementations share normative prose, typed inputs, corpus authorship, adapter surfaces, and some Rust runtime representation, all recorded in overlap-and-assumptions.md.",
     "Repository-owner approval satisfies Decision 0036 promotion only. Genuine independent-person or organization review remains unsatisfied and cannot be supplied by Codex or the owner."
   ],
-  "review": {"reviewer": "hereswilson approved Decision 0036 and Amendment 004; Codex fail-first implementation self-review", "status": "implementation_in_progress_three_way_corpus_mutations_and_certificate_green_reproduction_pending"}
+  "review": {"reviewer": "hereswilson approved Decision 0036 and Amendment 004; Codex completed fail-first implementation self-review", "status": "agent_work_complete_external_independent_review_pending"}
 }

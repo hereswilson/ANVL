@@ -1,0 +1,99 @@
+{
+  "schema": "anvl-independent-semantics-production-results/1",
+  "experiment_id": "independent-semantics-001",
+  "completed_on": "2026-09-01",
+  "status": "agent_work_complete_awaiting_independent_review",
+  "authority": {
+    "decision": "0036",
+    "owner_approval": "satisfied",
+    "bounded_capacity_amendment": "004 approved_before_affected_results",
+    "independent_review": "pending"
+  },
+  "implementation": {
+    "selected": "dependency-free Python standard-library explicit abstract machine",
+    "rust_comparators": ["existing source semantic graph interpreter","existing checked SSA lowering and interpreter"],
+    "runtime_dependencies_added": 0,
+    "test_dependencies_added": 1,
+    "unsafe_blocks_added": 0
+  },
+  "corpus": {
+    "fixed": {"total":48,"frozen_materialized":47,"bounded_replacement":1},
+    "holdouts": {"total":8,"frozen_materialized":7,"bounded_replacement":1},
+    "generated": {"attempted":256,"valid":256,"valid_yield_percent":100,"discarded":0,"unique_excluding_case_id":221,"duplicates":35,"new_named_paths":0},
+    "metamorphic_relations": 8,
+    "executed_observations": 328,
+    "canonical_corpus_hash": "sha256:91be5e1310189f0d70c0062ad58e2a94be896ef0192ff4086bf55e4f5cbacec0"
+  },
+  "comparison": {
+    "exact_three_implementation_matches": 328,
+    "complete_agreement_eligible": 316,
+    "invalid_classifications_excluded_from_agreement": 8,
+    "incomplete_classifications_excluded_from_agreement": 4,
+    "valid_three_way_disagreements": [],
+    "canonical_observations_hash": "sha256:b6956abe3ca21bd5ed307c541073083a09a1371ca1a5bfc4d230e1507e244531",
+    "projection": ["return or structured panic or resource abort","ordered host events","ordered allocation requests and responses","ordered entry inout outputs"]
+  },
+  "bounded_capacity_witnesses": {
+    "preserved_frozen_intents": ["R04-capacity-overflow-32","X03-fallible-capacity-no-consume"],
+    "implementations": ["independent Python symbolic witness","source-runtime Rust capacity witness","SSA-runtime Rust capacity witness"],
+    "logical_lengths": [4294967295,1],
+    "result": "CapacityOverflow before allocator consumption on target32; success on target64",
+    "ordinary_agreement_credit": false,
+    "authority": "preregistration-amendment-004.json"
+  },
+  "coverage": {
+    "named_path_groups": {
+      "checked_values": ["success","overflow","divide_by_zero","invalid_shift","comparison","unary_overflow","canonical_nan","signed_zero"],
+      "control": ["strict_order","short_circuit_and","short_circuit_or","if_then","if_else","block_tail","while_continue_break","early_return","propagate"],
+      "data_and_access": ["local_shadow","tuple_index","array_bounds","record_declaration_order","variant_match","guard_fallback","read","take","inout_success","inout_panic"],
+      "contracts_and_cleanup": ["assert","requires_order","ensures_result","discharged_contract","affine_reverse_cleanup"],
+      "effects_and_resources": ["host_success","host_mismatch","host_extra","allocation_success","fallible_oom","infallible_resource_abort","allocation_mismatch","capacity_balance"],
+      "limits_and_input": ["frames","transitions","value_depth","trace_events","entry_type","pointer_width","target_width"]
+    },
+    "applicable_feature_pairs_covered": [
+      "host+strict_order","host+checked_arithmetic","short_circuit+unselected_effect","aggregate+index_or_match",
+      "call+read_or_take_or_inout","inout+success_or_panic_or_resource_abort","contract+result_or_abrupt_exit",
+      "affine+take_or_guard_or_panic","allocation+fallibility_or_resource_abort","pointer_width+input_or_capacity",
+      "limit+complete_or_incomplete_replay","target_width+usize_or_host_response"
+    ],
+    "explicitly_excluded_pairs": ["concurrency_or_atomics","unsafe_or_raw_pointer","ffi_or_abi","optimizer_or_backend","ambient_host_or_real_allocator"]
+  },
+  "mutations": {
+    "mandatory": 24,
+    "noncertificate_baseline_killed": 23,
+    "expected_baseline_survivor": "U19",
+    "rust_adapter_kill": "U24",
+    "certificate_unique_kill": "U19",
+    "total_portfolio_killed": 24,
+    "kill_percent": 100
+  },
+  "metamorphic_and_reduction": {
+    "relations_survived": 8,
+    "deterministic_replays": 3,
+    "seeded_reducer_probe": {
+      "mutant": "U02",
+      "input_hash": "sha256:1e8c278f5e1f6be868929b3311042ab08e65ecf1afa7759c5e65df402c0bd0ad",
+      "minimized_hash": "sha256:783b9442622a34b460da1436513633fa1913f38743c2dda4482b30a3bff5402f",
+      "nodes_before": 10,
+      "nodes_after": 6,
+      "preserved_difference": "DivideByZero panic versus mutant i8 zero return",
+      "repeat_byte_identical": true
+    },
+    "real_disagreements_to_minimize": 0
+  },
+  "certificates": {
+    "baseline_evaluated_first": true,
+    "rejected_zero_unique": ["K01","K02","K03"],
+    "retained": ["K04"],
+    "retention_reason": "uniquely kills U19 within every frozen checker, artifact, dependency, build, time, and memory budget"
+  },
+  "platforms": {
+    "windows": "passed",
+    "ubuntu_wsl_locked_offline": "passed",
+    "byte_identical_canonical_outputs": true
+  },
+  "budgets": "within_all_frozen_budgets",
+  "dossier": "overlap-and-assumptions.md",
+  "claim": "The three implementations agree exactly on every observed frozen M1F-0.1 program, with only the 316 complete observations counted as semantic agreement. This is bounded conformance evidence, not exhaustive equivalence, compiler/backend correctness, proof, security or safety certification, production stability, or performance superiority.",
+  "completion_blocker": "A genuine independent person or organization must accept the provenance, overlap, assumptions, corpus, results, exclusions, and claim language recorded in external-review.json."
+}

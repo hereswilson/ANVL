@@ -90,12 +90,30 @@
       "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
       "red": {"exit_code": 1, "observed_failure": "ModuleNotFoundError for semantics.independent.m1f_certificate; no K04 checker existed."},
       "green": {"exit_code": 0, "unique_mutant_killed": "U19", "checker_hash": "sha256:2a2de2620c8f3f89a12ee3c8c84077c84d5c9bc11e8fad61496ccdb10fb7b5a3"}
+    },
+    {
+      "capability": "deterministic disagreement minimization",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"],
+      "red": {"exit_code": 1, "observed_failure": "ImportError for minimize_disagreement; the seeded U02 difference had no preserving reducer."},
+      "green": {"exit_code": 0, "nodes_before": 10, "nodes_after": 6, "repeat_byte_identical": true, "preserved_difference": "DivideByZero panic versus mutant i8 zero return"}
+    },
+    {
+      "capability": "three-replay canonical production summary",
+      "boundary": ["python", "-m", "unittest", "semantics.independent.test_m1f_model.IndependentModelTests.test_production_replay_summary_is_byte_identical"],
+      "red": {"exit_code": 1, "observed_failure": "ImportError for replay_summary; no canonical aggregate replay existed."},
+      "green": {"exit_code": 0, "replays": 3, "canonical_observations_hash": "sha256:b6956abe3ca21bd5ed307c541073083a09a1371ca1a5bfc4d230e1507e244531"}
+    },
+    {
+      "capability": "locked offline two-host aggregate verification",
+      "boundary": ["pwsh", "-NoProfile", "-File", "tools/independent-semantics.ps1"],
+      "red": {"exit_code": 1, "observed_failure": "The required aggregate verifier was absent; its first implementation then failed closed on a PowerShell quote parser error."},
+      "green": {"exit_code": 0, "windows_python_tests": 14, "windows_rust_tests": 3, "ubuntu_wsl_python_tests": 14, "ubuntu_wsl_rust_tests": 3, "canonical_summaries_byte_identical": true}
     }
   ],
   "current_green": {
     "corpus_hash": "sha256:0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810",
     "canonical_corpus_hash": "sha256:91be5e1310189f0d70c0062ad58e2a94be896ef0192ff4086bf55e4f5cbacec0",
-    "python_test_methods": 12,
+    "python_test_methods": 14,
     "rust_test_methods": 3,
     "typed_smoke_cases": 9,
     "fixed_cases": 48,
@@ -108,7 +126,7 @@
   },
   "model_nonblank_noncomment_lines": 1057,
   "frozen_model_line_budget": 1200,
-  "test_and_adapter_nonblank_noncomment_lines": 1635,
+  "test_and_adapter_nonblank_noncomment_lines": 1714,
   "frozen_test_and_adapter_line_budget": 1800,
   "dependencies_added": ["test-only serde_json 1.0.151 with arbitrary_precision; already locked by anvl-service"]
 }
