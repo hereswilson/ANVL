@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-independent-semantics-preregistration-amendment/1",
+  "experiment_id": "independent-semantics-001",
+  "amendment": 1,
+  "recorded_on": "2026-09-01",
+  "reason": "research-protocol.json required probe-cases.json to be frozen before either executable prototype, but preregistration-metadata.json accidentally omitted that file from frozen_files.",
+  "change": "Add the exact 16-case, six-mutation probe-cases.json and include it in the frozen-file set.",
+  "unchanged": ["candidate set","production claimed subset","48 fixed cases","8 metamorphics","8 holdouts","24 production mutations","4 certificate hypotheses","weights","budgets","stopping rules","claim boundaries"],
+  "result_state": "No Python or PowerShell prototype source, prototype run, candidate score, certificate result, owner decision, or production result existed when this amendment was recorded.",
+  "authority_effect": "None; this closes the preregistration bookkeeping gap and grants no production authority."
+}

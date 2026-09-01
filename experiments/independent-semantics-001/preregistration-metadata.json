@@ -6,6 +6,6 @@
   "frozen_before": ["candidate scoring","prototype implementation and execution","owner selection","Decision 0036","production tests","production implementation","certificate results","three-way agreement results","independent review"],
   "authorship":"Prepared by the same Codex session that audited the repository; visible and not independently sealed.",
   "amendment_policy":"Correct only demonstrable ambiguity, impossibility, authority conflict, or harness defect before affected results exist. Preserve the original, publish a numbered amendment and exact hash, state whether any result existed, and never change a failed criterion to pass a preferred candidate.",
-  "frozen_files": ["manifest.json","audit.json","research-protocol.json","candidates.json","cases.json","holdouts.json","mutations.json","certificate-hypotheses.json"],
+  "frozen_files": ["manifest.json","audit.json","research-protocol.json","candidates.json","cases.json","holdouts.json","mutations.json","certificate-hypotheses.json","probe-cases.json"],
   "claim":"This freeze prevents post-result case, weight, mutation, certificate, budget, and stopping-rule selection; it does not create independent review or statistical population inference."
 }
