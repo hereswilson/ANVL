@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-002R",
+  "base_revision": "0636ed33cf8fe13c99389581a71206fa6aa01911",
+  "result_revision": "working-tree",
+  "agent": {"system":"OpenAI Codex desktop","model":"runtime-managed","policy":"ANVL authority-first audit, Ponytail minimal-dependency discipline, new-source-only primary research, frozen candidate scoring, fail-first bounded probe, explicit trusted-base and claim boundaries, owner-gated tool installation, and no substitution for genuine independent review"},
+  "inputs": {"spec_rules":["FORMAL-001","IMP-004","ORACLE-001","TST-001","TST-003","TST-004","TST-006"],"context_hash":"sha256:0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd"},
+  "changes": {"files":["experiments/mechanized-assurance-001/**","tasks/M1F-002R.json","evidence/agent/M1F-002R.json","scripts/check.ps1"],"semantic_change":false},
+  "external_validations": [],
+  "commands": [
+    {"argv":["python","-m","unittest","discover","-s","experiments/mechanized-assurance-001","-p","test_*.py"],"exit_code":1,"output_hash":"sha256:11fb70ab95c26a74d02ca9632627a3c282ea88a6cc403f059df5e9c398a6e05c"},
+    {"argv":["python","-m","unittest","discover","-s","experiments/mechanized-assurance-001","-p","test_*.py"],"exit_code":0,"output_hash":"sha256:eb82992900a269482d6d7831475f1780e90071f1788e3d01fa9dad100c0bcdea"},
+    {"argv":["python","experiments/mechanized-assurance-001/probe.py"],"exit_code":0,"output_hash":"sha256:faf323e53cc18eac87d8492b8c4055fffbd0c0b0ea2cfcd03161c9d7ed7daa13"}
+  ],
+  "development": {
+    "strategy":"tdd",
+    "red":{"argv":["python","-m","unittest","discover","-s","experiments/mechanized-assurance-001","-p","test_*.py"],"exit_code":1,"output_hash":"sha256:11fb70ab95c26a74d02ca9632627a3c282ea88a6cc403f059df5e9c398a6e05c","expected_failure":"The frozen tests and eight mutations fail at import because probe.py does not exist."},
+    "green":{"argv":["python","-m","unittest","discover","-s","experiments/mechanized-assurance-001","-p","test_*.py"],"exit_code":0,"output_hash":"sha256:eb82992900a269482d6d7831475f1780e90071f1788e3d01fa9dad100c0bcdea"}
+  },
+  "results": {"tests_passed":3,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "The 72-state checker is a finite design probe written by the same implementing session; it is neither a proof nor an independent semantic oracle.",
+    "No proof assistant, solver, model checker, Rust verifier, package, or CI dependency was installed or executed.",
+    "Repository owner hereswilson approved the C02 boundary on 2026-09-01; implementation and every Lean result remain a separate M1F-002 responsibility.",
+    "A future Lean theorem would establish only its encoded statement, so correspondence tests, specification mutation, and genuine independent-person review remain required.",
+    "M1F-001 remains in_progress solely at its recorded external-review boundary; this research does not complete or weaken it."
+  ],
+  "review": {"reviewer":"Codex research self-audit; repository owner hereswilson approved the bounded follow-on experiment","status":"complete_research_owner_decision_recorded"}
+}

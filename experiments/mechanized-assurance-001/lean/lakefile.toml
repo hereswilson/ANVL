@@ -1,0 +1,10 @@
+name = "anvl_mechanized_assurance"
+version = "0.1.0"
+defaultTargets = ["Anvl", "crosscheck"]
+
+[[lean_lib]]
+name = "Anvl"
+
+[[lean_exe]]
+name = "crosscheck"
+root = "Crosscheck"

@@ -1,0 +1,10 @@
+{
+  "schema": "anvl-mechanized-assurance-probe-results/1",
+  "domain": {"affine_live_sets":3,"capacity_states":2,"host_match_states":2,"inout_write_states":2,"outcomes":3},
+  "states_checked": 72,
+  "violations": [],
+  "mutants_killed": ["M01_panic_runs_ensures","M02_panic_skips_inout_commit","M03_panic_cleanup_forward","M04_panic_cleanup_duplicate","M05_resource_abort_skips_inout_commit","M06_host_mismatch_advances_cursor","M07_capacity_overflow_allocates","M08_return_skips_ensures"],
+  "mutants_survived": [],
+  "mutation_kill_counts": {"M01_panic_runs_ensures":24,"M02_panic_skips_inout_commit":12,"M03_panic_cleanup_forward":8,"M04_panic_cleanup_duplicate":16,"M05_resource_abort_skips_inout_commit":12,"M06_host_mismatch_advances_cursor":36,"M07_capacity_overflow_allocates":36,"M08_return_skips_ensures":24},
+  "claim": "Finite feasibility and mutation-sensitivity evidence only; not proof, semantic completeness, implementation correspondence, or independent review."
+}

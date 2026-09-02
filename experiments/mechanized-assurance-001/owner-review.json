@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-mechanized-assurance-owner-review/1",
+  "experiment_id": "mechanized-assurance-001",
+  "status": "approved",
+  "decision_requested": "Approve the preregistered C02 narrow test-only Lean 4 experiment; no full-language proof, production dependency, semantic change, M1F completion, or external-review substitution.",
+  "review_materials": ["audit-and-protocol.json","research.json","assessment.json","preregistration.json","probe-results.json","proposal.md"],
+  "reviewer": "hereswilson",
+  "reviewed_on": "2026-09-01",
+  "decision": "approve",
+  "conditions": [
+    "Lean remains test and assurance infrastructure only; it is not an ANVL runtime, compiler, or user-program dependency.",
+    "The experiment remains inside the frozen theorem, dependency, line, time, memory, two-host, rollback, and claim boundaries.",
+    "Mechanized results do not satisfy or weaken M1F-001's genuine independent-person review requirement."
+  ],
+  "approved_toolchain": {
+    "lean": "v4.33.1",
+    "elan": "v4.2.4",
+    "windows_lean_sha256": "f63029c0e1e6daed0f4807481b6fcd8f8b77fbce6d63f205c7f9191072387a7a",
+    "linux_lean_sha256": "890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235",
+    "windows_elan_sha256": "fad2e980a191c15884cc1d80d170ffc5fa84f3774541020145b66d1a644c6111",
+    "linux_elan_sha256": "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
+  }
+}

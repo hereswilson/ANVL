@@ -10,7 +10,7 @@
   },
   "inputs": {
     "spec_rules": ["DYN-002", "FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-003", "TST-004", "TST-006", "LAB-REVIEW-001"],
-    "context_hash": "sha256:95e0c5996e5a170935bde779ce157bf2ae9f277e9d1fb542184f19e16aed2075"
+    "context_hash": "sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6"
   },
   "changes": {
     "files": [".gitignore", "tasks/M1F-001.json", "evidence/agent/M1F-001.json", "experiments/independent-semantics-001/**", "semantics/independent/**", "crates/anvl-ssa/**", "tools/independent-semantics.ps1"],

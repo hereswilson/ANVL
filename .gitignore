@@ -1,5 +1,6 @@
 /target/
 __pycache__/
+.lake/
 *.pdb
 .DS_Store
 Thumbs.db

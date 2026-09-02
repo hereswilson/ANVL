@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-002",
+  "status": "complete",
+  "objective": "Implement and reproduce the owner-approved bounded Lean 4 assurance bridge for seven high-risk M1F obligations, with fail-first tests, exact correspondence checks, theorem-killing mutations, explicit trusted-base limits, and no substitution for independent review.",
+  "non_goals": [
+    "No full-language, compiler, lowering, optimizer, backend, memory-safety, security, certification, or exhaustive-correspondence proof.",
+    "No ANVL semantic or public-format change and no production, runtime, Rust, solver, or external Lean-library dependency.",
+    "No claim that owner approval, same-agent mechanization, or kernel checking satisfies M1F-001's genuine independent-person review."
+  ],
+  "rules": ["FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+  "depends_on": ["M1F-002R", "M1E-004", "PROCESS-009"],
+  "allowed_paths": [".gitignore", "README.md", "conformance/cases/index.json", "conformance/implementations/stage0.json", "crates/anvl-spec/**", "evidence/agent/M1F-001.json", "evidence/agent/M1F-002.json", "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**", "experiments/mechanized-assurance-001/**", "experiments/pattern-usefulness-001/results.json", "scripts/check.ps1", "semantics/independent/fixtures/checked-i8-add*.json", "spec/**", "tasks/M1F-002.json", "tools/status-check.ps1"],
+  "acceptance": [
+    "Decision 0037 and the owner-approved preregistration remain satisfied, including the exact Lean/elan versions and official distribution hashes.",
+    "The unchanged focused check records a model-absent red result before the Lean implementation and passes afterward.",
+    "Lean kernel-checks at least T01 through T07 for the frozen model with zero axioms, zero sorry/admit, no hidden native oracle or external solver, and no external Lean library.",
+    "Lean evaluation matches the Python projection byte-for-byte for all 72 frozen abstract states; selected M1F source-Rust, SSA-Rust, Python, and Lean projections are accounted without majority voting or hidden translation.",
+    "All eight frozen negative controls are killed by theorem checking or exact correspondence, and no equivalent mutation is counted as killed.",
+    "Lean and bridge/test code, new dependencies, clean and warm time, peak working set, and trusted-base inventory remain within every preregistered budget.",
+    "The focused check and aggregate repository gate pass on Windows and after a locked/offline Ubuntu/WSL reproduction; canonical outputs agree byte-for-byte.",
+    "M1F-001 remains in_progress at its genuine independent-person review boundary and no mechanized artifact claims to satisfy it."
+  ],
+  "required_outputs": [
+    "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",
+    "experiments/mechanized-assurance-001/lean/lean-toolchain",
+    "experiments/mechanized-assurance-001/lean/lakefile.toml",
+    "experiments/mechanized-assurance-001/lean/lake-manifest.json",
+    "experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean",
+    "experiments/mechanized-assurance-001/lean/Crosscheck.lean",
+    "experiments/mechanized-assurance-001/test_mechanization.py",
+    "experiments/mechanized-assurance-001/correspondence.json",
+    "experiments/mechanized-assurance-001/mechanization-results.json",
+    "experiments/mechanized-assurance-001/toolchain.md",
+    "experiments/mechanized-assurance-001/check-mechanization.ps1",
+    "evidence/agent/M1F-002.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The Lean definitions, executable projection, proof obligations, and mutation rejection are observable assurance behavior, so the frozen focused check must fail for the absent model before it passes unchanged."},
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
+}

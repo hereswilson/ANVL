@@ -1,0 +1,83 @@
+{
+  "schema": "anvl-mechanized-correspondence/1",
+  "claim": "Hand-written selected-case projection only. Existing M1F checks establish Python/source-Rust/SSA-Rust observations; Lean checks the named abstract fact. Agreement is correspondence evidence, not completeness or independence.",
+  "rows": [
+    {
+      "theorem": "T01",
+      "concrete_cases": ["P03-ensures-result", "P04-affine-panic-cleanup", "H02-host-mismatch", "L01-transition-limit"],
+      "projection": "terminal classes are return, panic, invalid, and incomplete and each fixed input has one result",
+      "python": "partitioned_and_functional",
+      "source_rust": "partitioned_and_functional",
+      "ssa_rust": "partitioned_and_functional",
+      "lean": "partitioned_and_functional",
+      "evidence": ["production-corpus.json", "source_and_ssa_match_the_frozen_production_corpus", "terminal_partition_and_step_determinism"],
+      "omitted_concrete_fields": ["values", "panic payload", "node ordinal", "host and allocation event payloads", "entry inout values"]
+    },
+    {
+      "theorem": "T02",
+      "concrete_cases": ["P03-ensures-result", "P04-affine-panic-cleanup"],
+      "projection": "ensures begins after normal return and not after panic",
+      "python": "return:true;panic:false",
+      "source_rust": "return:true;panic:false",
+      "ssa_rust": "return:true;panic:false",
+      "lean": "return:true;panic:false",
+      "evidence": ["production-mutations.json:U10", "ensures_iff_normal_result"],
+      "omitted_concrete_fields": ["contract expression", "result value", "panic payload", "definition and node ordinals"]
+    },
+    {
+      "theorem": "T03",
+      "concrete_cases": ["F03-inout-success", "F04-inout-panic", "X07-resource-abort-committed-entry-inout"],
+      "projection": "active entry inout is committed on return, panic, and ResourceAbort",
+      "python": "return:true;panic:true;resource_abort:true",
+      "source_rust": "return:true;panic:true;resource_abort:true",
+      "ssa_rust": "return:true;panic:true;resource_abort:true",
+      "lean": "return:true;panic:true;resource_abort:true",
+      "evidence": ["production-corpus.json", "production-mutations.json:U09", "complete_outcomes_commit_active_inout"],
+      "omitted_concrete_fields": ["concrete inout value", "nested call frames", "allocation failure payload"]
+    },
+    {
+      "theorem": "T04",
+      "concrete_cases": ["P04-affine-panic-cleanup"],
+      "projection": "completed distinct live affine roots clean up once in reverse order on panic",
+      "python": "reverse_exactly_once",
+      "source_rust": "reverse_exactly_once",
+      "ssa_rust": "reverse_exactly_once",
+      "lean": "reverse_exactly_once",
+      "evidence": ["production-mutations.json:U07", "ownership cleanup unit tests", "SSA cleanup lowering test", "panic_cleanup_reverse_exactly_once"],
+      "omitted_concrete_fields": ["root identity representation", "drop implementation", "scope nesting", "transferred roots", "panic payload"]
+    },
+    {
+      "theorem": "T05",
+      "concrete_cases": ["H02-host-mismatch"],
+      "projection": "a mismatching host request leaves cursor zero",
+      "python": "mismatch:cursor_delta=0",
+      "source_rust": "mismatch:cursor_delta=0",
+      "ssa_rust": "mismatch:cursor_delta=0",
+      "lean": "mismatch:cursor_delta=0",
+      "evidence": ["production-corpus.json", "production-mutations.json:U15", "host_mismatch_preserves_cursor"],
+      "omitted_concrete_fields": ["capability", "operation", "arguments", "response value and type", "invalid diagnostic text"]
+    },
+    {
+      "theorem": "T06",
+      "concrete_cases": ["K04-capacity-balance"],
+      "projection": "u32 maximum plus one overflows before an allocator request or response consumption",
+      "python": "capacity_overflow:allocator_delta=0",
+      "source_rust": "capacity_overflow:allocator_delta=0",
+      "ssa_rust": "capacity_overflow:allocator_delta=0",
+      "lean": "capacity_overflow:allocator_delta=0",
+      "evidence": ["certificate-results.json:K04", "capacity-certificate.json", "capacity_overflow_precedes_allocation"],
+      "omitted_concrete_fields": ["text bytes", "allocator response payload", "target ABI", "certificate serialization and hash"]
+    },
+    {
+      "theorem": "T07",
+      "concrete_cases": ["L01-transition-limit"],
+      "projection": "fuel exhaustion is incomplete, not a complete or invalid outcome",
+      "python": "fuel_exhausted:incomplete",
+      "source_rust": "fuel_exhausted:incomplete",
+      "ssa_rust": "fuel_exhausted:incomplete",
+      "lean": "fuel_exhausted:incomplete",
+      "evidence": ["production-corpus.json", "production-mutations.json:U20", "fuel_exhaustion_is_incomplete"],
+      "omitted_concrete_fields": ["exact transition count", "control frames", "partial value state", "trace events"]
+    }
+  ]
+}

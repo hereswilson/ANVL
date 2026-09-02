@@ -1,0 +1,96 @@
+{
+  "schema": "anvl-mechanized-assurance-results/1",
+  "experiment_id": "mechanized-assurance-001",
+  "measured_on": "2026-09-01",
+  "toolchain": {
+    "lean": "4.33.1",
+    "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+    "lake": "5.0.0-src+819816b",
+    "elan": "4.2.4",
+    "external_lean_libraries": 0,
+    "new_runtime_dependencies": 0,
+    "new_rust_dependencies": 0
+  },
+  "proofs": {
+    "theorems": [
+      "T01_terminal_partition_and_step_determinism",
+      "T02_ensures_iff_normal_result",
+      "T03_complete_outcomes_commit_active_inout",
+      "T04_panic_cleanup_reverse_exactly_once",
+      "T05_host_mismatch_preserves_cursor",
+      "T06_capacity_overflow_precedes_allocation",
+      "T07_fuel_exhaustion_is_incomplete"
+    ],
+    "axiom_dependencies": 0,
+    "declared_axioms": 0,
+    "sorry_or_admit": 0,
+    "native_oracle_escapes": 0,
+    "kernel_check": "passed"
+  },
+  "crosschecks": {
+    "abstract_states": 72,
+    "abstract_state_mismatches": 0,
+    "selected_m1f_rows": 7,
+    "selected_m1f_mismatches": 0,
+    "canonical_rows": 79,
+    "canonical_sha256": "2c05165a92f96502c90deca899674d9fcfbd59c259b8057d6ca972ff45066792",
+    "windows_wsl_byte_identical": true,
+    "majority_vote_used": false
+  },
+  "mutations": {
+    "killed": [
+      "M01_panic_runs_ensures",
+      "M02_panic_skips_inout_commit",
+      "M03_panic_cleanup_forward",
+      "M04_panic_cleanup_duplicate",
+      "M05_resource_abort_skips_inout_commit",
+      "M06_host_mismatch_advances_cursor",
+      "M07_capacity_overflow_allocates",
+      "M08_return_skips_ensures"
+    ],
+    "survived": [],
+    "equivalent_counted_as_killed": 0
+  },
+  "tdd": {
+    "governing_red": {
+      "command": ["python", "experiments/mechanized-assurance-001/test_mechanization.py"],
+      "exit_code": 1,
+      "output_sha256": "6b7e1269c7aa302545a3fe47cc0dd8adaf78eb5ddf0deaffb4518aa90f68dcfd",
+      "failure": "The frozen model, executable crosscheck, and correspondence did not exist."
+    },
+    "axiom_and_projection_hardening_red": {
+      "command": ["python", "experiments/mechanized-assurance-001/test_mechanization.py"],
+      "exit_code": 1,
+      "output_sha256": "288f49728b4bc2ee5e16305e8b92aa6e77ab5316ec094ba789ba5187d0fd3393",
+      "failure": "The axiom report and computed selected projection rows did not exist."
+    },
+    "green": {
+      "command": ["python", "experiments/mechanized-assurance-001/test_mechanization.py"],
+      "exit_code": 0,
+      "output_sha256": "f3e6275021a1f94bd91f21a342cdbc8135bfa37b6b1227fba0b51112827b9268"
+    }
+  },
+  "budgets": {
+    "lean_nonblank_noncomment_lines": 216,
+    "lean_line_limit": 700,
+    "bridge_test_nonblank_noncomment_lines": 187,
+    "bridge_test_line_limit": 500,
+    "windows_clean_seconds": 20.306,
+    "windows_warm_seconds": [17.028, 15.999, 15.174, 16.233, 17.091],
+    "windows_warm_p95_seconds": 17.091,
+    "windows_peak_working_set_mib": 899.73,
+    "wsl_clean_seconds": 8.80,
+    "wsl_warm_seconds": [5.83, 6.11, 6.18, 6.22, 6.22],
+    "wsl_warm_p95_seconds": 6.22,
+    "wsl_peak_working_set_mib": 783.08,
+    "clean_limit_seconds": 180,
+    "warm_p95_limit_seconds": 30,
+    "peak_working_set_limit_mib": 1024
+  },
+  "platforms": [
+    {"id":"windows","architecture":"x86_64-w64-windows-gnu","mode":"pinned toolchain, clean and warm checks","result":"passed"},
+    {"id":"ubuntu_wsl","os":"Ubuntu 24.04","architecture":"x86_64-unknown-linux-gnu","mode":"clean copy, direct pinned toolchain, unreachable elan network endpoints, zero reported socket messages","result":"passed"}
+  ],
+  "claim": "Seven unbounded theorems hold over the narrow encoded Lean model; finite and selected correspondence checks passed. This is not a full-language proof, a proof of encoding completeness, independent review, certification, or production-readiness evidence.",
+  "external_review_boundary": "M1F-001 remains in_progress and its genuine independent-person or organization review remains pending."
+}

@@ -16,7 +16,7 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:95e0c5996e5a170935bde779ce157bf2ae9f277e9d1fb542184f19e16aed2075` |
+| Specification graph | `sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6` |
 | Rule set | `sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
@@ -301,7 +301,7 @@ mutations, 46 sources, five integrated designs, five controlled comparisons,
 and a 4,096-state independent applicability model with exactly one valid apply
 state. These are bounded local correctness and regression claims, not remote,
 MCP, crash-durability, production-stability, real-user productivity, or
-superiority claims. M1E-004 is complete; the next guide task is M1F-001.
+superiority claims. M1E-004 is complete.
 
 M1E-004 executed the owner-approved Decision 0035 benchmark with a fresh,
 isolated OpenAI Codex CLI participant (`gpt-5.6-luna`, low reasoning). The frozen
@@ -326,6 +326,23 @@ replays byte-identically. The corpus and unscored oracle reproduce on Windows
 and locked/offline Ubuntu/WSL; scored execution is claimed only for the Windows
 participant host. No human, cross-language, model-population, production,
 market, or superiority inference is made.
+
+M1F agent-executable work is now complete under Decisions 0036 and 0037. The
+dependency-free Python abstract machine, source-Rust interpreter, and SSA-Rust
+interpreter produce 328 exact classifications over the frozen M1F-0.1 corpus;
+only the 316 complete observations count as semantic agreement. The portfolio
+kills all 24 mandatory semantic mutants and retains only the K04 bounded
+capacity-balance certificate because it uniquely detects U19 within budget.
+A separate test-only Lean 4.33.1 bridge kernel-checks seven narrow-model
+theorems with no axiom dependencies or admissions, matches all 72 frozen
+abstract states and seven selected M1F projections, kills eight additional
+mutations, and emits byte-identical output on Windows and locked/offline
+Ubuntu/WSL. Lean adds no ANVL runtime, Rust, solver, or external-library
+dependency. These are bounded agreement and mechanized-model results, not a
+full-language or compiler-correctness proof. M1F-001 remains `in_progress`
+solely until a genuinely independent person or organization accepts the final
+provenance, overlap, assumptions, exclusions, corpus, and claim language; the
+owner and implementing agent cannot self-attest that review.
 
 PROCESS-012 and PROCESS-013 now add a governed historical-recovery track.
 The first audit formalizes authority-bounded stabilization and assigns nineteen

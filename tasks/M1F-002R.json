@@ -1,0 +1,39 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-002R",
+  "status": "complete",
+  "objective": "Audit the completed agent-executable M1F evidence, research assurance resources not covered by the original M1F survey, compare bounded mechanization and verification bridges, run a dependency-free feasibility probe, and preregister a smallest-credible proposal without claiming independent review or installing a new toolchain.",
+  "non_goals": [
+    "No replacement for the genuine independent-person review required by M1F-001 and no M1F, M2, proof, certification, or exhaustive-equivalence claim.",
+    "No language, runtime, compiler, public schema, corpus, certificate, or accepted Decision 0036 behavior change.",
+    "No proof-assistant, solver, model-checker, package, runtime, or CI dependency installation before a separate repository-owner decision."
+  ],
+  "rules": ["FORMAL-001", "IMP-004", "ORACLE-001", "TST-001", "TST-003", "TST-004", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+  "depends_on": ["M1F-001R", "PROCESS-009"],
+  "allowed_paths": ["evidence/agent/M1F-002R.json", "experiments/mechanized-assurance-001/**", "scripts/check.ps1", "tasks/M1F-002R.json"],
+  "acceptance": [
+    "The audit distinguishes already-covered M1F evidence from genuine gaps and preserves M1F-001's pending external-review boundary.",
+    "At least 30 new primary, official, or research resources cover abrupt control and divergence, modular semantics, mechanized binding and effects, exhaustive and mutation validation, model checking, proof certificates, resource semantics, Rust verification, and AI-assisted proof production; each records an ANVL finding and caution.",
+    "A risk-to-method matrix names the highest-risk M1F semantic obligations, correspondence risks, unsuitable methods, and earliest appropriate adoption point.",
+    "At least ten candidates are scored under frozen weights and hard constraints, with sensitivity analyses and explicit rejection reasons rather than popularity or proof branding.",
+    "A dependency-free bounded transition probe is developed fail-first, exhaustively checks at least 64 states, and kills every preregistered negative control without being represented as a proof or independent oracle.",
+    "The proposal freezes named theorem targets, cross-checks, negative controls, trusted-base/dependency/cost budgets, stopping rules, rollback, and claim limits; new-tool installation remains owner-gated.",
+    "The focused check and aggregate repository gate pass before commit."
+  ],
+  "required_outputs": [
+    "experiments/mechanized-assurance-001/audit-and-protocol.json",
+    "experiments/mechanized-assurance-001/research.json",
+    "experiments/mechanized-assurance-001/assessment.json",
+    "experiments/mechanized-assurance-001/preregistration.json",
+    "experiments/mechanized-assurance-001/probe.py",
+    "experiments/mechanized-assurance-001/test_probe.py",
+    "experiments/mechanized-assurance-001/probe-results.json",
+    "experiments/mechanized-assurance-001/proposal.md",
+    "experiments/mechanized-assurance-001/owner-review.json",
+    "experiments/mechanized-assurance-001/check.ps1",
+    "evidence/agent/M1F-002R.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "Although the research records do not change ANVL semantics, this task adds an executable bounded checker with an observable mutation-detection contract, so its implementation-absent failing test governs the whole subtask."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

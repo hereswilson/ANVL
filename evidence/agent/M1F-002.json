@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-002",
+  "base_revision": "0636ed33cf8fe13c99389581a71206fa6aa01911",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decision 0037, owner-approved preregistration, Ponytail dependency-minimal implementation, fail-first TDD, explicit no-axiom kernel checks, mutation rejection, exact four-model correspondence accounting, pinned two-host offline reproduction, and no substitution for genuine independent review"
+  },
+  "inputs": {
+    "spec_rules": ["FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "TST-006", "LAB-REVIEW-001"],
+    "context_hash": "sha256:609acf38d17d50d6069d11489ca4141ad694b45d313d8930e3d134608edca4b3"
+  },
+  "changes": {
+    "files": [".gitignore", "README.md", "conformance/cases/index.json", "conformance/implementations/stage0.json", "crates/anvl-spec/**", "evidence/agent/M1F-001.json", "spec/**", "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/**", "experiments/mechanized-assurance-001/**", "experiments/pattern-usefulness-001/results.json", "semantics/independent/fixtures/checked-i8-add*.json", "tasks/M1F-002.json", "tools/status-check.ps1", "evidence/agent/M1F-002.json"],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {"class":"owner_decision","status":"satisfied","attestor_kind":"repository_owner","attested_by":"hereswilson","artifact":"experiments/mechanized-assurance-001/owner-review.json"}
+  ],
+  "commands": [
+    {"argv":["python","experiments/mechanized-assurance-001/test_mechanization.py"],"exit_code":1,"output_hash":"sha256:6b7e1269c7aa302545a3fe47cc0dd8adaf78eb5ddf0deaffb4518aa90f68dcfd"},
+    {"argv":["python","experiments/mechanized-assurance-001/test_mechanization.py"],"exit_code":0,"output_hash":"sha256:f3e6275021a1f94bd91f21a342cdbc8135bfa37b6b1227fba0b51112827b9268"},
+    {"argv":["wsl.exe","--distribution","Ubuntu","--exec","sh","-lc","offline pinned-toolchain test_mechanization.py"],"exit_code":0,"output_hash":"sha256:2c05165a92f96502c90deca899674d9fcfbd59c259b8057d6ca972ff45066792"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv":["python","experiments/mechanized-assurance-001/test_mechanization.py"],"exit_code":1,"output_hash":"sha256:6b7e1269c7aa302545a3fe47cc0dd8adaf78eb5ddf0deaffb4518aa90f68dcfd","expected_failure":"The frozen check failed because the approved Lean model, executable crosscheck, and correspondence artifact did not exist."},
+    "green": {"argv":["python","experiments/mechanized-assurance-001/test_mechanization.py"],"exit_code":0,"output_hash":"sha256:f3e6275021a1f94bd91f21a342cdbc8135bfa37b6b1227fba0b51112827b9268"}
+  },
+  "results": {"tests_passed":4,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "The seven theorems are unbounded over the deliberately small encoded model; they do not prove the completeness of the ANVL-to-Lean mapping or semantics outside the preregistered boundary.",
+    "Python, source Rust, SSA Rust, and Lean agree on the recorded abstract projections, but shared normative prose, corpus authorship, mapping judgment, and same-agent implementation remain correlated risks.",
+    "Lean, Lake, elan, their official release binaries, the kernel, model statements, operating systems, and hardware remain in the disclosed trusted base; no external Lean library, solver, native oracle, axiom, sorry, runtime package, or Rust package was added.",
+    "Windows and Ubuntu/WSL are two software hosts on one physical machine. Offline WSL used a clean copy and direct pinned toolchain after the approved online bootstrap.",
+    "M1F-001 remains in_progress solely at its genuine independent-person or organization review boundary; Decision 0037 and this mechanization neither complete nor weaken it."
+  ],
+  "review": {"reviewer":"hereswilson approved the experiment boundary; Codex completed implementation self-review only","status":"agent_work_complete_independent_review_still_pending_for_M1F_001"}
+}

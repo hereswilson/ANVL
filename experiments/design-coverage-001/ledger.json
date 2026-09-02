@@ -7,7 +7,7 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-08-31",
+  "reviewed_on": "2026-09-01",
   "decision_root": "spec/decisions",
   "sources": [
     {
@@ -859,6 +859,16 @@
       "accessed_on": "2026-08-31",
       "supports": ["F-M2-PORTABLE"],
       "caution": "SpaceWasm is an implementation intended for onboard spacecraft, not evidence of flight heritage, certification, arbitrary-ISA equivalence, or automatically safe upload. The pinned README documents restricted WebAssembly proposal support, embedding-dependent limits, verifier-dependent unsafe regions, and an undeveloped ground spacewasm-check resource tool."
+    },
+    {
+      "id": "S086",
+      "kind": "local_evidence",
+      "title": "M1F bounded mechanized-assurance research, preregistration, Lean model, correspondence, mutations, and two-host reproduction",
+      "url": "experiments/mechanized-assurance-001/proposal.md",
+      "pin": "Decision 0037 and mechanization-results.json on 2026-09-01",
+      "accessed_on": "2026-09-01",
+      "supports": ["0037", "F-M1F-INDEPENDENT-SEMANTICS"],
+      "caution": "Seven axiom-free theorems hold only over the narrow encoded model. The same-agent mapping, shared normative prose, finite correspondence checks, Windows/WSL host overlap, and pending genuine independent-person review prevent any full-language, compiler-correctness, certification, production, or independence claim."
     }
   ],
   "decisions": [
@@ -1437,6 +1447,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "Repository owner hereswilson approved Decision 0036 on 2026-09-01 after a preregistered 34-source, twelve-candidate comparison with 48 fixed cases, 8 metamorphics, 8 holdouts, 24 semantic mutants, 4 certificate hypotheses, sensitivity analysis, and matching dependency-free Python and PowerShell 16-case/six-mutant probes on Windows and Ubuntu/WSL. On 2026-09-01 the owner also approved pre-affected-result Amendment 1: preserve infeasible materialized R04/X03 as bounded symbolic witnesses, use bounded replacements in the 48/8 exact-program counts, and require total-portfolio U19 detection without changing semantics or the 256 MiB budget. Approval authorizes bounded fail-first M1F-001 production, not agreement, proof, compiler/backend correctness, M2, certification, superiority, or independent-person attestation."
+    },
+    {
+      "id": "0037",
+      "path": "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",
+      "content_hash": "sha256:7ea9ad52a96721ea9949dafd0264a9fbbc4dae7071e4959eeb6211410abd3271",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "formal_or_independent_evidence",
+      "source_ids": ["S025", "S026", "S027", "S086"],
+      "alternatives_reviewed": ["retain only the dependency-free finite checker", "full ANVL semantics mechanization now", "Rust-only proof-oriented verification", "solver-backed bounded model checking", "certificate-only assurance", "first-principles: seven-theorem axiom-free Lean bridge plus exhaustive and selected correspondence checks"],
+      "executable_evidence": ["experiments/mechanized-assurance-001/check-mechanization.ps1", "experiments/mechanized-assurance-001/test_mechanization.py", "experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean", "experiments/mechanized-assurance-001/lean/AxiomCheck.lean", "experiments/mechanized-assurance-001/lean/Crosscheck.lean", "experiments/mechanized-assurance-001/correspondence.json", "experiments/mechanized-assurance-001/mechanization-results.json"],
+      "migration_and_rollback": "Keep Lean outside the compiler and runtime. Remove the Lean test directory and gate while retaining research, finite-probe, disagreement, mutation, and rollback evidence; Decision 0036's Python/source-Rust/SSA-Rust evidence and M1F-001 review boundary remain intact.",
+      "revisit_triggers": ["Any theorem needs an axiom, sorry/admit, hidden native oracle, external solver, or external Lean package.", "A frozen 72-state or selected M1F projection disagrees or becomes unaccounted.", "Two bounded designs miss line, time, memory, or two-host budgets.", "The model expands toward full-language semantics without a separate authority decision.", "The layer supplies no unbounded theorem or unique mutation sensitivity, a production dependency is proposed, or independent review finds overstated correspondence."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0037 and the exact Lean 4.33.1/elan 4.2.4 test-only boundary on 2026-09-01 after a 38-new-source, eleven-candidate audit and a 72-state/eight-mutation dependency-free probe. Production uses 216 Lean lines and 187 bridge/test lines, kernel-checks seven theorems with no axiom dependencies or admissions, matches 72 abstract states and seven selected M1F projections, kills all eight mutations, stays inside time and memory budgets, and emits byte-identical Windows/locked-offline WSL output. It does not complete or weaken M1F-001's genuine independent-person review gate."
     }
   ],
   "frontiers": [
@@ -1681,16 +1707,16 @@
       "review_state": "active",
       "earliest_review_point": "Continuously as M1B semantics expand; full execution after M1C",
       "latest_safe_point": "Before M1F exit and any M2 backend correctness claim",
-      "activation_tasks": ["M1F-001"],
+      "activation_tasks": ["M1F-001", "M1F-002"],
       "evidence_trigger": "The primary interpreter covers the frozen Core-0 executable subset.",
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "M2 is blocked until agreement evidence and an independence dossier cover the declared subset and assumptions.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S025", "S026", "S027"],
+      "source_ids": ["S025", "S026", "S027", "S086"],
       "alternatives_to_compare": ["second implementation in another language", "mechanized executable semantics", "translation validation without an independent source oracle", "first-principles: dependency-free broad explicit machine plus evidence-triggered narrow mechanization"],
       "experiment_required": true,
       "migration_and_rollback": "Start with a small overlapping subset and publish disagreements; never widen the claim merely because both implementations share code or generated tables.",
-      "notes": "Decision 0036 selects the dependency-free Python abstract machine after a frozen twelve-candidate, 34-source comparison and matching cross-host Python/PowerShell probes. The frontier remains active through fail-first production, exact three-way agreement, mutation/metamorphic/generated/resource evidence, certificate evaluation, the overlap dossier, and genuine independent-person review; M2 remains blocked."
+      "notes": "Decision 0036's dependency-free Python abstract machine completed all agent-executable three-way agreement, mutation, generation, certificate, and two-host work. Decision 0037 adds seven axiom-free Lean theorems, 72 abstract and seven selected correspondence checks, and eight theorem-killing mutations inside the frozen test-only budget. The frontier remains active solely through M1F-001's genuine independent-person review; M2 remains blocked."
     },
     {
       "id": "F-M2-PORTABLE",

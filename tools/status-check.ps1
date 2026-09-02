@@ -118,6 +118,18 @@ if ($reportedCurrent -ceq "M1D-002") {
 }
 $claimCount = @($implementation.claims).Count
 $caseCount = @($index.cases).Count
+$statusFragment = "next guide task is $next"
+$m1f001Path = Join-Path $repoRoot "tasks/M1F-001.json"
+$m1f002Path = Join-Path $repoRoot "tasks/M1F-002.json"
+if ((Test-Path -LiteralPath $m1f001Path) -and (Test-Path -LiteralPath $m1f002Path)) {
+    $m1f001 = Get-Content -Raw -LiteralPath $m1f001Path | ConvertFrom-Json
+    $m1f002 = Get-Content -Raw -LiteralPath $m1f002Path | ConvertFrom-Json
+    if ($m1f001.status -ceq "in_progress" -and $m1f002.status -ceq "complete") {
+        $reportedCurrent = "M1F-002"
+        $next = "M1F-001 independent review"
+        $statusFragment = "M1F-001 remains ``in_progress``"
+    }
+}
 
 if ($currentNumber -ge 5) {
     $obligationRegistry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/rule-obligations.json") | ConvertFrom-Json
@@ -138,7 +150,7 @@ $expectedFragments = @(
     "report records $($graph.rule_count)/$($graph.obligation_count) rules",
     "Stage-0 currently claims $claimCount/$($graph.obligation_count)",
     "runners cover $caseCount",
-    "next guide task is $next"
+    $statusFragment
 )
 foreach ($fragment in $expectedFragments) {
     if (-not $readme.Contains($fragment, [StringComparison]::Ordinal)) {

@@ -1,0 +1,59 @@
+{
+  "schema": "anvl-mechanized-assurance-audit-protocol/1",
+  "experiment_id": "mechanized-assurance-001",
+  "audited_on": "2026-09-01",
+  "base_revision": "0636ed33cf8fe13c99389581a71206fa6aa01911",
+  "question": "What is the smallest mechanized-assurance bridge that adds evidence beyond the completed agent-executable M1F portfolio without pretending to replace expert review?",
+  "current_state": {
+    "m1f_001": "agent work complete; task remains in_progress",
+    "three_way_observations": 328,
+    "agreement_eligible": 316,
+    "mandatory_mutants_killed": 24,
+    "retained_certificate": "K04 capacity-before-allocation balance witness",
+    "external_review": "pending",
+    "existing_research_sources": 34
+  },
+  "already_covered": [
+    "Lean, Rocq extraction, Isabelle code generation, Redex, K, Lem, and Sail",
+    "CompCert, CakeML, WebAssembly reference semantics, Alive2, and translation validation",
+    "proof-carrying code, Csmith, EMI, metamorphic testing, reduction, Interaction Trees, and Cerberus",
+    "PFPL, TAPL, the Definition of Standard ML, and the Dragon Book were assessed conversationally but were not treated as substitutes for independent review"
+  ],
+  "gaps": [
+    {"id":"G01","gap":"A rule-level account of abrupt control, ensures gating, active inout commit, and reverse exactly-once panic cleanup.","risk":"Examples can agree while an unbounded stack or cleanup ordering invariant remains wrong."},
+    {"id":"G02","gap":"A precise treatment of divergence versus bounded incomplete evaluation.","risk":"Ordinary big-step rules can conflate nontermination with stuck or invalid execution."},
+    {"id":"G03","gap":"A modular way to extend state, effects, resources, and transcripts without copying propagation rules.","risk":"Semantic rule duplication grows correlated omissions as Core expands."},
+    {"id":"G04","gap":"Mechanized binding and substitution discipline for later source statics and metatheory.","risk":"Binder encodings can dominate proof effort and hide capture or weakening mistakes."},
+    {"id":"G05","gap":"Exhaustive small-state checking and specification-mutation adequacy in addition to randomized generation.","risk":"The current generator produced duplicates and no new named semantic paths."},
+    {"id":"G06","gap":"Explicit resource and cost events connected to operational semantics.","risk":"Runtime and memory claims can drift away from the semantics that safety proofs use."},
+    {"id":"G07","gap":"Independently checkable proof-witness formats and certified checker patterns.","risk":"Solver or agent success is otherwise accepted through a large opaque trusted base."},
+    {"id":"G08","gap":"A bounded placement for Rust-specific verification tools.","risk":"Verifying the Rust implementation can be mistaken for independently validating ANVL semantics."},
+    {"id":"G09","gap":"A kernel-checked AI proof loop with explicit model-correspondence checks.","risk":"AI can rapidly prove the wrong formal statement or preserve a vacuous specification."},
+    {"id":"G10","gap":"A durable boundary between mechanized internal evidence and genuine external review.","risk":"More automation can create false confidence without an independent assessment of the encoding and claims."}
+  ],
+  "tool_audit": {
+    "windows_available": ["Python 3.13", "Rust/Cargo", "Java 11", "WSL"],
+    "wsl_available": ["Python 3", "Rust/Cargo"],
+    "absent_on_both_required_hosts": ["Lean/Lake", "Rocq", "Racket/Redex", "SPIN", "Maude", "Kani", "Verus", "Creusot", "Why3", "opam", "Agda", "Twelf", "Ott", "Z3", "cvc5"],
+    "consequence": "Only dependency-free feasibility work may run before owner approval; absence is not evidence that a tool is technically inferior."
+  },
+  "source_policy": {
+    "minimum_new_sources": 30,
+    "accepted_classes": ["primary_research", "official"],
+    "required_fields": ["locator", "finding", "caution", "ANVL applicability"],
+    "exclusion": "Sources already counted in independent-semantics-001 are context, not new-source credit.",
+    "decision_rule": "Evidence may support a component or adoption time; no publication or tool decides ANVL semantics."
+  },
+  "hypotheses": [
+    {"id":"H01","statement":"A staged Python bounded-check plus narrow Lean model adds the best assurance per maintenance cost.","falsifier":"Another candidate proves the same named unbounded invariants, reproduces on both hosts, and stays within the same dependency and code budgets at lower total cost."},
+    {"id":"H02","statement":"The first mechanized target should be abrupt state and resource ordering, not the entire language.","falsifier":"The narrow model cannot state a non-vacuous correspondence boundary or requires most of the full M1F evaluator before any theorem is meaningful."},
+    {"id":"H03","statement":"General protocol model checkers are useful later for concurrency but are a weaker fit for the current sequential evaluator boundary.","falsifier":"A TLA+, Alloy, SPIN, or Maude prototype expresses all named M1F observations and unbounded invariants with a smaller trusted and maintenance surface."},
+    {"id":"H04","statement":"Rust verification tools complement but cannot serve as the independent semantic authority.","falsifier":"A Rust tool checks a separately defined ANVL semantics rather than only Rust implementation behavior and avoids shared-model correlation."},
+    {"id":"H05","statement":"AI assistance is safe to scale proof search only when a small kernel checks every retained theorem and mutation tests challenge the formal statement.","falsifier":"The workflow requires trusting generated prose, tactics, external solver answers, axioms, or unreviewed autoformalization."}
+  ],
+  "external_review_boundary": {
+    "status": "pending",
+    "substitution_allowed": false,
+    "reason": "Books, research papers, proof assistants, model checkers, this probe, repository-owner review, and the implementing Codex session cannot supply an independent person's inspection of the actual ANVL encoding and evidence."
+  }
+}

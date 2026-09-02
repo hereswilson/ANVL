@@ -215,6 +215,11 @@
       "sha256": "sha256:da67369e8c61764be6c876bcc44f00df008be38933b6d1df81822e492a4808d4"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",
+      "sha256": "sha256:7ea9ad52a96721ea9949dafd0264a9fbbc4dae7071e4959eeb6211410abd3271"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"

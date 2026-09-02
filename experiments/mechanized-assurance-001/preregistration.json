@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-mechanized-assurance-preregistration/1",
+  "experiment_id": "mechanized-assurance-001",
+  "frozen_on": "2026-09-01",
+  "selection": "C02 staged bounded-check plus narrow Lean 4 model",
+  "chronology": {
+    "red_boundary":"test_probe.py and the eight negative controls existed before probe.py; the unchanged unittest command failed because probe.py was absent.",
+    "green_boundary":"The same command passed after the dependency-free probe implementation.",
+    "future_boundary":"Lean definitions, theorem statements, mutations, and cross-check cases must be frozen before proof scripts or results."
+  },
+  "model_boundary": {
+    "include":["terminal result partition","normal-only ensures gating","complete-outcome active inout commit","panic cleanup over arbitrary distinct live lists","host transcript cursor preservation on mismatch","capacity preflight before allocation","bounded step/fuel classification"],
+    "exclude":["parsing","name resolution","typing","full value algebra","all Core expressions","optimizer","backend","unsafe","FFI","atomics","concurrency","ambient host adapters","performance proof"],
+    "style":"Small explicit transition relation with inductive state and outcome types; use core/standard Lean libraries only unless a later amendment proves a dependency necessary."
+  },
+  "theorem_targets": [
+    {"id":"T01","name":"terminal_partition_and_step_determinism","claim":"For a well-formed abstract state and fixed input event, one step has at most one successor and a terminal state belongs to exactly one declared terminal class."},
+    {"id":"T02","name":"ensures_iff_normal_result","claim":"The ensures phase begins exactly after a normal body result and never after panic or ResourceAbort."},
+    {"id":"T03","name":"complete_outcomes_commit_active_inout","claim":"At the modeled call boundary, an active inout value is projected on return, panic, and ResourceAbort."},
+    {"id":"T04","name":"panic_cleanup_reverse_exactly_once","claim":"For every duplicate-free list of completed live affine values, panic cleanup equals its reverse and contains each value exactly once."},
+    {"id":"T05","name":"host_mismatch_preserves_cursor","claim":"For every transcript, cursor, and nonmatching request/response pair, invalidation leaves the cursor unchanged."},
+    {"id":"T06","name":"capacity_overflow_precedes_allocation","claim":"For every target capacity and checked logical extent whose addition overflows, evaluation produces CapacityOverflow with no allocation request or response consumption."},
+    {"id":"T07","name":"fuel_exhaustion_is_incomplete","claim":"Exhausting the modeled step budget yields only the incomplete limit class and never a return, panic, ResourceAbort, or invalid-input result."}
+  ],
+  "crosschecks": [
+    "Lean evaluation must reproduce all 72 frozen phase-zero abstract states byte-for-byte after canonical projection.",
+    "Selected existing M1F corpus cases for each included rule must project to the same abstract transition facts in Python, source Rust, SSA Rust, and Lean.",
+    "Each negative control must either fail a theorem, fail evaluation cross-checks, or be classified equivalent before any mutation score is reported.",
+    "A hand-written correspondence table must name every omitted concrete field; no automatic translator may hide the mapping."
+  ],
+  "negative_controls": [
+    "M01_panic_runs_ensures",
+    "M02_panic_skips_inout_commit",
+    "M03_panic_cleanup_forward",
+    "M04_panic_cleanup_duplicate",
+    "M05_resource_abort_skips_inout_commit",
+    "M06_host_mismatch_advances_cursor",
+    "M07_capacity_overflow_allocates",
+    "M08_return_skips_ensures"
+  ],
+  "budgets": {
+    "new_runtime_dependencies":0,
+    "new_rust_dependencies":0,
+    "new_test_toolchains":1,
+    "lean_external_libraries":0,
+    "axioms":0,
+    "sorry_or_admit":0,
+    "lean_nonblank_noncomment_lines":700,
+    "bridge_and_test_nonblank_noncomment_lines":500,
+    "minimum_theorems":7,
+    "minimum_negative_controls_killed":8,
+    "required_hosts":["Windows","locked/offline Ubuntu/WSL after one approved pinned bootstrap"],
+    "warm_check_seconds_p95_per_host":30,
+    "clean_check_seconds_excluding_download_p95_per_host":180,
+    "peak_working_set_mib":1024,
+    "ci_required_before_value_demonstrated":false
+  },
+  "trusted_base": [
+    "Lean kernel and pinned Lean binary/bootstrap chain",
+    "ANVL-to-Lean statement and correspondence mapping",
+    "Lean core definitions and any declared axioms, which must remain zero",
+    "The operating system and hardware for execution evidence; proof checking does not make these language semantics"
+  ],
+  "stopping_rules": [
+    "Stop before installation unless the repository owner approves the exact test-only Lean experiment boundary.",
+    "Stop and publish the disagreement if any of the 72 frozen states or selected M1F projections differs; do not vote by majority.",
+    "Stop if any theorem needs an axiom, sorry/admit, hidden native oracle, or unverified external solver answer.",
+    "Stop after two bounded design attempts if the line, time, memory, or two-host budget still fails.",
+    "Stop expansion if the narrow model requires most of the full evaluator before T04, T05, or T06 becomes non-vacuous.",
+    "Stop permanent adoption if the layer supplies no unbounded theorem or uniquely rejects no formal-rule mutation beyond finite enumeration.",
+    "Stop and request a new authority decision before adding a public format, production dependency, source semantic change, or full-language proof commitment."
+  ],
+  "claim_limits": [
+    "The phase-zero probe is exhaustive only over its 72 abstract states.",
+    "A Lean theorem proves only its formal statement over its encoded model.",
+    "Cross-check agreement is correspondence evidence, not a proof that the encoding is complete.",
+    "No compiler, lowering, optimizer, backend, unsafe, concurrency, resource-bound, security, safety, or production-readiness theorem follows.",
+    "Neither mechanization nor owner approval satisfies M1F-001's genuine independent-person review."
+  ],
+  "new_tool_installation": {
+    "tool":"Lean 4.33.1 and its bundled Lake, selected through elan 4.2.4",
+    "scope":"test and assurance artifacts only",
+    "status":"installed",
+    "owner_approval_required":true,
+    "owner":"hereswilson",
+    "approved_on":"2026-09-01",
+    "toolchain":"leanprover/lean4:v4.33.1",
+    "release_source":"official leanprover/lean4 and leanprover/elan non-prerelease GitHub releases",
+    "distribution_sha256": {
+      "lean_windows_x86_64_tar_zst":"f63029c0e1e6daed0f4807481b6fcd8f8b77fbce6d63f205c7f9191072387a7a",
+      "lean_linux_x86_64_tar_zst":"890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235",
+      "elan_windows_x86_64_zip":"fad2e980a191c15884cc1d80d170ffc5fa84f3774541020145b66d1a644c6111",
+      "elan_linux_x86_64_tar_gz":"42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
+    },
+    "installed_on":["Windows x86_64","Ubuntu 24.04 x86_64 under WSL"],
+    "verified_version":"Lean 4.33.1 commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+    "bootstrap_verification":"Both elan archives matched their official SHA-256 digests before installation; exact Lean distribution digests and the lean-toolchain pin are recorded."
+  },
+  "rollback":"Remove the Lean test-only directory and tool bootstrap while retaining this research, probe, negative results, and any discovered counterexamples. Decision 0036 and the Python M1F oracle remain unchanged."
+}

@@ -108,7 +108,7 @@
   },
   "implementation_validation": {
     "authority": {
-      "specification_graph_hash": "sha256:95e0c5996e5a170935bde779ce157bf2ae9f277e9d1fb542184f19e16aed2075",
+      "specification_graph_hash": "sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6",
       "rule_set_hash": "sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7",
       "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
       "const_authority_hash": "sha256:d94bf540e25675d3cd6034a317b927eeb47dbb20f2da736a89f2156ce5923780"
@@ -121,8 +121,8 @@
       "independent_model": "sha256:cf06ddb9dc779c72065e8640a051320f380b6160e407dc5a2f0c4d0bc6d0f3d2",
       "independent_fixtures": "sha256:73d5fa62620ce2016fec3291e058d5a01e98c3ac587962d423ccf8e025ca9111",
       "independent_expected": "sha256:13558a0382553fd5b2db188ecc3b5c774cf4cd0f8c40e048c4371267b2fae9db",
-      "conformance_index": "sha256:95baee3c4e2896f74d7cc5bc522ddb3e355e6936bc0dc0935224aaee8597cbc8",
-      "implementation_claims": "sha256:20f8d1425ee57f67ba6bba865a82b75b54610bc78ac9286a70f33f5bd3bdeb42",
+      "conformance_index": "sha256:31ebc0ec94748ca05a4b8427a1babc482520ca883b1a4026d1066286a4b11a1a",
+      "implementation_claims": "sha256:3ac30c509ecd39c312e875bbf5aad70832ba3482ae56eb5e208985dedc18ca26",
       "prelude_authority": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
       "diagnostic_authority": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
     },

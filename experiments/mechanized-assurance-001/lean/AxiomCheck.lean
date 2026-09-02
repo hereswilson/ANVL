@@ -1,0 +1,9 @@
+import Anvl.MechanizedAssurance
+
+#print axioms Anvl.MechanizedAssurance.terminal_partition_and_step_determinism
+#print axioms Anvl.MechanizedAssurance.ensures_iff_normal_result
+#print axioms Anvl.MechanizedAssurance.complete_outcomes_commit_active_inout
+#print axioms Anvl.MechanizedAssurance.panic_cleanup_reverse_exactly_once
+#print axioms Anvl.MechanizedAssurance.host_mismatch_preserves_cursor
+#print axioms Anvl.MechanizedAssurance.capacity_overflow_precedes_allocation
+#print axioms Anvl.MechanizedAssurance.fuel_exhaustion_is_incomplete
