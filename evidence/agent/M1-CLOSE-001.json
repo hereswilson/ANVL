@@ -2,7 +2,7 @@
   "schema": "anvl-evidence/0.4.1",
   "task_id": "M1-CLOSE-001",
   "base_revision": "7c63aecd4061c8449c8138bb15d1c8dfec9e6d5e",
-  "result_revision": "working-tree",
+  "result_revision": "8b83472622955ebafed37ddf6f7fc93848c419cb",
   "agent": {
     "system": "OpenAI Codex desktop",
     "model": "runtime-managed",
@@ -48,10 +48,10 @@
     "The accepted source-to-execution path remains the bounded Decision 0038 slice as amended by Decision 0039; excluded accepted source fails closed.",
     "Ubuntu/WSL reproduced the locked/offline Rust and independent Python slices on the same physical machine; the WSL image has no PowerShell, so Windows-only orchestration and schema scripts were validated by the full Windows gate rather than claimed on Linux.",
     "No independent-person review, certification, public-release validation, adoption, or performance-superiority claim is made; RELEASE-001 preserves that gate before public release.",
-    "The result revision remains working-tree until this implementation passes, is committed, and a second commit binds this packet to that immutable ancestor."
+    "The implementation result is immutably bound to commit 8b83472622955ebafed37ddf6f7fc93848c419cb; this evidence-binding commit changes status metadata only."
   ],
   "review": {
     "reviewer": "Codex implementation self-review; repository-owner Decision 0039 authority",
-    "status": "implementation_complete_owner_approved_immutable_evidence_binding_pending"
+    "status": "implementation_complete_owner_approved_immutable_evidence_bound"
   }
 }

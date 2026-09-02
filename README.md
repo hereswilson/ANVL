@@ -28,10 +28,9 @@ obligations. The conformance runners cover 111 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
-M1F's bounded engineering slices are complete; the pre-M2 M1 closure is in progress; implementation is complete and immutable evidence binding remains.
-The next task is
-`M1-CLOSE-001`, not `M2-GATE`: it distinguishes implemented-but-unregistered
-behavior from missing behavior and authority conflicts before M2 can activate.
+M1F and pre-M2 M1 closure are complete; independent review gates public release through RELEASE-001.
+The next guide task is `M2-GATE`; it may begin backend selection without
+weakening the separate pre-public-release review requirement.
 
 ## Local foundation check
 
@@ -420,10 +419,10 @@ and closing an internal binder scope restores the outer ownership root. This rem
 bounded compiler infrastructure—not general lowering, exhaustive equivalence,
 a proof, production readiness, or a substitute for RELEASE-001's review.
 
-M1F's bounded engineering slices are complete; independent review gates public
-release through RELEASE-001. Pre-M2 reconciliation is active as M1-CLOSE-001,
-so M2-GATE remains unavailable until every current M1 obligation is claimed or
-explicitly deferred by approved authority and immutable closure evidence passes.
+M1F's bounded engineering slices and pre-M2 reconciliation are complete, with
+all 150 current M1 obligations claimed and immutable closure evidence bound.
+M2-GATE is next; independent review still gates public release through
+RELEASE-001.
 
 - [ ] **Pre-public-release TODO:** obtain the independent review specified in
   `experiments/independent-semantics-001/external-review.json`; use a separate

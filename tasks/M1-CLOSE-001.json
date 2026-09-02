@@ -1,7 +1,7 @@
 {
   "schema": "anvl-task/0.4.1",
   "id": "M1-CLOSE-001",
-  "status": "in_progress",
+  "status": "complete",
   "objective": "Reconcile and close every M1A through M1E rule obligation before M2 activation, repair the milestone gate, resolve implementation and conformance gaps in dependency order, and leave an immutable evidence-bound pre-M2 closure record.",
   "non_goals": [
     "No M2 backend implementation or M2-GATE activation.",
@@ -23,5 +23,5 @@
   "required_outputs": ["experiments/m1-closure-001/reconciliation.json", "experiments/m1-closure-001/check.ps1", "evidence/agent/M1-CLOSE-001.json"],
   "constraints": {"semantic_change": true, "public_schema_change": true, "network": "denied"},
   "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The milestone gate and missing compiler behavior are observable; each implementation slice must first fail its narrow governing check and pass unchanged after the minimum correction."},
-  "completion_dependencies": {"agent_executable": true, "external": []}
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
 }

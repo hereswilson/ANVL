@@ -69,7 +69,19 @@ finally {
 $statusOutput = & (Join-Path $repoRoot "tools/status-check.ps1") *>&1 | Out-String
 $statusSucceeded = $?
 Assert $statusSucceeded "Repository status check failed."
-Assert ($statusOutput.Contains("pre-M2 M1 closure is in progress", [StringComparison]::Ordinal)) "Status check still bypasses pre-M2 closure."
-Assert (-not $statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check exposed M2-GATE before closure."
+$closureTask = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1-CLOSE-001.json") | ConvertFrom-Json
+$closureEvidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1-CLOSE-001.json") | ConvertFrom-Json
+if ($closureTask.status -ceq "complete") {
+    Assert ($closureEvidence.result_revision -cmatch '^[0-9a-f]{40}$') "Completed closure evidence is not immutable."
+    & $revisionCheck -Revision ([string]$closureEvidence.result_revision) *> $null
+    Assert ($statusOutput.Contains("pre-M2 M1 closure are complete", [StringComparison]::Ordinal)) "Status check does not report completed pre-M2 closure."
+    Assert ($statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check did not expose M2-GATE after closure."
+}
+else {
+    Assert ($closureTask.status -ceq "in_progress") "M1 closure has an unsupported status."
+    Assert ($closureEvidence.result_revision -ceq "working-tree") "In-progress closure evidence must be unbound."
+    Assert ($statusOutput.Contains("pre-M2 M1 closure is in progress", [StringComparison]::Ordinal)) "Status check still bypasses pre-M2 closure."
+    Assert (-not $statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check exposed M2-GATE before closure."
+}
 
 Write-Host "M1 reconciliation verified: $($m1.Count - $unclaimed.Count)/$($m1.Count) claimed; $($unclaimed.Count) classified closure gaps."
