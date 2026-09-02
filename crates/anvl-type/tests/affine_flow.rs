@@ -107,6 +107,35 @@ fn copy_derivation_is_structural_and_alias_transparent() {
 }
 
 #[test]
+fn propagation_checks_enclosing_family_and_consumes_its_operand() {
+    let affine = check(
+        "module test; fn propagate(take value: Option<text>, take fallback: Option<text>) -> Option<text> !{} { let payload = (take value)?; take fallback }",
+        100_000,
+    );
+    assert!(affine.is_build_accepted(), "{:?}", affine.diagnostics());
+
+    assert_eq!(
+        codes(
+            "module test; fn missing_take(take value: Option<text>, take fallback: Option<text>) -> Option<text> !{} { let payload = value?; take fallback }"
+        ),
+        ["O4002"]
+    );
+
+    let copy = check(
+        "module test; fn copy(value: Option<u8>) -> Option<u8> !{} { let payload = value?; value }",
+        100_000,
+    );
+    assert!(copy.is_build_accepted(), "{:?}", copy.diagnostics());
+
+    assert_eq!(
+        codes(
+            "module test; fn wrong_error(take value: Result<u8, text>, take fallback: Result<u8, u8>) -> Result<u8, u8> !{} { let payload = (take value)?; take fallback }"
+        ),
+        ["T3001"]
+    );
+}
+
+#[test]
 fn moved_var_can_be_reinitialized_but_let_cannot_be_assigned() {
     let replaced = check(
         "module test; fn replace(take value: text) -> text !{} { var slot = take value; let moved = take slot; slot = \"new\"; take slot }",
@@ -245,7 +274,7 @@ fn nested_affine_pattern_bindings_have_arm_local_move_state() {
 #[test]
 fn an_empty_exhaustive_match_terminates_ownership_flow() {
     let checked = check(
-        "module test; enum Void {} fn unreachable(take impossible: Void, take value: text) -> text !{} { let first = take value; let unreachable = match impossible {}; take value }",
+        "module test; enum Void {} fn unreachable(take impossible: Void, take value: text) -> text !{} { let first = take value; let absurd = match impossible {}; take value }",
         100_000,
     );
     assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());

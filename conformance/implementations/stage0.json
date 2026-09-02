@@ -2,8 +2,8 @@
   "schema": "anvl-conformance-implementation/0.4.1",
   "implementation": "stage0-rust",
   "authority": {
-    "specification_graph_hash": "sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6",
-    "rule_set_hash": "sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7",
+    "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+    "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
   "claims": [
@@ -558,6 +558,154 @@
     },
     {
       "obligation_id": "OBL-PRO-002",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-GEN-001",
+      "case_ids": ["type.generic-context"]
+    },
+    {
+      "obligation_id": "OBL-GEN-002",
+      "case_ids": ["type.generic-context"]
+    },
+    {
+      "obligation_id": "OBL-LIFE-003",
+      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-MAT-003",
+      "case_ids": ["type.access-match-32"]
+    },
+    {
+      "obligation_id": "OBL-TYP-005",
+      "case_ids": ["type.effect-diagnostics-64"]
+    },
+    {
+      "obligation_id": "OBL-ARR-001",
+      "case_ids": ["type.access-positive-64", "runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-CON-001",
+      "case_ids": ["type.effect-contract-totality-64"]
+    },
+    {
+      "obligation_id": "OBL-CON-002",
+      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-CON-003",
+      "case_ids": ["type.effect-diagnostics-64"]
+    },
+    {
+      "obligation_id": "OBL-DYN-004",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-ERR-001",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-ERR-002",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-ERR-003",
+      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-EXP-005",
+      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-EXP-006",
+      "case_ids": ["runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-INT-001",
+      "case_ids": ["type.const-checked", "runtime.reference-machine", "ssa.execution"]
+    },
+    {
+      "obligation_id": "OBL-TXT-001",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-SER-001",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-SER-003",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-SER-004",
+      "case_ids": ["change.verified-private-vertical"]
+    },
+    {
+      "obligation_id": "OBL-STAB-001",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-STAB-002",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-STAB-003",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-STAB-004",
+      "case_ids": ["protocol.verified-transaction-service"]
+    },
+    {
+      "obligation_id": "OBL-GEN-003",
+      "case_ids": ["type.generic-restrictions"]
+    },
+    {
+      "obligation_id": "OBL-EXP-001",
+      "case_ids": ["type.block-values"]
+    },
+    {
+      "obligation_id": "OBL-EXP-003",
+      "case_ids": ["type.if-conditions"]
+    },
+    {
+      "obligation_id": "OBL-PRE-001",
+      "case_ids": ["type.pattern-prelude-32", "type.text-indexing"]
+    },
+    {
+      "obligation_id": "OBL-TXT-002",
+      "case_ids": ["type.text-indexing"]
+    },
+    {
+      "obligation_id": "OBL-INT-002",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-INT-003",
+      "case_ids": ["runtime.reference-machine"]
+    },
+    {
+      "obligation_id": "OBL-TYP-001",
+      "case_ids": ["type.non-nullability"]
+    },
+    {
+      "obligation_id": "OBL-TYP-004",
+      "case_ids": ["type.recursive-storage"]
+    },
+    {
+      "obligation_id": "OBL-ERR-005",
+      "case_ids": ["type.propagation-ownership"]
+    },
+    {
+      "obligation_id": "OBL-ALC-003",
+      "case_ids": ["artifact.allocation-assurance"]
+    },
+    {
+      "obligation_id": "OBL-NAM-005",
+      "case_ids": ["type.no-shadowing"]
+    },
+    {
+      "obligation_id": "OBL-AGT-003",
       "case_ids": ["protocol.verified-transaction-service"]
     },
     {

@@ -157,7 +157,7 @@ $cases = [ordered]@{
     "protocol-methods" = [ordered]@{
         value = [ordered]@{
             schema = "anvl-protocol-methods/0.4.1"
-            protocol_version = "0.4.0"
+            protocol_version = "0.4.1"
             transport = "JSON-RPC 2.0"
             baseline = "transport-neutral kernel with LSP 3.18 stdio facade"
             status = "implemented_m1e_003_verified_transactions"
@@ -174,6 +174,7 @@ $cases = [ordered]@{
                 transport_mapping = "LSP initialize initializationOptions.anvl"
                 request_schema = 'protocol-payloads.schema.json#/$defs/initialize_request'
                 result_schema = 'protocol-payloads.schema.json#/$defs/initialize_result'
+                method_version = "1"
             })
         }
         invalid_property = "status"

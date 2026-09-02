@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-source-elaboration-preregistration-amendment/1",
+  "experiment_id": "source-elaboration-001",
+  "decision": "0039",
+  "status": "owner_approved_before_pre_m2_closure",
+  "approved_by": "hereswilson",
+  "approved_on": "2026-09-02",
+  "change": "Replace accepted-source shadowing cases with distinct active-path names; retain same-name binder cases only as non-source structural mutation controls.",
+  "unchanged": ["stage placement", "compact checked facts", "structural binder identity", "independent model", "negative controls", "budgets", "claim limits"],
+  "reason": "NAM-005 is authoritative and Decision 0038 accidentally admitted source shadowing."
+}

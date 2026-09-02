@@ -24,10 +24,10 @@ foreach ($task in $tasks.tasks) {
 if (-not $SkipRust) {
     & cargo test -q -p anvl-change
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & cargo build -q -p anvl-change --bin anvl
+    & cargo build -q -p anvl-change --bin anvl-change
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    $binaryName = if ($IsWindows) { "anvl.exe" } else { "anvl" }
+    $binaryName = if ($IsWindows) { "anvl-change.exe" } else { "anvl-change" }
     $binary = Join-Path $repoRoot "target/debug/$binaryName"
     $tempBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
     $runRoot = [IO.Path]::GetFullPath((Join-Path $tempBase "anvl-change-conformance-$([Guid]::NewGuid().ToString('N'))"))

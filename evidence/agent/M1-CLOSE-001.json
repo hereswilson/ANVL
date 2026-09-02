@@ -1,0 +1,57 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1-CLOSE-001",
+  "base_revision": "7c63aecd4061c8449c8138bb15d1c8dfec9e6d5e",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Authority-first reconciliation, fail-first TDD for observable behavior, primary-source design review, minimal dependency-ordered closure, bounded claims, locked/offline two-host reproduction, and no M2 activation before immutable evidence."
+  },
+  "inputs": {
+    "spec_rules": ["AGENT-001","AGENT-003","AGENT-004","AGENT-009","AGENT-013","AGT-002","AGT-003","ENG-003","GOV-001","NAM-005","PRO-001","REPRO-001","SER-002","SUPPLY-001","TST-001","TST-002","TST-003","TST-004","TST-005","TST-006"],
+    "context_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76"
+  },
+  "changes": {
+    "files": [".github/**","Cargo.lock","Cargo.toml","README.md","SECURITY.md","anvl_unified_development_guide_v0_4.md","conformance/**","crates/**","evidence/agent/**","examples/**","experiments/**","scripts/check.ps1","semantics/independent/**","spec/**","supply-chain/**","tasks/**","tools/**"],
+    "semantic_change": true
+  },
+  "external_validations": [
+    {"class":"owner_decision","status":"satisfied","attestor_kind":"repository_owner","attested_by":"hereswilson","artifact":"spec/decisions/0039-pre-m2-authority-closure.md"}
+  ],
+  "commands": [
+    {"argv":["pwsh","-NoProfile","-File","experiments/m1-closure-001/check.ps1"],"exit_code":1,"output_hash":"sha256:e71e5b885d7c6cb5d0100b5ae5cf22e928c4e19ada96976e9124fba5381885f6"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/m1-closure-001/check.ps1"],"exit_code":0,"output_hash":"sha256:94fe077b25ab5b378ca8dfeddecc428b6353ca0ec635915710f993652e1f1a2e"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:6e8359a7e4b03e5a5bbcef0f1584cd09799eb0ae57434d427cb7ef311cf5ca03"},
+    {"argv":["wsl.exe","-d","Ubuntu","locked/offline","experiments/m1-closure-001/check-wsl.sh"],"exit_code":0,"output_hash":"sha256:3af0ec98203f6aacc44d5cb3b80dac9c33c6c89add4be0d5964cc6a978beddc6"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh","-NoProfile","-File","experiments/m1-closure-001/check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:e71e5b885d7c6cb5d0100b5ae5cf22e928c4e19ada96976e9124fba5381885f6",
+      "expected_failure": "The governing check found that repository status exposed M2-GATE while 39 current M1 obligations remained unclaimed and unclassified; subsequent focused red tests separately exposed missing source integration, no-shadowing, distinct-name proposal, and protocol-v2 behavior."
+    },
+    "green": {
+      "argv": ["pwsh","-NoProfile","-File","experiments/m1-closure-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:94fe077b25ab5b378ca8dfeddecc428b6353ca0ec635915710f993652e1f1a2e"
+    }
+  },
+  "results": {"tests_passed":3,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "The current authority has 150 pre-M2 M1 obligations and all 150 are claimed; Stage-0 has 158/311 total obligation claims and 111 portable cases. This closes M1 evidence, not general language completeness or production readiness.",
+    "Decision 0039 keeps active-path shadowing rejected with N2002 and a deterministic distinct-name suggestion. The suggestion is advisory conformance output, not a machine-applicable verified repair claim.",
+    "SER-002 remains required at M4+ when a concrete cache or package-transport consumer can freeze and benchmark a deterministic CBOR application profile; AGT-002 remains optional until a frozen prefix-analysis corpus justifies promotion.",
+    "Protocol 0.4.1 makes anvl/hole/complete method v2 explicit with result schema /2 and the deterministic expression-category frontier; this is an internal pre-release compatibility step, not a public stability guarantee.",
+    "The accepted source-to-execution path remains the bounded Decision 0038 slice as amended by Decision 0039; excluded accepted source fails closed.",
+    "Ubuntu/WSL reproduced the locked/offline Rust and independent Python slices on the same physical machine; the WSL image has no PowerShell, so Windows-only orchestration and schema scripts were validated by the full Windows gate rather than claimed on Linux.",
+    "No independent-person review, certification, public-release validation, adoption, or performance-superiority claim is made; RELEASE-001 preserves that gate before public release.",
+    "The result revision remains working-tree until this implementation passes, is committed, and a second commit binds this packet to that immutable ancestor."
+  ],
+  "review": {
+    "reviewer": "Codex implementation self-review; repository-owner Decision 0039 authority",
+    "status": "implementation_complete_owner_approved_immutable_evidence_binding_pending"
+  }
+}

@@ -59,7 +59,7 @@ Assert ($results.budgets.lean_nonblank_noncomment_lines -le $pre.budgets.lean_no
     $results.budgets.wsl_warm_p95_seconds -le $pre.budgets.warm_check_seconds_p95_per_host -and
     $results.budgets.windows_peak_working_set_mib -le $pre.budgets.peak_working_set_mib -and
     $results.budgets.wsl_peak_working_set_mib -le $pre.budgets.peak_working_set_mib) "Lean assurance budget failed."
-Assert ($m1fTask.status -ceq "in_progress" -and $m1fReview.status -ceq "pending") "M1F independent-review boundary was weakened."
+Assert ($m1fTask.status -ceq "complete" -and $m1fReview.status -ceq "deferred_to_public_release") "M1F independent review was not preserved at the public-release boundary."
 
 & python (Join-Path $root "test_mechanization.py")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

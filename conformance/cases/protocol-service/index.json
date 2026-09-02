@@ -3,7 +3,7 @@
   "experiment": "protocol-service-001",
   "frozen_case_count": 130,
   "frozen_mutation_count": 84,
-  "protocol_version": "0.4.0",
+  "protocol_version": "0.4.1",
   "transport": "LSP 3.18 JSON-RPC 2.0 over stdio",
   "in_memory_application_allowed": true,
   "workspace_io_allowed": false,

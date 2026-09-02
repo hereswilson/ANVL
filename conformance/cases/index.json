@@ -1,8 +1,8 @@
 {
   "schema": "anvl-conformance-case-index/0.4.1",
   "authority": {
-    "specification_graph_hash": "sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6",
-    "rule_set_hash": "sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7",
+    "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+    "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },
   "cases": [
@@ -14,7 +14,7 @@
     {
       "id": "type.access-match-32",
       "path": "conformance/cases/type/access-match-32.json",
-      "rules": ["ACC-002", "EXP-004"]
+      "rules": ["ACC-002", "EXP-004", "MAT-003"]
     },
     {
       "id": "type.access-permission-32",
@@ -319,7 +319,47 @@
     {
       "id": "type.generic-context",
       "path": "conformance/cases/type/generic-context.json",
-      "rules": ["TYP-002", "TYP-003", "TYP-006", "TYP-007"]
+      "rules": ["GEN-001", "GEN-002", "TYP-002", "TYP-003", "TYP-006", "TYP-007"]
+    },
+    {
+      "id": "type.generic-restrictions",
+      "path": "conformance/cases/type/generic-restrictions.json",
+      "rules": ["GEN-003"]
+    },
+    {
+      "id": "type.block-values",
+      "path": "conformance/cases/type/block-values.json",
+      "rules": ["EXP-001"]
+    },
+    {
+      "id": "type.if-conditions",
+      "path": "conformance/cases/type/if-conditions.json",
+      "rules": ["DYN-004", "EXP-003"]
+    },
+    {
+      "id": "type.text-indexing",
+      "path": "conformance/cases/type/text-indexing.json",
+      "rules": ["PRE-001", "TXT-002"]
+    },
+    {
+      "id": "type.non-nullability",
+      "path": "conformance/cases/type/non-nullability.json",
+      "rules": ["TYP-001"]
+    },
+    {
+      "id": "type.no-shadowing",
+      "path": "conformance/cases/type/no-shadowing.json",
+      "rules": ["NAM-005"]
+    },
+    {
+      "id": "type.recursive-storage",
+      "path": "conformance/cases/type/recursive-storage.json",
+      "rules": ["TYP-004"]
+    },
+    {
+      "id": "type.propagation-ownership",
+      "path": "conformance/cases/type/propagation-ownership.json",
+      "rules": ["ERR-003", "ERR-005", "LIFE-001"]
     },
     {
       "id": "type.operator-cascade",
@@ -484,7 +524,7 @@
     {
       "id": "runtime.reference-machine",
       "path": "conformance/cases/runtime/index.json",
-      "rules": ["ALC-001", "ALC-002", "ALC-004", "DYN-001", "DYN-002", "DYN-003", "DYN-005", "DYN-006", "DYN-007", "ERR-004", "FLT-001", "FLT-002", "FLT-003", "IMP-002", "IMP-005", "PAN-001", "PAN-002", "TSG-003", "TSG-006"]
+      "rules": ["ALC-001", "ALC-002", "ALC-004", "ARR-001", "CON-002", "DYN-001", "DYN-002", "DYN-003", "DYN-004", "DYN-005", "DYN-006", "DYN-007", "ERR-001", "ERR-002", "ERR-003", "ERR-004", "EXP-005", "EXP-006", "FLT-001", "FLT-002", "FLT-003", "IMP-002", "IMP-005", "INT-001", "INT-002", "INT-003", "LIFE-003", "PAN-001", "PAN-002", "TSG-003", "TSG-006", "TXT-001"]
     },
     {
       "id": "ssa.core",
@@ -494,7 +534,7 @@
     {
       "id": "ssa.execution",
       "path": "conformance/cases/ssa-execution/index.json",
-      "rules": ["ORACLE-001", "SSA-004", "TST-003", "TST-005", "TST-006"]
+      "rules": ["ARR-001", "CON-002", "ERR-003", "EXP-005", "EXP-006", "INT-001", "LIFE-003", "ORACLE-001", "SSA-004", "TST-003", "TST-005", "TST-006"]
     },
     {
       "id": "change.verified-private-vertical",
@@ -509,12 +549,17 @@
     {
       "id": "protocol.verified-transaction-service",
       "path": "conformance/cases/protocol-service/index.json",
-      "rules": ["AGT-001", "PAT-001", "PAT-002", "PAT-003", "PRO-001", "PRO-002"]
+      "rules": ["AGT-001", "AGT-003", "PAT-001", "PAT-002", "PAT-003", "PRO-001", "PRO-002", "SER-001", "SER-003", "STAB-001", "STAB-002", "STAB-003", "STAB-004"]
     },
     {
       "id": "process.external-completion-boundaries",
       "path": "conformance/cases/process/external-completion-boundaries.json",
       "rules": ["AGENT-015"]
+    },
+    {
+      "id": "artifact.allocation-assurance",
+      "path": "conformance/cases/artifact/allocation-assurance.json",
+      "rules": ["ALC-003"]
     }
   ]
 }

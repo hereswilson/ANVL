@@ -1,8 +1,11 @@
 {
   "schema": "anvl-independent-semantics-external-review/1",
   "experiment_id": "independent-semantics-001",
-  "status": "pending",
-  "completion_effect": "blocks_M1F_001_completion",
+  "status": "deferred_to_public_release",
+  "completion_effect": "blocks_RELEASE_001_first_public_release_and_independent_review_claims",
+  "timing_authority": "Decision 0036 Amendment 2, approved by repository owner hereswilson on 2026-09-02",
+  "review_target": "The fixed first-public-release candidate, including the then-current compiler, backends, packages, documentation, evidence claims, and this M1F semantic corpus.",
+  "certification_boundary": "This technical review may improve credibility but is not legal, safety, security, flight, or regulatory certification; those claims require a separately named qualified authority and applicable standard.",
   "eligible_reviewer": "A person or organization independent of repository owner hereswilson and the implementing/researching Codex session, with enough programming-language or compiler expertise to assess the artifacts honestly.",
   "ineligible_substitutes": ["repository owner self-attestation","the implementing Codex session","another claim generated from the same implementation session without independent inspection"],
   "review_materials": [

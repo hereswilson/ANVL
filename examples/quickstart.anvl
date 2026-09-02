@@ -1,0 +1,10 @@
+module main;
+
+fn choose(flag: bool, x: u8, y: u8) -> u8 !{panic} {
+    if flag { x + 1_u8 } else { y }
+}
+
+fn main() -> u8 !{panic} {
+    let base = 41_u8;
+    choose(true, base, 1_u8)
+}

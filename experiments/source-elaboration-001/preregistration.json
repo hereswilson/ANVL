@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-source-elaboration-preregistration/1",
+  "experiment_id": "source-elaboration-001",
+  "frozen_on": "2026-09-02",
+  "task": "M1F-004",
+  "decision": "0038",
+  "governing_command": ["pwsh", "-NoProfile", "-File", "experiments/source-elaboration-001/check.ps1"],
+  "slice": ["u8_bool_literals", "scalar_arithmetic", "immutable_let", "local_read_shadowing", "if_else", "direct_monomorphic_call", "read_scalar_parameters", "block_tail_return"],
+  "required_agreement": ["independent_model", "executable_tsg", "checked_core_ssa"],
+  "negative_controls": ["branch_swap", "argument_swap", "wrong_call_target", "name_based_binder_reuse", "coordinate_binder_identity", "skipped_graph_validation", "reinferred_facts", "direct_source_to_ssa", "excluded_form_accepted"],
+  "budgets": {
+    "production_nonblank_noncomment_lines": 900,
+    "test_fixture_nonblank_noncomment_lines": 1800,
+    "new_external_packages": 0,
+    "unsafe_blocks": 0,
+    "focused_seconds": 120,
+    "peak_working_set_mib": 1024
+  },
+  "stopping_rules": [
+    "Stop if facts require a second resolver, checker, or complete body IR.",
+    "Stop if binders depend on names, source coordinates, trivia, sessions, or allocation order.",
+    "Stop if graph validation, executable TSG, SSA, or independent expectations disagree.",
+    "Stop for review rather than weakening tests if a frozen budget is exceeded."
+  ],
+  "claim": "Passing establishes a bounded checked-source-to-validated-executable-TSG seam for the frozen scalar/local/branch/direct-call slice; it is not complete language lowering, a proof, independent review, or production readiness."
+}

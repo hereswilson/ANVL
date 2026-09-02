@@ -23,7 +23,7 @@
     "No proof assistant, solver, model checker, Rust verifier, package, or CI dependency was installed or executed.",
     "Repository owner hereswilson approved the C02 boundary on 2026-09-01; implementation and every Lean result remain a separate M1F-002 responsibility.",
     "A future Lean theorem would establish only its encoded statement, so correspondence tests, specification mutation, and genuine independent-person review remain required.",
-    "M1F-001 remains in_progress solely at its recorded external-review boundary; this research does not complete or weaken it."
+    "M1F is internally complete; this research does not complete or weaken the genuine independent-person review enforced by RELEASE-001 before public release."
   ],
   "review": {"reviewer":"Codex research self-audit; repository owner hereswilson approved the bounded follow-on experiment","status":"complete_research_owner_decision_recorded"}
 }

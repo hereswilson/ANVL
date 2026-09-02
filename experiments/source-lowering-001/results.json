@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-source-lowering-results/1",
+  "experiment_id": "source-lowering-001",
+  "status": "complete_owner_approved_decision_0038_accepted",
+  "research": {"sources":32,"external_primary_or_official":32,"primary_research":5,"contrary":8,"strata_covered":12},
+  "audit": {"local_findings":7,"fact_owners":10,"obligations":28},
+  "comparison": {
+    "candidates": 9,
+    "hard_pass": ["C04", "C05", "C08", "C09"],
+    "excluded": ["C01", "C02", "C03", "C06", "C07"],
+    "ranking": [
+      {"id":"C04","weighted_total":492,"maximum":500},
+      {"id":"C05","weighted_total":417,"maximum":500},
+      {"id":"C09","weighted_total":404,"maximum":500},
+      {"id":"C08","weighted_total":379,"maximum":500}
+    ],
+    "winner": "C04",
+    "leave_one_axis_out": [
+      {"removed":"semantic_correctness","winner":"C04"},
+      {"removed":"authority_fit","winner":"C04"},
+      {"removed":"fact_completeness","winner":"C04"},
+      {"removed":"testability","winner":"C04"},
+      {"removed":"separation_of_concerns","winner":"C04"},
+      {"removed":"implementation_cost","winner":"C04"},
+      {"removed":"incremental_and_ai_inspectability","winner":"C04"},
+      {"removed":"reversibility","winner":"C04"}
+    ]
+  },
+  "probe": {"tests":5,"negative_controls_declared":10,"negative_controls_detected":10,"production_matrix_applicable":9,"synthetic_counterfactual_applicable":1,"dependencies":"Python standard library only"},
+  "selection": {
+    "candidate": "C04",
+    "name": "dedicated post-check elaboration stage",
+    "placement": "new compiler-internal anvl-elaborate crate after accepted resolution, type/effect checking, and v1 semantic materialization; before the primary interpreter and existing executable-TSG-to-Core-SSA lowering",
+    "supporting_change": "retain only irreducible lowering decisions as compact checked side facts; do not add another complete body IR",
+    "first_slice": "existing u8/bool arithmetic plus immutable lets, local reads and shadowing, if/else, direct monomorphic calls with read-only scalar parameters, and ordinary fallthrough return"
+  },
+  "confidence": {"stage_placement":"high","side_fact_shape":"medium","first_slice_feasibility":"medium_high","performance":"unmeasured","general_language_coverage":"not_claimed"},
+  "limits": [
+    "The weighted matrix depends on recorded judgments even though frozen constraints, reasons, and sensitivity make those judgments auditable.",
+    "The probe validates comparison mechanics, not compiler semantics or real implementation cost.",
+    "No production source elaborator was implemented or benchmarked, so performance and line estimates remain budgets for a later test-first task.",
+    "Read-only scalar calls do not exercise affine cleanup, inout commit, contracts, loops, aggregates, host effects, allocation, or package boundaries.",
+    "M1F-001 independent review and M2 activation remain separate and blocked."
+  ]
+}

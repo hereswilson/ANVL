@@ -1502,6 +1502,19 @@ pub fn materialize_checked_modules(
                 expression.ty(),
                 target_pointer_width,
             );
+            if kind == SemanticKind::Reference
+                && let Some(binder) = checked.lowering_facts().local_read(expression.id())
+            {
+                payload = Some(SemanticPayload::Text(
+                    format!(
+                        "local:{}:{}:{}",
+                        binder.owner_symbol(),
+                        binder.scope_ordinal(),
+                        binder.binder_ordinal()
+                    )
+                    .into(),
+                ));
+            }
             if let Some(operation) = checked
                 .operations()
                 .iter()

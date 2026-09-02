@@ -289,6 +289,7 @@ fn duplicate_bindings_and_unknown_constructor_parents_are_primary_errors() {
         core0(),
     );
     assert_eq!(duplicate.diagnostic_codes(), ["N2002"]);
+    assert_eq!(duplicate.diagnostics()[0].suggested_name(), Some("same_1"));
 
     let unknown = check(
         "module main; enum Choice { Only, } fn f(take value: Choice) -> bool { match value { Missing::Only => true, } }",
@@ -301,6 +302,15 @@ fn duplicate_bindings_and_unknown_constructor_parents_are_primary_errors() {
             .iter()
             .all(|diagnostic| !matches!(diagnostic.code(), "T3020" | "T3021"))
     );
+}
+
+#[test]
+fn separate_match_arms_may_reuse_a_binding_name() {
+    let checked = check(
+        "module main; enum Choice { First(u8), Second(u8), } fn f(take value: Choice) -> u8 { match value { Choice::First(item) => item, Choice::Second(item) => item, } }",
+        core0(),
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
 }
 
 #[test]

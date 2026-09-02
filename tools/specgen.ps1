@@ -11,7 +11,7 @@ $decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/d
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
 $coreVersion = "0.3.2"
-$protocolVersion = "0.4.0"
+$protocolVersion = "0.4.1"
 $edition = "core0-2026"
 $externalAssets = @(
     [ordered]@{
@@ -178,7 +178,9 @@ function Get-ObligationKind([string]$Domain) {
     }
 }
 
-function Get-Milestone([string]$Domain) {
+function Get-Milestone([string]$RuleId, [string]$Domain) {
+    if ($RuleId -ceq "SER-002") { return "M4+" }
+    if ($RuleId -ceq "AGT-002") { return "optional" }
     switch ($Domain) {
         "authority" { "M0" }
         "syntax" { "M1A" }
@@ -288,7 +290,7 @@ function Build-Bundle([string]$OutputRoot) {
             id = "OBL-$($_.id)"
             rule_id = $_.id
             kind = Get-ObligationKind $_.domain
-            milestone = Get-Milestone $_.domain
+            milestone = Get-Milestone $_.id $_.domain
             expectation = $_.requirement_markdown
         }
     })
@@ -952,6 +954,9 @@ function Build-Bundle([string]$OutputRoot) {
         [ordered]@{ name = "anvl/patch/replay"; purpose = "Recompute and verify ordinary transaction records and exact source inputs without mutating live state."; operation_class = "verification"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "replay"; availability = "enabled"; availability_reason = "M1E-003"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/patch_replay_request'; result_schema = 'protocol-payloads.schema.json#/$defs/patch_replay_result' },
         [ordered]@{ name = "anvl/cost"; purpose = "Report source and semantic size, changed-node count, compile work, resource obligations, and selected runtime cost explanations."; operation_class = "analysis"; document_version = "required_base"; authority_class = "read_only"; transaction_role = "none"; availability = "enabled"; availability_reason = "M1E-002"; transport_mapping = "LSP custom request"; request_schema = 'protocol-payloads.schema.json#/$defs/cost_request'; result_schema = 'protocol-payloads.schema.json#/$defs/cost_result' }
     )
+    foreach ($method in $protocolMethodRows) {
+        $method["method_version"] = if ($method.name -ceq "anvl/hole/complete") { "2" } else { "1" }
+    }
     Add-Json "protocol-methods.json" ([ordered]@{
         schema = "anvl-protocol-methods/$releaseVersion"
         protocol_version = $protocolVersion
@@ -1003,7 +1008,7 @@ function Build-Bundle([string]$OutputRoot) {
     $protocolMethod = [ordered]@{
         type = "object"
         additionalProperties = $false
-        required = @("name", "purpose", "operation_class", "document_version", "authority_class", "transaction_role", "availability", "availability_reason", "transport_mapping", "request_schema", "result_schema")
+        required = @("name", "purpose", "operation_class", "document_version", "authority_class", "transaction_role", "availability", "availability_reason", "transport_mapping", "request_schema", "result_schema", "method_version")
         properties = [ordered]@{
             name = [ordered]@{ type = "string"; pattern = '^anvl/[a-z]+(?:/[a-z]+)*$' }
             purpose = [ordered]@{ type = "string"; minLength = 1 }
@@ -1016,6 +1021,7 @@ function Build-Bundle([string]$OutputRoot) {
             transport_mapping = [ordered]@{ type = "string"; minLength = 1 }
             request_schema = [ordered]@{ type = "string"; pattern = '^protocol-payloads\.schema\.json#/\$defs/[a-z][a-z0-9_]*$' }
             result_schema = [ordered]@{ type = "string"; pattern = '^protocol-payloads\.schema\.json#/\$defs/[a-z][a-z0-9_]*$' }
+            method_version = [ordered]@{ type = "string"; pattern = '^[1-9][0-9]*$' }
         }
     }
     $schemas["protocol-methods.schema.json"] = New-StrictSchema "anvl-protocol-methods" @("schema", "protocol_version", "transport", "baseline", "status", "payload_schema_gate", "methods") ([ordered]@{
@@ -1564,26 +1570,27 @@ function Build-Bundle([string]$OutputRoot) {
     $holeCandidate = [ordered]@{ type = "object"; additionalProperties = $false; required = @("replacement_utf8", "candidate_content_hash", "build_accepted", "authority", "ordering"); properties = [ordered]@{ replacement_utf8 = [ordered]@{ type = "string" }; candidate_content_hash = $hashString; build_accepted = [ordered]@{ const = $true }; authority = [ordered]@{ const = "none" }; ordering = [ordered]@{ const = "canonical_utf8" } } }
     $holeValue = [ordered]@{
         type = "object"; additionalProperties = $false
-        required = @("schema", "snapshot", "hole", "ambiguity", "candidates", "candidate_limit", "ranking_authority")
+        required = @("schema", "snapshot", "hole", "ambiguity", "valid_next_syntactic_categories", "candidates", "candidate_limit", "ranking_authority")
         properties = [ordered]@{
-            schema = [ordered]@{ const = "anvl-hole-complete-result/1" }; snapshot = $snapshot
+            schema = [ordered]@{ const = "anvl-hole-complete-result/2" }; snapshot = $snapshot
             hole = [ordered]@{ type = "object"; additionalProperties = $false; required = @("name", "expression", "expected_type_hex", "anchor"); properties = [ordered]@{ name = $nonEmptyString; expression = $nonEmptyString; expected_type_hex = [ordered]@{ type = @("string", "null"); pattern = '^(?:[0-9a-f]{2})+$' }; anchor = $sourceAnchorV2 } }
             ambiguity = [ordered]@{ const = "explicit_unranked_frontier" }
+            valid_next_syntactic_categories = [ordered]@{ type = "array"; minItems = 1; maxItems = 1; uniqueItems = $true; items = [ordered]@{ const = "expression" } }
             candidates = [ordered]@{ type = "array"; items = $holeCandidate }
             candidate_limit = [ordered]@{ type = "integer"; minimum = 1; maximum = 16 }
             ranking_authority = [ordered]@{ const = $false }
         }
     }
-    function New-QueryResult([string]$Method, [object]$Result) {
+    function New-QueryResult([string]$Method, [object]$Result, [string]$MethodVersion = "1") {
         [ordered]@{
             type = "object"; additionalProperties = $false
             required = @("schema", "context", "snapshot", "limits", "work_used", "completeness", "method", "method_version", "result")
-            properties = [ordered]@{ schema = [ordered]@{ const = "anvl-protocol-response/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; completeness = $protocolCompleteness; method = [ordered]@{ const = $Method }; method_version = [ordered]@{ const = "1" }; result = $Result }
+            properties = [ordered]@{ schema = [ordered]@{ const = "anvl-protocol-response/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; completeness = $protocolCompleteness; method = [ordered]@{ const = $Method }; method_version = [ordered]@{ const = $MethodVersion }; result = $Result }
         }
     }
     $sliceResult = New-QueryResult "anvl/slice" $sliceValue
     $explainResult = New-QueryResult "anvl/explain" $explainValue
-    $holeCompleteResult = New-QueryResult "anvl/hole/complete" $holeValue
+    $holeCompleteResult = New-QueryResult "anvl/hole/complete" $holeValue "2"
 
     $patchProposeResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "work_used", "proposal"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-propose-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; proposal = $transactionProposalV2 } }
     $patchValidateResult = [ordered]@{ type = "object"; additionalProperties = $false; required = @("schema", "context", "snapshot", "limits", "work_used", "validation"); properties = [ordered]@{ schema = [ordered]@{ const = "anvl-patch-validate-result/1" }; context = $protocolContext; snapshot = $transactionSnapshot; limits = $protocolLimits; work_used = $workUsed; validation = $validationReceiptV2 } }
@@ -1902,6 +1909,7 @@ function Build-Bundle([string]$OutputRoot) {
         code = [ordered]@{ enum = $typeDiagnosticCodes }
         complete = [ordered]@{ type = "boolean" }
         expression = $string
+        suggested_name = $string
         declaration = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
         reason = $string
         effect_excess = [ordered]@{ type = "array"; items = [ordered]@{ enum = @("alloc", "io", "panic") } }

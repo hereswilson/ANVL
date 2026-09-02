@@ -1,0 +1,52 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-004R",
+  "base_revision": "7c63aecd4061c8449c8138bb15d1c8dfec9e6d5e",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Authority-first local audit, Ponytail-minimal representation discipline, frozen broad/deep primary research, explicit contrary evidence, hard constraints before soft scoring, fail-first dependency-free comparison probe, sensitivity analysis, bounded first-slice preregistration, owner-gated production work, and no M1F independent-review or M2 substitution"
+  },
+  "inputs": {
+    "spec_rules": ["ENG-001", "ENG-002", "ENG-003", "IMP-004", "ORACLE-001", "ROADMAP-001", "TSG-001", "TSG-002", "TSG-003", "TSG-004", "TSG-005", "TSG-006", "SSA-001", "SSA-002", "SSA-003", "SSA-004", "TST-001", "TST-003", "TST-004", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+    "context_hash": "sha256:0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd"
+  },
+  "changes": {
+    "files": ["README.md", "conformance/cases/index.json", "conformance/implementations/stage0.json", "crates/anvl-spec/src/generated.rs", "evidence/agent/M1F-001.json", "evidence/agent/M1F-004R.json", "experiments/constant-engine-001/results.json", "experiments/design-coverage-001/ledger.json", "experiments/design-coverage-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/source-lowering-001/**", "scripts/check.ps1", "semantics/independent/fixtures/checked-i8-add.expected.json", "semantics/independent/fixtures/checked-i8-add.json", "spec/checksums.sha256", "spec/decisions/0038-dedicated-checked-source-elaboration.md", "spec/spec-graph.json", "tasks/M1F-004R.json"],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/source-lowering-001/owner-review.json"
+    }
+  ],
+  "commands": [
+    {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":1,"output_hash":"sha256:871e8739c096abee3ea66ce6b0329763b2518f15a198bbdf1cdb47459d13b728"},
+    {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":0,"output_hash":"sha256:1b6f69157102cc03f5264c937d138171570f1a3f06ab9ba2d8345507e1df7261"},
+    {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":1,"output_hash":"sha256:2a76dcfe369067fff7adfec52ff361bdf29ce4db39311be0ff067c902cb5b970"},
+    {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":0,"output_hash":"sha256:6ce19fe5c6e39322ca0b13f5b467573e2eeec70d41fbf64d3e414ddbe59845d6"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/source-lowering-001/check.ps1"],"exit_code":0,"output_hash":"sha256:6ce19fe5c6e39322ca0b13f5b467573e2eeec70d41fbf64d3e414ddbe59845d6"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:bee2440257fed51d1995cc069d66ea9e9e0427ad26881c767b51b99aed1391f6"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":1,"output_hash":"sha256:871e8739c096abee3ea66ce6b0329763b2518f15a198bbdf1cdb47459d13b728","expected_failure":"The frozen scoring, validation, determinism, sensitivity, and mutation tests failed at import because probe.py did not exist."},
+    "green": {"argv":["python","-m","unittest","discover","-s","experiments/source-lowering-001","-p","test_probe.py"],"exit_code":0,"output_hash":"sha256:6ce19fe5c6e39322ca0b13f5b467573e2eeec70d41fbf64d3e414ddbe59845d6"}
+  },
+  "results": {"tests_passed":5,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "The weighted comparison contains explicit engineering judgments by the implementing session; hard constraints, reasons, contrary evidence, and sensitivity make them auditable but do not make the selected architecture mathematically optimal.",
+    "The dependency-free Python probe checks comparison arithmetic, exclusions, deterministic ties, sensitivity, and ten seeded faults; it does not execute ANVL or measure a production elaborator.",
+    "The focused production-matrix gate exposed two initially inert rating mutants and one inapplicable sensitivity mutant; Amendment 001 adds a fail-first leading-exclusion regression and records nine production-applicable plus one synthetic-counterfactual control without manufacturing score instability.",
+    "No production source elaboration, compiler behavior, source semantics, public schema, dependency, unsafe code, or M2 task was added; Decision 0038 accepts only the bounded internal architecture and later TDD boundary.",
+    "The proposed first slice excludes affine cleanup, inout, contracts, loops, abrupt control, aggregates, patterns, allocation, host effects, generics, function values, and general package compilation.",
+    "M1F is internally complete; RELEASE-001 retains the genuine independent-person review before public release, and M2 remains researched_deferred behind M2-GATE.",
+    "Repository owner hereswilson approved Decision 0038 on 2026-09-02; production M1F-004 remains a separate unstarted TDD task."
+  ],
+  "review": {"reviewer":"Codex research and implementation self-audit plus repository-owner decision","status":"complete_owner_approved"}
+}

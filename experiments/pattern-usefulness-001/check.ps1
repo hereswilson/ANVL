@@ -84,7 +84,7 @@ if (@($index.cases).Count -ne $validation.authority.conformance_cases -or
 }
 
 & (Join-Path $repoRoot "semantics/independent/pattern-model.ps1")
-if ($validation.tdd.green_rust_tests -ne 13 -or
+if ($validation.tdd.green_rust_tests -ne 14 -or
     $validation.tdd.independent_cases -ne 12 -or
     $validation.tdd.independent_mutation_classes -ne 6 -or
     $validation.windows_release_measurement.distinct_diagnostic_signatures -ne 1 -or

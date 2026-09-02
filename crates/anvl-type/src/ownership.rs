@@ -190,10 +190,16 @@ struct Root {
     capability: Option<Capability>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct ScopedRoot {
+    name: Box<str>,
+    shadowed: Option<Root>,
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct Flow {
     roots: BTreeMap<Box<str>, Root>,
-    scopes: Vec<Vec<Box<str>>>,
+    scopes: Vec<Vec<ScopedRoot>>,
     reachable: bool,
 }
 
@@ -217,7 +223,7 @@ impl Flow {
         owned: bool,
         capability: Option<Capability>,
     ) {
-        self.roots.insert(
+        let shadowed = self.roots.insert(
             name.clone(),
             Root {
                 initialized: true,
@@ -228,19 +234,22 @@ impl Flow {
                 capability,
             },
         );
-        self.scopes.last_mut().unwrap().push(name);
+        self.scopes
+            .last_mut()
+            .unwrap()
+            .push(ScopedRoot { name, shadowed });
     }
 
     fn same_root_states(&self, other: &Self) -> bool {
         self.reachable == other.reachable && self.roots == other.roots
     }
 
-    fn cleanup_roots(&self, names: &[Box<str>]) -> Vec<Box<str>> {
-        names
+    fn cleanup_roots(&self, roots: &[ScopedRoot]) -> Vec<Box<str>> {
+        roots
             .iter()
             .rev()
-            .filter(|name| self.roots.get(*name).is_some_and(needs_scope_cleanup))
-            .cloned()
+            .filter(|root| self.roots.get(&root.name).is_some_and(needs_scope_cleanup))
+            .map(|root| root.name.clone())
             .collect()
     }
 
@@ -718,6 +727,11 @@ impl Walker<'_> {
     }
 
     fn walk_postfix(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
+        let propagation_context = if child(node, SyntaxKind::TrySuffix).is_some() {
+            UseContext::Own
+        } else {
+            context
+        };
         let calls = children(node, SyntaxKind::CallSuffix);
         if !calls.is_empty() {
             return self.walk_call(node, &calls[0], flow);
@@ -747,7 +761,7 @@ impl Walker<'_> {
             if !valid {
                 return false;
             }
-            if matches!(context, UseContext::Own | UseContext::Take) {
+            if matches!(propagation_context, UseContext::Own | UseContext::Take) {
                 let projection_copy = self.projected_type(node).is_some_and(|ty| {
                     is_copy(
                         &ty,
@@ -773,7 +787,7 @@ impl Walker<'_> {
                     self.emit(
                         if borrowed {
                             "O4005"
-                        } else if context == UseContext::Take {
+                        } else if propagation_context == UseContext::Take {
                             "O4006"
                         } else {
                             "O4002"
@@ -786,7 +800,7 @@ impl Walker<'_> {
             return true;
         }
         child(node, SyntaxKind::Primary)
-            .is_none_or(|primary| self.walk_expression(&primary, context, flow))
+            .is_none_or(|primary| self.walk_expression(&primary, propagation_context, flow))
     }
 
     fn projected_type(&self, node: &SyntaxNode) -> Option<CanonicalType> {
@@ -1447,12 +1461,16 @@ impl Walker<'_> {
     }
 
     fn close_scope(&mut self, flow: &mut Flow, site: &SyntaxNode) {
-        let Some(names) = flow.scopes.pop() else {
+        let Some(roots) = flow.scopes.pop() else {
             return;
         };
-        let cleanup = flow.cleanup_roots(&names);
-        for name in names.into_iter().rev() {
-            flow.roots.remove(&name);
+        let cleanup = flow.cleanup_roots(&roots);
+        for root in roots.into_iter().rev() {
+            if let Some(shadowed) = root.shadowed {
+                flow.roots.insert(root.name, shadowed);
+            } else {
+                flow.roots.remove(&root.name);
+            }
         }
         if flow.reachable && self.record_cleanup {
             for name in cleanup {
@@ -1571,8 +1589,8 @@ fn exit_cleanup_roots(flow: &Flow, retained_scopes: usize) -> Vec<Box<str>> {
         .skip(retained_scopes)
         .rev()
         .flat_map(|scope| scope.iter().rev())
-        .filter(|name| flow.roots.get(*name).is_some_and(needs_scope_cleanup))
-        .cloned()
+        .filter(|root| flow.roots.get(&root.name).is_some_and(needs_scope_cleanup))
+        .map(|root| root.name.clone())
         .collect()
 }
 

@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-source-lowering-preregistration-amendment/1",
+  "experiment_id": "source-lowering-001",
+  "status": "recorded_before_corrected_results",
+  "recorded_on": "2026-09-01",
+  "trigger": "The first focused production-matrix check reported that M05-allow-missing-rating survived because its injected fault targeted candidate array index zero, which was a hard-fail candidate excluded before rating; M06 had the same latent weakness.",
+  "invalidated_claim": "The draft results.json 10/10 negative-control claim is not accepted until the unchanged original tests plus a new leading-excluded-candidate regression pass and all ten controls change the production baseline.",
+  "correction": [
+    "Add a focused regression whose first candidate is hard-fail and which requires M05 and M06 to change the included-candidate result.",
+    "Target M05 and M06 at the first included candidate rather than raw input index zero.",
+    "Rerun every original frozen test, the new regression, every applicable mutation against the production matrix, and the focused check."
+  ],
+  "applicability_clarification": {
+    "trigger": "The corrected focused check reported M10-hide-winner-change as unchanged because C04 is the winner in the baseline and every leave-one-axis-out production run.",
+    "resolution": "Keep M10 as a preregistered counterfactual control and require the synthetic fixture with an actual sensitivity winner change to detect it. Require the other nine controls to change the production-matrix output. Do not alter real ratings to manufacture instability.",
+    "accounting": "Ten of ten controls must be detected overall; nine are production-matrix-applicable and M10 is synthetic-counterfactual-applicable."
+  },
+  "unchanged": ["research corpus", "candidates", "hard constraints", "weights", "ratings", "selection rule", "selected candidate", "production proposal", "claim limits"],
+  "authority_effect": "This is a harness correction and grants no semantic result, architecture approval, M1F completion, independent review, or M2 authority."
+}

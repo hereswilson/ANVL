@@ -52,7 +52,7 @@
     "measurements": "sha256:ed55ec3f6879546526a44801b462b09a4168bc7bc3508af0f569ac01949e0c06",
     "portability": "sha256:15f3ae7506ab986b3e98aacdbf674c991a6659738525eed6ee5a7c9fe2062007",
     "independent_model": "sha256:7f2da3c3a7775df5c31008da49172f62d7e568f567a0075505407c955d3ecb41",
-    "conformance_tool": "sha256:4587529f078afd2dfc006fab5cdffe9fc6ac52a874ff46ef302ea412efd5ca31",
+    "conformance_tool": "sha256:b9da914987e75adf9b2bdb2700083dc93723cf22370f32afa78973952a185fd7",
     "review_packet": "sha256:36922154153e87397aef8a7ced1f6bf93921d119b6f090e5860d6a8e2ca08c6a",
     "owner_review": "sha256:5afe60187c14d741a05682c06621f298cc0340195f2a21327fe7fb2cd091f260"
   },

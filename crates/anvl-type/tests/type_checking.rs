@@ -552,6 +552,32 @@ fn source_defaults_and_monomorphic_locals_are_checked_once() {
 }
 
 #[test]
+fn source_local_bindings_cannot_shadow_visible_names() {
+    for source in [
+        "module test; fn shadows_parameter(take value: u8) -> u8 !{} { let value = 1_u8; value }",
+        "module test; fn shadows_local() -> u8 !{} { let value = 1_u8; let value = 2_u8; value }",
+        "module test; fn shadows_from_nested_block() -> u8 !{} { let value = 1_u8; { let value = 2_u8; value } }",
+        "module test; fn shadows_normalized() -> u8 !{} { let caf\u{e9} = 1_u8; let cafe\u{301} = 2_u8; caf\u{e9} }",
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert_eq!(checked.diagnostic_codes(), vec!["N2002"], "{source}");
+        assert!(!checked.is_build_accepted(), "{source}");
+    }
+
+    let checked = check_source(
+        "module test; fn proposes_distinct(take value: u8) -> u8 !{} { let value = 1_u8; value }",
+        CheckMode::Build,
+    );
+    assert_eq!(checked.diagnostics()[0].suggested_name(), Some("value_1"));
+
+    let checked = check_source(
+        "module test; fn skips_visible(take value: u8, take value_1: u8) -> u8 !{} { let value = 1_u8; value }",
+        CheckMode::Build,
+    );
+    assert_eq!(checked.diagnostics()[0].suggested_name(), Some("value_2"));
+}
+
+#[test]
 fn source_aliases_expand_before_canonical_checking() {
     let checked = check_source(
         "module test; type Byte = u8; type Pair<T> = (T, T,); fn alias(take value: Byte, take pair: Pair<u8>) -> u8 !{} { value }",

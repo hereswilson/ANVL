@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-004",
+  "base_revision": "7c63aecd4061c8449c8138bb15d1c8dfec9e6d5e",
+  "result_revision": "working-tree",
+  "agent": {"system":"OpenAI Codex desktop","model":"runtime-managed","policy":"Decision 0038 boundary, Ponytail-minimal implementation, fail-first TDD, independent expectations, mutations, fail-closed validation, and locked/offline two-host reproduction"},
+  "inputs": {"spec_rules":["ENG-002","ENG-003","IMP-004","ORACLE-001","REPRO-001","TST-001","TST-002","TST-003","TST-004","TST-005","TST-006","LAB-001","LAB-002","LAB-003","LAB-004","LAB-005","LAB-REVIEW-001"],"context_hash":"sha256:0f138cb0c389e63f56c4ef51fe2b9e37faabb4c340cd0e86bc392d0a3386c7cd"},
+  "changes": {"files":["Cargo.lock","Cargo.toml","crates/anvl-elaborate/**","crates/anvl-semantic/**","crates/anvl-type/**","evidence/agent/M1F-004.json","experiments/source-elaboration-001/**","tasks/M1F-004.json"],"semantic_change":false},
+  "external_validations": [{"class":"owner_decision","status":"satisfied","attestor_kind":"repository_owner","attested_by":"hereswilson","artifact":"experiments/source-lowering-001/owner-review.json"}],
+  "commands": [
+    {"argv":["pwsh","-NoProfile","-File","experiments/source-elaboration-001/check.ps1"],"exit_code":101,"output_hash":"sha256:9c36fe90d89366df0b8a52608391c06aafb6f90c6d58f13205898f8ca11ba96e"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/source-elaboration-001/check.ps1"],"exit_code":0,"output_hash":"sha256:e55faa3d3f4b47804c43f683f9dffc5251f4009cdd71ea010b36954988a824a9"},
+    {"argv":["wsl.exe","--distribution","Ubuntu","--exec","locked/offline focused gate and canonical summary"],"exit_code":0,"output_hash":"sha256:b919ba637aa8cc4e33a21eaa8ab70eda5798b06eeda805361c79e536af93d3ec"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:7fa352a3476e137203cb2480ac3cba122b10e55529bd82e29e4a1bdd49f58fa5"}
+  ],
+  "development": {"strategy":"tdd","red":{"argv":["pwsh","-NoProfile","-File","experiments/source-elaboration-001/check.ps1"],"exit_code":101,"output_hash":"sha256:9c36fe90d89366df0b8a52608391c06aafb6f90c6d58f13205898f8ca11ba96e","expected_failure":"Independent frozen expectations passed; Rust compilation failed solely because the preregistered CheckedLoweringFacts and elaborate_checked_module seams did not exist."},"green":{"argv":["pwsh","-NoProfile","-File","experiments/source-elaboration-001/check.ps1"],"exit_code":0,"output_hash":"sha256:e55faa3d3f4b47804c43f683f9dffc5251f4009cdd71ea010b36954988a824a9"}},
+  "results": {"tests_passed":7,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "Decision 0038 as amended by Decision 0039 covers only u8/bool scalar operations, immutable lets with distinct active-path names, if/else, direct monomorphic read calls, and block-tail returns; excluded accepted source fails closed.",
+    "The independent Python model starts from frozen structured programs and shares corpus authorship; representative executable-TSG/SSA agreement is bounded and neither is an independent review or proof.",
+    "Snapshot source-range expression IDs locate checked facts behind an exact checker-owned source-digest match but never enter binder identity or semantic hashes; the fact table is compiler-internal and not a compatibility promise.",
+    "Same-name binders remain only an internal structural mutation control; accepted Core-0 source rejects active-path shadowing under NAM-005.",
+    "Windows and Ubuntu/WSL are software hosts on one physical machine; timings and memory are bounded local observations.",
+    "M1F is internally complete; the genuine independent-person or organization review remains enforced by RELEASE-001 before public release."
+  ],
+  "review": {"reviewer":"Codex implementation self-review only","status":"agent_work_complete_release_review_deferred_to_RELEASE_001"}
+}

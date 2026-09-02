@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-source-lowering-candidates/1",
+  "experiment_id": "source-lowering-001",
+  "candidates": [
+    {"id":"C01","name":"generalize the anvl-change syntax adapter","hypothesis":"Grow the existing private adapter into the general source projector.","principal_risk":"Makes change analysis own a second compiler and encourages rechecking from syntax."},
+    {"id":"C02","name":"make inspection BuildGraph executable","hypothesis":"Add every executable payload directly to the existing semantic arena.","principal_risk":"Collapses the accepted inspection/execution separation and encounters the semantic-runtime dependency cycle."},
+    {"id":"C03","name":"emit ExecutableGraph during type checking","hypothesis":"Construct executable nodes while expressions are checked.","principal_risk":"Exact definition subjects and whole-definition structural ordinals are not final at local type-check time."},
+    {"id":"C04","name":"dedicated post-check elaboration stage","hypothesis":"A narrow stage consumes syntax, resolution, checked facts, and exact BuildGraph identities and emits validated ExecutableGraph without rechecking.","principal_risk":"A new crate and explicit fact-join boundary add plumbing and can still become a duplicate checker if poorly constrained."},
+    {"id":"C05","name":"checked-body IR then executable TSG","hypothesis":"Create another complete typed body IR and translate it into ExecutableGraph.","principal_risk":"Duplicates the already complete executable TSG and creates two schemas that must evolve together."},
+    {"id":"C06","name":"lower BuildGraph alone","hypothesis":"Recover executable operations entirely from the v1 inspection graph.","principal_risk":"The coarse payload loses call modes, control roles, binders, patterns, and other closed execution facts."},
+    {"id":"C07","name":"direct accepted source to Core SSA","hypothesis":"Skip executable TSG and lower checked syntax directly to SSA.","principal_risk":"Breaks the accepted sole-authority path and correlates source/SSA oracles."},
+    {"id":"C08","name":"put projection in anvl-runtime","hypothesis":"Teach the runtime crate to consume front-end artifacts and build its own graph.","principal_risk":"Couples the reference interpreter layer to syntax and resolution and weakens its independent-input boundary."},
+    {"id":"C09","name":"move executable schema below semantic and emit there","hypothesis":"Extract shared executable data into a lower crate so semantic materialization can build it without a cycle.","principal_risk":"Large cross-crate migration before the first useful slice and premature public internal architecture."}
+  ]
+}

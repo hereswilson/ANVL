@@ -19,7 +19,7 @@
     "At least six frozen negative controls are detected and unsupported source fails closed rather than being assigned behavior by the narrow adapter.",
     "No new external package, runtime dependency, unsafe block, public schema, or semantic rule is added; any test-only workspace dependency is already locked and explicitly recorded.",
     "The focused gate reproduces on Windows and locked/offline Ubuntu/WSL within frozen source, test, time, and memory budgets; canonical summaries are byte-identical.",
-    "The aggregate repository gate passes, M1F-001 remains in_progress at independent review, and results state that this bounded bridge is not a general compiler pipeline or proof."
+    "The aggregate repository gate passes, results state that this bounded bridge is not a general compiler pipeline or proof, and the genuine independent-person review remains enforced by RELEASE-001 before public release."
   ],
   "required_outputs": [
     "experiments/source-vertical-001/research.json",

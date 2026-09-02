@@ -6,9 +6,9 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $tasks = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "experiments/verified-change-001/tasks/index.json") | ConvertFrom-Json
-& cargo build -q -p anvl-change --bin anvl
+& cargo build -q -p anvl-change --bin anvl-change
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$binaryName = if ($IsWindows) { "anvl.exe" } else { "anvl" }
+$binaryName = if ($IsWindows) { "anvl-change.exe" } else { "anvl-change" }
 $binary = Join-Path $repoRoot "target/debug/$binaryName"
 $tempBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $runRoot = [IO.Path]::GetFullPath((Join-Path $tempBase "anvl-change-measure-$([Guid]::NewGuid().ToString('N'))"))

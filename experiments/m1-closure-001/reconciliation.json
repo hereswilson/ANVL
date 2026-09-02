@@ -1,0 +1,254 @@
+{
+  "schema": "anvl-m1-closure-reconciliation/0.1.0",
+  "authority": {
+    "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+    "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
+  },
+  "scope": ["M1A", "M1B", "M1C", "M1D", "M1E"],
+  "summary": {
+    "m1_obligations": 150,
+    "claimed": 150,
+    "initial_unclaimed": 39,
+    "current_unclaimed": 0,
+    "implemented_missing_claim": 31,
+    "missing": 6,
+    "incorrectly_assigned": 1,
+    "owner_deferral_candidate": 1
+  },
+  "unclaimed_dispositions": [
+    {
+      "obligation_id": "OBL-GEN-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/type_checking.rs", "tasks/M1B-002.json"],
+      "note": "Generic declaration parameters, fresh call inference, and canonical generic identity are implemented; no portable claim names the full obligation."
+    },
+    {
+      "obligation_id": "OBL-GEN-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/type_checking.rs", "tasks/M1B-002.json"],
+      "note": "Source locals are checked monomorphically and are not generalized; the portable corpus does not claim this rule."
+    },
+    {
+      "obligation_id": "OBL-GEN-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/src/lib.rs", "tasks/M1B-002.json"],
+      "note": "Unconstrained generic operations are rejected by exact operator and member checking, but focused portable acceptance and rejection coverage is missing."
+    },
+    {
+      "obligation_id": "OBL-LIFE-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/src/lib.rs", "crates/anvl-ssa/tests/core_ssa.rs"],
+      "note": "Explicit panic cleanup and exactly-once affine drops exist in both execution paths; the obligation is not registered."
+    },
+    {
+      "obligation_id": "OBL-MAT-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/access_checking.rs", "crates/anvl-type/src/ownership.rs"],
+      "note": "Non-consuming match-arm accesses and their arm-bounded lifetime have focused production tests but no portable claim."
+    },
+    {
+      "obligation_id": "OBL-NAM-005",
+      "disposition": "incorrectly_assigned",
+      "evidence": ["spec/rule-obligations.json", "spec/decisions/0038-dedicated-checked-source-elaboration.md", "crates/anvl-elaborate/tests/source_elaboration.rs"],
+      "note": "Resolved by owner-approved Decision 0039: NAM-005 remains authoritative, source active-path shadowing emits N2002, the M1F-004 source cases use distinct names, and type.no-shadowing carries the Stage-0 claim."
+    },
+    {
+      "obligation_id": "OBL-TYP-001",
+      "disposition": "missing",
+      "evidence": ["conformance/cases/type/non-nullability.json", "crates/anvl-type/src/lib.rs"],
+      "note": "The audit reproduced silent source acceptance of null under an expected type. A fail-first case now proves the checker emits T3011 and Option remains the explicit absence boundary."
+    },
+    {
+      "obligation_id": "OBL-TYP-004",
+      "disposition": "missing",
+      "evidence": ["conformance/cases/type/recursive-storage.json", "crates/anvl-type/src/lib.rs"],
+      "note": "The audit found recursive storage validation existed only as a standalone API. Source checking now constructs the same storage graph, treats Box as indirection, and emits T3006 before build acceptance."
+    },
+    {
+      "obligation_id": "OBL-TYP-005",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/effect_contract_resource.rs", "conformance/cases/type/effect-diagnostics-64.json"],
+      "note": "Explicit public types and effect clauses, including missing-clause diagnostics, are implemented and already appear in portable cases without an obligation claim."
+    },
+    {
+      "obligation_id": "OBL-ALC-003",
+      "disposition": "missing",
+      "evidence": ["conformance/cases/artifact/allocation-assurance.json", "examples/quickstart.executable-manifest.json", "tools/artifact-conformance.ps1"],
+      "note": "The interpreter already distinguished allocation failures, but no artifact bound that behavior to a profile. The checked quickstart contract now prohibits infallible allocation for its bounded profile, binds exact target, semantic, and lock inputs, rejects an omitted mechanism, and accepts an explicit allocator-budget capability as the governed alternative."
+    },
+    {
+      "obligation_id": "OBL-ARR-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-ssa/tests/ssa_execution.rs", "conformance/cases/type/access-positive-64.json"],
+      "note": "Checked usize indexing, ordering, access projection, and Bounds execution are covered across checking and both execution paths but not jointly claimed."
+    },
+    {
+      "obligation_id": "OBL-CON-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/effect_contract_resource.rs", "conformance/cases/type/effect-contract-totality-64.json"],
+      "note": "Contract scope, purity, totality, and forbidden forms are implemented; the existing case is not attached to the obligation."
+    },
+    {
+      "obligation_id": "OBL-CON-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/tests/reference_interpreter.rs", "crates/anvl-ssa/tests/ssa_execution.rs"],
+      "note": "Requires/ensures order, result scope, and ContractViolation behavior execute in both engines but lack a portable claim."
+    },
+    {
+      "obligation_id": "OBL-CON-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/effect_contract_resource.rs", "conformance/cases/type/effect-diagnostics-64.json"],
+      "note": "Bounded proved/checked status and retained public panic are implemented; the obligation is not registered."
+    },
+    {
+      "obligation_id": "OBL-DYN-004",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/type_checking.rs", "crates/anvl-runtime/src/lib.rs"],
+      "note": "Condition and boolean operator typing is exact and the runtime accepts only bool operands; no truthiness path exists."
+    },
+    {
+      "obligation_id": "OBL-ERR-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/prelude.json", "crates/anvl-runtime/src/lib.rs"],
+      "note": "Option has explicit Some/None runtime variants and operations do not lift over it; no portable claim records this."
+    },
+    {
+      "obligation_id": "OBL-ERR-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/prelude.json", "crates/anvl-runtime/src/lib.rs"],
+      "note": "Result has explicit Ok/Err runtime variants and allocation APIs use Result for recoverable failure."
+    },
+    {
+      "obligation_id": "OBL-ERR-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/tests/core0_machine.rs", "crates/anvl-ssa/src/lib.rs"],
+      "note": "Option and Result propagation are explicit typed semantic and SSA operations with unchanged error payloads, but the obligation is unclaimed."
+    },
+    {
+      "obligation_id": "OBL-ERR-005",
+      "disposition": "missing",
+      "evidence": ["conformance/cases/type/propagation-ownership.json", "crates/anvl-type/src/lib.rs", "crates/anvl-type/src/ownership.rs"],
+      "note": "The audit reproduced rejection of both source propagation forms. Source checking now enforces the enclosing Option/Result family and exact Result error type, while ownership accepts Copy operands and requires explicit take for affine operands."
+    },
+    {
+      "obligation_id": "OBL-EXP-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/src/lib.rs", "crates/anvl-elaborate/tests/source_elaboration.rs"],
+      "note": "Block-tail versus statement-unit typing and execution are implemented but not registered as a rule claim."
+    },
+    {
+      "obligation_id": "OBL-EXP-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/tests/type_checking.rs", "crates/anvl-elaborate/tests/source_elaboration.rs"],
+      "note": "Bool conditions, bidirectional branch checking, and value-position else requirements are implemented."
+    },
+    {
+      "obligation_id": "OBL-EXP-005",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/src/lib.rs", "crates/anvl-ssa/tests/core_ssa.rs"],
+      "note": "While/loop typing and reachable break result joins lower and execute, but no portable claim names the full rule."
+    },
+    {
+      "obligation_id": "OBL-EXP-006",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-type/src/lib.rs", "crates/anvl-ssa/tests/ssa_execution.rs"],
+      "note": "Return typing and abrupt execution are implemented; affine return coverage must be made portable."
+    },
+    {
+      "obligation_id": "OBL-INT-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/src/lib.rs", "conformance/cases/type/const-checked.json"],
+      "note": "Checked integer arithmetic and Overflow are implemented in constant and runtime engines; runtime claim coverage is absent."
+    },
+    {
+      "obligation_id": "OBL-INT-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/src/lib.rs", "crates/anvl-runtime/tests/core0_machine.rs"],
+      "note": "Signed division/remainder and their zero and MIN/-1 panic cases are implemented without a portable claim."
+    },
+    {
+      "obligation_id": "OBL-INT-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/src/lib.rs", "crates/anvl-runtime/tests/core0_machine.rs"],
+      "note": "Checked shift counts and signed/unsigned shift behavior are implemented without a portable claim."
+    },
+    {
+      "obligation_id": "OBL-PRE-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/prelude.json", "crates/anvl-type/tests/effect_contract_resource.rs"],
+      "note": "The generated prelude drives types, effects, panic and allocation bindings, but only a narrow pattern case currently names PRE-001."
+    },
+    {
+      "obligation_id": "OBL-TXT-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-runtime/src/lib.rs", "crates/anvl-syntax/src/lexer.rs"],
+      "note": "Text construction is restricted to validated Unicode scalar strings with UTF-8 storage; raw bytes remain typed separately."
+    },
+    {
+      "obligation_id": "OBL-TXT-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/prelude.json", "crates/anvl-type/tests/effect_contract_resource.rs"],
+      "note": "The prelude exposes byte_len, scalar_count, and scalar_at while source integer indexing of text has no admitted typing rule."
+    },
+    {
+      "obligation_id": "OBL-SER-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/schemas/runtime-value.schema.json", "spec/schemas/protocol-payloads.schema.json"],
+      "note": "Readable external records use JSON validated by Draft 2020-12 schemas, but no conformance claim covers the serialization boundary."
+    },
+    {
+      "obligation_id": "OBL-SER-002",
+      "disposition": "missing",
+      "evidence": ["spec/decisions/0027-layered-typed-semantic-graph-identities.md", "experiments/semantic-graph-001/candidates.json"],
+      "note": "Resolved by owner-approved Decision 0039: the obligation remains, but its milestone is M4+ at the first concrete compiler-cache or package-transport consumer."
+    },
+    {
+      "obligation_id": "OBL-SER-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["spec/schemas/runtime-value.schema.json", "spec/schemas/protocol-payloads.schema.json"],
+      "note": "Language Option values use explicit variants and optional protocol fields are omitted where defined; portable negative coverage is missing."
+    },
+    {
+      "obligation_id": "OBL-SER-004",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["crates/anvl-service/tests/protocol_service.rs", "conformance/cases/change/index.json"],
+      "note": "Authority-bearing public records reject unknown fields and enum values; an existing change case names the rule without a Stage-0 claim."
+    },
+    {
+      "obligation_id": "OBL-AGT-002",
+      "disposition": "owner_deferral_candidate",
+      "evidence": ["spec/rule-obligations.json", "experiments/design-coverage-001/ledger.json"],
+      "note": "Resolved by owner-approved Decision 0039: the MAY behavior is classified optional and cannot block a milestone; promotion requires a frozen editor/agent corpus."
+    },
+    {
+      "obligation_id": "OBL-AGT-003",
+      "disposition": "missing",
+      "evidence": ["crates/anvl-service/src/lib.rs", "crates/anvl-service/tests/protocol_service.rs"],
+      "note": "Resolved by owner-approved Decision 0039: protocol 0.4.1 hole completion method v2 returns the exact expected type, an explicit deterministic expression-category frontier, and individually build-checked candidates; the protocol service case carries the Stage-0 claim."
+    },
+    {
+      "obligation_id": "OBL-STAB-001",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["experiments/protocol-service-001/stabilization-addendum.json", "crates/anvl-service/tests/protocol_service.rs"],
+      "note": "The service defines operational and quarantined states, authoritative snapshots, fault span, and bounded recovery but has no conformance claim."
+    },
+    {
+      "obligation_id": "OBL-STAB-002",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["experiments/protocol-service-001/stabilization-addendum.json", "crates/anvl-service/tests/protocol_service.rs"],
+      "note": "Snapshot replacement converges from quarantine and legitimate transitions preserve identity and generation invariants under bounded work."
+    },
+    {
+      "obligation_id": "OBL-STAB-003",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["experiments/semantic-transaction-001/audit.json", "crates/anvl-service/tests/protocol_service.rs"],
+      "note": "Recovery, apply, and replay fail closed, cannot create authority, and use exact generation and single-use bounds."
+    },
+    {
+      "obligation_id": "OBL-STAB-004",
+      "disposition": "implemented_missing_claim",
+      "evidence": ["experiments/protocol-service-001/production-mutations.json", "experiments/semantic-transaction-001/production-mutations.json"],
+      "note": "Fault and authority-creation mutations cover quarantine, replay, applicability, and cascade boundaries; the result is not registered in conformance."
+    }
+  ]
+}

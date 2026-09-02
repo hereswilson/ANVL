@@ -23,7 +23,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -374,7 +374,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -876,7 +876,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -1102,7 +1102,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -1581,7 +1581,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -1810,7 +1810,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -1912,7 +1912,7 @@
           "const": "anvl/hole/complete"
         },
         "method_version": {
-          "const": "1"
+          "const": "2"
         },
         "result": {
           "additionalProperties": false,
@@ -2056,7 +2056,7 @@
               "const": false
             },
             "schema": {
-              "const": "anvl-hole-complete-result/1"
+              "const": "anvl-hole-complete-result/2"
             },
             "snapshot": {
               "additionalProperties": false,
@@ -2099,6 +2099,15 @@
                 "content_hash"
               ],
               "type": "object"
+            },
+            "valid_next_syntactic_categories": {
+              "items": {
+                "const": "expression"
+              },
+              "maxItems": 1,
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
             }
           },
           "required": [
@@ -2106,6 +2115,7 @@
             "snapshot",
             "hole",
             "ambiguity",
+            "valid_next_syntactic_categories",
             "candidates",
             "candidate_limit",
             "ranking_authority"
@@ -2219,7 +2229,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -2351,7 +2361,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -2555,7 +2565,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -2955,7 +2965,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -3132,7 +3142,7 @@
                   "const": "core0-analysis"
                 },
                 "protocol_version": {
-                  "const": "0.4.0"
+                  "const": "0.4.1"
                 },
                 "rule_set_hash": {
                   "pattern": "^sha256:[0-9a-f]{64}$",
@@ -4014,7 +4024,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -4292,7 +4302,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -4469,7 +4479,7 @@
                   "const": "core0-analysis"
                 },
                 "protocol_version": {
-                  "const": "0.4.0"
+                  "const": "0.4.1"
                 },
                 "rule_set_hash": {
                   "pattern": "^sha256:[0-9a-f]{64}$",
@@ -5226,7 +5236,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -5420,7 +5430,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -5651,7 +5661,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -5824,7 +5834,7 @@
                   "const": "core0-analysis"
                 },
                 "protocol_version": {
-                  "const": "0.4.0"
+                  "const": "0.4.1"
                 },
                 "rule_set_hash": {
                   "pattern": "^sha256:[0-9a-f]{64}$",
@@ -6513,7 +6523,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -6686,7 +6696,7 @@
                   "const": "core0-analysis"
                 },
                 "protocol_version": {
-                  "const": "0.4.0"
+                  "const": "0.4.1"
                 },
                 "rule_set_hash": {
                   "pattern": "^sha256:[0-9a-f]{64}$",
@@ -7347,7 +7357,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -7502,7 +7512,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -7675,7 +7685,7 @@
                   "const": "core0-analysis"
                 },
                 "protocol_version": {
-                  "const": "0.4.0"
+                  "const": "0.4.1"
                 },
                 "rule_set_hash": {
                   "pattern": "^sha256:[0-9a-f]{64}$",
@@ -8085,7 +8095,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -8578,7 +8588,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -8809,7 +8819,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -9174,7 +9184,7 @@
               "const": "core0-analysis"
             },
             "protocol_version": {
-              "const": "0.4.0"
+              "const": "0.4.1"
             },
             "rule_set_hash": {
               "pattern": "^sha256:[0-9a-f]{64}$",

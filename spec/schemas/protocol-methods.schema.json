@@ -37,6 +37,10 @@
               "required_base_and_returns_new"
             ]
           },
+          "method_version": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
           "name": {
             "pattern": "^anvl/[a-z]+(?:/[a-z]+)*$",
             "type": "string"
@@ -91,7 +95,8 @@
           "availability_reason",
           "transport_mapping",
           "request_schema",
-          "result_schema"
+          "result_schema",
+          "method_version"
         ],
         "type": "object"
       },
@@ -102,7 +107,7 @@
       "const": "satisfied_M1E-003"
     },
     "protocol_version": {
-      "const": "0.4.0"
+      "const": "0.4.1"
     },
     "schema": {
       "const": "anvl-protocol-methods/0.4.1"

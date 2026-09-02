@@ -26,6 +26,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "anvl-elaborate"
+version = "0.0.0"
+dependencies = [
+ "anvl-resolve",
+ "anvl-runtime",
+ "anvl-semantic",
+ "anvl-spec",
+ "anvl-ssa",
+ "anvl-syntax",
+ "anvl-type",
+]
+
+[[package]]
 name = "anvl-resolve"
 version = "0.0.0"
 dependencies = [

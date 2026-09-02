@@ -2,7 +2,7 @@
   "schema": "anvl-independent-semantics-production-results/1",
   "experiment_id": "independent-semantics-001",
   "completed_on": "2026-09-01",
-  "status": "agent_work_complete_awaiting_independent_review",
+  "status": "internally_complete_external_review_deferred_to_public_release",
   "authority": {
     "decision": "0036",
     "owner_approval": "satisfied",
@@ -95,5 +95,5 @@
   "budgets": "within_all_frozen_budgets",
   "dossier": "overlap-and-assumptions.md",
   "claim": "The three implementations agree exactly on every observed frozen M1F-0.1 program, with only the 316 complete observations counted as semantic agreement. This is bounded conformance evidence, not exhaustive equivalence, compiler/backend correctness, proof, security or safety certification, production stability, or performance superiority.",
-  "completion_blocker": "A genuine independent person or organization must accept the provenance, overlap, assumptions, corpus, results, exclusions, and claim language recorded in external-review.json."
+  "completion_blocker": "No M1F engineering blocker remains. The unchanged external-review.json packet blocks RELEASE-001, the first public release, and any independent-review or independent-reproduction claim."
 }

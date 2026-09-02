@@ -119,20 +119,26 @@ if ($reportedCurrent -ceq "M1D-002") {
 $claimCount = @($implementation.claims).Count
 $caseCount = @($index.cases).Count
 $statusFragment = "next guide task is $next"
+$m1fComplete = $false
 $m1f001Path = Join-Path $repoRoot "tasks/M1F-001.json"
 $m1f002Path = Join-Path $repoRoot "tasks/M1F-002.json"
-$m1f003Path = Join-Path $repoRoot "tasks/M1F-003.json"
 if ((Test-Path -LiteralPath $m1f001Path) -and (Test-Path -LiteralPath $m1f002Path)) {
     $m1f001 = Get-Content -Raw -LiteralPath $m1f001Path | ConvertFrom-Json
     $m1f002 = Get-Content -Raw -LiteralPath $m1f002Path | ConvertFrom-Json
-    if ($m1f001.status -ceq "in_progress" -and $m1f002.status -ceq "complete") {
-        $reportedCurrent = "M1F-002"
-        if (Test-Path -LiteralPath $m1f003Path) {
-            $m1f003 = Get-Content -Raw -LiteralPath $m1f003Path | ConvertFrom-Json
-            if ($m1f003.status -ceq "complete") { $reportedCurrent = "M1F-003" }
+    if ($m1f001.status -ceq "complete" -and $m1f002.status -ceq "complete") {
+        $releaseReview = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "experiments/independent-semantics-001/external-review.json") | ConvertFrom-Json
+        $releaseTask = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/RELEASE-001.json") | ConvertFrom-Json
+        if ($releaseReview.status -cne "deferred_to_public_release" -or
+            $releaseTask.status -cne "in_progress" -or
+            @($releaseTask.completion_dependencies.external) -cnotcontains "independent_review") {
+            throw "M1F external review was not transferred intact to the public-release gate."
         }
-        $next = "M1F-001 independent review"
-        $statusFragment = "M1F-001 remains ``in_progress``"
+        $reportedCurrent = "M1F"
+        $m1fComplete = $true
+        $statusFragment = "M1F is complete; independent review gates public release through RELEASE-001"
+    }
+    else {
+        throw "M1F must be complete before advancing to M2-GATE."
     }
 }
 
@@ -140,11 +146,58 @@ if ($currentNumber -ge 5) {
     $obligationRegistry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/rule-obligations.json") | ConvertFrom-Json
     $claimed = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($claim in $implementation.claims) { $null = $claimed.Add([string]$claim.obligation_id) }
-    $missingM1A = @($obligationRegistry.obligations |
-        Where-Object { $_.milestone -ceq "M1A" -and -not $claimed.Contains([string]$_.id) } |
+    $m1Milestones = @("M1A", "M1B", "M1C", "M1D", "M1E")
+    $missingM1 = @($obligationRegistry.obligations |
+        Where-Object { $_.milestone -cin $m1Milestones -and -not $claimed.Contains([string]$_.id) } |
         ForEach-Object { $_.id })
+    $missingM1A = @($obligationRegistry.obligations |
+        Where-Object { $_.milestone -ceq "M1A" -and -not $claimed.Contains([string]$_.id) })
     if ($missingM1A.Count -ne 0) {
-        throw "M1A is marked complete with unclaimed obligations: $($missingM1A -join ', ')"
+        throw "M1A is marked complete with unclaimed obligations: $($missingM1A.id -join ', ')"
+    }
+    if ($m1fComplete) {
+        $closureTaskPath = Join-Path $repoRoot "tasks/M1-CLOSE-001.json"
+        if ($missingM1.Count -ne 0) {
+            if (-not (Test-Path -LiteralPath $closureTaskPath -PathType Leaf)) {
+                throw "M1 has unclaimed obligations without a pre-M2 closure task."
+            }
+            $closureTask = Get-Content -Raw -LiteralPath $closureTaskPath | ConvertFrom-Json
+            if ($closureTask.status -cne "in_progress") {
+                throw "M1 closure must remain in_progress while milestone obligations are unclaimed."
+            }
+            $next = "M1-CLOSE-001"
+            $statusFragment = "pre-M2 M1 closure is in progress; $($missingM1.Count) obligations remain unclaimed"
+        }
+        else {
+            if (-not (Test-Path -LiteralPath $closureTaskPath -PathType Leaf)) {
+                throw "M1 obligations are claimed without the required closure task."
+            }
+            $closureTask = Get-Content -Raw -LiteralPath $closureTaskPath | ConvertFrom-Json
+            $closureEvidencePath = Join-Path $repoRoot "evidence/agent/M1-CLOSE-001.json"
+            if ($closureTask.status -ceq "in_progress") {
+                if (-not (Test-Path -LiteralPath $closureEvidencePath -PathType Leaf)) {
+                    throw "M1 implementation is complete but its closure evidence is missing."
+                }
+                $closureEvidence = Get-Content -Raw -LiteralPath $closureEvidencePath | ConvertFrom-Json
+                if ([string]$closureEvidence.result_revision -cne "working-tree") {
+                    throw "In-progress M1 closure evidence must remain explicitly unbound."
+                }
+                $next = "M1-CLOSE-001"
+                $statusFragment = "pre-M2 M1 closure is in progress; implementation is complete and immutable evidence binding remains"
+            }
+            elseif ($closureTask.status -cne "complete" -or -not (Test-Path -LiteralPath $closureEvidencePath -PathType Leaf)) {
+                throw "M1 obligations are claimed but closure task and evidence are invalid."
+            }
+            else {
+                $closureEvidence = Get-Content -Raw -LiteralPath $closureEvidencePath | ConvertFrom-Json
+                if ([string]$closureEvidence.result_revision -cnotmatch '^[0-9a-f]{40}$') {
+                    throw "M1 closure evidence is not bound to an immutable commit."
+                }
+                & (Join-Path $repoRoot "tools/immutable-revision-check.ps1") -Revision ([string]$closureEvidence.result_revision) *> $null
+                $next = "M2-GATE"
+                $statusFragment = "M1F and pre-M2 M1 closure are complete; independent review gates public release through RELEASE-001"
+            }
+        }
     }
 }
 
@@ -166,4 +219,4 @@ if ($claimCount -gt 0 -and @($graph.known_limits | Where-Object { $_ -match 'cla
     throw "Specification graph contains stale Stage-0 claim status."
 }
 
-Write-Host "Repository status verified: $reportedCurrent complete, $claimCount/$($graph.obligation_count) claims, $caseCount cases, next $next."
+Write-Host "Repository status verified: $reportedCurrent complete; $statusFragment; $claimCount/$($graph.obligation_count) claims; $caseCount cases; next $next."

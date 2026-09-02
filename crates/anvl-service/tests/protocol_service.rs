@@ -410,7 +410,7 @@ fn analysis_exposes_holes_without_accepting_a_build_and_cost_is_attributed() {
 #[test]
 fn m1e_003_queries_are_bounded_deterministic_and_read_only() {
     let context = serde_json::to_value(current_context()).unwrap();
-    assert_eq!(context["protocol_version"], "0.4.0");
+    assert_eq!(context["protocol_version"], "0.4.1");
     let uri = "untitled:anvl/m1e-003-queries";
     let source = "module test; pub fn answer() -> u8 !{} { 1 }";
     let hash = content_hash(source.as_bytes());
@@ -457,6 +457,12 @@ fn m1e_003_queries_are_bounded_deterministic_and_read_only() {
             "enabled"
         );
     }
+    let hole_method = methods
+        .iter()
+        .find(|method| method["method"] == "anvl/hole/complete")
+        .unwrap();
+    assert_eq!(hole_method["version"], "2");
+    assert_eq!(hole_method["result_schema"], "anvl-hole-complete-result/2");
     assert_eq!(
         responses[1]["result"]["result"]["schema"],
         "anvl-slice-result/1"
@@ -480,6 +486,7 @@ fn m1e_003_queries_are_bounded_deterministic_and_read_only() {
 #[test]
 fn typed_hole_candidates_are_individually_checked_and_remain_ambiguous() {
     let context = serde_json::to_value(current_context()).unwrap();
+    assert_eq!(context["protocol_version"], "0.4.1");
     let uri = "untitled:anvl/m1e-003-hole";
     let source = "module test; fn incomplete() -> u8 !{} { ?answer }";
     let hash = content_hash(source.as_bytes());
@@ -496,7 +503,12 @@ fn typed_hole_candidates_are_individually_checked_and_remain_ambiguous() {
     ]);
 
     let result = &responses[1]["result"]["result"];
-    assert_eq!(result["schema"], "anvl-hole-complete-result/1");
+    assert_eq!(responses[1]["result"]["method_version"], "2");
+    assert_eq!(result["schema"], "anvl-hole-complete-result/2");
+    assert_eq!(
+        result["valid_next_syntactic_categories"],
+        json!(["expression"])
+    );
     assert_eq!(result["hole"]["name"], "answer");
     assert_eq!(result["ambiguity"], "explicit_unranked_frontier");
     let candidates = result["candidates"].as_array().unwrap();

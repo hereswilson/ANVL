@@ -869,6 +869,36 @@
       "accessed_on": "2026-09-01",
       "supports": ["0037", "F-M1F-INDEPENDENT-SEMANTICS"],
       "caution": "Seven axiom-free theorems hold only over the narrow encoded model. The same-agent mapping, shared normative prose, finite correspondence checks, Windows/WSL host overlap, and pending genuine independent-person review prevent any full-language, compiler-correctness, certification, production, or independence claim."
+    },
+    {
+      "id": "S087",
+      "kind": "local_evidence",
+      "title": "M1F checked-source lowering audit, research matrix, architecture comparison, and bounded proposal",
+      "url": "experiments/source-lowering-001/research.json",
+      "pin": "sha256:8a26023e8a8999640a6576d40c2e702335161f7b9a8dafdb180e344840bd7015",
+      "accessed_on": "2026-09-01",
+      "supports": ["0038"],
+      "caution": "The 32-source matrix, weighted comparison, sensitivity checks, and ten detected controls support an architecture choice but do not prove optimality or execute a production elaborator. The first slice, independent review, wider ownership paths, M2, performance, and general-language coverage remain separately gated."
+    },
+    {
+      "id": "S088",
+      "kind": "official_documentation",
+      "title": "Rust, Go, and Zig lexical-scope and shadowing rules",
+      "url": "https://doc.rust-lang.org/reference/names/scopes.html",
+      "pin": "Rust Reference, Go specification, and Zig 0.12.1 documentation accessed 2026-09-02; exact links recorded in Decision 0039",
+      "accessed_on": "2026-09-02",
+      "supports": ["0039"],
+      "caution": "The languages make different legitimate choices; their precedent does not determine ANVL's affine or agent-facing semantics."
+    },
+    {
+      "id": "S089",
+      "kind": "specification",
+      "title": "RFC 8949 Concise Binary Object Representation",
+      "url": "https://www.rfc-editor.org/rfc/rfc8949.html",
+      "pin": "RFC 8949 accessed 2026-09-02",
+      "accessed_on": "2026-09-02",
+      "supports": ["0039"],
+      "caution": "Deterministic encoding rules still require an application protocol to choose permitted representations and restrictions."
     }
   ],
   "decisions": [
@@ -1435,18 +1465,18 @@
     {
       "id": "0036",
       "path": "spec/decisions/0036-independent-executable-core-semantics.md",
-      "content_hash": "sha256:da67369e8c61764be6c876bcc44f00df008be38933b6d1df81822e492a4808d4",
+      "content_hash": "sha256:de688ee15e6c4fc8e7b6ba17b0e0654f5a764f5271b36ede48c34b48842a58ca",
       "status": "accepted",
       "risk": "critical",
       "coverage_level": "competing_design_experiment",
       "source_ids": ["S025", "S026", "S027"],
       "alternatives_reviewed": ["Python standard-library explicit abstract machine", "PowerShell explicit abstract machine", "PLT Redex or K executable semantics", "Lean, Rocq, Isabelle, Lem, or Sail mechanization", "Python plus narrowly triggered Lean", "existing Rust source and SSA interpreters only", "certificate-only checker", "first-principles: dependency-free broad explicit machine plus evidence-triggered narrow mechanization"],
       "executable_evidence": ["experiments/independent-semantics-001/check.ps1", "experiments/independent-semantics-001/research.json", "experiments/independent-semantics-001/results.json", "experiments/independent-semantics-001/probe.py", "experiments/independent-semantics-001/probe.ps1", "experiments/independent-semantics-001/probe-cases.json", "experiments/independent-semantics-001/probe-results.json", "experiments/independent-semantics-001/cases.json", "experiments/independent-semantics-001/holdouts.json", "experiments/independent-semantics-001/mutations.json", "experiments/independent-semantics-001/certificate-hypotheses.json", "experiments/independent-semantics-001/preregistration-amendment-003.json", "experiments/independent-semantics-001/preregistration-amendment-004.json"],
-      "migration_and_rollback": "Keep the Python model outside the compiler runtime. Remove the model and adapters while preserving research, disagreements, negative certificate evidence, and the M0 seed; leave source and SSA interpreters usable and M2 blocked.",
+      "migration_and_rollback": "Keep the Python model outside the compiler runtime. Remove the model and adapters while preserving research, disagreements, negative certificate evidence, and the M0 seed; leave source and SSA interpreters usable, return M1F to incomplete, and keep M2 separately gated at M2-GATE.",
       "revisit_triggers": ["Python cannot cover a claimed observation within the frozen line or resource budgets.", "A valid disagreement cannot be minimized or mutation, semantic-path, or feature-pair coverage plateaus.", "Python and Rust share hidden generated execution logic or the corpus envelope becomes a public format.", "A proof or semantics tool reaches equal coverage within twice the cost, a certificate uniquely detects a valid defect, or FORMAL-001 activates.", "A runtime dependency becomes necessary, two-host reproduction fails, or independent review finds correlated assumptions or overstated claims."],
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
-      "notes": "Repository owner hereswilson approved Decision 0036 on 2026-09-01 after a preregistered 34-source, twelve-candidate comparison with 48 fixed cases, 8 metamorphics, 8 holdouts, 24 semantic mutants, 4 certificate hypotheses, sensitivity analysis, and matching dependency-free Python and PowerShell 16-case/six-mutant probes on Windows and Ubuntu/WSL. On 2026-09-01 the owner also approved pre-affected-result Amendment 1: preserve infeasible materialized R04/X03 as bounded symbolic witnesses, use bounded replacements in the 48/8 exact-program counts, and require total-portfolio U19 detection without changing semantics or the 256 MiB budget. Approval authorizes bounded fail-first M1F-001 production, not agreement, proof, compiler/backend correctness, M2, certification, superiority, or independent-person attestation."
+      "notes": "Repository owner hereswilson approved Decision 0036 on 2026-09-01 after a preregistered 34-source, twelve-candidate comparison with 48 fixed cases, 8 metamorphics, 8 holdouts, 24 semantic mutants, 4 certificate hypotheses, sensitivity analysis, and matching dependency-free Python and PowerShell 16-case/six-mutant probes on Windows and Ubuntu/WSL. On 2026-09-01 the owner also approved pre-affected-result Amendment 1: preserve infeasible materialized R04/X03 as bounded symbolic witnesses, use bounded replacements in the 48/8 exact-program counts, and require total-portfolio U19 detection without changing semantics or the 256 MiB budget. On 2026-09-02 Amendment 2 accepted the bounded internal M1F result and moved unchanged independent-person review to RELEASE-001 before public release; it does not grant proof, compiler/backend correctness, M2 activation, certification, superiority, or independent-person attestation."
     },
     {
       "id": "0037",
@@ -1458,11 +1488,43 @@
       "source_ids": ["S025", "S026", "S027", "S086"],
       "alternatives_reviewed": ["retain only the dependency-free finite checker", "full ANVL semantics mechanization now", "Rust-only proof-oriented verification", "solver-backed bounded model checking", "certificate-only assurance", "first-principles: seven-theorem axiom-free Lean bridge plus exhaustive and selected correspondence checks"],
       "executable_evidence": ["experiments/mechanized-assurance-001/check-mechanization.ps1", "experiments/mechanized-assurance-001/test_mechanization.py", "experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean", "experiments/mechanized-assurance-001/lean/AxiomCheck.lean", "experiments/mechanized-assurance-001/lean/Crosscheck.lean", "experiments/mechanized-assurance-001/correspondence.json", "experiments/mechanized-assurance-001/mechanization-results.json"],
-      "migration_and_rollback": "Keep Lean outside the compiler and runtime. Remove the Lean test directory and gate while retaining research, finite-probe, disagreement, mutation, and rollback evidence; Decision 0036's Python/source-Rust/SSA-Rust evidence and M1F-001 review boundary remain intact.",
+      "migration_and_rollback": "Keep Lean outside the compiler and runtime. Remove the Lean test directory and gate while retaining research, finite-probe, disagreement, mutation, and rollback evidence; Decision 0036's Python/source-Rust/SSA-Rust evidence and RELEASE-001 review boundary remain intact.",
       "revisit_triggers": ["Any theorem needs an axiom, sorry/admit, hidden native oracle, external solver, or external Lean package.", "A frozen 72-state or selected M1F projection disagrees or becomes unaccounted.", "Two bounded designs miss line, time, memory, or two-host budgets.", "The model expands toward full-language semantics without a separate authority decision.", "The layer supplies no unbounded theorem or unique mutation sensitivity, a production dependency is proposed, or independent review finds overstated correspondence."],
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
-      "notes": "Repository owner hereswilson approved Decision 0037 and the exact Lean 4.33.1/elan 4.2.4 test-only boundary on 2026-09-01 after a 38-new-source, eleven-candidate audit and a 72-state/eight-mutation dependency-free probe. Production uses 216 Lean lines and 187 bridge/test lines, kernel-checks seven theorems with no axiom dependencies or admissions, matches 72 abstract states and seven selected M1F projections, kills all eight mutations, stays inside time and memory budgets, and emits byte-identical Windows/locked-offline WSL output. It does not complete or weaken M1F-001's genuine independent-person review gate."
+      "notes": "Repository owner hereswilson approved Decision 0037 and the exact Lean 4.33.1/elan 4.2.4 test-only boundary on 2026-09-01 after a 38-new-source, eleven-candidate audit and a 72-state/eight-mutation dependency-free probe. Production uses 216 Lean lines and 187 bridge/test lines, kernel-checks seven theorems with no axiom dependencies or admissions, matches 72 abstract states and seven selected M1F projections, kills all eight mutations, stays inside time and memory budgets, and emits byte-identical Windows/locked-offline WSL output. It does not satisfy or weaken RELEASE-001's genuine independent-person review gate."
+    },
+    {
+      "id": "0038",
+      "path": "spec/decisions/0038-dedicated-checked-source-elaboration.md",
+      "content_hash": "sha256:39059be3252b6a29a9001b6f7aaa8caa29a7db4510c4c96586ab269cd596396e",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S087"],
+      "alternatives_reviewed": ["generalize the private anvl-change adapter", "make the inspection BuildGraph executable", "emit executable TSG during checking", "dedicated post-check elaboration stage", "add a second complete checked-body IR", "lower inspection BuildGraph alone", "lower accepted source directly to Core SSA", "put source projection in runtime", "move executable graph types below semantic materialization", "first-principles: compact checked decisions plus one validated executable-TSG seam"],
+      "executable_evidence": ["experiments/source-lowering-001/check.ps1", "experiments/source-lowering-001/test_probe.py", "experiments/source-lowering-001/probe.py", "experiments/source-lowering-001/results.json", "experiments/source-lowering-001/owner-review.json"],
+      "migration_and_rollback": "Remove anvl-elaborate, its workspace edge, and compact checked lowering facts while retaining the M1F-003 private arithmetic bridge and all accepted syntax, semantic, executable-TSG, runtime, and SSA assets.",
+      "revisit_triggers": ["Exact local or call identity requires repeated lookup, inference, or source-coordinate identity.", "The dependency graph cycles or full executable-graph validation cannot reject partial output.", "Source, executable-TSG, Core-SSA, or independent semantic observations disagree or a frozen mutation survives.", "The compact checked side table becomes a second body tree or exceeds the frozen production budget.", "Another hard-pass architecture satisfies the same evidence with materially less code or coupling."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0038 on 2026-09-02 after a 32-source, nine-candidate, seven-hard-constraint, 28-obligation comparison whose selected C04 design remained first under every leave-one-soft-axis-out check and whose dependency-free probe detected all ten controls. Approval fixed only the bounded internal architecture and TDD boundary; M1F-004 later implemented its first slice. Wider language coverage, RELEASE-001 independent review, M2 activation, performance, and general compiler claims remain separately gated."
+    },
+    {
+      "id": "0039",
+      "path": "spec/decisions/0039-pre-m2-authority-closure.md",
+      "content_hash": "sha256:ae22111db0463a1b76674d2e2ae6b24f58716b47432de4e8e66406ae56e839b7",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": ["S001", "S002", "S087", "S088", "S089"],
+      "alternatives_reviewed": ["Rust-style active-path shadowing", "distinct active-path names", "implement deterministic CBOR during M1", "defer CBOR to its first concrete consumer", "require prefix sealing in M1E", "keep prefix sealing optional", "silently extend completion v1", "version protocol and hole completion explicitly"],
+      "executable_evidence": ["experiments/m1-closure-001/check.ps1", "crates/anvl-type/tests/type_checking.rs", "crates/anvl-type/tests/pattern_usefulness.rs", "crates/anvl-service/tests/protocol_service.rs", "tools/protocol-conformance.ps1", "tools/type-conformance.ps1"],
+      "migration_and_rollback": "Before public release, internal clients negotiate protocol 0.4.1 and hole completion v2. Revert to 0.4.0/v1 only as an explicit rollback; retain JSON and the future CBOR obligation, and remove optional prefix experiments without changing complete-program semantics.",
+      "revisit_triggers": ["Affine implementations and human/agent evidence demonstrate a safer materially better shadowing model.", "A concrete cache or package transport can freeze and benchmark a complete CBOR profile.", "A frozen editor/agent corpus can measure useful bounded non-rejecting prefix sealing.", "The completion category vocabulary or candidate contract changes incompatibly."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0039 on 2026-09-02 after the pre-M2 reconciliation isolated four gaps and primary sources established genuine naming alternatives and CBOR application-profile requirements. Fail-first compiler, protocol, schema, and closure checks bind the accepted choices; M2 remains blocked until closure evidence is committed."
     }
   ],
   "frontiers": [
@@ -1704,9 +1766,9 @@
       "id": "F-M1F-INDEPENDENT-SEMANTICS",
       "scope": "Independent executable or mechanized Core semantics, corpus generation, assumption ledger, and disagreement triage",
       "risk": "critical",
-      "review_state": "active",
+      "review_state": "satisfied",
       "earliest_review_point": "Continuously as M1B semantics expand; full execution after M1C",
-      "latest_safe_point": "Before M1F exit and any M2 backend correctness claim",
+      "latest_safe_point": "Technical oracle agreement before M1F exit and M2 backend conformance; external review before first public release through RELEASE-001",
       "activation_tasks": ["M1F-001", "M1F-002"],
       "evidence_trigger": "The primary interpreter covers the frozen Core-0 executable subset.",
       "review_depth": "formal_or_independent_evidence",
@@ -1716,7 +1778,7 @@
       "alternatives_to_compare": ["second implementation in another language", "mechanized executable semantics", "translation validation without an independent source oracle", "first-principles: dependency-free broad explicit machine plus evidence-triggered narrow mechanization"],
       "experiment_required": true,
       "migration_and_rollback": "Start with a small overlapping subset and publish disagreements; never widen the claim merely because both implementations share code or generated tables.",
-      "notes": "Decision 0036's dependency-free Python abstract machine completed all agent-executable three-way agreement, mutation, generation, certificate, and two-host work. Decision 0037 adds seven axiom-free Lean theorems, 72 abstract and seven selected correspondence checks, and eight theorem-killing mutations inside the frozen test-only budget. The frontier remains active solely through M1F-001's genuine independent-person review; M2 remains blocked."
+      "notes": "Decision 0036's dependency-free Python abstract machine completed all three-way agreement, mutation, generation, certificate, and two-host work. Decision 0037 adds seven axiom-free Lean theorems, 72 abstract and seven selected correspondence checks, and eight theorem-killing mutations inside the frozen test-only budget. Amendment 2 completes the bounded internal M1F frontier while RELEASE-001 preserves genuine independent-person review before public release; M2 remains separately owner-gated at M2-GATE."
     },
     {
       "id": "F-M2-PORTABLE",

@@ -529,7 +529,7 @@ fn ordinary_cli_runs_the_complete_stage_sequence() {
     fs::write(&candidate, source("42_u8", false)).unwrap();
 
     let run = |arguments: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl-change"))
             .args(arguments)
             .output()
             .unwrap();

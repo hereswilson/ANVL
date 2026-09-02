@@ -117,6 +117,33 @@ certificate rule, claim boundary, or external-review gate. Repository owner
 `hereswilson` approved this amendment on 2026-09-01; the review packet is bound
 by `sha256:3a10fe00d30d879255ed24752fd2f96e22622b139a64f9ccf43fc35b1f840e6b`.
 
+## Amendment 2: defer independent review to the public-release gate
+
+The independent-person review is moved from M1F engineering completion to the
+first public-release gate. M1F may complete, and M2 research or implementation
+may begin under its own owner gate, once the frozen three-implementation
+agreement, mutation, mechanization, reproduction, budget, provenance, and
+overlap evidence passes and the repository owner accepts its bounded internal
+claim. This timing change does not turn owner or agent review into independent
+review and does not widen the evidence claim.
+
+`RELEASE-001` now owns the unchanged external review packet. A genuinely
+independent person or organization must review the then-current release
+candidate and its provenance, algorithms, shared assets, assumptions,
+exclusions, corpus construction, exact agreement, and claim language before
+the first public release or any claim that ANVL has been independently
+reviewed or reproduced. Material findings must be corrected or explicitly
+block that release. Waiting until a stable release candidate makes the review
+cover more representative compiler, backend, packaging, and documentation
+surfaces and avoids treating an early review as permanently current.
+
+Independent technical review improves credibility but is not legal, safety,
+security, flight, or regulatory certification. Any certification claim remains
+separately gated on a named qualified authority, applicable standard and
+profile, fixed reviewed revision, and required operational evidence under
+AGENT-015 and ADOPT-017. Repository owner `hereswilson` approved this timing
+amendment on 2026-09-02.
+
 ## Consequences
 
 ANVL gains a broad third execution path with a different implementation

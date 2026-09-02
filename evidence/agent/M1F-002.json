@@ -35,7 +35,7 @@
     "Python, source Rust, SSA Rust, and Lean agree on the recorded abstract projections, but shared normative prose, corpus authorship, mapping judgment, and same-agent implementation remain correlated risks.",
     "Lean, Lake, elan, their official release binaries, the kernel, model statements, operating systems, and hardware remain in the disclosed trusted base; no external Lean library, solver, native oracle, axiom, sorry, runtime package, or Rust package was added.",
     "Windows and Ubuntu/WSL are two software hosts on one physical machine. Offline WSL used a clean copy and direct pinned toolchain after the approved online bootstrap.",
-    "M1F-001 remains in_progress solely at its genuine independent-person or organization review boundary; Decision 0037 and this mechanization neither complete nor weaken it."
+    "M1F is internally complete; Decision 0037 and this mechanization neither complete nor weaken the genuine independent-person or organization review enforced by RELEASE-001 before public release."
   ],
-  "review": {"reviewer":"hereswilson approved the experiment boundary; Codex completed implementation self-review only","status":"agent_work_complete_independent_review_still_pending_for_M1F_001"}
+  "review": {"reviewer":"hereswilson approved the experiment boundary; Codex completed implementation self-review only","status":"agent_work_complete_release_review_deferred_to_RELEASE_001"}
 }

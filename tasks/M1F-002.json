@@ -19,7 +19,7 @@
     "All eight frozen negative controls are killed by theorem checking or exact correspondence, and no equivalent mutation is counted as killed.",
     "Lean and bridge/test code, new dependencies, clean and warm time, peak working set, and trusted-base inventory remain within every preregistered budget.",
     "The focused check and aggregate repository gate pass on Windows and after a locked/offline Ubuntu/WSL reproduction; canonical outputs agree byte-for-byte.",
-    "M1F-001 remains in_progress at its genuine independent-person review boundary and no mechanized artifact claims to satisfy it."
+    "M1F is internally complete; no mechanized artifact claims to satisfy the genuine independent-person review now enforced by RELEASE-001 before public release."
   ],
   "required_outputs": [
     "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",

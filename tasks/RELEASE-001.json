@@ -1,0 +1,24 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "RELEASE-001",
+  "status": "in_progress",
+  "objective": "Obtain a genuine independent technical review of the fixed release candidate and M1F semantic-assurance packet before ANVL's first public release or any independent-review or independent-reproduction claim.",
+  "non_goals": [
+    "No block on private development, M2 through M7 research, or internally labeled experimental builds.",
+    "No claim that technical review is legal, safety, security, flight, or regulatory certification.",
+    "No owner, implementing agent, model, test rerun, or additional same-author implementation may substitute for the independent reviewer."
+  ],
+  "rules": ["AGENT-015", "ADOPT-013", "ADOPT-016", "ADOPT-017", "REPRO-001"],
+  "depends_on": ["M1F-001", "M7-GATE", "ADOPT0"],
+  "allowed_paths": ["README.md", "evidence/agent/RELEASE-001.json", "experiments/independent-semantics-001/external-review.json", "release/**", "tasks/RELEASE-001.json", "tools/status-check.ps1"],
+  "acceptance": [
+    "A person or organization independent of repository owner hereswilson and the implementing agents reviews a fixed release-candidate revision and states identity, independence, competence, date, scope, and decision.",
+    "The review covers current provenance, semantic algorithms, shared assets and assumptions, exclusions, corpus construction, exact agreement, material compiler and backend correspondence, packaging, documentation, and public claim language.",
+    "Every material finding is corrected and re-reviewed or explicitly blocks release; accepted residual limitations appear in public release notes.",
+    "The release claims only the attained evidence state and never represents this technical review as certification; any certification claim has its own qualified-authority gate."
+  ],
+  "required_outputs": ["experiments/independent-semantics-001/external-review.json", "release/independent-review.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": false, "strategy": "validation_first", "rationale": "This task relocates an existing external authority boundary without changing compiler behavior; repository status validation ensures the review remains attached to the public-release gate."},
+  "completion_dependencies": {"agent_executable": false, "external": ["independent_review"]}
+}

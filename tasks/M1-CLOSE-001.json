@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1-CLOSE-001",
+  "status": "in_progress",
+  "objective": "Reconcile and close every M1A through M1E rule obligation before M2 activation, repair the milestone gate, resolve implementation and conformance gaps in dependency order, and leave an immutable evidence-bound pre-M2 closure record.",
+  "non_goals": [
+    "No M2 backend implementation or M2-GATE activation.",
+    "No public-release independent-review claim; RELEASE-001 remains the fixed release-candidate gate.",
+    "No broad Core-0, production-readiness, portability, performance, certification, or superiority claim beyond executable evidence."
+  ],
+  "rules": ["AGENT-001", "AGENT-003", "AGENT-004", "AGENT-009", "AGENT-013", "ENG-003", "GOV-001", "REPRO-001", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005", "TST-006"],
+  "depends_on": ["M1F-004"],
+  "allowed_paths": ["Cargo.lock", "Cargo.toml", "CONTRIBUTING.md", "README.md", "SECURITY.md", "anvl_unified_development_guide_v0_4.md", ".github/**", "conformance/**", "crates/**", "docs/**", "evidence/agent/M1-CLOSE-001.json", "examples/**", "experiments/m1-closure-001/**", "scripts/check.ps1", "semantics/independent/**", "spec/**", "supply-chain/**", "tasks/M1-CLOSE-001.json", "tools/**"],
+  "acceptance": [
+    "Every M1A through M1E obligation is machine-classified from current authority and every unclaimed obligation has exact evidence and a disposition.",
+    "Implemented obligations gain focused portable conformance cases and claims; missing behavior is implemented with fail-first TDD or explicitly deferred by repository-owner authority.",
+    "Milestone status is derived from current obligations, claims, task completion, and immutable evidence and cannot report M2-GATE while pre-M2 closure is unresolved.",
+    "Current task, evidence, design, and contributor records do not contradict the release-review or milestone state.",
+    "A useful source program passes through parsing, resolution, checking, checked elaboration, reference execution, checked SSA lowering, and differential execution through minimal anvl check and anvl run commands.",
+    "A five-minute quickstart, runnable examples, and proportionate dependency advisory, license, SBOM, and provenance checks are present and deterministic.",
+    "The full repository gate passes, final evidence names an immutable result revision, and only then may the next task be M2-GATE."
+  ],
+  "required_outputs": ["experiments/m1-closure-001/reconciliation.json", "experiments/m1-closure-001/check.ps1", "evidence/agent/M1-CLOSE-001.json"],
+  "constraints": {"semantic_change": true, "public_schema_change": true, "network": "denied"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The milestone gate and missing compiler behavior are observable; each implementation slice must first fail its narrow governing check and pass unchanged after the minimum correction."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

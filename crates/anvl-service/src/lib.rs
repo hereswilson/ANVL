@@ -27,7 +27,7 @@ use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-pub const PROTOCOL_VERSION: &str = "0.4.0";
+pub const PROTOCOL_VERSION: &str = "0.4.1";
 pub const PROTOCOL_SCHEMA_VERSION: &str = "1";
 pub const LSP_VERSION: &str = "3.18";
 
@@ -1418,14 +1418,19 @@ fn method_availability() -> Vec<Value> {
     ]
     .into_iter()
     .map(|(method, status, request, result)| {
+        let version = if method == "anvl/hole/complete" {
+            "2"
+        } else {
+            "1"
+        };
         json!({
             "schema":"anvl-protocol-method-availability/1",
             "method":method,
-            "version":"1",
+            "version":version,
             "status":status,
             "reason":if method == "anvl/parse" || method == "anvl/analyze" || method == "anvl/cost" || method.starts_with("anvl/document/") || method == "anvl/initialize" { "m1e_002" } else { "m1e_003" },
             "request_schema":format!("anvl-{request}/1"),
-            "result_schema":format!("anvl-{result}/1")
+            "result_schema":format!("anvl-{result}/{version}")
         })
     })
     .collect()
@@ -2295,7 +2300,7 @@ impl Service {
             "work_used":work_used,
             "completeness":completeness,
             "method":method,
-            "method_version":"1",
+            "method_version":if method == "anvl/hole/complete" { "2" } else { "1" },
             "result":result
         })
     }
@@ -3158,7 +3163,7 @@ fn hole_complete_output(
         }
     }
     let result = json!({
-        "schema":"anvl-hole-complete-result/1",
+        "schema":"anvl-hole-complete-result/2",
         "snapshot":snapshot,
         "hole":{
             "name":hole.name(),
@@ -3167,6 +3172,7 @@ fn hole_complete_output(
             "anchor":anchor
         },
         "ambiguity":"explicit_unranked_frontier",
+        "valid_next_syntactic_categories":["expression"],
         "candidates":candidates,
         "candidate_limit":limits.max_edits.min(16),
         "ranking_authority":false

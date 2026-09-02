@@ -216,6 +216,9 @@
               },
               "reason": {
                 "type": "string"
+              },
+              "suggested_name": {
+                "type": "string"
               }
             },
             "required": [

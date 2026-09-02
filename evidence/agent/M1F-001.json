@@ -6,18 +6,18 @@
   "agent": {
     "system": "OpenAI Codex desktop",
     "model": "runtime-managed",
-    "policy": "Decision 0036, Ponytail dependency-minimal implementation, authority-first fail-first TDD, independently implemented explicit Python semantics, exact non-majoritarian comparison, frozen mutation/metamorphic/generated/resource gates, two-host reproduction, and genuine independent-person acceptance before completion"
+    "policy": "Decision 0036 including Amendment 2, Ponytail dependency-minimal implementation, authority-first fail-first TDD, independently implemented explicit Python semantics, exact non-majoritarian comparison, frozen mutation/metamorphic/generated/resource gates, two-host reproduction, owner acceptance of the bounded internal result, and unchanged independent-person review before public release"
   },
   "inputs": {
     "spec_rules": ["DYN-002", "FORMAL-001", "IMP-004", "ORACLE-001", "REPRO-001", "SUPPLY-001", "TST-003", "TST-004", "TST-006", "LAB-REVIEW-001"],
-    "context_hash": "sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6"
+    "context_hash": "sha256:9eecc3edaa4febffb1dedf4367d99c37b29940051597d59de0e2a12c7274f303"
   },
   "changes": {
-    "files": [".gitignore", "tasks/M1F-001.json", "evidence/agent/M1F-001.json", "experiments/independent-semantics-001/**", "semantics/independent/**", "crates/anvl-ssa/**", "tools/independent-semantics.ps1"],
+    "files": [".gitignore", "README.md", "spec/decisions/0036-independent-executable-core-semantics.md", "tasks/M1F-001.json", "tasks/RELEASE-001.json", "evidence/agent/M1F-001.json", "evidence/agent/RELEASE-001.json", "experiments/independent-semantics-001/**", "semantics/independent/**", "crates/anvl-ssa/**", "tools/independent-semantics.ps1", "tools/status-check.ps1"],
     "semantic_change": false
   },
   "external_validations": [
-    {"class": "owner_decision", "status": "satisfied", "attestor_kind": "repository_owner", "attested_by": "hereswilson", "artifact": "experiments/independent-semantics-001/owner-review.json"}
+    {"class": "owner_decision", "status": "satisfied", "attestor_kind": "repository_owner", "attested_by": "hereswilson", "artifact": "spec/decisions/0036-independent-executable-core-semantics.md#amendment-2-defer-independent-review-to-the-public-release-gate"}
   ],
   "commands": [
     {"argv": ["python", "-m", "unittest", "semantics.independent.test_m1f_model"], "exit_code": 0, "output_hash": "sha256:b8bd88d3c6aeec16810a381fa32b41d615655d14847290ea407c6bcd42aa8d4b"},
@@ -39,7 +39,7 @@
     "Three deterministic replays and the locked/offline Windows plus Ubuntu/WSL runs produced byte-identical canonical corpus and observation hashes. The worst of five measured Windows Python runs was 0.566 seconds and 24.25 MiB; isolated Rust adapter build time was 14.47 seconds clean and 0.136 seconds warm.",
     "The seeded U02 reducer removes four of ten syntax nodes deterministically while preserving DivideByZero-panic versus zero-return disagreement. There were no real valid disagreements to minimize. Generated yield was 256/256 with 221 unique programs after removing IDs, 35 duplicates, no discards, and no new named semantic path; no broader fuzz-coverage claim follows.",
     "The experiment-only input envelope is not a source-language, compiler-runtime, cache, protocol, ABI, or public interchange format. Windows and WSL share one physical machine and mounted tree; the three implementations share normative prose, typed inputs, corpus authorship, adapter surfaces, and some Rust runtime representation, all recorded in overlap-and-assumptions.md.",
-    "Repository-owner approval satisfies Decision 0036 promotion only. Genuine independent-person or organization review remains unsatisfied and cannot be supplied by Codex or the owner."
+    "Repository-owner approval completes only the bounded internal M1F engineering claim. Genuine independent-person or organization review remains unsatisfied, cannot be supplied by Codex or the owner, and now blocks RELEASE-001 rather than M1F or M2 research."
   ],
-  "review": {"reviewer": "hereswilson approved Decision 0036 and Amendment 004; Codex completed fail-first implementation self-review", "status": "agent_work_complete_external_independent_review_pending"}
+  "review": {"reviewer": "hereswilson approved Decision 0036, Amendment 1, and Amendment 2; Codex completed fail-first implementation self-review", "status": "complete_internal_claim_external_release_review_deferred"}
 }

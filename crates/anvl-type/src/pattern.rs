@@ -474,18 +474,17 @@ fn bind(
     checker: &mut TypeChecker,
 ) -> Option<()> {
     let normalized = normalize_identifier(name).into_boxed_str();
-    if bindings.contains(&normalized)
-        || environment
+    let mut visible = bindings.clone();
+    visible.extend(
+        environment
             .values
             .keys()
-            .any(|visible| normalize_identifier(visible) == normalized.as_ref())
-    {
-        checker.emit(
-            "N2002",
+            .map(|name| normalize_identifier(name).into_boxed_str()),
+    );
+    if visible.contains(&normalized) {
+        checker.emit_name_conflict(
             &expression_id(module.module_path(), node),
-            None,
-            None,
-            true,
+            distinct_source_name(&normalized, &visible),
         );
         return None;
     }

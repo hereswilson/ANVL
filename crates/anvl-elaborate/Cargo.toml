@@ -1,0 +1,16 @@
+[package]
+name = "anvl-elaborate"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+anvl-resolve = { path = "../anvl-resolve" }
+anvl-runtime = { path = "../anvl-runtime" }
+anvl-semantic = { path = "../anvl-semantic" }
+anvl-spec = { path = "../anvl-spec" }
+anvl-ssa = { path = "../anvl-ssa" }
+anvl-syntax = { path = "../anvl-syntax" }
+anvl-type = { path = "../anvl-type" }

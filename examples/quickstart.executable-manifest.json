@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-executable-manifest/0.4.1",
+  "edition": "core0-2026",
+  "profile": "core0-bounded",
+  "capabilities": [],
+  "target_descriptor_hash": "sha256:d53b6b6d090ea346ed9ac2b082e6db0aac4e60fb08cc48669628f80a7540b74c",
+  "backend": "reference-interpreter+checked-core-ssa",
+  "assurance_policy": ["bounded_resource_behavior", "infallible_allocation_prohibited"],
+  "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+  "compiler_version": "0.0.0",
+  "dependency_lock_hash": "sha256:728c4457c0673f8a3752ecdaf50a4e8b3b6097ed75ddddfe1804e7f849f6619a"
+}

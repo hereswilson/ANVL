@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-target/0.4.1",
+  "triple": "anvl-core0-reference",
+  "architecture": "abstract-machine",
+  "operating_system": "none",
+  "environment": "hermetic",
+  "pointer_width": 64,
+  "endianness": "little",
+  "baseline_cpu": "core0-reference-v1",
+  "optional_features": [],
+  "atomic_widths": [],
+  "object_format": "none",
+  "calling_convention": "anvl-reference",
+  "unwind_model": "structured-core0-cleanup",
+  "standard_library_profile": "core0"
+}

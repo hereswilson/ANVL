@@ -1456,6 +1456,10 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | SER-003 | No semantic null. External envelopes may use format-level null where required, but language values encode explicit `Option` variants; omitted optional protocol fields are preferred. |
 | SER-004 | Fail closed for authority. Semantic nodes, patches, target/capability records, executable manifests, and package metadata reject unknown semantic fields and unknown enum values unless the negotiated schema explicitly defines them. |
 
+`SER-002` is scheduled for M4+ at the earliest concrete compiler-cache or
+package-transport consumer. JSON plus exact schemas remains the M1 interchange;
+no M1 artifact claims deterministic CBOR support.
+
 SEMANTIC NODE - READABLE FORM
 
 ```text
@@ -1605,9 +1609,9 @@ MACHINE DIAGNOSTIC
 
 ## 17. AI agent protocol
 
-The protocol is a self-describing, transport-neutral compiler-service kernel with an LSP 3.18 standard-input/standard-output facade. Every initialization pins protocol version 0.4.0, Core-0 source semantics 0.3.2, specification-graph hash, rule-set hash, supported schema versions, authority policy, position encoding, and dimensional limits. The generated `spec/protocol-methods.json` registry fixes method identity, purpose, availability, exact request and result schema references, document-version behavior, authority class, semantic-transaction role, and transport mapping. M1E-002 supplies local in-memory document synchronization and read-only parse, analyze, and cost queries. Decision 0034 and M1E-003 add bounded slice, explanation, typed-hole completion, and verified propose/validate/approval-check/apply/replay stages without granting the service authority to authenticate or mint owner approval. [R22]
+The protocol is a self-describing, transport-neutral compiler-service kernel with an LSP 3.18 standard-input/standard-output facade. Every initialization pins protocol version 0.4.1, Core-0 source semantics 0.3.2, specification-graph hash, rule-set hash, supported schema versions, authority policy, position encoding, and dimensional limits. The generated `spec/protocol-methods.json` registry fixes method identity and version, purpose, availability, exact request and result schema references, document-version behavior, authority class, semantic-transaction role, and transport mapping. M1E-002 supplies local in-memory document synchronization and read-only parse, analyze, and cost queries. Decision 0034 and M1E-003 add bounded slice, explanation, typed-hole completion, and verified propose/validate/approval-check/apply/replay stages without granting the service authority to authenticate or mint owner approval. [R22]
 
-| PRO-001 | Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.0 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority. |
+| PRO-001 | Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority. |
 | --- | --- |
 
 
@@ -1643,8 +1647,12 @@ The protocol is a self-describing, transport-neutral compiler-service kernel wit
 | --- | --- |
 
 
-| AGT-003 | Type-constrained completion hook. The analyzer exposes valid next syntactic categories and inhabitable expected types at a cursor or hole. It does not require white-box model access; clients may use the information for constrained decoding or iterative repair. [R41] |
+| AGT-003 | Type-constrained completion hook. The analyzer exposes valid next syntactic categories and inhabitable expected types at a cursor or hole. Protocol 0.4.1 `anvl/hole/complete` method version 2 returns a deterministic `valid_next_syntactic_categories` frontier, the exact expected type, and individually build-checked candidates; its current sealed-hole frontier is exactly `expression`. It does not require white-box model access; clients may use the information for constrained decoding or iterative repair. [R41] |
 | --- | --- |
+
+`AGT-002` is an optional, non-milestone-blocking capability. Its non-normative
+sealing algorithm may be experimented with later against a frozen editor/agent
+corpus; implementations need not provide it to conform to a current milestone.
 
 
 ### 17.2 Structural patches

@@ -43,7 +43,7 @@
     "The independent Python model starts from the frozen AST and shares corpus authorship, while the Rust source/SSA path shares runtime value and observation types; disagreements fail without majority voting but those correlations remain disclosed.",
     "Panic effects in the private executable adapter are conservative and do not define a public effect-lowering rule.",
     "Windows and Ubuntu/WSL are software hosts on one physical machine; timings and memory are bounded local measurements, not product or superiority claims.",
-    "M1F-001 remains in_progress solely at its genuine independent-person or organization review boundary."
+    "M1F is internally complete; the genuine independent-person or organization review remains enforced by RELEASE-001 before public release."
   ],
-  "review": {"reviewer":"Codex implementation self-review only","status":"agent_work_complete_independent_review_still_pending_for_M1F_001"}
+  "review": {"reviewer":"Codex implementation self-review only","status":"agent_work_complete_release_review_deferred_to_RELEASE_001"}
 }

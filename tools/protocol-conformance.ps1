@@ -39,7 +39,7 @@ $case = Get-Content -Raw -LiteralPath $casePath | ConvertFrom-Json
 if ($case.schema -cne "anvl-protocol-conformance-cases/1" -or
     [int]$case.frozen_case_count -ne 130 -or
     [int]$case.frozen_mutation_count -ne 84 -or
-    $case.protocol_version -cne "0.4.0" -or
+    $case.protocol_version -cne "0.4.1" -or
     $case.in_memory_application_allowed -ne $true -or
     $case.workspace_io_allowed -ne $false -or
     $case.authenticated_host_required -ne $true -or
@@ -49,12 +49,16 @@ if ($case.schema -cne "anvl-protocol-conformance-cases/1" -or
 }
 
 $registry = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/protocol-methods.json") | ConvertFrom-Json
-Assert ($registry.protocol_version -ceq "0.4.0" -and
+Assert ($registry.protocol_version -ceq "0.4.1" -and
     $registry.status -ceq "implemented_m1e_003_verified_transactions" -and
     $registry.payload_schema_gate -ceq "satisfied_M1E-003" -and
     @($registry.methods).Count -eq 14) "Protocol method registry is stale."
 Assert (@($registry.methods | Where-Object availability -CEQ "enabled").Count -eq 14) "M1E-003 enabled-method boundary changed."
 Assert (@($registry.methods | Where-Object availability -CEQ "unavailable").Count -eq 0) "Implemented M1E-003 methods became unavailable."
+$holeMethod = @($registry.methods | Where-Object name -CEQ "anvl/hole/complete")
+Assert ($holeMethod.Count -eq 1 -and $holeMethod[0].method_version -ceq "2") "Hole completion method version is stale."
+$otherVersions = @($registry.methods | Where-Object name -CNE "anvl/hole/complete" | Where-Object method_version -CNE "1")
+Assert ($otherVersions.Count -eq 0) "An unrelated method version changed."
 $authorizedMethods = @($registry.methods | Where-Object authority_class -CEQ "workspace_write")
 Assert ($authorizedMethods.Count -eq 2 -and
     @($authorizedMethods.name) -ccontains "anvl/patch/approval/check" -and
@@ -80,6 +84,12 @@ foreach ($name in $schemaNames) {
 }
 
 $payload = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "spec/schemas/protocol-payloads.schema.json") | ConvertFrom-Json
+$holeResult = $payload.'$defs'.hole_complete_result
+Assert ($holeResult.properties.method_version.const -ceq "2") "Hole completion response schema does not require method version 2."
+Assert ($holeResult.properties.result.properties.schema.const -ceq "anvl-hole-complete-result/2") "Hole completion result schema is stale."
+Assert (@($holeResult.properties.result.required) -ccontains "valid_next_syntactic_categories") "Hole completion omits its syntactic frontier."
+$categories = $holeResult.properties.result.properties.valid_next_syntactic_categories
+Assert ($categories.minItems -eq 1 -and $categories.maxItems -eq 1 -and $categories.uniqueItems -eq $true -and $categories.items.const -ceq "expression") "Hole completion syntactic frontier is not exact and deterministic."
 $definitions = @($payload.'$defs'.PSObject.Properties.Name)
 foreach ($method in $registry.methods) {
     foreach ($property in @("request_schema", "result_schema")) {
@@ -117,4 +127,4 @@ if (-not $SkipRust) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host "Protocol service conformance verified: 130 frozen cases, 84 linked mutations, 14 methods, 22 schemas, protocol 0.4.0, authenticated one-document in-memory application boundary."
+Write-Host "Protocol service conformance verified: 130 frozen cases, 84 linked mutations, 14 methods, 22 schemas, protocol 0.4.1, authenticated one-document in-memory application boundary."

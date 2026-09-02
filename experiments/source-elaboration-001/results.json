@@ -1,0 +1,78 @@
+{
+  "schema": "anvl-source-elaboration-results/1",
+  "experiment_id": "source-elaboration-001",
+  "task": "M1F-004",
+  "decision": "0038 as amended by 0039",
+  "status": "passed",
+  "implementation": {
+    "crate": "anvl-elaborate",
+    "api": "elaborate_checked_module",
+    "input": ["accepted immutable syntax", "ResolvedGraph", "CheckedGraph", "CheckedLoweringFacts", "elaborated BuildGraph"],
+    "output": "validated anvl-tsg-exec/0.2 ExecutableGraph or closed ElaborationError",
+    "checked_facts": ["canonical u8/bool literal", "structural parameter/local binder", "exact local-read binder", "exact direct-call symbol"],
+    "definition_order": "source declaration order",
+    "binder_identity": "exact definition subject plus structural scope and binder ordinals",
+    "snapshot_identity": "CheckedGraph retains exact per-module source digests and rejects stale same-length source substitution before graph construction",
+    "preflight": "the same bounded lowering traversal runs without a builder before graph construction",
+    "final_validation": "ExecutableGraphBuilder::finish"
+  },
+  "results": {
+    "independent_cases": 7,
+    "independent_controls_detected": 4,
+    "rust_tests_passed": 5,
+    "unique_positive_source_programs": 6,
+    "representative_runtime_ssa_exact_agreements": 1,
+    "excluded_sources_rejected": 8,
+    "resource_limit_rejections": 3,
+    "stale_checked_snapshot_rejections": 1,
+    "seeded_faults_covered": 9,
+    "core_production_nonblank_noncomment_lines": 900,
+    "separate_shadow_restoration_correction_lines": 25,
+    "test_fixture_nonblank_noncomment_lines": 469,
+    "new_external_packages": 0,
+    "unsafe_blocks": 0
+  },
+  "seeded_faults": [
+    {"id":"M01_branch_swap","detected_by":["independent direct-call mutation", "exact runtime result"]},
+    {"id":"M02_argument_swap","detected_by":["independent direct-call mutation", "call argument role and runtime assertions"]},
+    {"id":"M03_wrong_call_target","detected_by":["independent target mutation", "exact DefinitionIndex assertion"]},
+    {"id":"M04_name_based_binder_reuse","detected_by":["independent shadow-restoration mutation", "non-source structural environment control"]},
+    {"id":"M05_source_coordinate_identity","detected_by":["alpha-renaming and trivia exact-graph metamorphic"]},
+    {"id":"M06_skipped_graph_validation","detected_by":["only builder.finish can construct the returned private ExecutableGraph"]},
+    {"id":"M07_reinferred_type_effect_literal","detected_by":["exact CheckedLoweringFacts literal and ExecutableNodeFacts assertions"]},
+    {"id":"M08_direct_source_to_ssa","detected_by":["SSA consumes only the returned ExecutableGraph and is a dev dependency"]},
+    {"id":"M09_excluded_form_accepted","detected_by":["eight accepted-front-end excluded forms and three limit controls"]}
+  ],
+  "upstream_regressions_closed": [
+    "Semantic materialization previously hashed local-reference spelling into an exact definition subject; it now hashes the checker-owned structural binder descriptor, preserving local alpha identity.",
+    "Ownership-flow scope closure previously deleted an outer root after a same-named inner root; scope entries now restore the shadowed root for structural and future internal consumers, while Decision 0039 rejects that spelling in accepted Core-0 source."
+  ],
+  "measurements": {
+    "windows": {"focused_exit_code":0,"warm_elapsed_ms":1173,"peak_working_set_mib":120.24},
+    "ubuntu_wsl": {"focused_exit_code":0,"cold_cargo_seconds":20.71,"warm_elapsed_seconds":0.85,"peak_rss_kib":76992,"locked":true,"offline":true},
+    "canonical_summary_hash_windows_and_wsl": "sha256:b919ba637aa8cc4e33a21eaa8ab70eda5798b06eeda805361c79e536af93d3ec",
+    "focused_windows_output_hash": "sha256:e55faa3d3f4b47804c43f683f9dffc5251f4009cdd71ea010b36954988a824a9",
+    "aggregate_repository_output_hash": "sha256:7fa352a3476e137203cb2480ac3cba122b10e55529bd82e29e4a1bdd49f58fa5",
+    "red_output_hash": "sha256:9c36fe90d89366df0b8a52608391c06aafb6f90c6d58f13205898f8ca11ba96e"
+  },
+  "source_hashes": {
+    "elaborator": "sha256:f61c678e4530bb1e06cd6f9d1ac54b3849e1661e7e091f0c0f823fe51930b518",
+    "checked_facts": "sha256:ba079684a6726417ce22e1e439102c1d913c1d1d4148bad72d1773f99d24e1fb",
+    "semantic_materializer": "sha256:f294d48755c997f7d8b65ccc99b378198afcbcbfbb83198ffe8744fb93777d8a",
+    "ownership_flow": "sha256:a306c1f35b5db61299070ae68219b9df1889abe2908289dd6e6d84411ce030f7",
+    "rust_tests": "sha256:6f8244889a1282f0af95a935fbbaba55992075976a8492986c138b3653381324",
+    "preregistration": "sha256:98f928fc4a5903cf57a52dd744141401cb961b14a7121d09353bc45d980f5ce7",
+    "preregistration_amendment_001": "sha256:4f54d1fa23b58c009b60cb76585eca429e7ecce484882c75312b9c0df8aacc64",
+    "cases": "sha256:2ea168bbd3e2c5628945956ed6f0fa7844911aee6f504acc1816104e015f0880"
+  },
+  "known_limits": [
+    "This is only Decision 0038 as amended by Decision 0039: u8/bool, immutable-let with distinct active-path names, if/else, direct monomorphic read-call, and block-tail return; all other accepted source forms fail closed.",
+    "The independent Python model begins from a frozen structured program rather than raw ANVL text and shares corpus authorship; it is independent implementation evidence, not an independent review or proof.",
+    "Checked source-range expression IDs are exact-snapshot lookup keys guarded by checker-owned source digests; they are excluded from binder identities and semantic hashes, and the side table is compiler-internal rather than a serialized compatibility promise.",
+    "Runtime/checked-SSA differential execution covers the representative branch, local, arithmetic, and direct-call program rather than every positive source variant.",
+    "Same-name binders remain only a non-source structural mutation control; accepted Core-0 source rejects active-path shadowing under NAM-005.",
+    "Windows and Ubuntu/WSL are software hosts on one physical machine; measurements are bounded local observations, not product or performance-superiority claims.",
+    "M1F is internally complete; its genuine independent-person or organization review remains enforced by RELEASE-001 before public release."
+  ],
+  "claim": "The bounded approved source slice now crosses one checker-owned, preflighted, validated executable-TSG seam and a representative program executes identically through the reference machine and checked Core SSA. This is not general language lowering, exhaustive equivalence, compiler correctness, independent review, production readiness, or M2 activation."
+}

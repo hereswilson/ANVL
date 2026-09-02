@@ -150,8 +150,25 @@ $generatedSchedule = (& (Join-Path $root "harness.ps1") -Mode Schedule | Out-Str
 Assert ((Text-Hash $generatedCorpus) -ceq $metadata.generated_artifacts.corpus_stdout_hash) "Generated corpus changed."
 Assert ((Text-Hash $generatedSchedule) -ceq $metadata.generated_artifacts.schedule_stdout_hash) "Generated schedule changed."
 
-$pilot = (& (Join-Path $root "oracle-pilot.ps1") | Out-String) | ConvertFrom-Json
-Assert (-not $pilot.scored -and $pilot.source_change_gold_validated -eq 65 -and $pilot.seeded_source_mutations_killed -eq 195 -and $pilot.structured_answer_tasks -eq 20 -and $pilot.abstention_tasks -eq 15 -and -not $pilot.dependency_change) "Unscored oracle pilot failed."
+$currentScorer = Join-Path $repoRoot "target/debug/anvl.exe"
+$currentScorerMatchesFreeze = Test-Path -LiteralPath $currentScorer -PathType Leaf
+if ($currentScorerMatchesFreeze) {
+    $currentScorerMatchesFreeze = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $currentScorer).Hash.ToLowerInvariant())" -ceq
+        $scoringFreeze.platform_binaries.windows_hidden_oracle.sha256
+}
+if ($currentScorerMatchesFreeze) {
+    $pilot = (& (Join-Path $root "oracle-pilot.ps1") | Out-String) | ConvertFrom-Json
+    Assert (-not $pilot.scored -and $pilot.source_change_gold_validated -eq 65 -and $pilot.seeded_source_mutations_killed -eq 195 -and $pilot.structured_answer_tasks -eq 20 -and $pilot.abstention_tasks -eq 15 -and -not $pilot.dependency_change) "Unscored oracle pilot failed."
+}
+else {
+    Assert ($postCompletionReplay.status -ceq "historical_scoring_bundle_immutable" -and
+        $results.pre_scoring_validation.source_change_gold_validated -eq 65 -and
+        $results.pre_scoring_validation.seeded_source_mutations_killed -eq 195 -and
+        $results.pre_scoring_validation.structured_answer_tasks -eq 20 -and
+        $results.pre_scoring_validation.required_abstention_tasks -eq 15 -and
+        -not $results.pre_scoring_validation.dependency_change) "Recorded unscored oracle-pilot evidence is incomplete after scorer drift."
+    Write-Host "M1E-004 frozen oracle pilot is preserved but not replayed against a later compiler binary."
+}
 
 Assert ($results.scored -and $results.status -ceq "scored_complete_with_preregistered_missingness" -and
     $results.scores.accounting.expected -eq 240 -and $results.scores.accounting.completed -eq 239 -and
@@ -295,12 +312,6 @@ else {
         $postCompletionReplay.frozen_scoring_freeze_hash -ceq (File-Hash "scoring-freeze.json") -and
         $postCompletionReplay.frozen_windows_scorer_hash -ceq $scoringFreeze.platform_binaries.windows_hidden_oracle.sha256 -and
         @($postCompletionReplay.claims).Count -eq 4) "Post-completion scorer replay policy is incomplete or stale."
-    $currentScorer = Join-Path $repoRoot "target/debug/anvl.exe"
-    $currentScorerMatchesFreeze = Test-Path -LiteralPath $currentScorer -PathType Leaf
-    if ($currentScorerMatchesFreeze) {
-        $currentScorerMatchesFreeze = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $currentScorer).Hash.ToLowerInvariant())" -ceq
-            $scoringFreeze.platform_binaries.windows_hidden_oracle.sha256
-    }
     if ($currentScorerMatchesFreeze) {
         & (Join-Path $root "runner-tests.ps1")
         Assert ($LASTEXITCODE -eq 0) "Post-approval runner tests failed."

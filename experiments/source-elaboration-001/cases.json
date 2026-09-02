@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-source-elaboration-cases/1",
+  "cases": [
+    {"id":"literal","program":{"functions":{"main":{"parameters":[],"body":{"literal":42}}},"entry":"main"},"expected":{"kind":"return","value":42}},
+    {"id":"false-branch","program":{"functions":{"main":{"parameters":[],"body":{"if":[false,{"literal":1},{"literal":2}]}}},"entry":"main"},"expected":{"kind":"return","value":2}},
+    {"id":"let-read","program":{"functions":{"main":{"parameters":[],"body":{"let":["x",40,{"add":[{"read":"x"},2]}]}}},"entry":"main"},"expected":{"kind":"return","value":42}},
+    {"id":"shadow","program":{"functions":{"main":{"parameters":[],"body":{"let":["x",1,{"let":["x",40,{"add":[{"read":"x"},2]}]}]}}},"entry":"main"},"expected":{"kind":"return","value":42}},
+    {"id":"shadow-restore","program":{"functions":{"main":{"parameters":[],"body":{"let":["x",1,{"let":["y",{"let":["x",40,{"read":"x"}]},{"add":[{"read":"x"},{"read":"y"}]}]}]}}},"entry":"main"},"expected":{"kind":"return","value":41}},
+    {"id":"direct-call","program":{"functions":{"choose":{"parameters":["flag","x","y"],"body":{"if":[{"read":"flag"},{"add":[{"read":"x"},1]},{"read":"y"}]}},"main":{"parameters":[],"body":{"call":["choose",true,41,1]}}},"entry":"main"},"expected":{"kind":"return","value":42}},
+    {"id":"argument-order","program":{"functions":{"sub":{"parameters":["x","y"],"body":{"subtract":[{"read":"x"},{"read":"y"}]}},"main":{"parameters":[],"body":{"call":["sub",9,4]}}},"entry":"main"},"expected":{"kind":"return","value":5}}
+  ]
+}

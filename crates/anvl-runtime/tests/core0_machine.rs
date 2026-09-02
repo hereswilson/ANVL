@@ -76,6 +76,91 @@ fn checked_integer_overflow_is_structured_panic() {
 }
 
 #[test]
+fn integer_division_remainder_and_shift_rules_are_exact() {
+    fn evaluate(operator: BinaryOperator, left: RuntimeValue, right: RuntimeValue) -> Outcome {
+        let owner = subject('e');
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+        let left = builder
+            .add_node(owner.clone(), SemanticOp::Literal(left))
+            .unwrap();
+        let right = builder
+            .add_node(owner.clone(), SemanticOp::Literal(right))
+            .unwrap();
+        let root = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::Binary {
+                    operator,
+                    left,
+                    right,
+                },
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], root))
+            .unwrap();
+        run(builder, entry, [], []).outcome().unwrap().clone()
+    }
+
+    let signed = |value| RuntimeValue::Signed {
+        width: IntegerWidth::W8,
+        value,
+    };
+    let unsigned = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    assert_eq!(
+        evaluate(BinaryOperator::Divide, signed(-7), signed(3)),
+        Outcome::Return(signed(-2))
+    );
+    assert_eq!(
+        evaluate(BinaryOperator::Remainder, signed(-7), signed(3)),
+        Outcome::Return(signed(-1))
+    );
+    assert_eq!(
+        evaluate(BinaryOperator::ShiftRight, signed(-4), signed(1)),
+        Outcome::Return(signed(-2))
+    );
+    assert_eq!(
+        evaluate(BinaryOperator::ShiftLeft, unsigned(1), unsigned(7)),
+        Outcome::Return(unsigned(128))
+    );
+
+    for (operator, left, right, expected) in [
+        (
+            BinaryOperator::Divide,
+            signed(1),
+            signed(0),
+            PanicPayload::DivideByZero,
+        ),
+        (
+            BinaryOperator::Divide,
+            signed(-128),
+            signed(-1),
+            PanicPayload::Overflow,
+        ),
+        (
+            BinaryOperator::ShiftLeft,
+            unsigned(1),
+            unsigned(8),
+            PanicPayload::InvalidShift,
+        ),
+        (
+            BinaryOperator::ShiftRight,
+            signed(1),
+            signed(-1),
+            PanicPayload::InvalidShift,
+        ),
+    ] {
+        let Outcome::Panic(info) = evaluate(operator, left, right) else {
+            panic!("expected integer panic")
+        };
+        assert_eq!(info.payload(), &expected);
+    }
+}
+
+#[test]
 fn short_circuit_does_not_consume_the_unselected_effect() {
     let owner = subject('2');
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);

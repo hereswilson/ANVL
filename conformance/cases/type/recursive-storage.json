@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-type-conformance-case/0.4.1",
+  "id": "type.recursive-storage",
+  "package_id_hex": "706b673a74657374",
+  "module_path": "test",
+  "source_hex": "6d6f64756c6520746573743b20737472756374204e6f6465207b206e6578743a204e6f64652c207d20666e206f6b2829202d3e20756e697420217b7d207b202829207d",
+  "target_pointer_width": 64,
+  "mode": "build",
+  "limits": {"max_type_depth":64,"max_operations":100000,"max_inference_variables":64,"max_evidence":512,"max_diagnostics":128,"max_explanation_operations":4000,"max_response_bytes":32768},
+  "expected": {
+    "outcome": "ok",
+    "build_accepted": false,
+    "declarations": [
+      {"symbol":"s:sha256:00881e92cd5610343421bdd32bf1650ae8888699e5df190411dae272d95bc9ca","type":["function",[],["primitive","unit"],[]]},
+      {"symbol":"s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75","type":["nominal","s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75",[]]}
+    ],
+    "diagnostics": [
+      {"code":"T3006","complete":true,"expression":"s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75"}
+    ],
+    "holes": []
+  }
+}

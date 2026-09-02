@@ -1,0 +1,53 @@
+{
+  "schema": "anvl-source-lowering-audit-protocol/1",
+  "experiment_id": "source-lowering-001",
+  "audited_on": "2026-09-01",
+  "base_revision": "7c63aecd4061c8449c8138bb15d1c8dfec9e6d5e",
+  "question": "What is the smallest authoritative, testable, and reversible way to project accepted ANVL source into the existing executable TSG for a useful locals/control-flow/calls slice?",
+  "local_findings": [
+    {"id":"L01","locator":"crates/anvl-type/src/lib.rs:2582-2669","finding":"CheckedGraph records declarations, constants, typed operators, per-expression type/effects, and explicit copy/move/drop operations, but not a closed checked body with every binder, control target, call binding, or contract ordinal."},
+    {"id":"L02","locator":"crates/anvl-semantic/src/lib.rs:1086-1110","finding":"BuildGraph is deliberately an inspection projection and reports is_executable() == false."},
+    {"id":"L03","locator":"crates/anvl-semantic/src/lib.rs:1441-1810","finding":"Materialization combines accepted syntax, resolution, and checked facts to construct exact identities and implicit operations, so exact definition subjects exist before executable binder identities can be finalized."},
+    {"id":"L04","locator":"crates/anvl-runtime/src/lib.rs:463-868","finding":"ExecutableGraph already provides the closed, typed, validated semantic operation vocabulary needed by the interpreter and later lowering."},
+    {"id":"L05","locator":"crates/anvl-ssa/src/lib.rs:3277","finding":"lower_program already maps a validated ExecutableGraph to verified Core SSA; the downstream lowering stage is not the source-integration gap."},
+    {"id":"L06","locator":"crates/anvl-change/src/lib.rs:1590-1750","finding":"M1F-003 contains a deliberately private arithmetic-only source adapter, useful as feasibility evidence but unsuitable as a second general compiler."},
+    {"id":"L07","locator":"crates/anvl-semantic/Cargo.toml; crates/anvl-runtime/Cargo.toml","finding":"anvl-runtime depends on anvl-semantic, so emitting runtime's ExecutableGraph from anvl-semantic would create a dependency cycle unless types move or a later stage owns projection."}
+  ],
+  "authority_constraints": [
+    "Accepted source, resolution, type/effect checking, and exact semantic identities remain inputs; the projector may organize facts but may not redo those judgments.",
+    "anvl-tsg-exec/0.2 remains the sole authoritative executable semantic body and the sole semantic input to Core SSA.",
+    "Missing, inconsistent, rejected, incomplete, unknown-version, or out-of-slice input fails closed before machine or SSA construction.",
+    "Executable binders derive from exact definition subjects and structural ordinals, never spelling, source coordinates, allocation order, or process identity.",
+    "The first slice must remain removable without changing accepted source semantics, the primary interpreter, or Core SSA."
+  ],
+  "source_policy": {
+    "minimum_sources": 24,
+    "minimum_external_primary_or_official": 20,
+    "minimum_primary_research": 4,
+    "minimum_contrary_findings": 4,
+    "accepted_classes": ["official_documentation", "official_source_or_design", "primary_research", "local_authority", "local_implementation"],
+    "required_fields": ["id", "strata", "class", "locator", "pin", "finding", "anvl_application", "caution", "contrary"],
+    "selection_rule": "Use original papers, official compiler documentation, or official source/design material; secondary summaries do not satisfy the floor."
+  },
+  "coverage_strata": [
+    "typed_frontend_staging",
+    "desugaring_and_elaboration",
+    "binder_and_scope_identity",
+    "structured_control_lowering",
+    "call_and_parameter_modes",
+    "ownership_and_cleanup",
+    "multi_ir_validation",
+    "incremental_and_query_boundaries",
+    "verified_or_translation_validated_pipelines",
+    "debuggability_provenance_and_ai_inspection",
+    "dependency_architecture_and_modularity",
+    "failure_and_recovery_boundaries"
+  ],
+  "candidate_scoring": {
+    "range": "0..5 integers",
+    "hard_constraints": ["H01_authoritative_exec_tsg", "H02_no_direct_ssa_bypass", "H03_no_duplicate_checker_or_resolver", "H04_exact_stable_binders", "H05_fail_closed", "H06_acyclic_dependencies", "H07_post_acceptance_only"],
+    "weights": {"semantic_correctness":25,"authority_fit":20,"fact_completeness":15,"testability":12,"separation_of_concerns":10,"implementation_cost":8,"incremental_and_ai_inspectability":6,"reversibility":4},
+    "selection_rule": "Exclude any hard-constraint failure. Rank remaining candidates by weighted total, then candidate id. Require the selected candidate to remain a hard pass and disclose every winner change when each soft axis is removed independently."
+  },
+  "claim_boundary": "The matrix and probe make assumptions visible and catch arithmetic or exclusion drift; they do not experimentally establish that an architecture is correct, complete, fast, or globally optimal."
+}

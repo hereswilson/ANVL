@@ -8,6 +8,7 @@
     "allocation_failures_preserve_the_semantic_boundary",
     "deterministic_limits_are_incomplete_not_language_results",
     "checked_integer_overflow_is_structured_panic",
+    "integer_division_remainder_and_shift_rules_are_exact",
     "short_circuit_does_not_consume_the_unselected_effect",
     "calls_and_returns_use_explicit_frames",
     "record_fields_and_variant_patterns_use_declaration_ordinals",

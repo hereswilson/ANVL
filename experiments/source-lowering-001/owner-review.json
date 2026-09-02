@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-source-lowering-owner-review/1",
+  "experiment_id": "source-lowering-001",
+  "status": "approved",
+  "decision_requested": "Approve Proposed Decision 0038: adopt C04, a dedicated post-check anvl-elaborate stage with compact checked lowering facts, and authorize a later TDD M1F-004 implementation limited to immutable locals/shadowing, if/else, direct monomorphic read-only scalar calls, and existing u8/bool operations.",
+  "review_materials": ["audit-and-protocol.json", "preregistration.json", "preregistration-amendment-001.json", "research.json", "assessment.json", "results.json", "proposal.md"],
+  "proposal_hash": "sha256:bf545082b6a2f23c15912485e6acd97b04fdd2444d279b1123b52f944745e5e8",
+  "reviewer": "hereswilson",
+  "reviewed_on": "2026-09-02",
+  "decision": "approve",
+  "conditions": [
+    "Executable TSG remains the sole source of Core SSA and no source-to-SSA bypass is added.",
+    "The checker retains only irreducible lowering decisions; no second complete body IR, resolver, or type checker is created.",
+    "The first production slice follows the frozen TDD, differential, mutation, two-host, budget, fail-closed, rollback, and claim boundaries in proposal.md.",
+    "Approval does not complete M1F-001, substitute for independent review, activate M2, or authorize excluded language constructs."
+  ]
+}

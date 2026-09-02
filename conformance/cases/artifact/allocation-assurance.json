@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-artifact-assurance-case/1",
+  "id": "artifact.allocation-assurance",
+  "profile": "examples/core0-bounded.profile.json",
+  "target": "examples/core0-reference.target.json",
+  "manifest": "examples/quickstart.executable-manifest.json",
+  "source": "examples/quickstart.anvl",
+  "assertions": [
+    "a bounded profile requires an exact artifact allocation assurance policy",
+    "prohibiting infallible allocation satisfies the bounded profile",
+    "an explicit allocator_budget capability is the permitted alternative",
+    "omitting both alternatives rejects the artifact contract",
+    "target, semantic configuration, and dependency-lock hashes bind exact inputs"
+  ]
+}

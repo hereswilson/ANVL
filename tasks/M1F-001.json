@@ -1,12 +1,12 @@
 {
   "schema": "anvl-task/0.4.1",
   "id": "M1F-001",
-  "status": "in_progress",
-  "objective": "Implement, compare, measure, reproduce, and independently review the owner-approved dependency-free Python M1F-0.1 abstract machine against the existing Rust source and SSA interpreters, then evaluate the frozen certificate hypotheses without widening the evidence claim.",
+  "status": "complete",
+  "objective": "Implement, compare, measure, reproduce, and internally accept the owner-approved dependency-free Python M1F-0.1 abstract machine against the existing Rust source and SSA interpreters, evaluate the frozen certificate hypotheses without widening the evidence claim, and preserve the external review packet for RELEASE-001.",
   "non_goals": [
-    "No claim of exhaustive equivalence, full Core-0 proof, compiler or backend correctness, M2 readiness before acceptance, security or safety certification, production stability, or performance superiority.",
+    "No claim of exhaustive equivalence, full Core-0 proof, compiler or backend correctness, independent reproduction, public-release readiness, security or safety certification, production stability, or performance superiority.",
     "No source-language semantic change, public corpus or serialization promise, production runtime dependency, unsafe code, FFI, atomics, concurrency, solver, optimizer, backend, ABI, package, cache, or ambient host effect.",
-    "No agreement credit for invalid, incomplete, unsupported, or limit-exhausted observations; no majority vote as semantic authority; no implementing-agent or repository-owner substitution for independent-person review."
+    "No agreement credit for invalid, incomplete, unsupported, or limit-exhausted observations; no majority vote as semantic authority; no implementing-agent or repository-owner substitution for RELEASE-001's independent-person review."
   ],
   "rules": [
     "DYN-001", "DYN-002", "DYN-003", "DYN-006", "DYN-007", "FORMAL-001",
@@ -34,7 +34,7 @@
     "Source lines, dependencies, unsafe blocks, trusted-base inventory, artifact bytes, deterministic clean/warm time, execution time, and peak working set remain within the frozen budgets or trigger the recorded stop rule.",
     "Canonical outputs and all agent-executable checks reproduce byte-identically on Windows and locked/offline Ubuntu/WSL with no new runtime package and at most the owner-approved existing-version test-only serde_json dependency.",
     "The overlap and assumptions dossier explicitly records shared prose, typed inputs, corpus authorship, adapter surface, excluded semantics, tool/runtime assumptions, limitations, and evidence provenance.",
-    "A genuine independent person or organization accepts the final provenance, algorithms, shared assets, assumptions, exclusions, corpus construction, exact agreement, and claim language before M1F-001 becomes complete; the full repository gate passes before every implementation commit."
+    "The repository owner accepts the bounded internal M1F claim, the full repository gate passes, and the unchanged independent-review packet transfers to RELEASE-001, which blocks the first public release and every independent-review or independent-reproduction claim."
   ],
   "required_outputs": [
     "spec/decisions/0036-independent-executable-core-semantics.md",
@@ -61,5 +61,5 @@
     "strategy": "tdd",
     "rationale": "The independent executable model, adapters, comparison, mutants, generators, reducers, and certificate checkers are observable conformance behavior. Frozen cases must fail at the unchanged model or adapter boundary before implementation and pass through that same boundary afterward."
   },
-  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision", "independent_review"]}
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
 }

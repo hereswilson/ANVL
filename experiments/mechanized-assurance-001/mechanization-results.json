@@ -92,5 +92,5 @@
     {"id":"ubuntu_wsl","os":"Ubuntu 24.04","architecture":"x86_64-unknown-linux-gnu","mode":"clean copy, direct pinned toolchain, unreachable elan network endpoints, zero reported socket messages","result":"passed"}
   ],
   "claim": "Seven unbounded theorems hold over the narrow encoded Lean model; finite and selected correspondence checks passed. This is not a full-language proof, a proof of encoding completeness, independent review, certification, or production-readiness evidence.",
-  "external_review_boundary": "M1F-001 remains in_progress and its genuine independent-person or organization review remains pending."
+  "external_review_boundary": "M1F is internally complete; its genuine independent-person or organization review remains enforced by RELEASE-001 before public release."
 }

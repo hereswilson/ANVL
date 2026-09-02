@@ -694,6 +694,7 @@ impl AccessConflictFact {
 pub struct TypeDiagnostic {
     code: &'static str,
     expression: Box<str>,
+    suggested_name: Option<Box<str>>,
     expected: Option<CanonicalType>,
     actual: Option<CanonicalType>,
     complete: bool,
@@ -715,6 +716,10 @@ impl TypeDiagnostic {
 
     pub fn expression(&self) -> &str {
         &self.expression
+    }
+
+    pub fn suggested_name(&self) -> Option<&str> {
+        self.suggested_name.as_deref()
     }
 
     pub const fn expected(&self) -> Option<&CanonicalType> {
@@ -1209,6 +1214,10 @@ pub struct TypeChecker {
     source_effects: BTreeMap<Box<str>, BTreeSet<Effect>>,
     source_operations: Vec<CheckedOperation>,
     source_pattern_bindings: BTreeMap<Box<str>, CanonicalType>,
+    source_literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
+    source_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_direct_calls: BTreeMap<Box<str>, Box<str>>,
     effect_state: effects::State,
     in_contract: bool,
 }
@@ -1234,6 +1243,10 @@ impl TypeChecker {
             source_effects: BTreeMap::new(),
             source_operations: Vec::new(),
             source_pattern_bindings: BTreeMap::new(),
+            source_literals: BTreeMap::new(),
+            source_binders: BTreeMap::new(),
+            source_local_reads: BTreeMap::new(),
+            source_direct_calls: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
         })
@@ -1827,6 +1840,20 @@ impl TypeChecker {
         token
     }
 
+    fn emit_name_conflict(&mut self, expression: &str, suggested_name: Box<str>) {
+        if !self.charge_response_bytes(suggested_name.len()) {
+            return;
+        }
+        let diagnostic_count = self.diagnostics.len();
+        self.emit("N2002", expression, None, None, true);
+        if self.diagnostics.len() > diagnostic_count {
+            self.diagnostics
+                .last_mut()
+                .expect("a diagnostic was appended")
+                .suggested_name = Some(suggested_name);
+        }
+    }
+
     fn emit_hole(&mut self, expression: &str, expected: Option<CanonicalType>) {
         self.push_diagnostic("A7001", expression, expected, None, false, None);
     }
@@ -1882,6 +1909,7 @@ impl TypeChecker {
         self.diagnostics.push(TypeDiagnostic {
             code,
             expression: expression.into(),
+            suggested_name: None,
             expected,
             actual,
             complete,
@@ -2090,6 +2118,7 @@ impl TypeChecker {
         self.diagnostics.push(TypeDiagnostic {
             code: "T3007",
             expression: "type-check".into(),
+            suggested_name: None,
             expected: None,
             actual: None,
             complete: true,
@@ -2325,13 +2354,18 @@ pub fn validate_storage(
 ) -> StorageValidation {
     let mut checker = TypeChecker::new(limits, CheckMode::Build)
         .expect("TypeLimits can only be constructed when valid");
+    validate_storage_into(definitions, &mut checker);
+    StorageValidation { checker }
+}
+
+fn validate_storage_into(definitions: &[NominalDefinition], checker: &mut TypeChecker) {
     let definitions = definitions
         .iter()
         .map(|definition| (definition.symbol.as_ref(), definition))
         .collect::<BTreeMap<_, _>>();
     for symbol in definitions.keys() {
         let mut visiting = BTreeSet::new();
-        if has_inline_cycle(symbol, symbol, &definitions, &mut visiting, &mut checker) {
+        if has_inline_cycle(symbol, symbol, &definitions, &mut visiting, checker) {
             checker.emit("T3006", symbol, None, None, true);
             break;
         }
@@ -2339,7 +2373,61 @@ pub fn validate_storage(
             break;
         }
     }
-    StorageValidation { checker }
+}
+
+fn stored_type(template: &TypeTemplate) -> Result<StoredType, TypeError> {
+    Ok(match template {
+        TypeTemplate::Canonical(ty) => StoredType::Canonical(ty.clone()),
+        TypeTemplate::Parameter(ordinal) => {
+            StoredType::Canonical(CanonicalType::Parameter { ordinal: *ordinal })
+        }
+        TypeTemplate::Nominal { symbol, arguments }
+            if PRELUDE_NOMINAL_TYPES
+                .iter()
+                .any(|nominal| nominal.name == "Box" && nominal.symbol == symbol.as_ref()) =>
+        {
+            let [inner] = arguments.as_ref() else {
+                return Err(TypeError::InvalidCanonicalType);
+            };
+            StoredType::boxed(stored_type(inner)?)
+        }
+        TypeTemplate::Nominal { symbol, arguments } => StoredType::nominal(
+            symbol.clone(),
+            arguments
+                .iter()
+                .map(stored_type)
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        TypeTemplate::Tuple(elements) => StoredType::Tuple(
+            elements
+                .iter()
+                .map(stored_type)
+                .collect::<Result<Box<[_]>, _>>()?,
+        ),
+        TypeTemplate::Array { element, length } => StoredType::Array {
+            element: Box::new(stored_type(element)?),
+            length: *length,
+        },
+    })
+}
+
+fn storage_definitions(
+    definitions: &[EqualityDefinition],
+) -> Result<Vec<NominalDefinition>, TypeError> {
+    definitions
+        .iter()
+        .map(|definition| {
+            Ok(NominalDefinition::new(
+                definition.symbol.clone(),
+                definition.excluded,
+                definition
+                    .fields
+                    .iter()
+                    .map(stored_type)
+                    .collect::<Result<Box<[_]>, _>>()?,
+            ))
+        })
+        .collect()
 }
 
 fn has_inline_cycle(
@@ -2628,6 +2716,67 @@ impl CheckedExpression {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckedScalarLiteral {
+    Bool(bool),
+    U8(u8),
+}
+
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct CheckedBinderDescriptor {
+    owner_symbol: Box<str>,
+    scope_ordinal: u32,
+    binder_ordinal: u32,
+}
+
+impl CheckedBinderDescriptor {
+    fn new(owner_symbol: &str, scope_ordinal: u32, binder_ordinal: u32) -> Self {
+        Self {
+            owner_symbol: owner_symbol.into(),
+            scope_ordinal,
+            binder_ordinal,
+        }
+    }
+
+    pub fn owner_symbol(&self) -> &str {
+        &self.owner_symbol
+    }
+
+    pub const fn scope_ordinal(&self) -> u32 {
+        self.scope_ordinal
+    }
+
+    pub const fn binder_ordinal(&self) -> u32 {
+        self.binder_ordinal
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct CheckedLoweringFacts {
+    literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
+    binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    direct_calls: BTreeMap<Box<str>, Box<str>>,
+}
+
+impl CheckedLoweringFacts {
+    pub fn literal(&self, expression: &str) -> Option<CheckedScalarLiteral> {
+        self.literals.get(expression).copied()
+    }
+
+    pub fn binder(&self, declaration: &str) -> Option<&CheckedBinderDescriptor> {
+        self.binders.get(declaration)
+    }
+
+    pub fn local_read(&self, expression: &str) -> Option<&CheckedBinderDescriptor> {
+        self.local_reads.get(expression)
+    }
+
+    pub fn direct_call(&self, expression: &str) -> Option<&str> {
+        self.direct_calls.get(expression).map(AsRef::as_ref)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct CheckedGraph {
     declarations: Box<[CheckedDeclaration]>,
@@ -2642,6 +2791,8 @@ pub struct CheckedGraph {
     const_metrics: ConstMetrics,
     pattern_metrics: PatternMetrics,
     effect_metrics: EffectMetrics,
+    lowering_facts: CheckedLoweringFacts,
+    source_snapshots: BTreeMap<(Box<str>, Box<str>), Box<str>>,
 }
 
 impl CheckedGraph {
@@ -2721,6 +2872,16 @@ impl CheckedGraph {
     pub const fn is_build_accepted(&self) -> bool {
         self.build_accepted
     }
+
+    pub const fn lowering_facts(&self) -> &CheckedLoweringFacts {
+        &self.lowering_facts
+    }
+
+    pub fn matches_source(&self, input: ModuleInput<'_>) -> bool {
+        self.source_snapshots
+            .get(&(input.package_id.into(), input.module_path.into()))
+            .is_some_and(|expected| expected == &source_snapshot(input))
+    }
 }
 
 #[derive(Clone)]
@@ -2744,6 +2905,8 @@ struct SourceEnvironment {
     pattern_names: BTreeMap<Box<str>, Box<str>>,
     return_type: Option<CanonicalType>,
     pointer_width: u16,
+    local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    binder_descriptors: BTreeMap<Box<str>, CheckedBinderDescriptor>,
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -2993,6 +3156,50 @@ fn expression_id(module_path: &str, node: &SyntaxNode) -> String {
     format!("{module_path}:{:020}:{:020}", span.start, span.end)
 }
 
+pub fn source_expression_id(module_path: &str, node: &SyntaxNode) -> String {
+    expression_id(module_path, node)
+}
+
+fn function_binder_descriptors(
+    node: &SyntaxNode,
+    module_path: &str,
+    owner_symbol: &str,
+) -> BTreeMap<Box<str>, CheckedBinderDescriptor> {
+    let mut output = BTreeMap::new();
+    if let Some(parameters) = child(node, SyntaxKind::ParameterList) {
+        for (ordinal, parameter) in children(&parameters, SyntaxKind::Parameter)
+            .into_iter()
+            .enumerate()
+        {
+            output.insert(
+                expression_id(module_path, &parameter).into(),
+                CheckedBinderDescriptor::new(owner_symbol, 0, ordinal as u32),
+            );
+        }
+    }
+    let mut blocks = Vec::new();
+    descendants(node, SyntaxKind::Block, &mut blocks);
+    for (scope, block) in blocks.into_iter().enumerate() {
+        let bindings = block
+            .children()
+            .filter(|node| syntax_kind(node) == Some(SyntaxKind::Statement))
+            .filter_map(|statement| statement.children().next())
+            .filter(|binding| {
+                matches!(
+                    syntax_kind(binding),
+                    Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
+                )
+            });
+        for (ordinal, binding) in bindings.enumerate() {
+            output.insert(
+                expression_id(module_path, &binding).into(),
+                CheckedBinderDescriptor::new(owner_symbol, scope as u32 + 1, ordinal as u32),
+            );
+        }
+    }
+    output
+}
+
 fn check_source_function_body(
     function: &SourceFunction,
     module: &ResolvedModule,
@@ -3005,13 +3212,28 @@ fn check_source_function_body(
         .replace(function.generic.symbol().into());
     checker.begin_effect_function(function.generic.symbol());
     let mut environment = module_environment.clone();
-    for (name, template) in function
+    environment.binder_descriptors =
+        function_binder_descriptors(node, module.module_path(), function.generic.symbol());
+    let parameter_nodes = child(node, SyntaxKind::ParameterList)
+        .map(|list| children(&list, SyntaxKind::Parameter))
+        .unwrap_or_default();
+    for ((name, template), parameter) in function
         .parameter_names
         .iter()
         .zip(function.generic.parameters.iter())
+        .zip(parameter_nodes)
     {
         if let Ok(ty) = template.canonical_parameterized() {
             environment.values.insert(name.clone(), ty);
+        }
+        let declaration = expression_id(module.module_path(), &parameter);
+        if let Some(descriptor) = environment.binder_descriptors.get(declaration.as_str()) {
+            checker
+                .source_binders
+                .insert(declaration.into(), descriptor.clone());
+            environment
+                .local_binders
+                .insert(name.clone(), descriptor.clone());
         }
     }
     let Some(block) = child(node, SyntaxKind::Block) else {
@@ -3165,6 +3387,25 @@ fn check_source_binding(
     else {
         return;
     };
+    let normalized = normalize_identifier(&name);
+    let visible = normalized_source_names(
+        environment
+            .values
+            .keys()
+            .map(|name| name.as_ref())
+            .chain(environment.functions.keys().map(|name| name.as_ref()))
+            .chain(environment.aliases.keys().map(|name| name.as_ref()))
+            .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
+            .chain(generics.iter().map(|name| name.as_ref())),
+    );
+    if visible.contains(normalized.as_str()) {
+        let suggested_name = distinct_source_name(&normalized, &visible);
+        checker.emit_name_conflict(
+            &expression_id(module.module_path(), binding),
+            suggested_name,
+        );
+        return;
+    }
     let annotation = child(binding, SyntaxKind::Type)
         .and_then(|ty| parse_source_type(&ty, module, generics).ok())
         .and_then(|ty| ty.canonical_parameterized().ok())
@@ -3189,8 +3430,34 @@ fn check_source_binding(
         )
     });
     if let Some(value) = value {
+        let declaration = expression_id(module.module_path(), binding);
+        if let Some(descriptor) = environment.binder_descriptors.get(declaration.as_str()) {
+            checker
+                .source_binders
+                .insert(declaration.into(), descriptor.clone());
+            environment
+                .local_binders
+                .insert(name.clone(), descriptor.clone());
+        }
         environment.values.insert(name, value);
     }
+}
+
+fn normalized_source_names<'a>(names: impl IntoIterator<Item = &'a str>) -> BTreeSet<Box<str>> {
+    names
+        .into_iter()
+        .map(|name| normalize_identifier(name).into_boxed_str())
+        .collect()
+}
+
+fn distinct_source_name(normalized: &str, visible: &BTreeSet<Box<str>>) -> Box<str> {
+    for suffix in 1..=visible.len().saturating_add(1) {
+        let candidate = format!("{normalized}_{suffix}");
+        if !visible.contains(candidate.as_str()) {
+            return candidate.into_boxed_str();
+        }
+    }
+    unreachable!("a finite visible-name set always leaves a distinct numeric suffix")
 }
 
 fn place_root(place: &SyntaxNode) -> Option<(Box<str>, bool)> {
@@ -3368,12 +3635,19 @@ fn check_source_expression_inner(
             if token_text(node, TokenKind::KwTrue).is_some()
                 || token_text(node, TokenKind::KwFalse).is_some()
             {
-                check_synthesized(
+                let result = check_synthesized(
                     CanonicalType::Primitive(PrimitiveType::Bool),
                     expected,
                     &id,
                     checker,
-                )
+                );
+                if result.is_some() {
+                    checker.source_literals.insert(
+                        id.into(),
+                        CheckedScalarLiteral::Bool(token_text(node, TokenKind::KwTrue).is_some()),
+                    );
+                }
+                result
             } else {
                 let nested = node.children().next()?;
                 check_source_expression(&nested, expected, module, generics, environment, checker)
@@ -3381,7 +3655,16 @@ fn check_source_expression_inner(
         }
         SyntaxKind::IntegerLiteral => {
             let literal = token_text(node, TokenKind::IntegerLiteral)?;
-            checker.check_integer_literal(&literal, expected, &id)
+            let result = checker.check_integer_literal(&literal, expected, &id);
+            if result == Some(CanonicalType::Primitive(PrimitiveType::U8))
+                && let Some(value) =
+                    parse_integer(&literal).and_then(|value| u8::try_from(value).ok())
+            {
+                checker
+                    .source_literals
+                    .insert(id.into(), CheckedScalarLiteral::U8(value));
+            }
+            result
         }
         SyntaxKind::FloatLiteral => {
             let literal = token_text(node, TokenKind::FloatLiteral)?;
@@ -3403,6 +3686,10 @@ fn check_source_expression_inner(
             let path = child(node, SyntaxKind::Path)?;
             let name = path.text().replace(char::is_whitespace, "");
             let local_name = name.rsplit("::").next().unwrap_or(&name);
+            if matches!(local_name, "null" | "undefined" | "nil") {
+                checker.emit("T3011", &id, None, None, true);
+                return None;
+            }
             if let Some(function) = environment
                 .functions
                 .get(name.as_str())
@@ -3416,7 +3703,15 @@ fn check_source_expression_inner(
                 };
             }
             let ty = environment.values.get(local_name)?.clone();
-            check_synthesized(ty, expected, &id, checker)
+            let result = check_synthesized(ty, expected, &id, checker);
+            if result.is_some()
+                && let Some(descriptor) = environment.local_binders.get(local_name)
+            {
+                checker
+                    .source_local_reads
+                    .insert(id.into(), descriptor.clone());
+            }
+            result
         }
         SyntaxKind::TupleOrGroup => {
             check_source_tuple(node, expected, module, generics, environment, checker)
@@ -3777,6 +4072,30 @@ fn check_source_postfix(
                     _ => None,
                 }
             }
+            SyntaxKind::TrySuffix => {
+                let base = match current.take() {
+                    Some(base) => base,
+                    None => check_source_expression(
+                        &primary,
+                        None,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                    )?,
+                };
+                let propagated = propagation_payload(&base, environment.return_type.as_ref());
+                if propagated.is_none() {
+                    checker.emit(
+                        "T3001",
+                        &expression_id(module.module_path(), suffix),
+                        environment.return_type.clone(),
+                        Some(base),
+                        true,
+                    );
+                }
+                propagated
+            }
             _ => None,
         };
         if current.is_none() {
@@ -3798,6 +4117,45 @@ fn check_source_postfix(
         &expression_id(module.module_path(), node),
         checker,
     )
+}
+
+fn propagation_payload(
+    operand: &CanonicalType,
+    return_type: Option<&CanonicalType>,
+) -> Option<CanonicalType> {
+    let CanonicalType::Nominal {
+        symbol: operand_symbol,
+        arguments: operand_arguments,
+    } = operand
+    else {
+        return None;
+    };
+    let CanonicalType::Nominal {
+        symbol: return_symbol,
+        arguments: return_arguments,
+    } = return_type?
+    else {
+        return None;
+    };
+    if operand_symbol != return_symbol {
+        return None;
+    }
+    let family = PRELUDE_NOMINAL_TYPES
+        .iter()
+        .find(|nominal| nominal.symbol == operand_symbol.as_ref())?;
+    match (
+        family.name,
+        operand_arguments.as_ref(),
+        return_arguments.as_ref(),
+    ) {
+        ("Option", [payload], [_]) => Some(payload.clone()),
+        ("Result", [payload, operand_error], [_, return_error])
+            if operand_error == return_error =>
+        {
+            Some(payload.clone())
+        }
+        _ => None,
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -3914,6 +4272,9 @@ fn check_source_call_inner(
         checker.observe_allocation(operation, expression);
     } else {
         checker.observe_call(function.generic.symbol(), expression);
+        checker
+            .source_direct_calls
+            .insert(expression.into(), function.generic.symbol().into());
     }
     let result = function.generic.result.instantiate(&substitutions)?;
     check_synthesized(result, expected, expression, checker)
@@ -4551,6 +4912,7 @@ pub fn check_modules(
         &aliases,
         limits.max_type_depth,
     )?;
+    validate_storage_into(&storage_definitions(&equality_definitions)?, &mut checker);
     let copy_definitions = ownership::copy_definitions(&equality_definitions)?;
     for module in resolved.modules() {
         let declarations_for_module = declaration_nodes
@@ -4747,6 +5109,21 @@ pub fn check_modules(
                 .unwrap_or_default(),
         })
         .collect();
+    let lowering_facts = CheckedLoweringFacts {
+        literals: checker.source_literals,
+        binders: checker.source_binders,
+        local_reads: checker.source_local_reads,
+        direct_calls: checker.source_direct_calls,
+    };
+    let source_snapshots = inputs
+        .iter()
+        .map(|input| {
+            (
+                (input.package_id.into(), input.module_path.into()),
+                source_snapshot(*input),
+            )
+        })
+        .collect();
     checker.source_operations.sort();
     checker.source_operations.dedup();
     Ok(CheckedGraph {
@@ -4762,6 +5139,8 @@ pub fn check_modules(
         const_metrics,
         pattern_metrics: checker.pattern_metrics,
         effect_metrics: checker.effect_state.metrics(),
+        lowering_facts,
+        source_snapshots,
     })
 }
 
@@ -4796,6 +5175,10 @@ fn sha256_text(bytes: &[u8]) -> String {
         output.push(HEX[(byte & 0x0f) as usize] as char);
     }
     output
+}
+
+fn source_snapshot(input: ModuleInput<'_>) -> Box<str> {
+    sha256_text(&Sha256::digest(input.parsed.root().text().as_bytes())).into()
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

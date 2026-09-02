@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "RELEASE-001",
+  "base_revision": "working-tree",
+  "result_revision": "pending-release-candidate",
+  "agent": {"system":"OpenAI Codex desktop","model":"runtime-managed","policy":"Preserve the genuine external authority boundary at the latest useful point; no agent or owner substitution and no certification claim from technical review."},
+  "inputs": {"spec_rules":["AGENT-015","ADOPT-013","ADOPT-016","ADOPT-017","REPRO-001"],"context_hash":"sha256:9eecc3edaa4febffb1dedf4367d99c37b29940051597d59de0e2a12c7274f303"},
+  "changes": {"files":["spec/decisions/0036-independent-executable-core-semantics.md","tasks/M1F-001.json","tasks/RELEASE-001.json","experiments/independent-semantics-001/external-review.json","tools/status-check.ps1"],"semantic_change":false},
+  "external_validations": [],
+  "commands": [{"argv":["pwsh","-NoProfile","-File","tools/status-check.ps1"],"exit_code":0,"output_hash":"sha256:9a987e8e9c34643c6264b4c05bdce2a9c58927357f5c4c43dc0a25bc728e6830"}],
+  "development": {"strategy":"validation_first","red":null,"green":{"argv":["pwsh","-NoProfile","-File","tools/status-check.ps1"],"exit_code":0,"output_hash":"sha256:9a987e8e9c34643c6264b4c05bdce2a9c58927357f5c4c43dc0a25bc728e6830"}},
+  "results": {"tests_passed":1,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "No release candidate exists yet, so the independent review is intentionally unsatisfied and this task remains in_progress.",
+    "Technical review improves outside credibility but does not certify ANVL for a legal, regulated, safety-critical, security, or flight standard.",
+    "The reviewer must assess the then-current release candidate; early M1F evidence remains necessary input but cannot make a later changed release independently reviewed."
+  ],
+  "review": {"reviewer":"not yet assigned","status":"deferred_until_fixed_first_public_release_candidate"}
+}

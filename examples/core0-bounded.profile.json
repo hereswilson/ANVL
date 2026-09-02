@@ -1,0 +1,8 @@
+{
+  "schema": "anvl-profile/0.4.1",
+  "name": "core0-bounded",
+  "edition": "core0-2026",
+  "capabilities": [],
+  "assurance": ["bounded_resource_behavior"],
+  "runtime_tiers": ["reference-interpreter", "checked-core-ssa"]
+}

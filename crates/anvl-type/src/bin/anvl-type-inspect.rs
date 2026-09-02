@@ -149,6 +149,10 @@ fn run() -> Result<String, String> {
         });
         output.push_str(",\"expression\":");
         json_string(&mut output, diagnostic.expression());
+        if let Some(suggested_name) = diagnostic.suggested_name() {
+            output.push_str(",\"suggested_name\":");
+            json_string(&mut output, suggested_name);
+        }
         if matches!(diagnostic.code().as_bytes().first(), Some(b'C' | b'E'))
             && let Some(declaration) = diagnostic.declaration()
         {

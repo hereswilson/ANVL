@@ -36,6 +36,7 @@ $productionMeasurements = Read-Json "production-measurements.json"
 $platformConformance = Read-Json "platform-conformance.json"
 $productionResults = Read-Json "production-results.json"
 $externalReview = Read-Json "external-review.json"
+$releaseTask = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/RELEASE-001.json") | ConvertFrom-Json
 $task = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "tasks/M1F-001R.json") | ConvertFrom-Json
 $evidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/agent/M1F-001R.json") | ConvertFrom-Json
 
@@ -195,7 +196,7 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
         $summary.canonical_observations_hash -ceq $platformConformance.canonical_summary.canonical_observations_hash -and
         $platformConformance.result -ceq "passed" -and $platformConformance.byte_identical_between_hosts -and
         @($platformConformance.hosts).Count -eq 2 -and @($platformConformance.hosts | Where-Object { $_.exit_code -ne 0 }).Count -eq 0) "M1F canonical replay or two-host evidence drifted."
-    Assert ($productionResults.status -ceq "agent_work_complete_awaiting_independent_review" -and
+    Assert ($productionResults.status -ceq "internally_complete_external_review_deferred_to_public_release" -and
         $productionResults.comparison.exact_three_implementation_matches -eq 328 -and
         $productionResults.comparison.complete_agreement_eligible -eq 316 -and
         $productionResults.comparison.invalid_classifications_excluded_from_agreement -eq 8 -and
@@ -203,11 +204,11 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
         @($productionResults.comparison.valid_three_way_disagreements).Count -eq 0 -and
         $productionResults.mutations.total_portfolio_killed -eq 24 -and
         $productionResults.metamorphic_and_reduction.seeded_reducer_probe.repeat_byte_identical) "M1F production result accounting drifted."
-    if ($productionTaskRecord.status -ceq "complete") {
-        Assert ($externalReview.status -ceq "accepted" -and $null -ne $externalReview.reviewer) "Complete M1F requires accepted independent review."
-    } else {
-        Assert ($productionTaskRecord.status -ceq "in_progress" -and $externalReview.status -ceq "pending" -and $null -eq $externalReview.reviewer) "In-progress M1F external-review boundary drifted."
-    }
+    Assert ($productionTaskRecord.status -ceq "complete" -and
+        $externalReview.status -ceq "deferred_to_public_release" -and
+        $null -eq $externalReview.reviewer -and
+        $releaseTask.status -ceq "in_progress" -and
+        @($releaseTask.completion_dependencies.external) -ccontains "independent_review") "M1F completion did not preserve the public-release independent-review gate."
     & python -m unittest semantics.independent.test_m1f_model
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & cargo test -q -p anvl-ssa --test independent_semantics

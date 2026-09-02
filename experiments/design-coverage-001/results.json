@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1f_002_bounded_mechanization_complete_independent_review_active",
+  "status": "m1f_complete_release_review_deferred_m2_researched_deferred",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge"],
-    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, M1E-001 through M1E-004, and bounded M1F-002 are complete; M1F-001 remains active only at its genuine independent-person review boundary",
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge", "Decision 0038 dedicated checked-source elaboration", "Decision 0039 pre-M2 authority closure"],
+    "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, M1E-001 through M1E-004, and M1F-001 through M1F-004 are complete at their bounded internal evidence levels; RELEASE-001 preserves genuine independent review before public release",
     "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, public SSA serialization, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:0a21d6ed6e9ce064f7985d0d7232601a96a108cf8e3effd6cc338113201c3981"
+    "ledger": "sha256:cd7d7086e08a66df4e67a7e8738cacde0e51c2c105cda3918f7edf19b80a6929"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0037",
-    "count": 37,
+    "scope": "Decisions 0001 through accepted 0039",
+    "count": 39,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 32,
+      "sufficient_with_trigger": 34,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -291,21 +291,33 @@
         "id": "0036",
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
-        "basis": "The repository owner approved the dependency-free Python abstract machine and separately triggered narrow Lean path after a preregistered 34-source, twelve-candidate comparison froze 48 cases, 8 metamorphics, 8 holdouts, 24 mutants, and 4 certificate hypotheses; both dependency-free probes matched 16 observations, killed all six final probe mutants, and reproduced on Windows and Ubuntu/WSL. Before affected results, the owner approved bounded symbolic capacity witnesses and executable replacements for infeasible materialized R04/X03 while preserving U19, semantics, the 48/8 counts, and the 256 MiB budget. Agent-executable M1F production is complete; independent-person review remains unclaimed and required."
+        "basis": "The repository owner approved the dependency-free Python abstract machine and separately triggered narrow Lean path after a preregistered 34-source, twelve-candidate comparison froze 48 cases, 8 metamorphics, 8 holdouts, 24 mutants, and 4 certificate hypotheses; both dependency-free probes matched 16 observations, killed all six final probe mutants, and reproduced on Windows and Ubuntu/WSL. Before affected results, the owner approved bounded symbolic capacity witnesses and executable replacements for infeasible materialized R04/X03 while preserving U19, semantics, the 48/8 counts, and the 256 MiB budget. Amendment 2 completes bounded internal M1F while leaving independent-person review unclaimed and required by RELEASE-001 before public release."
       },
       {
         "id": "0037",
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
         "basis": "The owner-approved test-only Lean 4.33.1 bridge follows a 38-new-source, eleven-candidate audit and a frozen 72-state/eight-mutation probe. Seven theorem targets kernel-check with no axiom dependencies or admissions, all abstract and selected correspondence checks pass, every frozen mutation is rejected, budgets pass, and Windows plus locked/offline WSL output is byte-identical. Encoding completeness, full ANVL proof, compiler correctness, certification, and independent-person review remain explicitly unclaimed."
+      },
+      {
+        "id": "0038",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The repository owner approved the dedicated post-check elaboration seam after a frozen 32-source, nine-candidate, seven-hard-constraint, 28-obligation comparison selected C04 under every leave-one-soft-axis-out check and detected all ten controls. The accepted boundary keeps executable TSG as the only Core-SSA source and limits checked additions to irreducible lowering facts; M1F-004 implemented the first slice, while wider constructs, RELEASE-001 review, and M2 remain separately gated."
+      },
+      {
+        "id": "0039",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner resolved four concrete reconciliation gaps using primary naming-language and CBOR standards evidence. Fail-first tests enforce active-path N2002 rejection and the protocol 0.4.1 hole-completion v2 syntactic frontier; generated milestones keep SER-002 at M4+ and AGT-002 optional. Reopen triggers preserve later evidence-based alternatives."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS"],
-    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-M1F-INDEPENDENT-SEMANTICS", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1F-INDEPENDENT-SEMANTICS"],
+    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL"],
     "researched_and_deferred_to_recorded_trigger": [
       "F-M2-PORTABLE",
       "F-M3-NATIVE",
@@ -316,7 +328,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1E-004 and bounded M1F-002 are complete within their frozen limits. Decision 0037 adds seven axiom-free narrow-model theorems, exact correspondence checks, mutation sensitivity, and two-host evidence without claiming encoding completeness. M1F-001 remains active solely for genuine independent-person review; full-language proof, compiler/backend correctness, M2, certification, production, adoption, and superiority remain separately gated."
+    "finding": "M1F is complete at its bounded internal evidence level: three semantic implementations agree on the frozen subset, Decision 0037 adds seven axiom-free narrow-model theorems, and M1F-004 implements the first checked-source elaboration slice. RELEASE-001 preserves genuine independent review before public release; full-language proof, compiler/backend correctness, M2 activation, certification, adoption, and superiority remain separately gated."
   },
   "holdout_results": [
     {
@@ -359,7 +371,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0037 at their recorded scopes. M1B-001A through M1E-004 and bounded M1F-002 are complete within their evidence boundaries. Decision 0037 creates seven narrow-model theorem results and bounded correspondence evidence, but no encoding-completeness, full-language, compiler/backend-correctness, M2, independent-review, certification, production, adoption, or superiority claim. ABI, optimizer, backend, package, cache, durable application, ecosystem, population, and superiority choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0039 at their recorded scopes and Decision 0036 Amendment 2 completes bounded internal M1F. Decision 0039 closes the current M1 authority choices without widening general language coverage. RELEASE-001 review, M2 activation until immutable closure evidence, ABI, optimizer, backend, package, cache, durable application, ecosystem, certification, population, and superiority choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

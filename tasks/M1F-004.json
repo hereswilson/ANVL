@@ -1,0 +1,27 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-004",
+  "status": "complete",
+  "objective": "Implement Decision 0038's bounded checked-source elaboration stage using compact checker-owned facts, structural binder identity, validated executable TSG output, fail-first TDD, independent expectations, mutation controls, and locked/offline two-host reproduction.",
+  "non_goals": [
+    "No complete body IR, second resolver or checker, direct source-to-SSA path, new source semantics, or public schema stabilization.",
+    "No mutable locals, take/inout, loops, abrupt control, aggregates, patterns, contracts, host/allocator operations, generics, function values, broad package shapes, or general lowering claim.",
+    "No active-path source shadowing under NAM-005; Decision 0039 supersedes that accidental part of Decision 0038's original slice.",
+    "No substitution for RELEASE-001's genuine independent-person review and no M2, production-readiness, certification, or performance-superiority claim."
+  ],
+  "rules": ["ENG-002", "ENG-003", "IMP-004", "ORACLE-001", "REPRO-001", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+  "depends_on": ["M1F-004R", "M1F-003", "PROCESS-009"],
+  "allowed_paths": ["Cargo.lock", "Cargo.toml", "README.md", "crates/anvl-elaborate/**", "crates/anvl-semantic/**", "crates/anvl-type/**", "evidence/agent/M1F-004.json", "experiments/source-elaboration-001/**", "scripts/check.ps1", "tasks/M1F-004.json", "tools/status-check.ps1"],
+  "acceptance": [
+    "The unchanged focused gate records an implementation-absent red result before the elaboration API and checked lowering facts exist and passes after implementation.",
+    "Compact sorted facts retain exact scalar literals, structural binder declarations and reads, and resolved direct-call targets without forming a second body tree.",
+    "The bounded approved source slice emits only validated anvl-tsg-exec/0.2 graphs and excluded or incomplete inputs fail closed.",
+    "Exact graph, identity, call, branch, argument, parameter-mode, node-fact, alpha/trivia, runtime, SSA, independent-model, and seeded-fault checks pass.",
+    "No new external package or unsafe code is added and frozen source, test, time, and memory budgets hold.",
+    "The focused gate reproduces on Windows and locked/offline Ubuntu/WSL with byte-identical canonical results; the aggregate repository gate passes, while RELEASE-001 retains the genuine independent-person review before public release."
+  ],
+  "required_outputs": ["crates/anvl-elaborate", "experiments/source-elaboration-001/preregistration.json", "experiments/source-elaboration-001/cases.json", "experiments/source-elaboration-001/test_oracle.py", "experiments/source-elaboration-001/results.json", "experiments/source-elaboration-001/check.ps1", "evidence/agent/M1F-004.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "denied"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The new checked-source elaboration seam is observable compiler behavior, so its frozen focused contract must fail because the API and facts are absent before implementation and pass unchanged afterward."},
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-source-lowering-mutations/1",
+  "experiment_id": "source-lowering-001",
+  "mutations": [
+    {"id":"M01-include-hard-fail","fault":"Do not exclude a candidate that fails a hard constraint."},
+    {"id":"M02-reverse-ranking","fault":"Sort lower weighted totals first."},
+    {"id":"M03-drop-weight","fault":"Ignore one configured scoring weight."},
+    {"id":"M04-add-instead-of-multiply","fault":"Add rating and weight instead of multiplying them."},
+    {"id":"M05-allow-missing-rating","fault":"Treat a missing rating as zero."},
+    {"id":"M06-allow-out-of-range","fault":"Accept a rating outside 0..5."},
+    {"id":"M07-unstable-tie","fault":"Break equal-total ties by input order instead of candidate id."},
+    {"id":"M08-no-sensitivity-removal","fault":"Report baseline again without removing the selected axis."},
+    {"id":"M09-include-zeroed-axis","fault":"Leave the removed axis in the reported sensitivity weight set."},
+    {"id":"M10-hide-winner-change","fault":"Replace a changed sensitivity winner with the baseline winner."}
+  ]
+}

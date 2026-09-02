@@ -8,9 +8,9 @@ $corpus = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "experiments/verifi
 $task = @($corpus.tasks | Where-Object id -CEQ $TaskId)
 if ($task.Count -ne 1) { throw "Unknown or duplicate review task: $TaskId" }
 $task = $task[0]
-& cargo build -q -p anvl-change --bin anvl
+& cargo build -q -p anvl-change --bin anvl-change
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$binaryName = if ($IsWindows) { "anvl.exe" } else { "anvl" }
+$binaryName = if ($IsWindows) { "anvl-change.exe" } else { "anvl-change" }
 $binary = Join-Path $repoRoot "target/debug/$binaryName"
 $tempBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $runRoot = [IO.Path]::GetFullPath((Join-Path $tempBase "anvl-change-review-$([Guid]::NewGuid().ToString('N'))"))

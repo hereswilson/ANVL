@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-source-lowering-preregistration/1",
+  "experiment_id": "source-lowering-001",
+  "frozen_on": "2026-09-01",
+  "frozen_before": ["external research collection", "candidate scoring", "probe implementation", "architecture selection"],
+  "frozen_files": ["audit-and-protocol.json", "candidates.json", "obligations.json", "mutations.json", "preregistration.json", "test_probe.py"],
+  "method": [
+    "Audit actual repository types, constructors, dependency edges, and accepted decisions before proposing a new representation.",
+    "Collect the source-policy floor across every research stratum, including contrary evidence.",
+    "Score every preregistered candidate against every hard constraint and weighted soft axis with written reasons.",
+    "Run deterministic exclusion, ranking, leave-one-axis-out sensitivity, and negative-control checks.",
+    "Select the smallest hard-pass candidate; if a different candidate wins any sensitivity run, disclose the instability and require an architectural reason beyond the score.",
+    "Preregister a bounded implementation slice and stop at owner approval; production code belongs to a later task."
+  ],
+  "first_slice_hypothesis": {
+    "included": ["existing u8 and bool literals and arithmetic", "immutable let bindings", "local reads with lexical shadowing", "if/else expressions", "direct monomorphic calls", "read-only u8 and bool parameters", "ordinary fallthrough return"],
+    "excluded": ["mutable locals", "take or inout parameters", "loops and abrupt control", "aggregates and patterns", "contracts", "host or allocator operations", "generics", "methods", "imports or packages beyond the existing single-module test seam"],
+    "falsifier": "The slice cannot preserve exact accepted identities and judgments without duplicating checking, changing authority, or implementing excluded ownership/control machinery."
+  },
+  "budgets": {
+    "new_runtime_or_package_dependencies": 0,
+    "production_files_changed": 0,
+    "candidate_floor": 8,
+    "source_floor": 24,
+    "obligation_floor": 24,
+    "negative_control_floor": 8,
+    "probe_language": "Python standard library only",
+    "focused_check_seconds": 15
+  },
+  "stopping_rules": [
+    "Stop and seek owner direction if no candidate passes every hard constraint.",
+    "Stop before production implementation, a new accepted decision, an M2 task, dependency installation, or semantic/public-schema change.",
+    "Reject the first-slice hypothesis if required facts cannot be joined unambiguously from accepted artifacts.",
+    "Record material protocol corrections as amendments before affected results rather than editing frozen intent invisibly."
+  ],
+  "claim_limits": [
+    "The probe checks arithmetic, exclusion, determinism, and sensitivity of the recorded comparison; it does not validate compiler semantics or prove architecture quality.",
+    "Research analogies inform ANVL but do not override accepted ANVL authority.",
+    "Owner approval authorizes only the recorded follow-on slice, not general lowering or M2.",
+    "M1F-001 independent review remains a separate pending external requirement."
+  ]
+}

@@ -20,5 +20,5 @@ anvl-ssa = { path = "../anvl-ssa" }
 serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
 
 [[bin]]
-name = "anvl"
+name = "anvl-change"
 path = "src/main.rs"

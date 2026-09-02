@@ -85,6 +85,6 @@
     "The executable arithmetic graph conservatively carries panic effects even when the accepted source declaration is empty because constant checking can discharge the source-level effect; this private adapter is not a public effect-lowering contract.",
     "Parameters, locals, calls, contracts, aggregates, aliasing, nested access, host and allocator behavior, optimizers, and native or WebAssembly backends remain outside the slice.",
     "Windows and Ubuntu/WSL are distinct software hosts on one physical machine, and local timing and memory observations are neither product guarantees nor superiority claims.",
-    "M1F-001 remains in_progress solely at its required genuine independent-person or organization review boundary."
+    "M1F is internally complete; its required genuine independent-person or organization review remains enforced by RELEASE-001 before public release."
   ]
 }

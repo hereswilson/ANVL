@@ -16,17 +16,22 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:49d1e55c75ad195393cfde42e881ac65c023f0e25166c3313bd8e429efbae7b6` |
-| Rule set | `sha256:3bfc7b919a2043d57e40b817141434c10de9bf610020e67ba9e8654bb910c0b7` |
+| Specification graph | `sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76` |
+| Rule set | `sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 311/311 rules with registered,
 implementation-neutral obligations. Stage-0 coverage is tracked separately in
-`conformance/implementations/stage0.json`; Stage-0 currently claims 121/311
-obligations. The conformance runners cover 102 executable source, lexer, tree,
+`conformance/implementations/stage0.json`; Stage-0 currently claims 158/311
+obligations. The conformance runners cover 111 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
+
+M1F's bounded engineering slices are complete; the pre-M2 M1 closure is in progress; implementation is complete and immutable evidence binding remains.
+The next task is
+`M1-CLOSE-001`, not `M2-GATE`: it distinguishes implemented-but-unregistered
+behavior from missing behavior and authority conflicts before M2 can activate.
 
 ## Local foundation check
 
@@ -51,6 +56,31 @@ Regenerate or directly verify the authority bundle with:
 Rust is pinned to 1.96.0. The `anvl-spec` crate exposes the generated authority
 tables that later compiler crates consume.
 
+## Five-minute quickstart
+
+Install the pinned Rust toolchain through
+[rustup](https://rustup.rs/), clone this repository, and run from its root:
+
+```powershell
+cargo run --quiet -p anvl-elaborate --bin anvl -- check examples/quickstart.anvl
+cargo run --quiet -p anvl-elaborate --bin anvl -- run examples/quickstart.anvl
+```
+
+The first command prints `checked: main`; the second prints `42`. `check`
+accepts source bytes, lexes and parses them, resolves the module, checks types,
+ownership and effects, materializes the typed semantic graph, performs checked
+source elaboration, lowers to Core SSA, and verifies the result. `run` then
+executes both the iterative reference machine and checked SSA interpreter and
+refuses to report a value if their semantic observations disagree.
+
+This is an intentionally small pre-backend slice, not a general ANVL compiler:
+one `module main` file, a zero-argument `fn main`, immutable local values,
+`u8`/`bool`, `if`/`else`, direct monomorphic read-only calls, and the already
+supported scalar operations. Unsupported constructs fail closed. The exact
+bounded profile, abstract target, allocation policy, authority configuration,
+and dependency lock for the example are recorded in
+`examples/quickstart.executable-manifest.json`.
+
 ## Deterministic command runner
 
 `anvl-runner` executes one absolute program path without a shell. It clears the
@@ -73,8 +103,8 @@ each stream.
 does not import Rust interpreter code. Its authority-pinned seed corpus covers
 checked `i8` addition and `Overflow`; its dossier records provenance,
 assumptions, and implementation overlap. This establishes M0-006 but does not
-claim Core-0 conformance: M1F still requires agreement with the future primary
-and SSA interpreters plus independent acceptance of the dossier.
+claim Core-0 conformance; the later M1F corpus supplies primary, SSA, and
+independent-model agreement, while RELEASE-001 owns external acceptance.
 
 M1A-001 through M1A-005 are complete in `anvl-syntax`: raw-source validation and
 coordinates now feed a lossless Unicode 17 lexer with nested and documentation
@@ -280,7 +310,7 @@ M1E-002 now add a self-describing transport-neutral compiler-service kernel
 with a strict local LSP 3.18 stdio facade, exact authority and snapshot binding,
 quarantined stale changes, UTF-8/UTF-16 projection, and bounded parse, analyze,
 and cost queries. Accepted Decision 0034 and M1E-003 advance the protocol to
-0.4.0 without changing Core-0 source semantics 0.3.2. Twenty-two fail-closed
+0.4.1 without changing Core-0 source semantics 0.3.2. Twenty-two fail-closed
 schemas and fourteen enabled methods now add deterministic semantic slices,
 generated-authority explanations, bounded unranked typed-hole candidates, exact
 node-anchored proposals, complete isolated validation, derived capability
@@ -339,10 +369,11 @@ abstract states and seven selected M1F projections, kills eight additional
 mutations, and emits byte-identical output on Windows and locked/offline
 Ubuntu/WSL. Lean adds no ANVL runtime, Rust, solver, or external-library
 dependency. These are bounded agreement and mechanized-model results, not a
-full-language or compiler-correctness proof. M1F-001 remains `in_progress`
-solely until a genuinely independent person or organization accepts the final
-provenance, overlap, assumptions, exclusions, corpus, and claim language; the
-owner and implementing agent cannot self-attest that review.
+full-language or compiler-correctness proof. Owner-approved Decision 0036
+Amendment 2 completes M1F-001 at this bounded internal evidence level and
+moves genuine independent review to RELEASE-001. That review must cover the
+fixed release candidate before the first public release or any independently
+reviewed or reproduced claim; the owner and implementing agent cannot supply it.
 
 M1F-003 now closes one previously untested vertical seam without widening that
 claim. Thirteen frozen `u8` arithmetic programs and five deterministic source
@@ -357,7 +388,47 @@ Ubuntu/WSL, adds no
 runtime dependency or unsafe code, and stays within its frozen size, time, and
 memory budgets. This remains a narrow arithmetic bridge—not general lowering,
 an exhaustive equivalence result, a compiler-correctness proof, or a substitute
-for M1F-001's pending independent review.
+for RELEASE-001's future independent review.
+
+M1F-004R now audits the next real integration gap without implementing it:
+checked source does not yet project generally into the already authoritative
+executable TSG. Thirty-two primary or official sources across twelve strata,
+nine candidates, seven hard constraints, 28 obligations, and ten detected
+comparison faults support a dedicated post-check `anvl-elaborate` stage plus a
+compact checked side table for irreducible literal, binder, local-reference,
+and direct-call decisions. The selected C04 design scores 492/500 and remains
+first when each soft axis is removed independently. Its proposed first slice is
+immutable locals with distinct active-path names, `if`/`else`, direct monomorphic read-only scalar
+calls, and existing `u8`/`bool` operations. Owner-approved Decision 0038 now
+fixes that bounded internal architecture and TDD boundary; M1F-004 implements
+that approved slice below without satisfying the public-release review or
+activating M2.
+
+M1F-004 now supplies the first production checked-source elaboration seam.
+The checker retains only compact exact literal, structural binder/local-read,
+and direct-call decisions; `anvl-elaborate` preflights the accepted immutable
+structure and emits only a fully validated `anvl-tsg-exec/0.2` graph. The
+approved `u8`/`bool`, immutable-let, distinct-scope, `if`/`else`, direct
+monomorphic read-call, and block-tail slice executes through the reference
+machine and a representative checked-Core-SSA differential with exact
+agreement. Five Rust tests, seven independent-model cases, nine seeded fault
+classes, eight excluded forms, and three resource limits pass. Windows and
+locked/offline Ubuntu/WSL emit the same canonical summary and remain below the
+frozen time and memory budgets. The work also corrected two exposed upstream
+identity bugs: local alpha-renames no longer change exact semantic subjects,
+and closing an internal binder scope restores the outer ownership root. This remains
+bounded compiler infrastructure—not general lowering, exhaustive equivalence,
+a proof, production readiness, or a substitute for RELEASE-001's review.
+
+M1F's bounded engineering slices are complete; independent review gates public
+release through RELEASE-001. Pre-M2 reconciliation is active as M1-CLOSE-001,
+so M2-GATE remains unavailable until every current M1 obligation is claimed or
+explicitly deferred by approved authority and immutable closure evidence passes.
+
+- [ ] **Pre-public-release TODO:** obtain the independent review specified in
+  `experiments/independent-semantics-001/external-review.json`; use a separate
+  qualified-authority gate for any legal, safety, security, or regulatory
+  certification claim.
 
 PROCESS-012 and PROCESS-013 now add a governed historical-recovery track.
 The first audit formalizes authority-bounded stabilization and assigns nineteen
