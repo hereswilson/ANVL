@@ -1,0 +1,18 @@
+{
+  "schema": "anvl-source-vertical-cases/1",
+  "cases": [
+    {"id":"A01-precedence","expression":"1 + 2 * 3","ast":{"op":"add","left":1,"right":{"op":"multiply","left":2,"right":3}},"expected":{"kind":"return","value":7}},
+    {"id":"A02-grouping","expression":"(1 + 2) * 3","ast":{"op":"multiply","left":{"op":"add","left":1,"right":2},"right":3},"expected":{"kind":"return","value":9}},
+    {"id":"A03-left-associative-subtract","expression":"9 - 3 - 2","ast":{"op":"subtract","left":{"op":"subtract","left":9,"right":3},"right":2},"expected":{"kind":"return","value":4}},
+    {"id":"A04-divide-then-add","expression":"20 / 5 + 1","ast":{"op":"add","left":{"op":"divide","left":20,"right":5},"right":1},"expected":{"kind":"return","value":5}},
+    {"id":"A05-remainder","expression":"20 % 6","ast":{"op":"remainder","left":20,"right":6},"expected":{"kind":"return","value":2}},
+    {"id":"A06-normalized-spelling","expression":"0xff_u8 - 1_u8","ast":{"op":"subtract","left":255,"right":1},"expected":{"kind":"return","value":254}},
+    {"id":"A07-nested-group","expression":"2 * (3 + 4)","ast":{"op":"multiply","left":2,"right":{"op":"add","left":3,"right":4}},"expected":{"kind":"return","value":14}},
+    {"id":"A08-maximum-success","expression":"200 + 55","ast":{"op":"add","left":200,"right":55},"expected":{"kind":"return","value":255}},
+    {"id":"P01-add-overflow","expression":"255 + 1","ast":{"op":"add","left":255,"right":1},"expected":{"kind":"panic","payload":"Overflow"}},
+    {"id":"P02-divide-by-zero","expression":"1 / 0","ast":{"op":"divide","left":1,"right":0},"expected":{"kind":"panic","payload":"DivideByZero"}},
+    {"id":"P03-subtract-underflow","expression":"0 - 1","ast":{"op":"subtract","left":0,"right":1},"expected":{"kind":"panic","payload":"Overflow"}},
+    {"id":"P04-multiply-overflow","expression":"20 * 20","ast":{"op":"multiply","left":20,"right":20},"expected":{"kind":"panic","payload":"Overflow"}},
+    {"id":"P05-remainder-by-zero","expression":"1 % 0","ast":{"op":"remainder","left":1,"right":0},"expected":{"kind":"panic","payload":"DivideByZero"}}
+  ]
+}

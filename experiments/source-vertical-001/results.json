@@ -1,0 +1,90 @@
+{
+  "schema": "anvl-source-vertical-results/1",
+  "experiment_id": "source-vertical-001",
+  "status": "implemented_platform_reproduced_aggregate_verified",
+  "base_revision": "c8394f202472810941e8f98f15b98beb0af3be4c",
+  "input_hashes": {
+    "research.json": "sha256:b4543ca82aaad7eb5a64ef04c0cb452af972c1ddca346da0c152878cb7eb9b00",
+    "assessment.json": "sha256:9d5ecf26583d313da9f827c61db7640392b9762bb492b9d670b79f5f599b863b",
+    "preregistration.json": "sha256:d6bfaf5caa8d8ee7e8078725c52133dcdc0beaa0d060eae8662ceadead6b1753",
+    "cases.json": "sha256:af12a46754cb176185468096947a7ec89f324a5ebc5c25d2abca4d3632d91e10"
+  },
+  "selection": {
+    "candidate": "C03",
+    "description": "Reuse and tighten the production u8 arithmetic preparation seam, deriving expression structure from the accepted syntax tree and exposing its executable graph to tests.",
+    "alternatives_compared": 6,
+    "research_sources": 8,
+    "external_primary_or_official_sources": 5,
+    "semantic_change": false,
+    "public_schema_change": false
+  },
+  "tdd": {
+    "strategy": "fail-first focused vertical test before production implementation",
+    "clean_red_command": "pwsh -NoProfile -File experiments/source-vertical-001/check.ps1",
+    "clean_red_exit_code": 101,
+    "clean_red_output_sha256": "sha256:9a8e2aebdeb926ef70817e3b09b1a9f64c279a6473be9414bc1662e8e337e7e6",
+    "clean_red_reason": "The independent expectations passed and Rust compilation failed solely because the preregistered compile_program preparation seam did not exist.",
+    "green_python_tests": 2,
+    "green_rust_tests": 2,
+    "existing_anvl_change_regression_tests": 6
+  },
+  "coverage": {
+    "frozen_cases": 13,
+    "raw_source_executions": 65,
+    "operators": ["add", "subtract", "multiply", "divide", "remainder"],
+    "paths": ["precedence", "grouping", "left_associativity", "normalized_integer_spelling", "maximum_success", "overflow", "underflow", "divide_by_zero", "remainder_by_zero"],
+    "source_ssa_observation_disagreements": 0,
+    "independent_expected_disagreements": 0,
+    "negative_controls_detected": 6,
+    "negative_controls_survived": 0,
+    "preregistered_unsupported_inputs_rejected": 6,
+    "additional_depth_boundary_inputs_rejected": 1
+  },
+  "pipeline": {
+    "stages": ["source acceptance", "lexing", "parsing", "resolution", "type checking", "elaborated semantic materialization", "syntax-tree expression preparation", "source execution", "checked SSA lowering", "SSA execution"],
+    "comparison": "The two Rust engines must produce exactly equal SemanticObservation values, and their projected outcome must equal the frozen independent-Python expectation; disagreement fails without majority voting.",
+    "adapter_boundary": "Only a no-parameter main returning u8 with one arithmetic tail expression is prepared. The accepted syntax tree supplies grouping, associativity, operators, and normalized literal values after the full front end accepts the program."
+  },
+  "implementation": {
+    "production_added_nonblank_noncomment_lines": 235,
+    "test_and_bridge_nonblank_noncomment_lines": 195,
+    "new_external_packages": 0,
+    "new_runtime_dependencies": 0,
+    "new_unsafe_blocks": 0,
+    "test_only_direct_dependencies": ["workspace path crate anvl-ssa", "serde_json 1.0.151 already present in Cargo.lock"]
+  },
+  "reproduction": {
+    "windows": {
+      "platform": "x86_64-pc-windows-msvc",
+      "locked_offline": true,
+      "focused_wall_seconds": 1.084,
+      "measured_process_tree_wall_seconds": 0.995,
+      "sampled_process_tree_peak_bytes": 122134528
+    },
+    "ubuntu_wsl": {
+      "platform": "x86_64-unknown-linux-gnu via Ubuntu/WSL",
+      "locked_offline": true,
+      "initial_clean_target_wall_seconds": 13.19,
+      "initial_clean_target_peak_resident_set_kib": 480376,
+      "final_all_crates_recompiled_wall_seconds": 11.76,
+      "final_peak_resident_set_kib": 489196
+    },
+    "budgets_passed": true,
+    "canonical_summary_sha256": "sha256:b6a91cea264072e1bc979ef3b56d21c63adddf96c89c8e0bf985932b1815c0e5",
+    "windows_wsl_summary_byte_identical": true
+  },
+  "aggregate_gate": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File scripts/check.ps1",
+    "precompletion_attempt": "All implementation, experiment, workspace, conformance, status, and clippy checks passed, then the governance check correctly rejected the placeholder evidence because its TDD cycle was not yet recorded.",
+    "final_attempt": "Passed after recording the TDD cycle, declaring the empty external-dependency set, and deriving M1F-003 status without weakening M1F-001."
+  },
+  "known_limits": [
+    "This is a bounded u8 arithmetic vertical bridge, not general elaborated-graph lowering, an exhaustive equivalence result, a full compiler pipeline, or a proof.",
+    "The independent Python model begins from the frozen case AST rather than parsing raw ANVL source, so corpus authorship and the source-to-AST adapter remain correlated trust boundaries.",
+    "The executable arithmetic graph conservatively carries panic effects even when the accepted source declaration is empty because constant checking can discharge the source-level effect; this private adapter is not a public effect-lowering contract.",
+    "Parameters, locals, calls, contracts, aggregates, aliasing, nested access, host and allocator behavior, optimizers, and native or WebAssembly backends remain outside the slice.",
+    "Windows and Ubuntu/WSL are distinct software hosts on one physical machine, and local timing and memory observations are neither product guarantees nor superiority claims.",
+    "M1F-001 remains in_progress solely at its required genuine independent-person or organization review boundary."
+  ]
+}

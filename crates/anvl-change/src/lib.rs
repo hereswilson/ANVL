@@ -12,16 +12,23 @@ use std::{
 
 use anvl_resolve::{ModuleInput, ResolveLimits, resolve_graph};
 use anvl_runtime::{
-    BinaryOperator, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraphBuilder,
-    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue, SemanticOp,
+    BinaryOperator, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph,
+    ExecutableGraphBuilder, ExecutableNodeFacts, IntegerWidth, Interpreter, MachineInput,
+    MachineLimits, Outcome, RuntimeValue, SemanticOp,
 };
-use anvl_semantic::{DigestDescriptor, HashContext, SemanticLimits, materialize_checked_modules};
+use anvl_semantic::{
+    AccessTransition, DigestDescriptor, HashContext, SemanticLimits, ValueCategory,
+    materialize_checked_modules,
+};
 use anvl_spec::{EDITION, RULE_SET_HASH, SEMANTIC_CONFIGURATION_HASH, SyntaxKind, TokenKind};
 use anvl_syntax::{
-    IntegerSuffix, LexLimits, LexicalKind, NodeKind, NormalizedValue, ParseLimits, SourceText,
-    TreeLimits, lex, parse,
+    IntegerSuffix, LeafKind, LexLimits, NodeKind, NormalizedValue, ParseLimits, SourceText,
+    SyntaxElement, SyntaxNode, TreeLimits, lex, parse,
 };
-use anvl_type::{CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules};
+use anvl_type::{
+    CanonicalType, CheckMode, ConstConfig, Effect, PatternConfig, PrimitiveType, TypeLimits,
+    check_modules,
+};
 use sha2::{Digest, Sha256};
 
 const MAX_SOURCE_BYTES: usize = 64 * 1024;
@@ -1551,6 +1558,36 @@ struct CompiledSource {
 }
 
 fn compile_source(bytes: &[u8]) -> Result<CompiledSource, ()> {
+    let program = compile_program(bytes)?;
+    let input = MachineInput::new([], [], [], MachineLimits::generous()).map_err(|_| ())?;
+    let observation = Interpreter::new(&program.executable, input).run();
+    let runtime_transitions = observation.audit().transitions();
+    let value = match observation.outcome() {
+        Some(Outcome::Return(RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value,
+        })) => u8::try_from(*value).map_err(|_| ())?,
+        _ => return Err(()),
+    };
+    Ok(CompiledSource {
+        subject: program.subject.qualified().into(),
+        effects: program.effects,
+        context: program.context,
+        value,
+        semantic_nodes: program.semantic_nodes,
+        runtime_transitions,
+    })
+}
+
+struct CompiledProgram {
+    subject: DigestDescriptor,
+    effects: Box<[Box<str>]>,
+    context: Box<[u8]>,
+    semantic_nodes: u64,
+    executable: ExecutableGraph,
+}
+
+fn compile_program(bytes: &[u8]) -> Result<CompiledProgram, ()> {
     check_source_size(bytes).map_err(|_| ())?;
     let source = SourceText::new(bytes.to_vec());
     if !source.is_accepted() {
@@ -1602,9 +1639,24 @@ fn compile_source(bytes: &[u8]) -> Result<CompiledSource, ()> {
         1,
     )
     .map_err(|_| ())?;
-    let symbol = resolved.modules()[0].symbol("main").ok_or(())?.id();
-    let subject = graph.subject(symbol).ok_or(())?.clone();
-    let projection = graph.definition_projection(symbol, 256).map_err(|_| ())?;
+    let symbol = resolved.modules()[0].symbol("main").ok_or(())?;
+    let signature = checked
+        .declaration(symbol.id())
+        .and_then(|declaration| declaration.ty())
+        .ok_or(())?;
+    let CanonicalType::Function {
+        parameters, result, ..
+    } = signature
+    else {
+        return Err(());
+    };
+    if !parameters.is_empty() || **result != CanonicalType::Primitive(PrimitiveType::U8) {
+        return Err(());
+    }
+    let subject = graph.subject(symbol.id()).ok_or(())?.clone();
+    let projection = graph
+        .definition_projection(symbol.id(), 256)
+        .map_err(|_| ())?;
     let mut effects = graph
         .nodes()
         .iter()
@@ -1613,15 +1665,14 @@ fn compile_source(bytes: &[u8]) -> Result<CompiledSource, ()> {
     effects.sort();
     effects.dedup();
     let context = graph.inspection_json().map_err(|_| ())?.into_bytes();
-    let expression = parse_body_expression(lexical.items())?;
-    let (value, runtime_transitions) = execute_expression(subject.clone(), &expression)?;
-    Ok(CompiledSource {
-        subject: subject.qualified().into(),
+    let expression = parse_body_expression(&parsed.root(), symbol.span().start)?;
+    let executable = build_expression_graph(subject.clone(), &expression)?;
+    Ok(CompiledProgram {
+        subject,
         effects: effects.into_boxed_slice(),
         context: context.into_boxed_slice(),
-        value,
         semantic_nodes: projection.node_hashes().len() as u64,
-        runtime_transitions,
+        executable,
     })
 }
 
@@ -1674,167 +1725,310 @@ enum Expr {
     Binary(BinaryOperator, Box<Expr>, Box<Expr>),
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
-enum ExprToken {
-    Integer(u8),
-    Kind(TokenKind),
-}
-
-fn parse_body_expression(items: &[anvl_syntax::LexicalItem]) -> Result<Expr, ()> {
-    let tokens = items
-        .iter()
-        .filter_map(|item| match item.kind {
-            LexicalKind::Token(kind) if kind != TokenKind::Eof => Some((kind, item.value.as_ref())),
-            LexicalKind::Token(_) | LexicalKind::Trivia(_) => None,
+fn parse_body_expression(root: &SyntaxNode, name_start: usize) -> Result<Expr, ()> {
+    let function = descendants(root)
+        .into_iter()
+        .find(|node| {
+            let span = node.text_range();
+            node.kind() == NodeKind::Syntax(SyntaxKind::FunctionDecl)
+                && span.start <= name_start
+                && name_start < span.end
         })
-        .collect::<Vec<_>>();
-    let start = tokens
-        .iter()
-        .rposition(|(kind, _)| *kind == TokenKind::LeftBrace)
         .ok_or(())?;
-    let end = tokens
-        .iter()
-        .enumerate()
-        .skip(start + 1)
-        .find_map(|(index, (kind, _))| (*kind == TokenKind::RightBrace).then_some(index))
+    let block = function
+        .children()
+        .find(|node| node.kind() == NodeKind::Syntax(SyntaxKind::Block))
         .ok_or(())?;
-    if tokens[end + 1..]
-        .iter()
-        .any(|(kind, _)| *kind != TokenKind::Semicolon)
-    {
+    let children = block.children().collect::<Vec<_>>();
+    if children.len() != 1 || children[0].kind() != NodeKind::Syntax(SyntaxKind::Expression) {
         return Err(());
     }
-    let body = tokens[start + 1..end]
-        .iter()
-        .map(|(kind, value)| match (kind, value) {
-            (
-                TokenKind::IntegerLiteral,
-                Some(NormalizedValue::Integer {
-                    radix,
-                    digits,
-                    suffix,
-                }),
-            ) if suffix.is_none() || *suffix == Some(IntegerSuffix::U8) => {
-                u8::from_str_radix(digits, u32::from(*radix))
-                    .map(ExprToken::Integer)
-                    .map_err(|_| ())
-            }
-            (kind, _) => Ok(ExprToken::Kind(*kind)),
-        })
-        .collect::<Result<Vec<_>, ()>>()?;
-    let mut parser = ExprParser {
-        tokens: &body,
-        offset: 0,
-        depth: 0,
-    };
-    let expression = parser.additive()?;
-    if parser.offset != body.len() {
+    expression_from_syntax(&children[0], 0)
+}
+
+fn descendants(root: &SyntaxNode) -> Vec<SyntaxNode> {
+    let mut output = vec![root.clone()];
+    let mut offset = 0;
+    while offset < output.len() {
+        let children = output[offset].children().collect::<Vec<_>>();
+        output.extend(children);
+        offset += 1;
+    }
+    output
+}
+
+fn expression_from_syntax(node: &SyntaxNode, depth: usize) -> Result<Expr, ()> {
+    if depth >= 64 {
         return Err(());
+    }
+    let NodeKind::Syntax(kind) = node.kind() else {
+        return Err(());
+    };
+    match kind {
+        SyntaxKind::Additive | SyntaxKind::Multiplicative => {
+            binary_expression(node, kind, depth + 1)
+        }
+        SyntaxKind::IntegerLiteral => integer_expression(node),
+        SyntaxKind::TupleOrGroup => transparent_expression(node, depth + 1, true),
+        SyntaxKind::Expression
+        | SyntaxKind::LogicalOr
+        | SyntaxKind::LogicalAnd
+        | SyntaxKind::Equality
+        | SyntaxKind::Comparison
+        | SyntaxKind::BitOr
+        | SyntaxKind::BitXor
+        | SyntaxKind::BitAnd
+        | SyntaxKind::Shift
+        | SyntaxKind::Unary
+        | SyntaxKind::Postfix
+        | SyntaxKind::Primary
+        | SyntaxKind::Literal => transparent_expression(node, depth + 1, false),
+        _ => Err(()),
+    }
+}
+
+fn transparent_expression(node: &SyntaxNode, depth: usize, parentheses: bool) -> Result<Expr, ()> {
+    for element in node.children_with_tokens() {
+        if let SyntaxElement::Token(token) = element {
+            match token.leaf_kind() {
+                LeafKind::Trivia(_) => {}
+                LeafKind::Token(TokenKind::LeftParen | TokenKind::RightParen) if parentheses => {}
+                _ => return Err(()),
+            }
+        }
+    }
+    let children = node.children().collect::<Vec<_>>();
+    if children.len() != 1 {
+        return Err(());
+    }
+    expression_from_syntax(&children[0], depth)
+}
+
+fn binary_expression(node: &SyntaxNode, kind: SyntaxKind, depth: usize) -> Result<Expr, ()> {
+    let operands = node
+        .children()
+        .map(|child| expression_from_syntax(&child, depth))
+        .collect::<Result<Vec<_>, _>>()?;
+    let operators = node
+        .children_with_tokens()
+        .filter_map(|element| match element {
+            SyntaxElement::Node(_) => None,
+            SyntaxElement::Token(token) => match token.leaf_kind() {
+                LeafKind::Trivia(_) => None,
+                LeafKind::Token(token) => Some(match (kind, token) {
+                    (SyntaxKind::Additive, TokenKind::Plus) => Ok(BinaryOperator::Add),
+                    (SyntaxKind::Additive, TokenKind::Minus) => Ok(BinaryOperator::Subtract),
+                    (SyntaxKind::Multiplicative, TokenKind::Star) => Ok(BinaryOperator::Multiply),
+                    (SyntaxKind::Multiplicative, TokenKind::Slash) => Ok(BinaryOperator::Divide),
+                    (SyntaxKind::Multiplicative, TokenKind::Percent) => {
+                        Ok(BinaryOperator::Remainder)
+                    }
+                    _ => Err(()),
+                }),
+                LeafKind::Missing(_) | LeafKind::Skipped(_) => Some(Err(())),
+            },
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if operands.len() != operators.len() + 1 {
+        return Err(());
+    }
+    let mut operands = operands.into_iter();
+    let mut expression = operands.next().ok_or(())?;
+    for (operator, right) in operators.into_iter().zip(operands) {
+        expression = Expr::Binary(operator, Box::new(expression), Box::new(right));
     }
     Ok(expression)
 }
 
-struct ExprParser<'token> {
-    tokens: &'token [ExprToken],
-    offset: usize,
-    depth: usize,
+fn integer_expression(node: &SyntaxNode) -> Result<Expr, ()> {
+    let token = node
+        .tokens()
+        .find(|token| token.leaf_kind() == LeafKind::Token(TokenKind::IntegerLiteral))
+        .ok_or(())?;
+    let text = token.text();
+    let source = SourceText::new(text.as_bytes().to_vec());
+    let lexical = lex(&source, LexLimits::new(text.len().max(1))).map_err(|_| ())?;
+    let value = lexical
+        .items()
+        .iter()
+        .find_map(|item| item.value.as_ref())
+        .ok_or(())?;
+    let NormalizedValue::Integer {
+        radix,
+        digits,
+        suffix,
+    } = value
+    else {
+        return Err(());
+    };
+    if suffix.is_some() && *suffix != Some(IntegerSuffix::U8) {
+        return Err(());
+    }
+    u8::from_str_radix(&digits.replace('_', ""), u32::from(*radix))
+        .map(Expr::Integer)
+        .map_err(|_| ())
 }
 
-impl ExprParser<'_> {
-    fn additive(&mut self) -> Result<Expr, ()> {
-        let mut left = self.multiplicative()?;
-        loop {
-            let operator = match self.tokens.get(self.offset) {
-                Some(ExprToken::Kind(TokenKind::Plus)) => BinaryOperator::Add,
-                Some(ExprToken::Kind(TokenKind::Minus)) => BinaryOperator::Subtract,
-                _ => break,
-            };
-            self.offset += 1;
-            let right = self.multiplicative()?;
-            left = Expr::Binary(operator, Box::new(left), Box::new(right));
-        }
-        Ok(left)
-    }
-
-    fn multiplicative(&mut self) -> Result<Expr, ()> {
-        let mut left = self.primary()?;
-        loop {
-            let operator = match self.tokens.get(self.offset) {
-                Some(ExprToken::Kind(TokenKind::Star)) => BinaryOperator::Multiply,
-                Some(ExprToken::Kind(TokenKind::Slash)) => BinaryOperator::Divide,
-                Some(ExprToken::Kind(TokenKind::Percent)) => BinaryOperator::Remainder,
-                _ => break,
-            };
-            self.offset += 1;
-            let right = self.primary()?;
-            left = Expr::Binary(operator, Box::new(left), Box::new(right));
-        }
-        Ok(left)
-    }
-
-    fn primary(&mut self) -> Result<Expr, ()> {
-        if self.depth >= 64 {
-            return Err(());
-        }
-        match self.tokens.get(self.offset) {
-            Some(ExprToken::Integer(value)) => {
-                self.offset += 1;
-                Ok(Expr::Integer(*value))
-            }
-            Some(ExprToken::Kind(TokenKind::LeftParen)) => {
-                self.offset += 1;
-                self.depth += 1;
-                let expression = self.additive()?;
-                self.depth -= 1;
-                if self.tokens.get(self.offset) != Some(&ExprToken::Kind(TokenKind::RightParen)) {
-                    return Err(());
-                }
-                self.offset += 1;
-                Ok(expression)
-            }
-            _ => Err(()),
-        }
-    }
-}
-
-fn execute_expression(subject: DigestDescriptor, expression: &Expr) -> Result<(u8, u64), ()> {
+fn build_expression_graph(
+    subject: DigestDescriptor,
+    expression: &Expr,
+) -> Result<ExecutableGraph, ()> {
     fn add_expression(
         builder: &mut ExecutableGraphBuilder,
         subject: &DigestDescriptor,
         expression: &Expr,
+        ordinal: &mut u32,
+        depth: usize,
     ) -> Result<anvl_runtime::NodeIndex, ()> {
-        let operation = match expression {
-            Expr::Integer(value) => SemanticOp::Literal(RuntimeValue::Unsigned {
-                width: IntegerWidth::W8,
-                value: u128::from(*value),
-            }),
+        if depth >= 64 {
+            return Err(());
+        }
+        let (operation, effects) = match expression {
+            Expr::Integer(value) => (
+                SemanticOp::Literal(RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: u128::from(*value),
+                }),
+                Vec::new(),
+            ),
             Expr::Binary(operator, left, right) => {
-                let left = add_expression(builder, subject, left)?;
-                let right = add_expression(builder, subject, right)?;
-                SemanticOp::Binary {
-                    operator: *operator,
-                    left,
-                    right,
-                }
+                let left = add_expression(builder, subject, left, ordinal, depth + 1)?;
+                let right = add_expression(builder, subject, right, ordinal, depth + 1)?;
+                (
+                    SemanticOp::Binary {
+                        operator: *operator,
+                        left,
+                        right,
+                    },
+                    vec![Effect::Panic],
+                )
             }
         };
-        builder.add_node(subject.clone(), operation).map_err(|_| ())
+        let provenance_ordinal = *ordinal;
+        *ordinal = ordinal.checked_add(1).ok_or(())?;
+        builder
+            .add_typed_node(
+                subject.clone(),
+                ExecutableNodeFacts::new(
+                    CanonicalType::Primitive(PrimitiveType::U8),
+                    effects,
+                    ValueCategory::Value,
+                    AccessTransition::None,
+                    provenance_ordinal,
+                ),
+                operation,
+            )
+            .map_err(|_| ())
     }
 
     let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
-    let body = add_expression(&mut builder, &subject, expression)?;
+    let mut ordinal = 0;
+    let body = add_expression(&mut builder, &subject, expression, &mut ordinal, 0)?;
     let entry = builder
         .add_definition(ExecutableDefinition::new(subject, [], body))
         .map_err(|_| ())?;
-    let graph = builder.finish(entry).map_err(|_| ())?;
-    let input = MachineInput::new([], [], [], MachineLimits::generous()).map_err(|_| ())?;
-    let observation = Interpreter::new(&graph, input).run();
-    let transitions = observation.audit().transitions();
-    match observation.outcome() {
-        Some(Outcome::Return(RuntimeValue::Unsigned {
-            width: IntegerWidth::W8,
-            value,
-        })) => Ok((u8::try_from(*value).map_err(|_| ())?, transitions)),
-        _ => Err(()),
+    builder.finish(entry).map_err(|_| ())
+}
+
+#[cfg(test)]
+mod source_vertical_assurance {
+    use super::*;
+    use anvl_runtime::{PanicPayload, SemanticObservation};
+    use anvl_ssa::{LoweringSignature, SsaInterpreter, SsaLimits, SsaType, lower_program};
+    use anvl_type::{CanonicalType, Effect, PrimitiveType};
+    use serde_json::Value;
+
+    fn limits() -> SsaLimits {
+        SsaLimits::new(128, 128, 512, 1024, 512, 1024, 2048, 100_000, 512, 64)
+            .expect("fixed vertical SSA limits")
+    }
+
+    fn source(expression: &str) -> String {
+        format!("module task; fn main() -> u8 !{{panic}} {{ {expression} }}")
+    }
+
+    fn project(observation: &SemanticObservation) -> Value {
+        match observation.outcome().expect("complete vertical outcome") {
+            Outcome::Return(RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value,
+            }) => serde_json::json!({"kind":"return","value":value}),
+            Outcome::Panic(info) => serde_json::json!({
+                "kind":"panic",
+                "payload": match info.payload() {
+                    PanicPayload::Overflow => "Overflow",
+                    PanicPayload::DivideByZero => "DivideByZero",
+                    other => panic!("unexpected vertical panic: {other:?}"),
+                }
+            }),
+            other => panic!("unexpected vertical outcome: {other:?}"),
+        }
+    }
+
+    fn run(source: &str) -> (Value, Box<str>) {
+        let prepared = compile_program(source.as_bytes())
+            .unwrap_or_else(|()| panic!("supported vertical source: {source:?}"));
+        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+        let source_run = Interpreter::new(&prepared.executable, input.clone()).run();
+        let ssa = lower_program(
+            &prepared.executable,
+            [(
+                prepared.executable.entry(),
+                LoweringSignature::new(
+                    [],
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8)),
+                    [Effect::Panic],
+                ),
+            )],
+            limits(),
+        )
+        .expect("checked vertical lowering");
+        let ssa_run = SsaInterpreter::new(&ssa, input).run();
+        assert_eq!(source_run.semantic_observation(), ssa_run);
+        (project(&ssa_run), prepared.subject.qualified().into())
+    }
+
+    #[test]
+    fn source_vertical_assurance_matches_frozen_cases_and_variants() {
+        let corpus: Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../experiments/source-vertical-001/cases.json"
+        )))
+        .expect("frozen source-vertical corpus");
+        let rows = corpus["cases"].as_array().expect("case array");
+        assert_eq!(rows.len(), 13);
+        let mut executions = 0;
+        for row in rows {
+            let expression = row["expression"].as_str().expect("expression");
+            let variants = [
+                expression.to_owned(),
+                format!("({expression})"),
+                format!("/* lead */ {expression}"),
+                format!("\n{expression}\n"),
+                format!("/* a */ (({expression})) /* b */"),
+            ];
+            for variant in variants {
+                let (actual, _) = run(&source(&variant));
+                assert_eq!(actual, row["expected"], "{}: {variant}", row["id"]);
+                executions += 1;
+            }
+        }
+        assert_eq!(executions, 65);
+    }
+
+    #[test]
+    fn source_vertical_assurance_rejects_outside_the_slice() {
+        let mut rejected = vec![
+            vec![0xff],
+            b"module task; fn other() -> u8 !{panic} { 1 }".to_vec(),
+            b"module task; fn main() -> bool !{} { true }".to_vec(),
+            b"module task; fn main() -> u8 !{panic} { 1 << 2 }".to_vec(),
+            b"module task; fn main() -> u8 !{panic} { if true { 1 } else { 2 } }".to_vec(),
+            b"module task; fn main(read value: u8) -> u8 !{panic} { value }".to_vec(),
+        ];
+        rejected.push(source(&vec!["1"; 66].join(" + ")).into_bytes());
+        for source in rejected {
+            assert!(compile_program(&source).is_err());
+        }
     }
 }

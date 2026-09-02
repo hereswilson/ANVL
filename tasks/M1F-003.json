@@ -1,0 +1,38 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M1F-003",
+  "status": "complete",
+  "objective": "Establish a bounded local source-to-outcome vertical-assurance gate over the existing u8 arithmetic execution slice, using real ANVL source, the production front end, source and checked-SSA execution, an independent Python oracle, semantic-coverage-driven source variants, fail-first TDD, and two-host reproduction without widening the language or M1F claims.",
+  "non_goals": [
+    "No general lowering from every elaborated semantic-graph node to an executable graph and no new ANVL syntax or semantics.",
+    "No coverage claim for parameters, locals, calls, contracts, aggregates, aliasing, nested access, host or allocator effects, unbounded execution, optimizers, or native/WebAssembly backends.",
+    "No substitution for M1F-001's genuine independent-person review and no M1, M2, production-readiness, security, certification, or performance-superiority claim."
+  ],
+  "rules": ["ENG-002", "ENG-003", "IMP-004", "ORACLE-001", "REPRO-001", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+  "depends_on": ["M1F-002", "M1E-004", "PROCESS-009"],
+  "allowed_paths": ["Cargo.lock", "README.md", "crates/anvl-change/**", "evidence/agent/M1F-003.json", "experiments/source-vertical-001/**", "scripts/check.ps1", "tasks/M1F-003.json", "tools/status-check.ps1"],
+  "acceptance": [
+    "Research and a local code-path audit compare at least five plausible approaches and preregister the smallest one that closes a real integration gap without creating a second general compiler.",
+    "The unchanged focused gate records an implementation-absent red result before the source-to-executable preparation seam exists and passes after implementation.",
+    "At least 13 frozen arithmetic cases cover every supported operator, precedence, grouping, normalized spelling, successful boundaries, overflow, underflow, and divide-by-zero; the independent Python model agrees with every frozen expected projection.",
+    "At least 65 deterministic raw-source variants pass through source validation, lexing, parsing, resolution, type checking, elaborated semantic materialization, source execution, checked SSA lowering, and SSA execution with exact source/SSA observations and the frozen projected outcome.",
+    "At least six frozen negative controls are detected and unsupported source fails closed rather than being assigned behavior by the narrow adapter.",
+    "No new external package, runtime dependency, unsafe block, public schema, or semantic rule is added; any test-only workspace dependency is already locked and explicitly recorded.",
+    "The focused gate reproduces on Windows and locked/offline Ubuntu/WSL within frozen source, test, time, and memory budgets; canonical summaries are byte-identical.",
+    "The aggregate repository gate passes, M1F-001 remains in_progress at independent review, and results state that this bounded bridge is not a general compiler pipeline or proof."
+  ],
+  "required_outputs": [
+    "experiments/source-vertical-001/research.json",
+    "experiments/source-vertical-001/assessment.json",
+    "experiments/source-vertical-001/preregistration.json",
+    "experiments/source-vertical-001/proposal.md",
+    "experiments/source-vertical-001/cases.json",
+    "experiments/source-vertical-001/test_vertical.py",
+    "experiments/source-vertical-001/results.json",
+    "experiments/source-vertical-001/check.ps1",
+    "evidence/agent/M1F-003.json"
+  ],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The new integration seam and source/SSA/oracle agreement are observable assurance behavior, so a frozen focused test must first fail because that seam does not exist and then pass unchanged."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

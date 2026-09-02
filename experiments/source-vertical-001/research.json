@@ -1,0 +1,80 @@
+{
+  "schema": "anvl-source-vertical-research/1",
+  "experiment_id": "source-vertical-001",
+  "accessed_on": "2026-09-01",
+  "question": "What is the smallest local experiment that materially raises confidence across ANVL's real source-to-outcome path without pretending that the entire elaborated graph is executable?",
+  "local_findings": [
+    "SourceText, lex, parse, resolve_graph, check_modules, and materialize_checked_modules already compose over real ANVL source.",
+    "BuildGraph is deliberately elaborated but reports is_executable false; it does not yet expose a complete executable lowering contract.",
+    "anvl-change already validates real source through every front-end stage, then executes a narrow u8 arithmetic expression adapter.",
+    "M1F-001 starts from frozen typed programs; its 328 three-implementation matches do not cover lexing, parsing, resolution, type checking, or source-to-executable preparation.",
+    "The smallest honest bridge is therefore to make the existing narrow preparation seam testable, derive its expression structure from the accepted syntax tree, and compare source execution, checked SSA, and independent Python expectations."
+  ],
+  "sources": [
+    {
+      "id": "R01",
+      "class": "local_authority",
+      "locator": "anvl_unified_development_guide_v0_4.md ENG-002, ENG-003, TST-001 through TST-006",
+      "pin": "repository revision c8394f2",
+      "finding": "Phase invariants, an interpreter independent of optimization, differential tests, semantic coverage, reproducible failures, and bounded evidence are already required.",
+      "caution": "The guide does not make a non-executable elaborated graph executable by declaration."
+    },
+    {
+      "id": "R02",
+      "class": "local_implementation",
+      "locator": "crates/anvl-change/src/lib.rs compile_source and crates/anvl-semantic/src/lib.rs BuildGraph",
+      "pin": "repository revision c8394f2",
+      "finding": "A production-used narrow arithmetic seam exists and can be isolated without adding another general adapter.",
+      "caution": "Its current token-level expression reconstruction leaves parser-structure correspondence implicit."
+    },
+    {
+      "id": "R03",
+      "class": "official",
+      "locator": "https://llvm.org/docs/TestingGuide.html",
+      "pin": "LLVM Testing Infrastructure Guide; accessed 2026-09-01",
+      "finding": "LLVM separates unit, regression, and whole-program tests; whole programs compile and execute source and compare output to references.",
+      "caution": "LLVM's infrastructure and scale are not a reason to add another test framework to ANVL."
+    },
+    {
+      "id": "R04",
+      "class": "research",
+      "locator": "https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf",
+      "pin": "Yang, Chen, Eide, and Regehr, PLDI 2011; accessed 2026-09-01",
+      "finding": "Defined random programs and differential execution expose compiler defects missed by fixed suites, especially through atypical feature combinations.",
+      "caution": "Raw random counts are weak evidence unless generation preserves defined behavior and records semantic coverage."
+    },
+    {
+      "id": "R05",
+      "class": "official",
+      "locator": "https://rustc-dev-guide.rust-lang.org/fuzzing.html",
+      "pin": "Rust Compiler Development Guide, Fuzzing; accessed 2026-09-01",
+      "finding": "Compiler fuzzing is most actionable when failures are current, standalone, minimized, and preserve syntax and type correctness.",
+      "caution": "A high-throughput fuzzer that mostly finds malformed or unsupported programs would not validate this vertical path."
+    },
+    {
+      "id": "R06",
+      "class": "official_and_mechanized",
+      "locator": "https://compcert.org/man/manual001.html",
+      "pin": "CompCert C manual, semantic preservation and trusted boundary; accessed 2026-09-01",
+      "finding": "End-to-end claims must identify the exact source and target boundaries; CompCert explicitly distinguishes its verified AST-to-assembly core from unverified elaboration, assembly, and linking.",
+      "caution": "ANVL's bounded tests are not a semantic-preservation proof and must expose their front-end and adapter boundary."
+    },
+    {
+      "id": "R07",
+      "class": "seminal",
+      "locator": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoendA4.pdf",
+      "pin": "Saltzer, Reed, and Clark, 1984; accessed 2026-09-01",
+      "finding": "Correctness properties that matter at endpoints require endpoint checks; isolated phase checks cannot alone establish a source-to-outcome property.",
+      "caution": "An endpoint test can reveal integration failures but does not prove each internal phase correct."
+    },
+    {
+      "id": "R08",
+      "class": "local_research",
+      "locator": "experiments/independent-semantics-001/production-results.json and overlap-and-assumptions.md",
+      "pin": "repository revision c8394f2",
+      "finding": "The existing independent model, source runtime, and SSA runtime already supply strong typed-program oracles and explicit correlated-risk accounting.",
+      "caution": "Reusing their expected outcomes does not make the source adapter independent, so mismatches must fail rather than be settled by majority vote."
+    }
+  ],
+  "conclusion": "Reuse and tighten the existing narrow arithmetic seam, test it end to end from raw source, and publish exact exclusions. Defer general executable-graph lowering until its representation can encode the needed binders, control, contracts, and effects without a parallel compiler."
+}

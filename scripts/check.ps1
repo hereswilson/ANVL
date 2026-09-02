@@ -118,6 +118,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/source-vertical-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "tools/historical-concepts-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

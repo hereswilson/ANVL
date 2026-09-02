@@ -1,0 +1,49 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M1F-003",
+  "base_revision": "c8394f202472810941e8f98f15b98beb0af3be4c",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Research-backed bounded source-to-outcome assurance, Ponytail-minimal reuse, fail-first TDD, exact source/SSA comparison, independent Python expectations, deterministic negative controls, locked/offline two-host reproduction, and no substitution for independent review"
+  },
+  "inputs": {
+    "spec_rules": ["ENG-002", "ENG-003", "IMP-004", "ORACLE-001", "REPRO-001", "TST-001", "TST-002", "TST-003", "TST-004", "TST-005", "TST-006", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001"],
+    "context_hash": "sha256:d6bfaf5caa8d8ee7e8078725c52133dcdc0beaa0d060eae8662ceadead6b1753"
+  },
+  "changes": {
+    "files": ["Cargo.lock", "README.md", "crates/anvl-change/**", "evidence/agent/M1F-003.json", "experiments/source-vertical-001/**", "scripts/check.ps1", "tasks/M1F-003.json", "tools/status-check.ps1"],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {"argv":["pwsh","-NoProfile","-File","experiments/source-vertical-001/check.ps1"],"exit_code":101,"output_hash":"sha256:9a8e2aebdeb926ef70817e3b09b1a9f64c279a6473be9414bc1662e8e337e7e6"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/source-vertical-001/check.ps1"],"exit_code":0,"output_hash":"sha256:b6a91cea264072e1bc979ef3b56d21c63adddf96c89c8e0bf985932b1815c0e5"},
+    {"argv":["wsl.exe","--distribution","Ubuntu","--exec","locked/offline focused gate"],"exit_code":0,"output_hash":"sha256:b6a91cea264072e1bc979ef3b56d21c63adddf96c89c8e0bf985932b1815c0e5"},
+    {"argv":["pwsh","-NoProfile","-File","tools/development-check.ps1"],"exit_code":1,"output_hash":"sha256:8098b968eb5ffdf113200edbb6bd69dea202197c4766869b90e3565af5e5f094"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/source-vertical-001/check.ps1"],
+      "exit_code": 101,
+      "output_hash": "sha256:9a8e2aebdeb926ef70817e3b09b1a9f64c279a6473be9414bc1662e8e337e7e6",
+      "expected_failure": "The frozen independent expectations passed and Rust compilation failed solely because the preregistered compile_program preparation seam did not exist."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/source-vertical-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:b6a91cea264072e1bc979ef3b56d21c63adddf96c89c8e0bf985932b1815c0e5"
+    }
+  },
+  "results": {"tests_passed":10,"tests_failed":0,"schema_valid":true},
+  "known_limits": [
+    "The production bridge covers only a no-parameter u8 main with one arithmetic tail expression; it is not general lowering, exhaustive equivalence, a full compiler pipeline, or a proof.",
+    "The independent Python model starts from the frozen AST and shares corpus authorship, while the Rust source/SSA path shares runtime value and observation types; disagreements fail without majority voting but those correlations remain disclosed.",
+    "Panic effects in the private executable adapter are conservative and do not define a public effect-lowering rule.",
+    "Windows and Ubuntu/WSL are software hosts on one physical machine; timings and memory are bounded local measurements, not product or superiority claims.",
+    "M1F-001 remains in_progress solely at its genuine independent-person or organization review boundary."
+  ],
+  "review": {"reviewer":"Codex implementation self-review only","status":"agent_work_complete_independent_review_still_pending_for_M1F_001"}
+}

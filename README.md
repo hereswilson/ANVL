@@ -344,6 +344,21 @@ solely until a genuinely independent person or organization accepts the final
 provenance, overlap, assumptions, exclusions, corpus, and claim language; the
 owner and implementing agent cannot self-attest that review.
 
+M1F-003 now closes one previously untested vertical seam without widening that
+claim. Thirteen frozen `u8` arithmetic programs and five deterministic source
+spellings each pass through source acceptance, lexing, parsing, resolution,
+type checking, semantic materialization, syntax-tree preparation, source
+execution, checked SSA lowering, and SSA execution. All 65 executions match
+the independent Python expectation exactly; six semantic negative controls
+are detected, six preregistered unsupported inputs fail closed, and an added
+depth-boundary regression prevents reliance on the host stack. The
+locked/offline gate reproduces with a byte-identical summary on Windows and
+Ubuntu/WSL, adds no
+runtime dependency or unsafe code, and stays within its frozen size, time, and
+memory budgets. This remains a narrow arithmetic bridge—not general lowering,
+an exhaustive equivalence result, a compiler-correctness proof, or a substitute
+for M1F-001's pending independent review.
+
 PROCESS-012 and PROCESS-013 now add a governed historical-recovery track.
 The first audit formalizes authority-bounded stabilization and assigns nineteen
 resilience and design concepts. The broader possibility radar covers fifty-one

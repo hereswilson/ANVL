@@ -10,8 +10,10 @@ dependencies = [
  "anvl-runtime",
  "anvl-semantic",
  "anvl-spec",
+ "anvl-ssa",
  "anvl-syntax",
  "anvl-type",
+ "serde_json",
  "sha2",
 ]
 

@@ -15,6 +15,10 @@ anvl-syntax = { path = "../anvl-syntax" }
 anvl-type = { path = "../anvl-type" }
 sha2 = { version = "=0.11.0", default-features = false }
 
+[dev-dependencies]
+anvl-ssa = { path = "../anvl-ssa" }
+serde_json = { version = "=1.0.151", features = ["arbitrary_precision"] }
+
 [[bin]]
 name = "anvl"
 path = "src/main.rs"

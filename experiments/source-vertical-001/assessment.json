@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-source-vertical-assessment/1",
+  "experiment_id": "source-vertical-001",
+  "criteria": ["real_source_coverage", "production_path_reuse", "oracle_independence", "defect_sensitivity", "maintenance_cost", "claim_honesty"],
+  "candidates": [
+    {
+      "id": "C01",
+      "name": "Increase the existing typed-program case count",
+      "disposition": "reject_gap_unchanged",
+      "tradeoff": "Cheap and useful for runtime semantics, but source preparation remains entirely outside the comparison."
+    },
+    {
+      "id": "C02",
+      "name": "Compile source only for acceptance, then execute an unrelated typed companion",
+      "disposition": "reject_false_vertical",
+      "tradeoff": "Touches every named stage but never establishes that source meaning reaches the executable graph."
+    },
+    {
+      "id": "C03",
+      "name": "Tighten and test the existing u8 arithmetic preparation seam",
+      "disposition": "selected",
+      "tradeoff": "Closes a real path with little code and no new production dependency, but proves only a deliberately narrow expression slice."
+    },
+    {
+      "id": "C04",
+      "name": "Implement full BuildGraph-to-ExecutableGraph lowering now",
+      "disposition": "defer_representation_not_ready",
+      "tradeoff": "Highest eventual value, but BuildGraph does not yet expose complete executable binder, control, contract, and effect facts; filling gaps ad hoc would create a second compiler."
+    },
+    {
+      "id": "C05",
+      "name": "Run source and SSA for every verified-change validation in production",
+      "disposition": "defer_until_value_measured",
+      "tradeoff": "Continuously checks agreement, but adds latency and a production dependency before the test-only slice demonstrates value."
+    },
+    {
+      "id": "C06",
+      "name": "Add a fourth implementation or general-purpose fuzzer",
+      "disposition": "defer_diminishing_return",
+      "tradeoff": "Could add diversity later, but it does not repair the current source-to-executable discontinuity and adds substantial maintenance."
+    }
+  ],
+  "selection": "C03",
+  "selection_reason": "It is the first option that exercises real source and both executable engines, improves parser correspondence, reuses the production seam, keeps Python independent at the semantic boundary, and remains honestly bounded."
+}

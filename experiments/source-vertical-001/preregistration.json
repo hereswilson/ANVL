@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-source-vertical-preregistration/1",
+  "experiment_id": "source-vertical-001",
+  "frozen_on": "2026-09-01",
+  "task": "M1F-003",
+  "selected_candidate": "C03",
+  "governing_command": ["pwsh", "-NoProfile", "-File", "experiments/source-vertical-001/check.ps1"],
+  "corpus": {
+    "frozen_semantic_cases": 13,
+    "required_operators": ["add", "subtract", "multiply", "divide", "remainder"],
+    "required_paths": ["precedence", "grouping", "left_associativity", "normalized_integer_spelling", "maximum_success", "overflow", "underflow", "divide_by_zero", "remainder_by_zero"],
+    "source_variants_per_case": 5,
+    "minimum_raw_source_executions": 65
+  },
+  "oracles": [
+    "dependency-free Python M1F model projects each frozen AST to return or panic",
+    "Rust source and checked-SSA interpreters must produce exactly equal SemanticObservation values",
+    "the frozen projected expected result must match both Rust engines; no majority vote resolves disagreement"
+  ],
+  "negative_controls": [
+    "M01_add_becomes_subtract",
+    "M02_grouping_is_flattened",
+    "M03_subtract_operands_swap",
+    "M04_overflow_wraps",
+    "M05_divide_by_zero_returns_zero",
+    "M06_remainder_becomes_divide"
+  ],
+  "fail_closed_inputs": ["invalid_utf8", "missing_main", "wrong_result_type", "unsupported_shift", "unsupported_control", "parameterized_entry"],
+  "budgets": {
+    "production_nonblank_noncomment_lines": 260,
+    "test_and_bridge_nonblank_noncomment_lines": 360,
+    "new_external_packages": 0,
+    "new_runtime_dependencies": 0,
+    "windows_focused_seconds": 60,
+    "wsl_focused_seconds": 90,
+    "peak_working_set_mib": 1024
+  },
+  "stopping_rules": [
+    "Stop if the source slice requires a new public schema or semantic rule.",
+    "Stop if representing a case requires reconstructing general binders, calls, contracts, aggregates, aliasing, or effects outside arithmetic panic.",
+    "Stop if source and SSA disagree; preserve and minimize the input before changing authority or expected data.",
+    "Stop if the focused gate exceeds a frozen budget instead of silently weakening checks."
+  ],
+  "claim": "Passing establishes bounded source-to-source-runtime-to-checked-SSA agreement for the frozen u8 arithmetic slice and source spellings. It is not general executable lowering, exhaustive equivalence, a proof, independent review, compiler/backend correctness, or production readiness."
+}
