@@ -1,5 +1,5 @@
 {
-  "schema": "anvl-m1-closure-reconciliation/0.1.0",
+  "schema": "anvl-m1-closure-reconciliation/0.2.0",
   "authority": {
     "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
     "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
@@ -14,6 +14,69 @@
     "missing": 6,
     "incorrectly_assigned": 1,
     "owner_deferral_candidate": 1
+  },
+  "post_closure_assessment": {
+    "audited_on": "2026-09-02",
+    "baseline_revision": "0bee5a73a1ce7fc56f8ad45ff156169456536859",
+    "status": "m1_complete_m2_gate_ready_release_not_ready",
+    "scope_verdict": "pass",
+    "open_m1_blockers": 0,
+    "next_gate": "M2-GATE",
+    "public_release_gate": "RELEASE-001",
+    "evidence_snapshot": {
+      "m1_obligations_claimed": "150/150",
+      "stage0_obligations_claimed": "158/311",
+      "portable_cases": 111,
+      "protocol": "0.4.1",
+      "windows_full_repository_gate": "pass",
+      "ubuntu_wsl_locked_offline_relevant_gate": "pass"
+    },
+    "findings": [
+      {
+        "area": "authority_and_traceability",
+        "verdict": "pass_for_m1_scope",
+        "basis": "All current M1 obligations are claimed, Decision 0039 resolves the four authority questions, and immutable task evidence binds the implementation revision."
+      },
+      {
+        "area": "implementation_and_conformance",
+        "verdict": "pass_for_m1_scope",
+        "basis": "The six reproduced behavior gaps and thirty-one missing claims are closed through focused fail-first tests, portable cases, and Stage-0 claims."
+      },
+      {
+        "area": "reproducibility_and_portability",
+        "verdict": "pass_for_recorded_scope",
+        "basis": "The full Windows gate and the relevant locked/offline Ubuntu/WSL Rust and independent-Python gate pass; this is two-environment evidence on one physical host, not broad platform certification."
+      },
+      {
+        "area": "security_and_supply_chain",
+        "verdict": "pass_for_current_controls",
+        "basis": "The repository gate covers bounded dependency, license, SBOM, provenance, authority, and fail-closed checks; external audit, cryptographic validation, certification, and production threat validation remain outside this claim."
+      },
+      {
+        "area": "agent_native_interfaces",
+        "verdict": "pass_for_m1_scope",
+        "basis": "The self-describing protocol, verified semantic transactions, bounded hole completion, stable diagnostics, and machine-readable evidence are executable; population-level productivity and superiority are not established."
+      }
+    ],
+    "deferred_not_blocking_m2": [
+      {
+        "id": "SER-002",
+        "when": "M4+ at the first concrete compiler-cache or package-transport consumer",
+        "reason": "A deterministic CBOR profile should be frozen against a real consumer rather than invented speculatively."
+      },
+      {
+        "id": "AGT-002",
+        "when": "After a frozen editor or agent prefix-analysis corpus justifies promotion",
+        "reason": "The authority defines this behavior as optional, so it cannot block a milestone."
+      }
+    ],
+    "not_yet_demonstrated": [
+      "Production readiness, broad target support, sustained performance, or resource-efficiency superiority.",
+      "Human or population-level agent productivity, mainstream adoption, or commercial traction.",
+      "Independent-person review, legal or regulatory compliance, security certification, or public-release fitness.",
+      "General language completeness beyond the bounded accepted source and Core-0 slices."
+    ],
+    "conclusion": "The earlier audit's M1 blockers are closed with no rework finding. M2-GATE may begin, while RELEASE-001 and later consumer-specific gates continue to prevent unsupported production, adoption, or certification claims."
   },
   "unclaimed_dispositions": [
     {

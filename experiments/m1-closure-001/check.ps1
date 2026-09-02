@@ -19,7 +19,7 @@ $unclaimed = @($m1 | Where-Object { -not $claimed.Contains([string]$_.id) })
 $reconciliationPath = Join-Path $PSScriptRoot "reconciliation.json"
 Assert (Test-Path -LiteralPath $reconciliationPath -PathType Leaf) "Missing M1 reconciliation record."
 $reconciliation = Get-Content -Raw -LiteralPath $reconciliationPath | ConvertFrom-Json
-Assert ($reconciliation.schema -ceq "anvl-m1-closure-reconciliation/0.1.0") "Unexpected reconciliation schema."
+Assert ($reconciliation.schema -ceq "anvl-m1-closure-reconciliation/0.2.0") "Unexpected reconciliation schema."
 $graphPath = Join-Path $repoRoot "spec/spec-graph.json"
 $graph = Get-Content -Raw -LiteralPath $graphPath | ConvertFrom-Json
 $graphHash = "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $graphPath).Hash.ToLowerInvariant())"
@@ -44,6 +44,16 @@ foreach ($obligation in $unclaimed) {
 Assert ($reconciliation.summary.m1_obligations -eq $m1.Count) "Stale M1 obligation count."
 Assert ($reconciliation.summary.claimed -eq ($m1.Count - $unclaimed.Count)) "Stale M1 claim count."
 Assert ($reconciliation.summary.current_unclaimed -eq $unclaimed.Count) "Stale M1 unclaimed count."
+
+$assessment = $reconciliation.post_closure_assessment
+Assert ($null -ne $assessment) "Missing post-closure assessment."
+Assert ($assessment.status -ceq "m1_complete_m2_gate_ready_release_not_ready") "The audit has a stale closure status."
+Assert ($assessment.scope_verdict -ceq "pass") "The M1 scope verdict must pass only after every M1 obligation is claimed."
+Assert ($assessment.open_m1_blockers -eq $unclaimed.Count) "The audit has a stale M1 blocker count."
+Assert ($assessment.next_gate -ceq "M2-GATE") "The audit must expose M2-GATE after M1 closure."
+Assert ($assessment.public_release_gate -ceq "RELEASE-001") "The audit must preserve independent review before public release."
+Assert (@($assessment.deferred_not_blocking_m2).Count -ge 2) "The audit must retain explicit non-blocking deferrals."
+Assert (@($assessment.not_yet_demonstrated).Count -ge 3) "The audit must bound its claims with unresolved evidence needs."
 
 $revisionCheck = Join-Path $repoRoot "tools/immutable-revision-check.ps1"
 Assert (Test-Path -LiteralPath $revisionCheck -PathType Leaf) "Missing immutable revision verifier."
