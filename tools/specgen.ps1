@@ -2115,6 +2115,69 @@ function Build-Bundle([string]$OutputRoot) {
         pointer_width = [ordered]@{ type = "integer"; minimum = 1 }; endianness = [ordered]@{ enum = @("little", "big") }; baseline_cpu = $string; optional_features = $stringArray
         atomic_widths = [ordered]@{ type = "array"; items = [ordered]@{ type = "integer"; minimum = 1 }; uniqueItems = $true }; object_format = $string; calling_convention = $string; unwind_model = $string; standard_library_profile = $string
     })
+    # Decision 0040: an experimental, closed M2 contract, not a change to generic descriptors.
+    $emptyArray = [ordered]@{ type = "array"; maxItems = 0 }
+    $m2Hash = @{ type = "string"; pattern = '^sha256:[0-9a-f]{64}$'; minLength = 71; maxLength = 71 }
+    $m2TargetProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-target/0.1" }; name = @{ const = "wasm32-core1-experimental" }
+        architecture = @{ const = "wasm32" }; pointer_width = @{ const = 32 }; endianness = @{ const = "little" }
+        operating_system = @{ const = "none" }; environment = @{ const = "freestanding" }
+        object_format = @{ const = "wasm-core" }; core_version = @{ const = "1.0" }
+        optional_features = $emptyArray; atomic_widths = $emptyArray
+        calling_convention = @{ const = "anvl-core-wasm-experimental/0.1" }; portability_tier = @{ const = "experimental" }
+    }
+    $schemas["m2-target.schema.json"] = New-StrictSchema "anvl-m2-target" @($m2TargetProperties.Keys) $m2TargetProperties
+    $schemas["m2-target.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-m2-target/0.1"
+    $m2Limits = [ordered]@{
+        type = "object"; additionalProperties = $false
+        required = @("module_bytes", "functions", "total_locals", "memory_pages", "tables", "instances", "host_resources", "fuel", "deadline_ms")
+        properties = [ordered]@{
+            module_bytes = @{ type = "integer"; minimum = 1; maximum = 1048576 }
+            functions = @{ type = "integer"; minimum = 1; maximum = 256 }
+            total_locals = @{ type = "integer"; minimum = 0; maximum = 4096 }
+            memory_pages = @{ const = 0 }; tables = @{ const = 0 }; instances = @{ const = 1 }; host_resources = @{ const = 0 }
+            fuel = @{ type = "integer"; minimum = 1; maximum = 1000000 }
+            deadline_ms = @{ type = "integer"; minimum = 1; maximum = 1000 }
+        }
+    }
+    $m2Enforcement = @("independent-validation", "structural-limits", "fuel", "deadline", "cancellation", "revocation", "trap-containment")
+    $m2ProfileProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-profile/0.1" }; name = @{ const = "core0-wasm-no-capabilities" }
+        edition = @{ const = $edition }; projection = @{ const = "restricted-core" }
+        capabilities = $emptyArray; imports = $emptyArray; optional_features = $emptyArray; limits = $m2Limits
+        required_enforcement = @{ type = "array"; minItems = 7; maxItems = 7; uniqueItems = $true; items = @{ enum = $m2Enforcement } }
+        component_adapter = @{ type = "null" }; wasi = @{ type = "null" }
+    }
+    $schemas["m2-profile.schema.json"] = New-StrictSchema "anvl-m2-profile" @($m2ProfileProperties.Keys) $m2ProfileProperties
+    $schemas["m2-profile.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-m2-profile/0.1"
+    $m2Binding = [ordered]@{
+        type = "object"; additionalProperties = $false; required = @("sha256", "bytes")
+        properties = @{ sha256 = $m2Hash; bytes = @{ type = "integer"; minimum = 0; maximum = 2147483647 } }
+    }
+    $m2Bindings = [ordered]@{}
+    foreach ($role in @("source", "semantic_graph", "core_ssa", "target", "profile", "interface", "dependency_lock", "compiler_configuration", "environment", "debug", "provenance", "producer", "payload")) {
+        $m2Bindings[$role] = $m2Binding
+    }
+    $m2ArtifactProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-artifact/0.1" }; edition = @{ const = $edition }; projection = @{ const = "restricted-core" }
+        specification_graph_hash = $m2Hash; semantic_configuration_hash = $m2Hash
+        target = @{ type = "string"; minLength = 1; maxLength = 128 }; profile = @{ type = "string"; minLength = 1; maxLength = 128 }
+        pointer_width = @{ type = "integer"; enum = @(32, 64) }
+        producer = @{
+            type = "object"; additionalProperties = $false; required = @("name", "version")
+            properties = @{
+                name = @{ const = "anvl-stage0" }
+                version = @{ type = "string"; maxLength = 64; pattern = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?![\s\S])' }
+            }
+        }
+        capabilities = $emptyArray; imports = $emptyArray; optional_features = $emptyArray
+        bindings = @{ type = "object"; additionalProperties = $false; required = @($m2Bindings.Keys); properties = $m2Bindings }
+        predecessor = @{ anyOf = @($m2Hash, @{ type = "null" }) }
+        rollback = @{ anyOf = @($m2Hash, @{ type = "null" }) }
+    }
+    $schemas["m2-artifact.schema.json"] = New-StrictSchema "anvl-m2-artifact" @($m2ArtifactProperties.Keys) $m2ArtifactProperties
+    $schemas["m2-artifact.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-m2-artifact/0.1"
+
     $schemas["profile.schema.json"] = New-StrictSchema "anvl-profile" @("schema", "name", "edition", "capabilities", "assurance", "runtime_tiers") ([ordered]@{
         schema = [ordered]@{ const = "anvl-profile/$releaseVersion" }; name = $string; edition = $string; capabilities = $stringArray; assurance = $stringArray; runtime_tiers = $stringArray
     })

@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:2bd1a79aac6bb4205992245401b3de808a4ba8789829a8b491db482179091780",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:9c027f208815f2fd10d5c1ebd14150c9138d8a0edbc210a8ed34360d7ac94a69"
+    "tool_hash": "sha256:0c71d1100360b0a36c57c5237c70104862d6af0961092aafd6a4cae8770a1b07"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -406,6 +406,21 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/m2-artifact.schema.json",
+      "sha256": "sha256:1d2b925442730708740ac550606ac99119f88ce53d7e364ce2f675e535ba65cf"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-profile.schema.json",
+      "sha256": "sha256:da53efd09be5b32d05061813b239160df6e2b72f6f230e674193224a5cf2437c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-target.schema.json",
+      "sha256": "sha256:13a2d5253c62fe1277c9216816da851e9140d43fa38c20c3ad41c7ef35f1270e"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/obligation-registry.schema.json",
       "sha256": "sha256:2134d5c68f7f15b5e9da15e47ebea5087df0182c82a408689d9d1756e3771a63"
     },
@@ -693,6 +708,9 @@
     "https://anvl.dev/schemas/anvl-formatter-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-incremental-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-m2-artifact/0.1",
+    "https://anvl.dev/schemas/anvl-m2-profile/0.1",
+    "https://anvl.dev/schemas/anvl-m2-target/0.1",
     "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
     "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",

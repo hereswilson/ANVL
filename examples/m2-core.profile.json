@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-m2-profile/0.1",
+  "name": "core0-wasm-no-capabilities",
+  "edition": "core0-2026",
+  "projection": "restricted-core",
+  "capabilities": [],
+  "imports": [],
+  "optional_features": [],
+  "limits": {
+    "module_bytes": 1048576,
+    "functions": 256,
+    "total_locals": 4096,
+    "memory_pages": 0,
+    "tables": 0,
+    "instances": 1,
+    "host_resources": 0,
+    "fuel": 1000000,
+    "deadline_ms": 1000
+  },
+  "required_enforcement": ["independent-validation", "structural-limits", "fuel", "deadline", "cancellation", "revocation", "trap-containment"],
+  "component_adapter": null,
+  "wasi": null
+}

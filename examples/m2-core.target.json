@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-m2-target/0.1",
+  "name": "wasm32-core1-experimental",
+  "architecture": "wasm32",
+  "pointer_width": 32,
+  "endianness": "little",
+  "operating_system": "none",
+  "environment": "freestanding",
+  "object_format": "wasm-core",
+  "core_version": "1.0",
+  "optional_features": [],
+  "atomic_widths": [],
+  "calling_convention": "anvl-core-wasm-experimental/0.1",
+  "portability_tier": "experimental"
+}

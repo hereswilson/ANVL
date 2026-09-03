@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-001",
+  "base_revision": "487caa7e37d1dbcbbda9a96f07138b75d1f531ca",
+  "result_revision": "working-tree",
+  "agent": {"system": "OpenAI Codex desktop", "model": "runtime-managed", "policy": "Accepted Decision 0040; unchanged fail-first corpus; primary-source follow-up; Ponytail reuse of existing schema/tool infrastructure; exact binding and explicit claim boundaries"},
+  "inputs": {"spec_rules": ["ABI-001", "BACKEND-001", "CPU-001", "PORT-001", "PORT-002", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "WASM-001"], "context_hash": "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b"},
+  "changes": {"files": ["README.md", "tools/specgen.ps1", "tools/portable-contract.ps1", "tools/status-check.ps1", "scripts/check.ps1", "spec/schemas/m2-*.schema.json", "spec/spec-graph.json", "spec/checksums.sha256", "crates/anvl-spec/src/generated.rs", "examples/m2-core.*.json", "experiments/portable-contract-001/**", "tasks/M2-001.json", "evidence/agent/M2-001.json", "conformance/cases/index.json", "conformance/implementations/stage0.json", "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/reconciliation.json"], "semantic_change": false},
+  "external_validations": [],
+  "commands": [
+    {"argv": ["wsl", "-d", "Ubuntu", "--exec", "/usr/bin/pwsh", "-NoProfile", "-File", "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/portable-contract-001/check.ps1"], "exit_code": 0, "output_hash": "sha256:5db89d79fbab8e03142c4176975ff776ece9f489242017e11e4e03bd37bc60a9"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/status-check.ps1"], "exit_code": 0, "output_hash": "sha256:526971e3533cb7ae9f82fbb222f0f7149ca560af6bb0a470c521f5485faffffe"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"], "exit_code": 0, "output_hash": "sha256:e12c2a06e470c5e1795f3cba8a856725c965f4dd5fcf779b91613bf0c84cc857"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/check.ps1"], "exit_code": 0, "output_hash": "sha256:5db89d79fbab8e03142c4176975ff776ece9f489242017e11e4e03bd37bc60a9"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/test-contract.ps1"], "exit_code": 0, "output_hash": "sha256:c2bd59e52e79b300078e449917e84d66b3145f6f76643e0953fca4172c39722e"},
+    {"argv": ["wsl", "-d", "Ubuntu", "--", "pwsh", "-NoProfile", "-File", "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/portable-contract-001/test-contract.ps1"], "exit_code": 127, "output_hash": "sha256:7f09fa71ddd40941a4d8a868d6cf638ed87de9a96d24adf864dd4802aa837157"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/test-contract.ps1"], "exit_code": 1, "output_hash": "sha256:03eea9ede76a805084b2819fdb2dbe5ab62516250b8555c71a40189d5aa45ef2", "expected_failure": "The frozen 49-case suite failed because tools/portable-contract.ps1 did not exist. The unchanged corpus then passed after schemas and the checker were implemented."},
+    "green": {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/test-contract.ps1"], "exit_code": 0, "output_hash": "sha256:c2bd59e52e79b300078e449917e84d66b3145f6f76643e0953fca4172c39722e"}
+  },
+  "results": {"tests_passed": 57, "tests_failed": 0, "schema_valid": true},
+  "known_limits": ["Metadata validity is not SSA verification, Wasm byte validation, provenance authenticity, reproducible compilation, runtime enforcement, execution authorization, or release readiness.", "Fixtures contain synthetic compiler records; the existing CLI still hardcodes 64-bit compilation. M2-002 must wire target width before emitting wasm32.", "The focused 57-case/control suite passed on Ubuntu/WSL after installing native PowerShell 7.6.5 on 2026-09-03. Both Windows and Linux used .NET 10.0.11; the full repository gate was run on Windows, not Linux. WSL is not a second physical host or ISA.", "Internal /0.1 schemas and conservative limits are experimental; adapter/runtime/validator records and actual enforcement arrive in later approved slices.", "Caller allocation, transitive input completeness, lineage authorization, and signature validation are outside this in-memory metadata check."],
+  "review": {"reviewer": "Codex implementation self-review; no independent-review claim", "status": "complete: focused and full Windows repository gates passed; generic schemas unchanged; focused native Linux suite reproduced on 2026-09-03"}
+}

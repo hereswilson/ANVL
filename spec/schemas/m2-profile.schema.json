@@ -1,0 +1,123 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-m2-profile/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "component_adapter": {
+      "type": "null"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "imports": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "deadline_ms": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "fuel": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "functions": {
+          "maximum": 256,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "host_resources": {
+          "const": 0
+        },
+        "instances": {
+          "const": 1
+        },
+        "memory_pages": {
+          "const": 0
+        },
+        "module_bytes": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "tables": {
+          "const": 0
+        },
+        "total_locals": {
+          "maximum": 4096,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "module_bytes",
+        "functions",
+        "total_locals",
+        "memory_pages",
+        "tables",
+        "instances",
+        "host_resources",
+        "fuel",
+        "deadline_ms"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "const": "core0-wasm-no-capabilities"
+    },
+    "optional_features": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "projection": {
+      "const": "restricted-core"
+    },
+    "required_enforcement": {
+      "items": {
+        "enum": [
+          "independent-validation",
+          "structural-limits",
+          "fuel",
+          "deadline",
+          "cancellation",
+          "revocation",
+          "trap-containment"
+        ]
+      },
+      "maxItems": 7,
+      "minItems": 7,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema": {
+      "const": "anvl-m2-profile/0.1"
+    },
+    "wasi": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "edition",
+    "projection",
+    "capabilities",
+    "imports",
+    "optional_features",
+    "limits",
+    "required_enforcement",
+    "component_adapter",
+    "wasi"
+  ],
+  "title": "anvl-m2-profile",
+  "type": "object"
+}

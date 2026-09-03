@@ -1,0 +1,22 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-001",
+  "status": "complete",
+  "objective": "Implement Decision 0040's first versioned target/profile and artifact-metadata slice with fail-first tests, exact input bindings, bounded strict parsing, focused primary-source research, and honest separation of metadata validity from execution authority.",
+  "non_goals": ["No emitter, stable ABI, Component adapter, runtime, package loader, or production portability claim.", "No semantic changes, new dependencies, public release, or weakening of RELEASE-001."],
+  "rules": ["ABI-001", "BACKEND-001", "CPU-001", "PORT-001", "PORT-002", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "WASM-001"],
+  "depends_on": ["M2-GATE"],
+  "allowed_paths": ["README.md", "tools/specgen.ps1", "tools/portable-contract.ps1", "tools/status-check.ps1", "scripts/check.ps1", "spec/schemas/m2-*.schema.json", "spec/spec-graph.json", "spec/checksums.sha256", "crates/anvl-spec/src/generated.rs", "examples/m2-core.*.json", "experiments/portable-contract-001/**", "tasks/M2-001.json", "evidence/agent/M2-001.json", "conformance/cases/index.json", "conformance/implementations/stage0.json", "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/reconciliation.json"],
+  "acceptance": [
+    "Three versioned generated schemas and examples define a wasm32, no-capability Core 1.0 metadata contract without modifying the existing generic schema bytes.",
+    "A fail-first suite rejects malformed JSON, unknown fields/versions, stale authority, size/digest tampering, 64-bit lowering relabelled as wasm32, missing bounds, and implicit capabilities/features/imports.",
+    "The checker is bounded, read-only, accepts caller-supplied byte arrays, and always leaves execution unauthorized; synthetic records and provenance hashes cannot become conformance or authentication claims.",
+    "Primary-source rationale, alternatives, tradeoffs, measured schema-only controls, replay, and explicit implementation handoff are recorded.",
+    "Focused and repository checks pass; Ubuntu/WSL reproduction is attempted and an unavailable runtime is recorded honestly rather than counted as a pass.",
+    "Authority bindings and derived status are refreshed without rewriting historical owner approvals, scored benchmarks, or immutable closure evidence."
+  ],
+  "required_outputs": ["tools/portable-contract.ps1", "spec/schemas/m2-target.schema.json", "spec/schemas/m2-profile.schema.json", "spec/schemas/m2-artifact.schema.json", "examples/m2-core.target.json", "examples/m2-core.profile.json", "experiments/portable-contract-001/test-contract.ps1", "experiments/portable-contract-001/test-identities.ps1", "experiments/portable-contract-001/check.ps1", "experiments/portable-contract-001/README.md", "experiments/portable-contract-001/results.json", "evidence/agent/M2-001.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": true, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "Executable metadata validation is new behavior: run the adversarial corpus before adding the checker, then preserve it unchanged through green; schema-only comparison controls supplement the fail-first corpus."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

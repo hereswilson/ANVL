@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988";
+    "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b";
 pub const RULE_SET_HASH: &str =
     "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -6609,6 +6609,24 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         path: "spec/schemas/lexer-conformance-case.schema.json",
         sha256: "sha256:677e1d3fd8592f6d4d75f97704e0fd015890fc66e68bc8c31b7720569ca18f24",
         json: include_str!("../../../spec/schemas/lexer-conformance-case.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-artifact/0.1",
+        path: "spec/schemas/m2-artifact.schema.json",
+        sha256: "sha256:1d2b925442730708740ac550606ac99119f88ce53d7e364ce2f675e535ba65cf",
+        json: include_str!("../../../spec/schemas/m2-artifact.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-profile/0.1",
+        path: "spec/schemas/m2-profile.schema.json",
+        sha256: "sha256:da53efd09be5b32d05061813b239160df6e2b72f6f230e674193224a5cf2437c",
+        json: include_str!("../../../spec/schemas/m2-profile.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-target/0.1",
+        path: "spec/schemas/m2-target.schema.json",
+        sha256: "sha256:13a2d5253c62fe1277c9216816da851e9140d43fa38c20c3ad41c7ef35f1270e",
+        json: include_str!("../../../spec/schemas/m2-target.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",

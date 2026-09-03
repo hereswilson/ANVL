@@ -1,7 +1,7 @@
 {
   "schema": "anvl-m1-closure-reconciliation/0.2.0",
   "authority": {
-    "specification_graph_hash": "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988",
+    "specification_graph_hash": "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b",
     "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
   },
   "scope": ["M1A", "M1B", "M1C", "M1D", "M1E"],

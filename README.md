@@ -16,7 +16,7 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988` |
+| Specification graph | `sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b` |
 | Rule set | `sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
@@ -29,10 +29,17 @@ parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
-The next work is the first M2 target/profile and artifact-contract schema/TDD
-slice under the owner-approved C09 architecture. M1F and pre-M2 M1 closure
+M2-001 is complete; next is M2-002 (the tiny deterministic Wasm emitter).
+Versioned target/profile and artifact metadata contracts now have 57 passing
+cases/controls under the owner-approved C09 architecture. M1F and pre-M2 M1 closure
 remain complete. No production backend is implemented by this architecture
 gate, and the separate pre-public-release review requirement is unchanged.
+
+The [M2 contract notes](experiments/portable-contract-001/README.md) describe
+strict metadata validation, exact content bindings, required resource limits,
+and the boundary between metadata integrity and execution permission. The
+checker never authorizes execution. The next emitter slice must make the
+existing 64-bit quickstart pipeline target-aware before producing wasm32.
 
 ## Local foundation check
 

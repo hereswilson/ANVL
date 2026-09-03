@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-portable-contract-results/0.1",
+  "scope": "metadata integrity only; no executable or authenticated provenance claim",
+  "initial_corpus": {"path": "experiments/portable-contract-001/test-contract.ps1", "sha256": "6b9282b33b2da373c9a9fe07e850b26b1b025ce949458ab2c462c19a366a7d10", "cases": 49, "red_green": "evidence/agent/M2-001.json"},
+  "identity_extension": {
+    "path": "experiments/portable-contract-001/test-identities.ps1",
+    "sha256": "f34a516bfb979bde945ffa399233480cdf3e524e854939be4c2855ea8340609c",
+    "cases": 4,
+    "finding": "JSON Schema regex $ accepted a final newline in producer version and lineage identity; metadata remained execution-unauthorized but identity spelling was not exact.",
+    "red": {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/test-identities.ps1"], "exit_code": 1, "output_hash": "sha256:59d4ceae352c24409844862028503ade286bf02572fa5016b21f26de5bf22b1f"},
+    "green": {"argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-contract-001/test-identities.ps1"], "exit_code": 0, "output_hash": "sha256:96dfb09a2a5be003eb907010802327fd7a195687eb56225264b85fd4cf3f2c0f"}
+  },
+  "comparison_controls": {"count": 4, "observations": ["schema-only accepts structurally valid forged digest; full checker rejects", "schema-only accepts pointer-width mismatch; full checker rejects", "whitespace changes content identity but retains metadata validity", "input map order does not change envelope identity"]},
+  "generic_schemas": "Existing target, profile, and executable-manifest schemas unchanged from base revision.",
+  "linux_reproduction": {
+    "status": "passed",
+    "date": "2026-09-03",
+    "initial_attempt_exit_code": 127,
+    "environment": "Ubuntu 24.04.4 LTS x86_64 under WSL; native Linux PowerShell 7.6.5; .NET 10.0.11",
+    "package": "powershell_7.6.5-1.deb_amd64.deb",
+    "package_url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.5/powershell_7.6.5-1.deb_amd64.deb",
+    "package_sha256": "dd683d29a5c95ed43e426f4fe1679469d8b89e78ea955455f6238a0b0e6f1a24",
+    "installation": "Official release checksum verified; apt installed only PowerShell, with no upgrades or removals. Bash remains the default shell; no package source was added.",
+    "argv": ["wsl", "-d", "Ubuntu", "--exec", "/usr/bin/pwsh", "-NoProfile", "-File", "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/portable-contract-001/check.ps1"],
+    "exit_code": 0,
+    "cases_and_controls": 57,
+    "output_hash": "sha256:5db89d79fbab8e03142c4176975ff776ece9f489242017e11e4e03bd37bc60a9",
+    "comparison": "The same Windows-side Out-String capture produces the same test-output hash as the Windows run; no checker or corpus changes were needed.",
+    "scope": "Focused M2 metadata suite only, not a complete Linux repository run or a second physical host/ISA claim. A direct .deb install does not configure automatic Microsoft package updates."
+  },
+  "repository_validation": {"exit_code": 0, "output_hash": "sha256:e12c2a06e470c5e1795f3cba8a856725c965f4dd5fcf779b91613bf0c84cc857", "scope": "Full scripts/check.ps1 passed on synchronized implementation, followed by completion-only task/evidence/status bookkeeping."},
+  "initial_repository_check": {"exit_code": 1, "output_hash": "sha256:68d4f19c8a07e1890c02f1125e5060539da4d571e1810fe22e98491b4ebd1b4a", "reason": "Authority changed for the identity regression fix while the initial full gate was in progress; the independent model rejected stale authority pins. Refresh pins and rerun the entire gate on stable files; this run is not completion evidence."}
+}

@@ -211,6 +211,20 @@ if ($next -ceq "M2-GATE" -and (Test-Path -LiteralPath $m2GatePath -PathType Leaf
     }
 }
 
+$m2ContractPath = Join-Path $repoRoot "tasks/M2-001.json"
+if ($reportedCurrent -ceq "M2-GATE" -and (Test-Path -LiteralPath $m2ContractPath -PathType Leaf)) {
+    $m2Contract = Get-Content -Raw -LiteralPath $m2ContractPath | ConvertFrom-Json
+    if ($m2Contract.status -ceq "complete") {
+        $reportedCurrent = "M2-001"
+        $next = "M2-002"
+        if (-not $readme.Contains('M2-001 is complete; next is M2-002', [StringComparison]::Ordinal)) {
+            throw 'README does not report the completed M2 metadata slice and next emitter slice.'
+        }
+    }
+    elseif ($m2Contract.status -ceq "in_progress") { $next = "M2-001" }
+    else { throw 'Unexpected M2-001 task status.' }
+}
+
 $expectedFragments = @(
     "| Specification graph | ``$graphHash`` |",
     "| Rule set | ``$($graph.rule_set_hash)`` |",

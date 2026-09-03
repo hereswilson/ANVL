@@ -323,6 +323,11 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/portable-contract-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "tools/status-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
