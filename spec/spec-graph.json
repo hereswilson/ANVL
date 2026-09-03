@@ -230,6 +230,11 @@
       "sha256": "sha256:ae22111db0463a1b76674d2e2ae6b24f58716b47432de4e8e66406ae56e839b7"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0040-portable-backend-architecture.md",
+      "sha256": "sha256:6c26538e034b599b71dc2119bd80908bc361526594e943d19a090b451266646d"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"

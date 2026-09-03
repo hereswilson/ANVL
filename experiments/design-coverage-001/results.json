@@ -1,17 +1,17 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m1f_complete_release_review_deferred_m2_researched_deferred",
+  "status": "m2_gate_owner_approved",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge", "Decision 0038 dedicated checked-source elaboration", "Decision 0039 pre-M2 authority closure"],
+    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge", "Decision 0038 dedicated checked-source elaboration", "Decision 0039 pre-M2 authority closure", "Decision 0040 layered portable backend architecture"],
     "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, M1E-001 through M1E-004, and M1F-001 through M1F-004 are complete at their bounded internal evidence levels; RELEASE-001 preserves genuine independent review before public release",
     "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, public SSA serialization, component, persistent cache, alternate digest, or protocol formats"]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:cd7d7086e08a66df4e67a7e8738cacde0e51c2c105cda3918f7edf19b80a6929"
+    "ledger": "sha256:94a577d4bcadcb20528602f41c61c757f40c40ef229a2fe1928e760a516c33b7"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,11 +68,11 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0039",
-    "count": 39,
+    "scope": "Decisions 0001 through accepted 0040",
+    "count": 40,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 34,
+      "sufficient_with_trigger": 35,
       "bounded_repair_required": 0,
       "owner_review_required": 0
     },
@@ -310,16 +310,21 @@
         "risk": "high",
         "disposition": "sufficient_with_trigger",
         "basis": "The owner resolved four concrete reconciliation gaps using primary naming-language and CBOR standards evidence. Fail-first tests enforce active-path N2002 rejection and the protocol 0.4.1 hole-completion v2 syntactic frontier; generated milestones keep SER-002 at M4+ and AGT-002 optional. Reopen triggers preserve later evidence-based alternatives."
+      },
+      {
+        "id": "0040",
+        "risk": "high",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved C09 after a frozen 38-source, ten-candidate, ten-hard-constraint comparison, sensitivity checks, twelve detected mutations, deterministic Core/Component artifacts, runtime agreement, and execution bounds. One semantic lowering plus separate delivery projections minimizes the initial architecture while preserving measured LLVM/MLIR and custom-VM escape hatches. The first schema/TDD slice is authorized; benchmark, production correctness, portability, isolation, and release claims are not established."
       }
     ]
   },
   "frontier_audit": {
     "count": 31,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1F-INDEPENDENT-SEMANTICS"],
+    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1F-INDEPENDENT-SEMANTICS", "F-M2-PORTABLE"],
     "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL"],
     "researched_and_deferred_to_recorded_trigger": [
-      "F-M2-PORTABLE",
       "F-M3-NATIVE",
       "F-M4-BUILD-STAGE1",
       "F-M5-BOOTSTRAP",
@@ -328,7 +333,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1F is complete at its bounded internal evidence level: three semantic implementations agree on the frozen subset, Decision 0037 adds seven axiom-free narrow-model theorems, and M1F-004 implements the first checked-source elaboration slice. RELEASE-001 preserves genuine independent review before public release; full-language proof, compiler/backend correctness, M2 activation, certification, adoption, and superiority remain separately gated."
+    "finding": "M1 is complete at its bounded internal evidence level and RELEASE-001 preserves genuine independent review before public release. Owner-approved Decision 0040 completes M2-GATE and satisfies F-M2-PORTABLE at architecture-selection scope. The first schema/TDD slice is authorized; full backend correctness, second-ISA portability, performance, isolation, certification, adoption, and superiority remain separately gated."
   },
   "holdout_results": [
     {
@@ -371,7 +376,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0039 at their recorded scopes and Decision 0036 Amendment 2 completes bounded internal M1F. Decision 0039 closes the current M1 authority choices without widening general language coverage. RELEASE-001 review, M2 activation until immutable closure evidence, ABI, optimizer, backend, package, cache, durable application, ecosystem, certification, population, and superiority choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0040 at their recorded scopes and M1 is immutably closed. M2-GATE is complete: F-M2-PORTABLE is satisfied at architecture-selection scope and the first target/profile and artifact-contract schema/TDD slice is authorized. RELEASE-001 review, backend implementation and correctness, second-ISA portability, ABI, optimizer, package, cache, durable application, ecosystem, certification, population, and superiority choices retain their gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

@@ -111,7 +111,14 @@ $externalReview = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "experiment
 $ledger = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "experiments/design-coverage-001/ledger.json") | ConvertFrom-Json
 $m2 = @($ledger.frontiers | Where-Object { $_.id -ceq "F-M2-PORTABLE" })[0]
 Assert ($m1f.status -ceq "complete" -and $externalReview.status -ceq "deferred_to_public_release") "M1F-001 independent review was not preserved at the public-release boundary."
-Assert ($m2.review_state -ceq "researched_deferred" -and ($m2.activation_tasks -join "|") -ceq "M2-GATE") "M2 gate was activated or changed."
+$m2TaskPath = Join-Path $repoRoot "tasks/M2-GATE.json"
+if (Test-Path -LiteralPath $m2TaskPath -PathType Leaf) {
+    $m2Task = Get-Content -Raw -LiteralPath $m2TaskPath | ConvertFrom-Json
+    $expectedM2State = if ($m2Task.status -ceq "complete") { "satisfied" } else { "owner_decision_required" }
+    Assert ($m2.review_state -ceq $expectedM2State -and ($m2.activation_tasks -join "|") -ceq "M2-GATE") "M2 frontier does not match its active task."
+} else {
+    Assert ($m2.review_state -ceq "researched_deferred" -and ($m2.activation_tasks -join "|") -ceq "M2-GATE") "Deferred M2 gate was changed before activation."
+}
 
 if ($owner.status -ceq "pending") {
     Assert ($task.status -ceq "in_progress" -and $null -eq $owner.reviewer -and $null -eq $owner.decision) "Pending source-lowering owner gate is inconsistent."

@@ -201,6 +201,16 @@ if ($currentNumber -ge 5) {
     }
 }
 
+$m2GatePath = Join-Path $repoRoot "tasks/M2-GATE.json"
+if ($next -ceq "M2-GATE" -and (Test-Path -LiteralPath $m2GatePath -PathType Leaf)) {
+    $m2Gate = Get-Content -Raw -LiteralPath $m2GatePath | ConvertFrom-Json
+    if ($m2Gate.status -ceq "complete") {
+        $reportedCurrent = "M2-GATE"
+        $next = "M2"
+        $statusFragment = "M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001"
+    }
+}
+
 $expectedFragments = @(
     "| Specification graph | ``$graphHash`` |",
     "| Rule set | ``$($graph.rule_set_hash)`` |",

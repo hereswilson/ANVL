@@ -1,0 +1,29 @@
+{
+  "schema": "anvl-restricted-wasm-profile/1",
+  "id": "anvl.core-wasm-1.0.proof.no-capabilities",
+  "core_spec": "WebAssembly Core 1.0",
+  "accepted_features": ["mvp", "mutable-globals"],
+  "probe_used_features": ["i32", "functions", "exports"],
+  "forbidden_features": ["bulk-memory", "exceptions", "extended-const", "gc", "memory-control", "memory64", "multi-memory", "multi-value", "reference-types", "relaxed-simd", "simd", "tail-call", "threads", "wide-arithmetic"],
+  "capabilities": [],
+  "imports": [],
+  "limits": {
+    "linear_memory_initial_pages": 0,
+    "linear_memory_max_pages": 0,
+    "tables": 0,
+    "globals": 0,
+    "instances": 1,
+    "host_resources": 0,
+    "host_calls": 0,
+    "fuel": 1000,
+    "wall_deadline_ms": 1000,
+    "output_bytes": 64,
+    "module_bytes": 4096,
+    "nesting_depth": 32
+  },
+  "termination": {"fuel_exhaustion":"trap", "deadline":"cancel_then_discard_instance", "host_revocation":"trap", "unhealthy_instance":"discard"},
+  "unknown_feature_policy": "reject",
+  "unknown_import_policy": "reject",
+  "memory_growth_policy": "reject_when_maximum_absent_or_exceeds_declared_limit",
+  "claim": "This is a gate-only no-capability profile, not a stable ABI or an embedded qualification."
+}

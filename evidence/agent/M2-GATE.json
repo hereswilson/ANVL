@@ -1,0 +1,39 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-GATE",
+  "base_revision": "8ef66c7e1e7e250154229663f17aa4bc7d814f65",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Authority-first M2 activation, Ponytail-minimal architecture, current primary-source research, frozen hard constraints before scoring, executable red-green comparison, pinned toolchain experiments, explicit capability/resource/claim boundaries, and repository-owner approval before production backend work"
+  },
+  "inputs": {
+    "spec_rules": ["ABI-001", "BACKEND-001", "CPU-001", "CPU-002", "CPU-003", "ENG-001", "ENG-002", "ENG-003", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001", "PORT-001", "PORT-002", "REPRO-001", "ROADMAP-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "TST-006", "WASM-001"],
+    "context_hash": "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988"
+  },
+  "changes": {"files": ["README.md", "crates/anvl-spec/src/generated.rs", "evidence/agent/M2-GATE.json", "experiments/design-coverage-001/**", "experiments/portable-backend-001/**", "conformance/cases/index.json", "conformance/implementations/stage0.json", "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/check.ps1", "experiments/m1-closure-001/reconciliation.json", "experiments/source-lowering-001/check.ps1", "scripts/check.ps1", "spec/**", "tasks/M2-GATE.json", "tools/status-check.ps1"], "semantic_change": false},
+  "external_validations": [
+    {"class":"owner_decision","status":"satisfied","attestor_kind":"repository_owner","attested_by":"hereswilson","artifact":"spec/decisions/0040-portable-backend-architecture.md"}
+  ],
+  "commands": [
+    {"argv":["cargo","run","--quiet","-p","anvl-elaborate","--bin","anvl","--","run","examples/quickstart.anvl"],"exit_code":0,"output_hash":"sha256:084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/portable-backend-001/check.ps1"],"exit_code":0,"output_hash":"sha256:be1b15cb1d989d7cd24801dfc48cb9e733c69ba8ba16407a1a7c821f4f0fd1c2"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:3a6c78f5530e584cac8a08b6b60fa80aee49b0d05363e78b9b2e4f3dbe9bb96c"},
+    {"argv":["pwsh","-NoProfile","-File","tools/status-check.ps1"],"exit_code":0,"output_hash":"sha256:e38667b820e77dda1e3b82b1142292bfb725f7f94165634d5157f699367191ff"},
+    {"argv":["pwsh","-NoProfile","-File","experiments/m1-closure-001/check.ps1"],"exit_code":0,"output_hash":"sha256:2ff64389366f5197081330e3be12105226a27f6a7ac72b626374fd77c59e9750"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv":["pwsh","-NoProfile","-File","experiments/portable-backend-001/test-probe.ps1"],"exit_code":1,"output_hash":"sha256:f14538e61967fed71cd1c64bbf315b0f18da2c1f8d393a108fec9a2c91fc10ae","expected_failure":"The frozen comparator test failed because probe.ps1 did not exist; results.json records the additional restricted-policy fail-first slice."},
+    "green": {"argv":["pwsh","-NoProfile","-File","experiments/portable-backend-001/test-probe.ps1"],"exit_code":0,"output_hash":"sha256:49ea8bd30dd89462243fdf3d717300d236ab5ae2d32ddadc9046d1047f54916d"}
+  },
+  "results": {"tests_passed": 20, "tests_failed": 0, "schema_valid": true},
+  "known_limits": [
+    "This gate can select and bound an architecture; it cannot establish production backend correctness, broad portability, performance superiority, or safety certification.",
+    "The Component Model and WASI tooling are evolving and must remain exact-version adapters rather than ANVL semantic authority.",
+    "Windows and Ubuntu/WSL on one physical x86-64 host do not establish a second ISA or independent-hardware portability claim.",
+    "Constrained runtime execution is an experimental compatibility check, not evidence of flight qualification or arbitrary embedded suitability."
+  ],
+  "review": {"reviewer": "hereswilson approved Decision 0040 on 2026-09-02; Codex research and implementation self-audit", "status": "approved"}
+}

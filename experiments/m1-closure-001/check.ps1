@@ -84,8 +84,17 @@ $closureEvidence = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "evidence/
 if ($closureTask.status -ceq "complete") {
     Assert ($closureEvidence.result_revision -cmatch '^[0-9a-f]{40}$') "Completed closure evidence is not immutable."
     & $revisionCheck -Revision ([string]$closureEvidence.result_revision) *> $null
-    Assert ($statusOutput.Contains("pre-M2 M1 closure are complete", [StringComparison]::Ordinal)) "Status check does not report completed pre-M2 closure."
-    Assert ($statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check did not expose M2-GATE after closure."
+    $m2GatePath = Join-Path $repoRoot "tasks/M2-GATE.json"
+    $m2GateComplete = (Test-Path -LiteralPath $m2GatePath -PathType Leaf) -and
+        (Get-Content -Raw -LiteralPath $m2GatePath | ConvertFrom-Json).status -ceq "complete"
+    if ($m2GateComplete) {
+        Assert (-not $statusOutput.Contains("pre-M2 M1 closure is in progress", [StringComparison]::Ordinal)) "Status check regressed completed M1 closure."
+        Assert (-not $statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check still exposes the completed M2-GATE."
+    }
+    else {
+        Assert ($statusOutput.Contains("pre-M2 M1 closure are complete", [StringComparison]::Ordinal)) "Status check does not report completed pre-M2 closure."
+        Assert ($statusOutput.Contains("next M2-GATE", [StringComparison]::Ordinal)) "Status check did not expose M2-GATE after closure."
+    }
 }
 else {
     Assert ($closureTask.status -ceq "in_progress") "M1 closure has an unsupported status."

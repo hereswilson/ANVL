@@ -1,0 +1,12 @@
+{
+  "schema": "anvl-owner-review/1",
+  "task_id": "M2-GATE",
+  "decision": "approved",
+  "candidate": "C09",
+  "proposal_sha256": "06b937d809069ff66e622d7e81a30109abb2954fee397d9f0a3c0b7c28f1d1ac",
+  "reviewer": "hereswilson",
+  "reviewed_at": "2026-09-02",
+  "statement": "Ok I approve decision 40",
+  "accepted_decision": "spec/decisions/0040-portable-backend-architecture.md",
+  "scope": "Approve the exact C09 proposal and first target/profile and artifact-contract schema/TDD slice; no production backend, stable ABI, broad WASI authority, native M3 behavior, performance, portability, certification, or public-release claim is pre-approved."
+}

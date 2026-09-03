@@ -7,7 +7,7 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-09-01",
+  "reviewed_on": "2026-09-02",
   "decision_root": "spec/decisions",
   "sources": [
     {
@@ -899,6 +899,16 @@
       "accessed_on": "2026-09-02",
       "supports": ["0039"],
       "caution": "Deterministic encoding rules still require an application protocol to choose permitted representations and restrictions."
+    },
+    {
+      "id": "S090",
+      "kind": "local_evidence",
+      "title": "M2 portable-backend research, frozen comparison, pinned execution probes, and owner proposal",
+      "url": "experiments/portable-backend-001/research.json",
+      "pin": "sha256:9fc29a43f6615924259a1f3eb7727ccee4746ca817367b9e9d6eda5ecf87ea1e",
+      "accessed_on": "2026-09-02",
+      "supports": ["0040", "F-M2-PORTABLE"],
+      "caution": "Structured scores and the hand-authored proof support a starting architecture, not optimality, a production compiler, representative performance, second-ISA portability, independent hardware, production isolation, flight qualification, or certification."
     }
   ],
   "decisions": [
@@ -1525,6 +1535,22 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "Repository owner hereswilson approved Decision 0039 on 2026-09-02 after the pre-M2 reconciliation isolated four gaps and primary sources established genuine naming alternatives and CBOR application-profile requirements. Fail-first compiler, protocol, schema, and closure checks bind the accepted choices; M2 remains blocked until closure evidence is committed."
+    },
+    {
+      "id": "0040",
+      "path": "spec/decisions/0040-portable-backend-architecture.md",
+      "content_hash": "sha256:6c26538e034b599b71dc2119bd80908bc361526594e943d19a090b451266646d",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S028", "S029", "S085", "S090"],
+      "alternatives_reviewed": ["Component-only delivery", "restricted Core only", "LLVM/MLIR portable lowering", "custom portable VM", "transpilation", "native-first delivery", "independent Component and restricted semantic emitters", "first-principles: one verified Core-Wasm semantic lowering with separately pinned delivery projections"],
+      "executable_evidence": ["experiments/portable-backend-001/check.ps1", "experiments/portable-backend-001/test-probe.ps1", "experiments/portable-backend-001/test-restricted-policy.ps1", "experiments/portable-backend-001/results.json", "experiments/portable-backend-001/owner-review.json"],
+      "migration_and_rollback": "Keep ANVL semantics and interfaces authoritative, replace exact-version adapters independently, and retain the reference/SSA paths plus mismatch regressions if a backend is removed. Never reinterpret an artifact version silently; native M3 and OCI transport remain independent.",
+      "revisit_triggers": ["Representative workloads miss approved runtime, memory, compile-time, code-size, or feature thresholds after measured local improvements.", "Delivery projections require duplicate semantic lowering.", "Independent validation or required capability/resource enforcement cannot be maintained.", "Another hard-pass design meets the same evidence with materially less complexity.", "A portability or assurance claim needs new hardware, ISA, or independent evidence."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved Decision 0040 and the exact C09 proposal on 2026-09-02 after the 38-source, ten-candidate, ten-hard-constraint comparison, twelve detected mutations, deterministic Core/Component builds, runtime agreement, and work-bound probes. The architecture and first schema/TDD slice are authorized, not implemented. Scores are engineering judgments rather than benchmarks; broader backend, performance, portability, security, certification, and release claims retain their gates."
     }
   ],
   "frontiers": [
@@ -1784,19 +1810,19 @@
       "id": "F-M2-PORTABLE",
       "scope": "WebAssembly Component backend, restricted Core WebAssembly embedded/assured profile, WIT or fixed-import interface projection, WASI profile, capability mapping, portable artifacts, resource certification, and OCI transport",
       "risk": "high",
-      "review_state": "researched_deferred",
+      "review_state": "satisfied",
       "earliest_review_point": "After M1F agreement and before backend implementation",
       "latest_safe_point": "Before M2 pins a Component Model, Core WebAssembly subset, WIT or fixed-import ABI, Canonical ABI, WASI version, constrained runtime, or portability and assurance claim",
       "activation_tasks": ["M2-GATE"],
       "evidence_trigger": "M1F is complete and the portable proof application has a frozen interface and capability workload.",
       "review_depth": "competing_design_experiment",
-      "blocking_effect": "No portability, embedded-suitability, safety-critical, or flight claim may omit exact format and interface versions, accepted feature subset, differential behavior, deterministic memory and bounded-work evidence, host capabilities, supply-chain identity, fault containment, target coverage, and independent assurance scope.",
+      "blocking_effect": "Decision 0040 satisfies the architecture-selection gate and authorizes the first schema/TDD slice only. No portability, embedded-suitability, safety-critical, or flight claim may omit exact format and interface versions, accepted feature subset, differential behavior, deterministic memory and bounded-work evidence, host capabilities, supply-chain identity, fault containment, target coverage, and independent assurance scope.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S028", "S029", "S085"],
+      "source_ids": ["S028", "S029", "S085", "S090"],
       "alternatives_to_compare": ["WebAssembly Component primary path", "restricted Core WebAssembly 1.0 with fixed capability imports", "core WebAssembly plus custom ABI", "custom portable VM or bytecode", "first-principles: capability-sealed ANVL portable package with independently selectable Component, restricted-core, and native projections"],
       "experiment_required": true,
       "migration_and_rollback": "Keep ANVL public interfaces independent from WIT, fixed-import, SpaceWasm, and transport adapters; retain the reference interpreter, native path, and Component path if any constrained runtime, feature, resource, or assurance gate fails.",
-      "notes": "The 2026 WASI changes make version pinning and adapter isolation especially important. SpaceWasm adds a serious constrained-host candidate: M2-GATE must ground-check one frozen proof workload, derive fixed imports from capabilities, enforce deterministic memory and bounded work, reproduce exact semantic observations on a second engine and pinned SpaceWasm revision, exercise at least two available host/ISA combinations including one constrained runtime, bind signed update and rollback evidence, and explicitly withhold flight or safety certification claims."
+      "notes": "Repository owner hereswilson approved Decision 0040 on 2026-09-02. M2-GATE supplies a frozen 38-source, ten-candidate, ten-hard-constraint, 36-case, and twelve-mutation comparison plus byte-stable Core and Component proofs. The no-capability Core workload returns 42 through the ANVL reference/SSA path, pinned Wasmtime on Windows and Ubuntu/WSL, and pinned SpaceWasm; 1,000-unit work bounds stop an infinite loop in both runtimes. C09 selects one verified-SSA-to-strict-Core-Wasm semantic lowering with separately pinned Component/WIT and restricted-Core projections. This satisfies architecture selection, not implementation or second-ISA, independent hardware, production correctness, performance, isolation, flight, or certification claims."
     },
     {
       "id": "F-M3-NATIVE",

@@ -16,7 +16,7 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76` |
+| Specification graph | `sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988` |
 | Rule set | `sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
@@ -28,9 +28,11 @@ obligations. The conformance runners cover 111 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
-M1F and pre-M2 M1 closure are complete; independent review gates public release through RELEASE-001.
-The next guide task is `M2-GATE`; it may begin backend selection without
-weakening the separate pre-public-release review requirement.
+M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
+The next work is the first M2 target/profile and artifact-contract schema/TDD
+slice under the owner-approved C09 architecture. M1F and pre-M2 M1 closure
+remain complete. No production backend is implemented by this architecture
+gate, and the separate pre-public-release review requirement is unchanged.
 
 ## Local foundation check
 
@@ -421,8 +423,16 @@ a proof, production readiness, or a substitute for RELEASE-001's review.
 
 M1F's bounded engineering slices and pre-M2 reconciliation are complete, with
 all 150 current M1 obligations claimed and immutable closure evidence bound.
-M2-GATE is next; independent review still gates public release through
-RELEASE-001.
+Owner-approved Decision 0040 completes M2-GATE and selects one checked
+Core-SSA-to-Core-Wasm semantic lowering with
+separately pinned Component/WIT and restricted-Core projections. Ten candidate
+architectures, 38 sources, 36 cases, 12 detected negative controls, byte-stable
+Core and Component proofs, bounded infinite-loop rejection, and agreement at
+`42` across Windows, Ubuntu/WSL, Wasmtime, and pinned SpaceWasm support the
+proposal. This selects architecture only: second-ISA portability, production
+backend correctness, performance, isolation, flight qualification, and public
+release remain unclaimed. The first M2 schema/TDD slice is authorized but not
+implemented; independent review still gates public release through RELEASE-001.
 
 - [ ] **Pre-public-release TODO:** obtain the independent review specified in
   `experiments/independent-semantics-001/external-review.json`; use a separate

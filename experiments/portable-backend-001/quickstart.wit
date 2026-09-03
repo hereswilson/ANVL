@@ -1,0 +1,5 @@
+package anvl:proof@0.1.0;
+
+world proof {
+  export run: func() -> u8;
+}

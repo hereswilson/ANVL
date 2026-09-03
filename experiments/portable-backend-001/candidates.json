@@ -1,0 +1,16 @@
+{
+  "schema": "anvl-portable-backend-candidates/1",
+  "candidates": [
+    {"id": "C01", "name": "Component-only direct emitter", "summary": "Lower SSA directly into Component artifacts and make Canonical ABI semantics primary."},
+    {"id": "C02", "name": "Restricted Core-only emitter", "summary": "Ship only a minimal Core Wasm 1.0 module with fixed imports."},
+    {"id": "C03", "name": "LLVM or MLIR Wasm path", "summary": "Lower verified SSA through a pinned general compiler pipeline, then add Component and restricted projections."},
+    {"id": "C04", "name": "Rust source transpilation", "summary": "Generate Rust and use rustc/cargo to produce Wasm."},
+    {"id": "C05", "name": "C source transpilation", "summary": "Generate C and use clang/lld to produce Wasm."},
+    {"id": "C06", "name": "cargo-component guest scaffold", "summary": "Generate a Rust component guest project as the backend."},
+    {"id": "C07", "name": "Custom portable VM", "summary": "Define and ship an ANVL bytecode and runtime instead of Wasm."},
+    {"id": "C08", "name": "Independent dual emitters", "summary": "Maintain separate Component and restricted Core emitters from SSA."},
+    {"id": "C09", "name": "Layered Core Wasm with adapters", "summary": "Lower SSA once to a validated strict Core module, then apply separately pinned Component and restricted-profile adapters."},
+    {"id": "C10", "name": "Interpreter packaged as Component", "summary": "Package the ANVL interpreter and source or SSA payload in a Component."
+    }
+  ]
+}

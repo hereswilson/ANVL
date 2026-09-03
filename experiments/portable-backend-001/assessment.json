@@ -1,0 +1,26 @@
+{
+  "schema": "anvl-portable-backend-assessment/1",
+  "hard_constraint_order": [
+    "H01_verified_core_ssa_input", "H02_component_delivery", "H03_restricted_core_projection", "H04_capability_closure", "H05_version_and_feature_pins", "H06_differential_oracles", "H07_resource_bounds_and_fail_closed", "H08_backend_neutral_interfaces", "H09_debug_provenance", "H10_no_custom_runtime_dependency"
+  ],
+  "axes": ["semantic_assurance", "portability_interoperability", "capability_security", "constrained_suitability", "tool_maturity", "implementation_simplicity", "testing_fuzzing", "evolution_reversibility", "performance_size"],
+  "assessments": [
+    {"id":"C01","hard":[true,true,false,true,true,true,false,false,true,true],"ratings":[4,5,3,1,3,3,3,2,3],"reason":"No restricted projection; ties ANVL public semantics too closely to an evolving adapter."},
+    {"id":"C02","hard":[true,false,true,true,true,true,true,true,true,true],"ratings":[4,2,4,5,4,4,4,4,5],"reason":"Cannot satisfy the required general typed Component delivery path."},
+    {"id":"C03","hard":[true,true,true,true,true,true,true,true,true,true],"ratings":[4,4,4,3,4,2,4,3,4],"reason":"Mature optimization and targets, but adds a large semantic/toolchain seam before measurements justify it."},
+    {"id":"C04","hard":[false,true,true,true,true,true,true,false,true,true],"ratings":[2,4,3,3,5,3,3,2,3],"reason":"A generated-source language and its compiler become an uncontrolled semantic layer."},
+    {"id":"C05","hard":[false,true,true,false,true,true,true,false,true,true],"ratings":[2,4,2,3,5,3,3,2,4],"reason":"Generated C adds undefined-behavior and capability-closure risks."},
+    {"id":"C06","hard":[false,true,false,true,true,true,false,false,true,true],"ratings":[2,5,3,1,4,3,3,2,2],"reason":"A useful adapter prototype, not a backend-neutral or constrained architecture."},
+    {"id":"C07","hard":[true,false,false,true,true,true,true,true,true,false],"ratings":[3,1,4,4,1,1,1,2,2],"reason":"Duplicates runtime and ecosystem work without evidence of need."},
+    {"id":"C08","hard":[true,true,true,true,true,true,true,true,true,true],"ratings":[4,5,4,5,3,2,4,3,4],"reason":"Meets requirements but duplicates lowering logic and creates semantic drift risk."},
+    {"id":"C09","hard":[true,true,true,true,true,true,true,true,true,true],"ratings":[5,5,5,5,4,4,5,5,4],"reason":"One semantic lowering, strict validation, and replaceable delivery projections minimize authority and migration risk."},
+    {"id":"C10","hard":[false,true,false,false,true,true,false,false,true,true],"ratings":[2,3,1,1,3,4,2,2,1],"reason":"Portable bootstrap option, but carries an interpreter and does not prove backend lowering."}
+  ],
+  "expected": {
+    "winner": "C09",
+    "eligible_order": ["C09", "C08", "C03"],
+    "excluded_count": 7,
+    "scores": {"C09": 476, "C08": 393, "C03": 363},
+    "leave_one_axis_out_winner": "C09"
+  }
+}

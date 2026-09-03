@@ -2,7 +2,7 @@
   "schema": "anvl-oracle-corpus/0.4.1",
   "model": "checked-i8-add/1",
   "authority": {
-  "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+  "specification_graph_hash": "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988",
     "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
     "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
   },

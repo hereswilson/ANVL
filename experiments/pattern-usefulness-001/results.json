@@ -134,7 +134,7 @@
       "independent_mutation_classes": 6
     },
     "authority": {
-      "specification_graph_hash": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+      "specification_graph_hash": "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988",
       "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
       "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
       "pattern_authority_hash": "sha256:49c0659cf9080169468cc036f2c7ef9a391d994fba174277c90bb2e2f1ffac89",
@@ -150,8 +150,8 @@
       "independent_inputs": "sha256:a058c5495ce5abf2024b9ac7124102f14a6b685dcfc9820e26f76f191f84d04d",
       "independent_expected": "sha256:cacc4a051a144df236fa19237030cac2247e6c36c67cded20363cbe1a6d991f2",
       "decision": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1",
-      "conformance_index": "sha256:9c646b62b439da8a495d6461bb1458552eeeff7ee4b1b46fae105ad8f9092a19",
-      "implementation_claims": "sha256:1e9b1b3876462e3de8aa758ac51d1657564137dcd459a4041dfbfa79b819ebee",
+      "conformance_index": "sha256:772843e217e85b150c4879f32448671ed70045f600dd1efefe1b19c717101005",
+      "implementation_claims": "sha256:b43ecccd894f3547c96eebbf3e66c855f0430e6db54f52b0ae425ba0a993e6e3",
       "prelude_authority": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
       "diagnostic_authority": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89",
       "resolver": "sha256:776559c3e32e6b66e16f94fb250a0fd80b2ef941da16a3d634ec158ca9db82e9",

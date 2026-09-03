@@ -1,0 +1,17 @@
+{
+  "schema": "anvl-portable-backend-mutations/1",
+  "mutations": [
+    {"id":"M01","kind":"behavioral","description":"Ignore hard-constraint failure and admit the highest raw-score excluded candidate."},
+    {"id":"M02","kind":"behavioral","description":"Reverse eligible ranking."},
+    {"id":"M03","kind":"malformed","description":"Remove a required weight."},
+    {"id":"M04","kind":"malformed","description":"Set a rating outside 0..5."},
+    {"id":"M05","kind":"malformed","description":"Omit a candidate assessment."},
+    {"id":"M06","kind":"malformed","description":"Duplicate a candidate id."},
+    {"id":"M07","kind":"behavioral","description":"Hide leave-one-axis-out sensitivity."},
+    {"id":"M08","kind":"behavioral","description":"Replace the Component tool pin with latest."},
+    {"id":"M09","kind":"behavioral","description":"Add an ambient filesystem import to the restricted profile."},
+    {"id":"M10","kind":"behavioral","description":"Remove the restricted maximum-memory declaration."},
+    {"id":"M11","kind":"behavioral","description":"Disable differential-oracle requirement."},
+    {"id":"M12","kind":"behavioral","description":"Claim arbitrary-architecture portability from local observations."}
+  ]
+}

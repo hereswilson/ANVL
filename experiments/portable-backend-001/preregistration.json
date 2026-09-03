@@ -1,0 +1,25 @@
+{
+  "schema": "anvl-portable-backend-preregistration/1",
+  "status": "frozen_before_probe_and_results",
+  "base_revision": "8ef66c7e1e7e250154229663f17aa4bc7d814f65",
+  "floors": {"candidates":9,"cases":32,"sources":28,"external_sources":22,"primary_research":5,"contrary_sources":8,"coverage_strata":12,"mutations":12},
+  "proof_workload": {
+    "source": "examples/quickstart.anvl",
+    "expected_return": 42,
+    "capabilities": [],
+    "core_subset": ["WebAssembly Core 1.0 integer constants", "single result functions", "exports"],
+    "forbidden_for_probe": ["imports", "memory", "tables", "globals", "start", "threads", "SIMD", "exceptions", "GC", "tail calls", "reference types", "bulk memory", "multi-memory", "memory64"]
+  },
+  "component_interface": "package anvl:proof@0.1.0; world proof { export run: func() -> u8; }",
+  "pins": {
+    "wasmtime_cli": "48.0.1",
+    "wasmtime_release_date": "2026-08-24",
+    "wasm_tools": "1.258.0",
+    "wasm_tools_commit": "5c6d31c",
+    "spacewasm_commit": "b1095590d32f7d18f5f03b77be511dbbaeb1a539"
+  },
+  "required_observations": ["reference=42", "ssa=42", "core-wasmtime=42", "component-wasmtime=42"],
+  "attempted_not_assumed": ["restricted-core-spacewasm=42", "second-host=42", "second-isa=42"],
+  "failure_policy": "Record unavailable tools, incompatible runtimes, missing host/ISA coverage, and traps as failures or explicit gaps; never convert them to a pass or broad claim.",
+  "selection_policy": "Choose the top hard-eligible candidate only if it remains first in every leave-one-axis-out run and all negative controls are detected."
+}

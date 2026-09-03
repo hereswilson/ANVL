@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-portable-backend-audit-protocol/1",
+  "task_id": "M2-GATE",
+  "base_revision": "8ef66c7e1e7e250154229663f17aa4bc7d814f65",
+  "frozen_before_results": true,
+  "local_audit": [
+    {"id": "A01", "finding": "The reference interpreter is the source-semantics oracle."},
+    {"id": "A02", "finding": "Checked Core SSA and its verifier are the only accepted backend input."},
+    {"id": "A03", "finding": "The SSA interpreter supplies an independent lowering oracle."},
+    {"id": "A04", "finding": "Capabilities and effects are already explicit semantic inputs."},
+    {"id": "A05", "finding": "Target and profile schemas exist but no concrete Wasm target is bound."},
+    {"id": "A06", "finding": "Artifact, evidence, and supply-chain envelopes are reusable."},
+    {"id": "A07", "finding": "No Wasm emitter, component adapter, runtime, or Wasm dependency exists."},
+    {"id": "A08", "finding": "The quickstart workload returns 42 without capabilities and is suitable for a non-production proof."}
+  ],
+  "authority_constraints": [
+    {"id": "P01", "requirement": "Keep build, host, and target identities separate."},
+    {"id": "P02", "requirement": "Use WebAssembly as the first portable execution artifact; keep M3 native independent."},
+    {"id": "P03", "requirement": "Prefer typed Component boundaries for general interoperability."},
+    {"id": "P04", "requirement": "Evaluate a restricted Core Wasm 1.0 projection for constrained hosts."},
+    {"id": "P05", "requirement": "Derive imports from declared capabilities and reject ambient authority."},
+    {"id": "P06", "requirement": "Bound memory, work, cancellation, revocation, traps, and update identity explicitly."},
+    {"id": "P07", "requirement": "Differentially compare reference, SSA, and backend observations."},
+    {"id": "P08", "requirement": "Treat OCI as transport, LLVM IR as internal, and a custom VM as measurement-triggered only."}
+  ],
+  "coverage_strata": [
+    "standards_maturity",
+    "core_lowering",
+    "components_and_wit",
+    "capability_authority",
+    "resource_containment",
+    "constrained_runtimes",
+    "differential_semantics",
+    "fuzzing_and_validation",
+    "debug_and_provenance",
+    "distribution_and_updates",
+    "performance_and_size",
+    "migration_and_reversibility"
+  ],
+  "source_floors": {"total": 28, "external": 22, "primary_research": 5, "contrary": 8},
+  "candidate_floor": 9,
+  "case_floor": 32,
+  "hard_constraints": [
+    "H01_verified_core_ssa_input",
+    "H02_component_delivery",
+    "H03_restricted_core_projection",
+    "H04_capability_closure",
+    "H05_version_and_feature_pins",
+    "H06_differential_oracles",
+    "H07_resource_bounds_and_fail_closed",
+    "H08_backend_neutral_interfaces",
+    "H09_debug_provenance",
+    "H10_no_custom_runtime_dependency"
+  ],
+  "weights": {
+    "semantic_assurance": 20,
+    "portability_interoperability": 16,
+    "capability_security": 15,
+    "constrained_suitability": 12,
+    "tool_maturity": 10,
+    "implementation_simplicity": 10,
+    "testing_fuzzing": 8,
+    "evolution_reversibility": 5,
+    "performance_size": 4
+  },
+  "scoring": "Reject any failed hard constraint, then sum weight times integer rating 0..5. Break ties by candidate id. Recompute after removing each axis.",
+  "claim_boundary": "The gate selects an architecture and validates a tiny workload; it does not implement or certify the production backend."
+}

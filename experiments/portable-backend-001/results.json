@@ -1,0 +1,88 @@
+{
+  "schema": "anvl-portable-backend-results/1",
+  "task_id": "M2-GATE",
+  "status": "complete",
+  "base_revision": "8ef66c7e1e7e250154229663f17aa4bc7d814f65",
+  "research": {"sources":38,"external":32,"primary_research":7,"contrary":14,"coverage_strata":12,"floors_met":true},
+  "comparison": {
+    "candidates": 10,
+    "hard_constraints": 10,
+    "weighted_axes": 9,
+    "weights_total": 100,
+    "eligible_order": ["C09", "C08", "C03"],
+    "scores": {"C09":476,"C08":393,"C03":363},
+    "excluded": ["C01", "C02", "C04", "C05", "C06", "C07", "C10"],
+    "leave_one_axis_out_winners": ["C09"],
+    "mutations_detected": 12,
+    "proposed_candidate": "C09"
+  },
+  "authority_refresh": {
+    "previous_graph": "sha256:406b3063843f98184c45ddf3d92a17bdb1e7433817359e5d3f2fb3b4cf9a1d76",
+    "approved_graph": "sha256:b3d2be6ba620e42bab51a84299018de0d13b6469493012b404fffe299f2ef988",
+    "live_records": ["conformance/cases/index.json", "conformance/implementations/stage0.json", "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/reconciliation.json"],
+    "scope": "Only current-authority pointers are refreshed and revalidated; rules, semantic configuration, historical measurements, frozen scored evidence, and immutable revision bindings are unchanged. M1 post-closure assessment remains its historical gate-ready snapshot; live milestone reporting advances through the task/status checks."
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": [
+      {"check":"test-probe.ps1","exit":1,"observation":"Baseline failed because probe.ps1 did not exist."},
+      {"check":"test-restricted-policy.ps1","exit":1,"observation":"Valid proof failed because validate-restricted.ps1 did not exist."},
+      {"check":"tools/status-check.ps1","exit":1,"output_sha256":"17dd091020bfc7ec52a1d990535e1fc3873f1ca547ec7e66032c89d78979e642","observation":"The existing status checker rejected the approved M2-GATE README because it still required the pre-M2 status."},
+      {"check":"experiments/m1-closure-001/check.ps1","exit":1,"output_sha256":"5c8236e1113cca7bcf752f22c3e601bcbfdbf57d53816c726422a657defe11a1","observation":"The old closure checker still demanded the pre-M2 live status after M2-GATE approval."}
+    ],
+    "green": [
+      {"check":"test-probe.ps1","exit":0,"observation":"Baseline and all 12 mutations passed."},
+      {"check":"test-restricted-policy.ps1","exit":0,"observation":"Valid proof accepted; ambient import, unbounded memory, and SIMD controls rejected."},
+      {"check":"tools/status-check.ps1","exit":0,"output_sha256":"e38667b820e77dda1e3b82b1142292bfb725f7f94165634d5157f699367191ff","observation":"The status checker derives the completed M2-GATE status and next M2 work while preserving the RELEASE-001 review boundary."},
+      {"check":"experiments/m1-closure-001/check.ps1","exit":0,"output_sha256":"2ff64389366f5197081330e3be12105226a27f6a7ac72b626374fd77c59e9750","observation":"The live closure check preserves immutable M1 completion and permits progression only after the M2 gate is complete."}
+    ]
+  },
+  "toolchain": [
+    {"name":"wasm-tools","version":"1.258.0","revision":"5c6d31c78","release_date":"2026-08-24","asset":"wasm-tools-1.258.0-x86_64-windows.zip","published_sha256":"527fe5c3ef5363c58888548827bb44c87fcbf17bb2a2df295055788d82c72081","digest_verified":true,"repository_dependency":false},
+    {"name":"wasmtime","version":"48.0.1","revision":"7bac2c277","release_date":"2026-08-24","lts_line":"48.0.x","windows_asset_sha256":"a9cb78e5f2705b35192052026138ee14eeb6983fe2d2aefed6b0c797f01d1a0f","linux_asset_sha256":"4c2e31b68ad99e0a519f225a261fda099eb15f056d4a24fdb3c2a46517bde1df","digests_verified":true,"repository_dependency":false},
+    {"name":"spacewasm","version":"unreleased pinned source","revision":"b1095590d32f7d18f5f03b77be511dbbaeb1a539","source_revision_verified":true,"repository_dependency":false}
+  ],
+  "artifacts": [
+    {"name":"strict Core proof","source":"quickstart.wat","bytes":64,"sha256":"4153d91d8ae48509dfe48b52b72bbccebb0f297473009606a40f447d7379963a","rebuild_sha256":"4153d91d8ae48509dfe48b52b72bbccebb0f297473009606a40f447d7379963a","committed_binary":false},
+    {"name":"minimal typed Component proof","source":"quickstart-component.wat","bytes":207,"sha256":"8b9b79fa38b60d1c03280f271389ce05b5f7fe4d04ff0c616073c8d22f7394c2","rebuild_sha256":"8b9b79fa38b60d1c03280f271389ce05b5f7fe4d04ff0c616073c8d22f7394c2","committed_binary":false},
+    {"name":"WIT-embedded adapter core","source":"quickstart-component-abi.wat + quickstart.wit","bytes":421,"sha256":"8cb3cfb37658cff1aa8261573e6f2a79b6fa5aaeb5148ee62b6fe0e442046b9e","committed_binary":false},
+    {"name":"WIT-generated Component proof","source":"quickstart-component-abi.wat + quickstart.wit","bytes":755,"sha256":"b1f7ebbb18de0184ac71bd233a78f8f452a244676dcf01970751a5fe6876154d","committed_binary":false}
+  ],
+  "observations": [
+    {"id":"O01","path":"ANVL source -> reference + checked SSA","host":"Windows x86_64","result":42,"status":"pass"},
+    {"id":"O02","path":"strict Core 1.0 -> Wasmtime 48.0.1","host":"Windows x86_64","result":42,"status":"pass"},
+    {"id":"O03","path":"minimal typed Component -> Wasmtime 48.0.1","host":"Windows x86_64","result":42,"status":"pass"},
+    {"id":"O04","path":"WIT-generated typed Component -> Wasmtime 48.0.1","host":"Windows x86_64","result":42,"status":"pass"},
+    {"id":"O05","path":"strict Core 1.0 -> Wasmtime 48.0.1","host":"Ubuntu 24.04.4 WSL2 x86_64","result":42,"status":"pass"},
+    {"id":"O06","path":"WIT-generated typed Component -> Wasmtime 48.0.1","host":"Ubuntu 24.04.4 WSL2 x86_64","result":42,"status":"pass"},
+    {"id":"O07","path":"strict Core 1.0 -> SpaceWasm b1095590","host":"Windows x86_64","result":"Some(I32(42))","status":"pass"},
+    {"id":"O08","path":"infinite-loop Core -> Wasmtime fuel=1000","host":"Windows x86_64","result":"all fuel consumed","status":"expected_rejection"},
+    {"id":"O09","path":"infinite-loop Core -> SpaceWasm host fuel=1000","host":"Windows x86_64","result":"OutOfFuel","status":"expected_rejection"}
+  ],
+  "restricted_profile": {
+    "id": "anvl.core-wasm-1.0.proof.no-capabilities",
+    "imports": [],
+    "memory_pages": {"initial":0,"maximum":0},
+    "host_resources": 0,
+    "host_calls": 0,
+    "fuel": 1000,
+    "deadline_ms": 1000,
+    "negative_controls": {"ambient_import":"rejected","unbounded_memory":"rejected","simd_feature":"rejected","infinite_loop":"fuel_trap"}
+  },
+  "portability_claim": {
+    "established": ["WebAssembly Core 1.0 validation for the proof subset", "Windows x86_64 Wasmtime execution", "Ubuntu/WSL x86_64 Wasmtime execution", "pinned SpaceWasm compatibility for the proof module"],
+    "not_established": ["second physical host", "second ISA", "browser execution", "flight qualification", "safety certification", "production sandboxing", "representative performance", "general ANVL program coverage"]
+  },
+  "important_findings": [
+    "Canonical-ABI-generated scaffolding may declare memory even for a scalar no-memory ANVL workload; that scaffolding belongs to the Component adapter and must not contaminate the restricted Core projection.",
+    "Component Model adoption and WASI 0.3 are real, but the Component proposal is still phase 1 and the toolchain is actively changing; exact pins and adapter isolation are mandatory.",
+    "Wasm validation is not capability closure or resource containment. The host must enforce import closure, memory/table/instance/host-resource limits, fuel or deadlines, revocation, trap handling, and artifact identity.",
+    "Direct Core lowering is sufficient for the first proof. LLVM/MLIR and a custom VM remain measurement-triggered escape hatches rather than initial dependencies."
+  ],
+  "proposal": {
+    "decision_id":"0040",
+    "candidate":"C09",
+    "status":"approved_by_repository_owner",
+    "summary":"Lower verified Core SSA once into a strict validated Core Wasm semantic module; publish separately versioned Component/WIT and restricted-Core projections; keep ANVL interfaces and the M3 native path independent."
+  }
+}

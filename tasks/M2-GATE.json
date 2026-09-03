@@ -1,0 +1,28 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-GATE",
+  "status": "complete",
+  "objective": "Select the smallest secure and reversible M2 portable-backend architecture through current primary-source research, a frozen competing-design comparison, and executable Core WebAssembly, Component, constrained-runtime, capability, resource, portability, and supply-chain probes before any production backend is implemented.",
+  "non_goals": [
+    "No production backend, optimizer, stable ABI, general standard library, package transport, native M3 implementation, custom VM, or public portability claim.",
+    "No flight, safety-critical, certification, arbitrary-ISA, performance-superiority, or production-sandbox claim.",
+    "No weakening of Core SSA verification, independent semantics, explicit capabilities, bounded resources, target descriptors, or RELEASE-001."
+  ],
+  "rules": ["ABI-001", "BACKEND-001", "CPU-001", "CPU-002", "CPU-003", "ENG-001", "ENG-002", "ENG-003", "LAB-001", "LAB-002", "LAB-003", "LAB-004", "LAB-005", "LAB-REVIEW-001", "PORT-001", "PORT-002", "REPRO-001", "ROADMAP-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "TST-006", "WASM-001"],
+  "depends_on": ["M1-CLOSE-001", "M1F-001", "M1F-004"],
+  "allowed_paths": ["README.md", "crates/anvl-spec/src/generated.rs", "evidence/agent/M2-GATE.json", "experiments/design-coverage-001/ledger.json", "experiments/design-coverage-001/results.json", "experiments/portable-backend-001/**", "conformance/cases/index.json", "conformance/implementations/stage0.json", "semantics/independent/fixtures/checked-i8-add.json", "semantics/independent/fixtures/checked-i8-add.expected.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/check.ps1", "experiments/m1-closure-001/reconciliation.json", "experiments/source-lowering-001/check.ps1", "scripts/check.ps1", "spec/checksums.sha256", "spec/decisions/0040-*.md", "spec/spec-graph.json", "tasks/M2-GATE.json", "tools/status-check.ps1"],
+  "acceptance": [
+    "The local audit identifies the exact reusable M1 semantic, SSA, target, profile, capability, conformance, and evidence seams and names every missing M2 seam without inventing compiler behavior.",
+    "Current primary, official, and primary-research evidence covers standards maturity, Core Wasm lowering, components/WIT/Canonical ABI, capability authority, resource containment, constrained runtimes, differential semantics, fuzzing, debug/provenance, distribution, performance, and migration, including contrary findings.",
+    "At least nine plausible architectures are evaluated under frozen hard constraints and weights; exclusions, ratings, leave-one-axis-out sensitivity, and negative controls are deterministic and executable.",
+    "One frozen no-capability ANVL proof workload is represented as Core Wasm, validated under an explicit accepted feature subset, wrapped as a typed Component, and compared with the reference and SSA observation without claiming a production backend.",
+    "The restricted Core Wasm path has fixed imports derived from capabilities, explicit memory and work limits, rejects unknown features/imports and unbounded growth, and is attempted on a pinned constrained runtime without converting an unavailable target into a success claim.",
+    "Selected tools, standards, interfaces, artifacts, target/profile inputs, limits, hashes, signatures or attestations where available, and rollback identities are pinned; ambient tools and implicit latest versions are not accepted.",
+    "The proposal keeps ANVL interfaces independent from WIT, keeps the native M3 path independent, avoids duplicate semantic emitters, and defines TDD slices, differential oracles, mutations, portability tiers, stopping rules, migration, and rollback.",
+    "The focused and repository checks pass and repository-owner approval is recorded before Decision 0040 is accepted or any production M2 task begins."
+  ],
+  "required_outputs": ["experiments/portable-backend-001/audit-and-protocol.json", "experiments/portable-backend-001/research.json", "experiments/portable-backend-001/candidates.json", "experiments/portable-backend-001/cases.json", "experiments/portable-backend-001/assessment.json", "experiments/portable-backend-001/mutations.json", "experiments/portable-backend-001/preregistration.json", "experiments/portable-backend-001/test-probe.ps1", "experiments/portable-backend-001/probe.ps1", "experiments/portable-backend-001/results.json", "experiments/portable-backend-001/proposal.md", "experiments/portable-backend-001/owner-review.json", "experiments/portable-backend-001/check.ps1", "evidence/agent/M2-GATE.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The gate changes no language behavior, but its architecture scoring, exclusions, feature policy, capability closure, and mutation accounting are executable contracts and therefore receive a recorded fail-first check."},
+  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
+}
