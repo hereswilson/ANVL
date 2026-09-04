@@ -54,7 +54,7 @@
     "spec/decisions/0043-native-second-isa-portability.md": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
     "tools/portable-hardware.ps1": "sha256:a1f52210003d3294a21cf77c3bc501ac9f49bd05ea49801839658e9098cbf460",
     ".github/workflows/m2-portability.yml": "sha256:8f3c4f8c249987b10e0888816914e307f63761dc34250cb14a07a6acd686e87d",
-    "experiments/restricted-host-001/linux-host-check.py": "sha256:8e20fc874980ea28b4b4625af15960b8a32ff823fb458730f72bf2276246e591",
+    "experiments/restricted-host-001/linux-host-check.py": "sha256:1e90df5a1f9af78ff78dbfc5c473728d9b6b5793c1a4bc9f053b7e2965e103a4",
     "experiments/portable-hardware-001/implementation-check.ps1": "sha256:00de06266f942b7531c8ebc959b8ce8123bd41575fe2a8cabacb563461c9f888",
     "experiments/portable-hardware-001/write-architecture.ps1": "sha256:f70c3847901c4576af2a35a94ba2f653d8f5e93f110df69e66e3e2d58e21f813",
     "experiments/portable-hardware-001/run-cross.ps1": "sha256:8e26ad644a07c4532c179bc059a60bbc30be8295b2268707f3ebf81608d28c3b",

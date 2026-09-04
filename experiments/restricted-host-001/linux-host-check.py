@@ -91,8 +91,18 @@ def main() -> int:
     args = parser.parse_args()
 
     worker = os.path.realpath(args.worker)
-    if not os.path.isfile(worker) or not os.access(worker, os.X_OK):
-        raise SystemExit("static worker is absent or not executable")
+    is_file = os.path.isfile(worker)
+    executable = os.access(worker, os.X_OK)
+    if not is_file or not executable:
+        try:
+            mode = oct(os.stat(worker).st_mode & 0o7777)
+        except OSError:
+            mode = "unavailable"
+        raise SystemExit(
+            "static worker is absent or not executable: "
+            f"worker_arg={args.worker!r} resolved={worker!r} "
+            f"is_file={is_file} executable={executable} mode={mode}"
+        )
     if not shutil.which(args.bwrap) or not shutil.which("systemd-run"):
         raise SystemExit("required containment primitive is absent")
 

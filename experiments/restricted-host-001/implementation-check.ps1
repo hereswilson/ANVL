@@ -34,6 +34,11 @@ function Check-SourceControls([string]$Windows, [string]$Linux, [string]$Worker)
     foreach ($token in $linuxTokens) { Require $Linux.Contains($token, [StringComparison]::Ordinal) "Missing Ubuntu containment control: $token" }
     Require $Linux.Contains('MAX_OUTPUT = 64 * 1024', [StringComparison]::Ordinal) 'Missing bounded supervisor output.'
     Require $Linux.Contains('child_stderr=', [StringComparison]::Ordinal) 'Contained-process stderr is absent from failure diagnostics.'
+    Require $Linux.Contains('worker_arg=', [StringComparison]::Ordinal) 'Worker-path failures omit the supplied path.'
+    Require $Linux.Contains('resolved=', [StringComparison]::Ordinal) 'Worker-path failures omit the resolved path.'
+    Require $Linux.Contains('is_file=', [StringComparison]::Ordinal) 'Worker-path failures omit file identity.'
+    Require $Linux.Contains('executable=', [StringComparison]::Ordinal) 'Worker-path failures omit executable status.'
+    Require $Linux.Contains('mode=', [StringComparison]::Ordinal) 'Worker-path failures omit the observed mode.'
     Require $Worker.Contains('const MAX_INPUT: u64 = 2 * 1024 * 1024;', [StringComparison]::Ordinal) 'Missing bounded worker input.'
 }
 

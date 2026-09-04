@@ -24,7 +24,7 @@
     "crates/anvl-wasm/src/restricted_admission.rs": "sha256:ea823573f21960180f9007ac96342296e18f569bbccf6da1e71be57fea8f7a6e",
     "experiments/restricted-host-001/WindowsSealedLauncher.cs": "sha256:b325d88b78223d95fbe32bc669f43f50428341e872ec150a17f4731ce5bd985d",
     "experiments/restricted-host-001/windows-host-check.ps1": "sha256:328813dd20baf960631270b27fdd1b1605f52f6c7245fcaff98a4aed202352ed",
-    "experiments/restricted-host-001/linux-host-check.py": "sha256:8e20fc874980ea28b4b4625af15960b8a32ff823fb458730f72bf2276246e591",
+    "experiments/restricted-host-001/linux-host-check.py": "sha256:1e90df5a1f9af78ff78dbfc5c473728d9b6b5793c1a4bc9f053b7e2965e103a4",
     "experiments/restricted-host-001/run-implementation.ps1": "sha256:a8adb6c5326d98ba421494648eea751a81195613aa01fcf7bc2d18eaf37f694a",
     "tools/build-restricted-host.ps1": "sha256:8f479a9c341d0e5f0793bc1de839483bcc8d6bcde922785730b98aa9bee66173",
     "spec/decisions/0042-capability-sealed-restricted-host.md": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
