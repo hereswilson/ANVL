@@ -26,6 +26,8 @@ try {
     Require ($LASTEXITCODE -eq 0) 'Native ARM64 restricted-host build failed.'
     $release = Join-Path $target 'aarch64-unknown-linux-gnu/release'
     $worker, $probe, $requestTool = (Join-Path $release 'anvl-host'), (Join-Path $release 'anvl-host-probe'), (Join-Path $release 'examples/request')
+    & chmod 0555 $worker $probe $requestTool
+    Require ($LASTEXITCODE -eq 0) 'Could not seal the ARM64 tools as read/execute-only.'
     $identity = (& file $worker).Trim()
     Require ($identity -cmatch 'ARM aarch64' -and $identity -cmatch 'statically linked') 'Restricted worker is not a static native aarch64 binary.'
     $checker = Join-Path $repoRoot 'experiments/restricted-host-001/linux-host-check.py'
