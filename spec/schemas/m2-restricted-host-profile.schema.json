@@ -66,7 +66,10 @@
               "const": "wasmi"
             },
             "version": {
-              "const": "1.1.0"
+              "maxLength": 32,
+              "minLength": 5,
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+              "type": "string"
             }
           },
           "required": [
@@ -83,7 +86,10 @@
               "const": "wasmtime"
             },
             "version": {
-              "const": "48.0.1"
+              "maxLength": 32,
+              "minLength": 5,
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+              "type": "string"
             }
           },
           "required": [

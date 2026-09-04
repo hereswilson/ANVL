@@ -1,9 +1,13 @@
 use super::*;
 
+const MAX_WASM_STACK_BYTES: usize = 512 * 1024;
+
 pub(super) fn wasmtime_portable_core(module: &[u8]) -> Result<i64, Failure> {
     use wasmtime::{Config, Engine, Instance, Module, Store, WasmFeatures};
     let mut config = Config::new();
-    config.consume_fuel(true).max_wasm_stack(512 * 1024);
+    config
+        .consume_fuel(true)
+        .max_wasm_stack(MAX_WASM_STACK_BYTES);
     config.wasm_features(WasmFeatures::all(), false);
     config.wasm_features(WasmFeatures::FLOATS | WasmFeatures::MUTABLE_GLOBAL, true);
     let engine = Engine::new(&config).map_err(|_| Failure::ResourceExhausted)?;
@@ -29,12 +33,11 @@ pub(super) fn wasmi_portable_core(module: &[u8]) -> Result<i64, Failure> {
         .wasm_bulk_memory(false)
         .wasm_custom_page_sizes(false)
         .wasm_extended_const(false)
-        .wasm_memory64(false)
         .wasm_multi_memory(false)
         .wasm_multi_value(false)
         .wasm_reference_types(false)
         .wasm_tail_call(false)
-        .set_max_stack_height(4096);
+        .set_max_stack_height(MAX_WASM_STACK_BYTES);
     let engine = Engine::new(&config);
     let module = Module::new(&engine, module).map_err(|_| Failure::ProtocolViolation)?;
     let mut store = Store::new(&engine, ());
@@ -72,7 +75,9 @@ pub(super) fn wasmtime(invocation: &Invocation, control: Control) -> Result<Exec
         limits: StoreLimits,
     }
     let mut config = Config::new();
-    config.consume_fuel(true).max_wasm_stack(512 * 1024);
+    config
+        .consume_fuel(true)
+        .max_wasm_stack(MAX_WASM_STACK_BYTES);
     config.wasm_features(WasmFeatures::all(), false);
     // Wasmparser's WASM1 convenience set also carries its internal GC_TYPES
     // parser flag. This build intentionally omits Wasmtime's GC feature, so
@@ -177,12 +182,11 @@ pub(super) fn wasmi(invocation: &Invocation, control: Control) -> Result<Executi
         .wasm_bulk_memory(false)
         .wasm_custom_page_sizes(false)
         .wasm_extended_const(false)
-        .wasm_memory64(false)
         .wasm_multi_memory(false)
         .wasm_multi_value(false)
         .wasm_reference_types(false)
         .wasm_tail_call(false)
-        .set_max_stack_height(4096);
+        .set_max_stack_height(MAX_WASM_STACK_BYTES);
     let engine = Engine::new(&config);
     let module =
         Module::new(&engine, &invocation.module).map_err(|_| Failure::ProtocolViolation)?;

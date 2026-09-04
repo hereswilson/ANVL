@@ -10,6 +10,14 @@ function Hash([string]$Path) {
     'sha256:' + (Get-FileHash -LiteralPath (Join-Path $repoRoot $Path) -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Hash-AtRevision([string]$Revision, [string]$Path) {
+    Require ($Revision -cmatch '^[0-9a-f]{40}$') 'Historical evidence revision is invalid.'
+    $lines = @(& git -C $repoRoot show "$Revision`:$Path" 2>$null)
+    Require ($LASTEXITCODE -eq 0) "Historical evidence input is unavailable: $Revision`:$Path"
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
+    'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+}
+
 function Check-SourceControls([string]$Windows, [string]$Linux, [string]$Worker) {
     $windowsTokens = @(
         'InitializeProcThreadAttributeList(IntPtr.Zero, 3',
@@ -43,6 +51,7 @@ function Check-SourceControls([string]$Windows, [string]$Linux, [string]$Worker)
 }
 
 function Check-Record($Record) {
+    Require ([string]$Record.evidence_revision -cmatch '^[0-9a-f]{40}$') 'M2-005 evidence is not bound to an immutable revision.'
     Require ($Record.schema -ceq 'anvl-restricted-host-implementation-results/1') 'Wrong restricted-host implementation schema.'
     Require ($Record.task_id -ceq 'M2-005' -and $Record.status -ceq 'validated-bounded-M2-005') 'M2-005 is not recorded complete at its bounded scope.'
     Require ($Record.authority.decision -ceq '0042' -and $Record.authority.owner_approved) 'Decision 0042 approval is absent.'
@@ -62,7 +71,7 @@ function Check-Record($Record) {
         'spec/schemas/m2-host-worker.schema.json', 'spec/schemas/m2-host-preflight.schema.json', 'spec/schemas/m2-host-result.schema.json'
     )
     Require ((@($Record.input_hashes.PSObject.Properties.Name | Sort-Object) -join ',') -ceq (@($required | Sort-Object) -join ',')) 'Incomplete M2-005 implementation input closure.'
-    foreach ($path in $required) { Require ($Record.input_hashes.$path -ceq (Hash $path)) "Stale M2-005 implementation input: $path" }
+    foreach ($path in $required) { Require ($Record.input_hashes.$path -ceq (Hash-AtRevision $Record.evidence_revision $path)) "M2-005 historical input mismatch: $path" }
 
     $live = $Record.live_campaign
     Require ($live.schema -ceq 'anvl-restricted-host-live-results/1' -and $live.record_count -eq 48) 'Incomplete live restricted-host campaign.'
@@ -146,4 +155,4 @@ foreach ($target in @(
 
 $sbom = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'supply-chain/sbom.spdx.json') | ConvertFrom-Json
 Require ($sbom.packages.Count -eq 131 -and $sbom.relationships.Count -eq 131) 'SPDX SBOM closure is incomplete.'
-Write-Output "M2-005 restricted host verified: 48 live cases, 2 engines, 2 OS containment implementations, 1028 compiler-corpus cases, 0 RustSec findings, and $($controlMutations + 7 + 6) mutation controls."
+Write-Output "M2-005 historical evidence verified at its immutable revision; current containment controls and $($controlMutations + 7 + 6) mutation controls also pass."

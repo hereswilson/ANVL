@@ -13,6 +13,20 @@ foreach ($package in $metadata.packages | Where-Object { $workspaceIds.Contains(
     }
 }
 
+$hostPackage = @($metadata.packages | Where-Object name -CEQ "anvl-host")
+if ($hostPackage.Count -ne 1) { throw "Cargo metadata does not contain exactly one anvl-host package." }
+$base64Dependency = @($hostPackage[0].dependencies | Where-Object { $_.name -CEQ "base64" -and $null -eq $_.kind })
+$wasmiDependency = @($hostPackage[0].dependencies | Where-Object { $_.name -CEQ "wasmi" -and $null -eq $_.kind })
+if ($base64Dependency.Count -ne 1 -or $base64Dependency[0].uses_default_features -or
+    (@($base64Dependency[0].features | Sort-Object) -join ',') -cne 'std') {
+    throw "Base64 must use only its safe scalar std feature surface."
+}
+$requiredWasmiFeatures = @("auto-dispatch", "extra-checks", "prefer-btree-collections", "std", "validate")
+if ($wasmiDependency.Count -ne 1 -or $wasmiDependency[0].uses_default_features -or
+    (@($wasmiDependency[0].features | Sort-Object) -join ',') -cne ($requiredWasmiFeatures -join ',')) {
+    throw "Wasmi must retain its explicit validated deterministic feature surface."
+}
+
 $licensePath = Join-Path $repoRoot "LICENSE"
 if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf) -or
     (Get-Content -Raw -LiteralPath $licensePath) -notmatch "Apache License\s+Version 2\.0") {

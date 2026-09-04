@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:2bd1a79aac6bb4205992245401b3de808a4ba8789829a8b491db482179091780",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:e27a98f2a1ab615f7ad354a86a8915243b5cf98fe8b30aa251c71bc82df11fc6"
+    "tool_hash": "sha256:5828752d391db9cf0ced14e156f5f347dabc9a7a3f0a8b0ea2f896e0c4a681d6"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -482,7 +482,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/m2-restricted-host-profile.schema.json",
-      "sha256": "sha256:dd6cd7096340f0c7b5631ec9f1269b8d5dfd1dc4b4ba42ed178e604a022d2ace"
+      "sha256": "sha256:a18e896666fd4e1b692be138567480e102d56c6572ec33e8976f5c7caa2de92a"
     },
     {
       "kind": "schema",

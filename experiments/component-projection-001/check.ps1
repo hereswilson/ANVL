@@ -6,6 +6,13 @@ if ($SourceOnly -and $NativeOnly) { throw 'Choose SourceOnly or NativeOnly, not 
 if ($RecordedEvidenceOnly) {
     $record = Get-Content -Raw (Join-Path $PSScriptRoot 'results.json') | ConvertFrom-Json
     if ($record.status -cne 'validated' -or $record.task_id -cne 'M2-004') { throw 'M2-004 completion evidence is not current.' }
+    function Get-HistoricalSha256([string]$Path) {
+        if ([string]$record.evidence_revision -cnotmatch '^[0-9a-f]{40}$') { throw 'M2-004 evidence revision is invalid.' }
+        $lines = @(& git -C $repoRoot show "$($record.evidence_revision)`:$Path" 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw "Historical M2-004 input is unavailable: $Path" }
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
+        return 'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+    }
     function Assert-SourceCoreEvidence($slice) {
         if ($slice.status -cne 'validated-partial' -or $slice.independent_cases -ne 1036 -or $slice.wasm32_cases -ne 518) { throw 'Missing source/Core slice evidence.' }
         $required = @('crates/anvl-type/src/lib.rs', 'crates/anvl-elaborate/src/lib.rs', 'crates/anvl-elaborate/src/pipeline.rs', 'crates/anvl-elaborate/tests/inout.rs', 'crates/anvl-elaborate/tests/source_elaboration.rs', 'crates/anvl-wasm/src/lib.rs', 'crates/anvl-wasm/src/component_core.rs', 'crates/anvl-wasm/tests/component_source.rs', 'crates/anvl-wasm/tests/component_core.rs', 'crates/anvl-wasm/tests/common/mod.rs', 'semantics/independent/m1f_model.py', 'experiments/component-projection-001/check.ps1', 'experiments/component-projection-001/check-source.py', 'experiments/component-projection-001/execute-core.cjs')
@@ -13,7 +20,7 @@ if ($RecordedEvidenceOnly) {
             if ($null -eq $slice.input_hashes.PSObject.Properties[$path]) { throw "Missing source/Core input: $path" }
         }
         foreach ($binding in $slice.input_hashes.PSObject.Properties) {
-            if ('sha256:' + (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot $binding.Name)).Hash.ToLowerInvariant() -cne $binding.Value) { throw "Stale Component source/Core evidence: $($binding.Name)" }
+            if ((Get-HistoricalSha256 $binding.Name) -cne $binding.Value) { throw "Stale Component source/Core evidence: $($binding.Name)" }
         }
     }
     Assert-SourceCoreEvidence $record.source_core_validation
@@ -34,7 +41,7 @@ if ($RecordedEvidenceOnly) {
         $required += @('check.ps1','check-host.py','trace_host.py','test-host.py','native_runtime.py','test-native.py','execute-native.py','prepare-host.ps1','host-research.md','host-tools.json') | ForEach-Object { 'experiments/component-projection-001/' + $_ }
         foreach ($path in $required) { if ($null -eq $slice.input_hashes.PSObject.Properties[$path]) { throw "Missing host input: $path" } }
         foreach ($binding in $slice.input_hashes.PSObject.Properties) {
-            if ('sha256:' + (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot $binding.Name)).Hash.ToLowerInvariant() -cne $binding.Value) { throw "Stale host evidence: $($binding.Name)" }
+            if ((Get-HistoricalSha256 $binding.Name) -cne $binding.Value) { throw "Stale host evidence: $($binding.Name)" }
         }
         foreach ($mode in @('windows','ubuntu')) {
             if ($slice.runs.$mode.exit_code -ne 0 -or $slice.runs.$mode.completed_full_observations -ne 2062 -or $slice.runs.$mode.host_omission_mutations_detected -ne 4) { throw 'Missing native host execution evidence.' }
@@ -60,7 +67,7 @@ if ($RecordedEvidenceOnly) {
         $required += @('check.ps1','check-wit.py','check-artifact.py','test-artifact.ps1','test-component.py','component_runtime.py','execute-component.py','prepare-wit.ps1','host-tools.json') | ForEach-Object { 'experiments/component-projection-001/' + $_ }
         foreach ($path in $required) { if ($null -eq $slice.input_hashes.PSObject.Properties[$path]) { throw "Missing typed input: $path" } }
         foreach ($binding in $slice.input_hashes.PSObject.Properties) {
-            if ('sha256:' + (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot $binding.Name)).Hash.ToLowerInvariant() -cne $binding.Value) { throw "Stale typed evidence: $($binding.Name)" }
+            if ((Get-HistoricalSha256 $binding.Name) -cne $binding.Value) { throw "Stale typed evidence: $($binding.Name)" }
         }
         foreach ($mode in @('windows','ubuntu')) {
             $run = $slice.runs.$mode

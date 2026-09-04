@@ -1,5 +1,6 @@
 {
   "schema": "anvl-wasm-emitter-results/1",
+  "evidence_revision": "6b0cc1e3556d044286d237cee7ef69df2ecc720d",
   "task_id": "M2-002",
   "status": "validated",
   "date": "2026-09-03",

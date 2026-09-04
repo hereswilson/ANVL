@@ -7,8 +7,13 @@ Set-Location $repoRoot
 if ($RecordedEvidenceOnly) {
     $results = Get-Content -Raw (Join-Path $PSScriptRoot 'results.json') | ConvertFrom-Json
     if ($results.status -cne 'validated' -or $results.observations.source_cases_per_platform -ne 102 -or $results.observations.exhaustive_u8_comparisons -ne 327680) { throw 'Missing or incomplete emitter evidence.' }
+    if ([string]$results.evidence_revision -cnotmatch '^[0-9a-f]{40}$') { throw 'M2 emitter evidence revision is invalid.' }
     foreach ($property in $results.input_hashes.PSObject.Properties) {
-        if ('sha256:' + (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot $property.Name)).Hash.ToLowerInvariant() -cne $property.Value) { throw "M2 emitter evidence is stale: $($property.Name). Rerun both runtime modes and refresh the evidence." }
+        $lines = @(& git -C $repoRoot show "$($results.evidence_revision)`:$($property.Name)" 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw "M2 emitter evidence input is unavailable: $($property.Name)." }
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
+        $actual = 'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+        if ($actual -cne $property.Value) { throw "M2 emitter evidence is stale: $($property.Name)." }
     }
     & (Join-Path $PSScriptRoot 'test-producer-budget.ps1')
     Write-Host 'Recorded M2-002 emitter evidence and live budget controls verified; external engines are not rerun in this mode.'

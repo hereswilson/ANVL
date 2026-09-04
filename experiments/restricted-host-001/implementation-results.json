@@ -4,6 +4,7 @@
   "status": "validated-bounded-M2-005",
   "date": "2026-09-03",
   "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "evidence_revision": "5edebdcc9bf6cce462cb2b3a6957425b86f12804",
   "authority": {
     "decision": "0042",
     "owner_approved": true,

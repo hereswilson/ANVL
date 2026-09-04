@@ -132,7 +132,7 @@ $cases = [ordered]@{
             capabilities = @("anvl:test/trace@0.1.0"); imports = @("anvl:test/trace@0.1.0#echo"); optional_features = @()
             engines = [ordered]@{
                 primary = [ordered]@{ name = "wasmtime"; version = "48.0.1" }
-                independent = [ordered]@{ name = "wasmi"; version = "1.1.0"; extra_checks = $true }
+                independent = [ordered]@{ name = "wasmi"; version = "2.0.0"; extra_checks = $true }
             }
             limits = [ordered]@{
                 module_bytes = 1048576; functions = 256; total_locals = 4096; operators_per_function = 100000

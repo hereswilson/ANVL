@@ -3,6 +3,7 @@
   "task_id": "M2-006",
   "status": "complete-native-arm64-four-cell-and-containment",
   "date": "2026-09-04",
+  "evidence_revision": "cabd97c63711f5c4229fa0dbea9106c4153767a9",
   "remote_repository_created": true,
   "remote_run_started": true,
   "remote_run_succeeded": true,

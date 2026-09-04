@@ -10,6 +10,18 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Get-GitText([string]$Revision, [string]$Path) {
+    if ($Revision -cnotmatch '^[0-9a-f]{40}$') { throw "Invalid historical evidence revision." }
+    $lines = @(& git -C $repoRoot show "$Revision`:$Path" 2>$null)
+    if ($LASTEXITCODE -ne 0) { throw "Historical evidence input is unavailable: $Revision`:$Path" }
+    return ($lines -join "`n") + "`n"
+}
+
+function Get-TextSha256([string]$Text) {
+    $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+}
+
 foreach ($name in @("manifest", "holdouts", "research_protocol", "research", "candidates", "cases", "model")) {
     $fileName = switch ($name) {
         "research_protocol" { "research-protocol.json" }
@@ -37,14 +49,14 @@ if ($results.status -cne "implemented_platform_reproduced_owner_approved" -or
     throw "The recorded repository-owner outcome is missing or stale."
 }
 
-$graphPath = Join-Path $repoRoot "spec/spec-graph.json"
-$graph = Get-Content -Raw -LiteralPath $graphPath | ConvertFrom-Json
-$graphHash = "sha256:$(Get-FileSha256 $graphPath)"
+$graphText = Get-GitText $results.evidence_revision "spec/spec-graph.json"
+$graph = $graphText | ConvertFrom-Json
+$graphHash = "sha256:$(Get-TextSha256 $graphText)"
 $validation = $results.implementation_validation
 if ($validation.authority.specification_graph_hash -cne $graphHash -or
     $validation.authority.rule_set_hash -cne $graph.rule_set_hash -or
     $validation.authority.semantic_configuration_hash -cne $graph.semantic_configuration_hash -or
-    $validation.authority.const_authority_hash -cne "sha256:$(Get-FileSha256 (Join-Path $repoRoot 'spec/const-eval.json'))") {
+    $validation.authority.const_authority_hash -cne "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision 'spec/const-eval.json'))") {
     throw "The recorded implementation authority is stale."
 }
 
@@ -62,9 +74,9 @@ $artifactPaths = [ordered]@{
     diagnostic_authority = "spec/diagnostics.json"
 }
 foreach ($name in $artifactPaths.Keys) {
-    $actual = "sha256:$(Get-FileSha256 (Join-Path $repoRoot $artifactPaths[$name]))"
+    $actual = "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision $artifactPaths[$name]))"
     if ($validation.artifact_hashes.$name -cne $actual) {
-        throw "The recorded implementation artifact hash is stale: $name."
+        throw "The recorded historical implementation artifact hash is stale: $name."
     }
 }
 

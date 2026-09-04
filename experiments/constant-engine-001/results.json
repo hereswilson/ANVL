@@ -1,6 +1,7 @@
 {
   "schema": "anvl-constant-engine-results/1",
   "recorded_on": "2026-08-15",
+  "evidence_revision": "6b0cc1e3556d044286d237cee7ef69df2ecc720d",
   "input_hashes": {
     "manifest": "sha256:81f68a0925b88912cdca5c604a1474088d0be481a3ddbb2343685926315ebe2f",
     "holdouts": "sha256:c5e57ba860acb059170589719038b1b98bebac1f568b3c7b9c539c3773779816",

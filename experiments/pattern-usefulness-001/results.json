@@ -1,6 +1,7 @@
 {
   "schema": "anvl-pattern-usefulness-results/1",
   "recorded_on": "2026-08-15",
+  "evidence_revision": "6b0cc1e3556d044286d237cee7ef69df2ecc720d",
   "input_hashes": {
     "manifest": "sha256:d269f2eca31847a303486e541fefdbdf26416e22b62c27622a6f4749bf67e37a",
     "holdouts": "sha256:8000cc7d12860dc57b6b6b74fc778f1836405d6558e2213195ebf3087802d73b",

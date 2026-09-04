@@ -2262,6 +2262,7 @@ function Build-Bundle([string]$OutputRoot) {
     $hostClasses = @("success", "language_panic", "capability_denied", "capability_revoked", "cancelled", "deadline_exceeded", "fuel_exhausted", "guest_trap", "resource_exhausted", "worker_crash", "protocol_violation")
     $hostFailureClasses = @($hostClasses | Where-Object { $_ -cne "success" })
     $hostEngine = @{ enum = @("wasmtime", "wasmi") }
+    $hostEngineVersion = @{ type = "string"; minLength = 5; maxLength = 32; pattern = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' }
     $hostRevocation = @{
         type = "object"; additionalProperties = $false; required = @("lineage", "through_generation")
         properties = @{ lineage = $hostId; through_generation = @{ type = "integer"; minimum = 1 } }
@@ -2298,8 +2299,8 @@ function Build-Bundle([string]$OutputRoot) {
         engines = @{
             type = "object"; additionalProperties = $false; required = @("primary", "independent")
             properties = @{
-                primary = @{ type = "object"; additionalProperties = $false; required = @("name", "version"); properties = @{ name = @{ const = "wasmtime" }; version = @{ const = "48.0.1" } } }
-                independent = @{ type = "object"; additionalProperties = $false; required = @("name", "version", "extra_checks"); properties = @{ name = @{ const = "wasmi" }; version = @{ const = "1.1.0" }; extra_checks = @{ const = $true } } }
+                primary = @{ type = "object"; additionalProperties = $false; required = @("name", "version"); properties = @{ name = @{ const = "wasmtime" }; version = $hostEngineVersion } }
+                independent = @{ type = "object"; additionalProperties = $false; required = @("name", "version", "extra_checks"); properties = @{ name = @{ const = "wasmi" }; version = $hostEngineVersion; extra_checks = @{ const = $true } } }
             }
         }
         limits = @{ type = "object"; additionalProperties = $false; required = @($hostLimitProperties.Keys); properties = $hostLimitProperties }

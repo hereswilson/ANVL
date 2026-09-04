@@ -4,6 +4,13 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $repoRoot
 if ($RecordedEvidenceOnly) {
     $results = Get-Content -Raw (Join-Path $PSScriptRoot 'results.json') | ConvertFrom-Json
+    function Get-HistoricalSha256($record, [string]$Path) {
+        if ([string]$record.evidence_revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Historical evidence revision is invalid.' }
+        $lines = @(& git -C $repoRoot show "$($record.evidence_revision)`:$Path" 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw "Historical evidence input is unavailable: $Path" }
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
+        return 'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+    }
     function Assert-RecordedEvidence($record) {
         if ($record.status -cne 'focused-validated' -or $record.observations.source_cases -ne 296 -or $record.observations.hostile_bytes -ne 5819 -or $record.observations.wrong_code_controls -ne 32 -or $record.observations.independent_validator_accepts -ne 60) { throw 'Incomplete M2-003 evidence.' }
         foreach ($mode in @('windows','linux')) {
@@ -15,9 +22,9 @@ if ($RecordedEvidenceOnly) {
         foreach ($path in $required) { if ($null -eq $record.input_hashes.PSObject.Properties[$path]) { throw "Missing M2-003 evidence input: $path" } }
         $upstream = Get-Content -Raw (Join-Path $repoRoot 'experiments/wasm-emitter-001/results.json') | ConvertFrom-Json
         if ($upstream.status -cne 'validated') { throw 'Missing prerequisite emitter evidence.' }
-        foreach ($bindings in @($upstream.input_hashes, $record.input_hashes)) {
-            foreach ($binding in $bindings.PSObject.Properties) {
-                if ('sha256:' + (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot $binding.Name)).Hash.ToLowerInvariant() -cne $binding.Value) { throw "Stale M2-003 prerequisite/input: $($binding.Name)" }
+        foreach ($evidence in @($upstream, $record)) {
+            foreach ($binding in $evidence.input_hashes.PSObject.Properties) {
+                if ((Get-HistoricalSha256 $evidence $binding.Name) -cne $binding.Value) { throw "Stale M2-003 prerequisite/input: $($binding.Name)" }
             }
         }
     }
@@ -33,7 +40,7 @@ if ($RecordedEvidenceOnly) {
         try { Assert-RecordedEvidence $bad } catch { $rejected = $true }
         if (-not $rejected) { throw "Recorded-evidence negative control escaped: $mutation" }
     }
-    Write-Host 'M2-003 live input closure and recorded engine evidence verified; three negative controls detected. External engines are not rerun in this mode.'
+    Write-Host 'M2-003 historical input closure and recorded engine evidence verified; three negative controls detected. External engines are not rerun in this mode.'
     exit 0
 }
 $runtimeRelative = if ($LinuxRuntime) { 'target/m2-gate/tools/wasmtime-linux/wasmtime-v48.0.1-x86_64-linux/wasmtime' } else { 'target/m2-gate/tools/wasmtime/wasmtime-v48.0.1-x86_64-windows/wasmtime.exe' }

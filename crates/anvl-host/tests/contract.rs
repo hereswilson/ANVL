@@ -293,6 +293,32 @@ fn independent_engines_agree_on_value_inout_effect_prefix() {
 }
 
 #[test]
+fn wasmi_runs_admitted_local_and_host_call_boundary() {
+    let mut function = Function::new([(393, ValType::I64)]);
+    for _ in 0..128 {
+        function
+            .instruction(&Instruction::LocalGet(0))
+            .instruction(&Instruction::I32WrapI64)
+            .instruction(&Instruction::Call(0))
+            .instruction(&Instruction::Drop);
+    }
+    function
+        .instruction(&Instruction::LocalGet(0))
+        .instruction(&Instruction::End);
+    let module = structural_module(vec![function]);
+    anvl_wasm::admit_restricted_host_core(&module).unwrap();
+
+    let execution = execute_worker(
+        EngineKind::Wasmi,
+        &invocation_for(module),
+        Control::default(),
+    )
+    .unwrap();
+    assert_eq!(execution.encoded, 42);
+    assert_eq!(execution.trace, vec![42; 128]);
+}
+
+#[test]
 fn fuel_traps_request_limit_and_inout_bounds_keep_their_classes() {
     let mut infinite = Function::new([]);
     infinite

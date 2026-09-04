@@ -8,6 +8,14 @@ function Get-AnvlSha256([string]$Path) {
     'sha256:' + (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Get-AnvlGitSha256([string]$RepositoryRoot, [string]$Revision, [string]$Path) {
+    Assert-Anvl ($Revision -cmatch '^[0-9a-f]{40}$') 'Historical evidence revision is invalid.'
+    $lines = @(& git -C $RepositoryRoot show "$Revision`:$Path" 2>$null)
+    Assert-Anvl ($LASTEXITCODE -eq 0) "Historical evidence input is unavailable: $Revision`:$Path"
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
+    'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+}
+
 function Assert-AnvlNativeArchitecture {
     param($Manifest, [ValidateSet('x86_64','aarch64')][string]$ExpectedHost, [string]$Commit)
     $expected = if ($ExpectedHost -ceq 'aarch64') {
@@ -150,7 +158,7 @@ function Test-AnvlPortabilityWorkflow([string]$Path) {
         'persist-credentials: false', 'timeout-minutes:', 'cancel-in-progress: true',
         'sudo apt-get update', 'sudo apt-get install --yes bubblewrap apparmor-profiles apparmor-utils',
         'bwrap-userns-restrict', 'apparmor_parser -r',
-        'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd',
+        'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
         'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
         'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c',
         'x86_64/x86_64', 'x86_64/aarch64', 'aarch64/x86_64', 'aarch64/aarch64',
@@ -209,6 +217,7 @@ function Assert-AnvlImplementationRecord {
     Assert-Anvl ($Record.status -ceq 'complete-native-arm64-four-cell-and-containment') 'M2-006 implementation record is not complete.'
     Assert-Anvl ($Record.remote_repository_created -eq $true -and $Record.remote_run_started -eq $true -and $Record.remote_run_succeeded -eq $true) 'M2-006 implementation record omits successful external work.'
     Assert-Anvl ($Record.authority.decision -ceq '0043' -and $Record.authority.owner_approved) 'Decision 0043 approval is absent.'
+    Assert-Anvl ([string]$Record.evidence_revision -cmatch '^[0-9a-f]{40}$') 'M2-006 evidence is not bound to an immutable revision.'
     Assert-Anvl ([string]$Record.remote_evidence.run_id -cmatch '^[0-9]+$' -and [string]$Record.remote_evidence.commit -cmatch '^[0-9a-f]{40}$') 'Implementation record omits immutable remote identity.'
     $remotePath = Join-Path $RepositoryRoot 'experiments/portable-hardware-001/remote-run-results.json'
     Assert-Anvl (Test-Path -LiteralPath $remotePath -PathType Leaf) 'Implementation record is missing remote evidence.'
@@ -217,9 +226,7 @@ function Assert-AnvlImplementationRecord {
     Assert-Anvl ($Record.remote_evidence.run_id -ceq $remote.run.id -and $Record.remote_evidence.commit -ceq $remote.run.commit) 'Implementation and remote-run identities disagree.'
     Assert-Anvl ($Record.remote_evidence.sha256 -ceq (Get-AnvlSha256 $remotePath)) 'Implementation record has stale remote evidence.'
     foreach ($input in $Record.input_hashes.PSObject.Properties) {
-        $path = Join-Path $RepositoryRoot $input.Name
-        Assert-Anvl (Test-Path -LiteralPath $path -PathType Leaf) "Missing implementation input: $($input.Name)"
-        Assert-Anvl ($input.Value -ceq (Get-AnvlSha256 $path)) "Stale implementation input: $($input.Name)"
+        Assert-Anvl ($input.Value -ceq (Get-AnvlGitSha256 $RepositoryRoot $Record.evidence_revision $input.Name)) "M2-006 historical input mismatch: $($input.Name)"
     }
     Assert-Anvl ($Record.tests.fail_first_observed -and $Record.tests.architecture_mutations_detected -ge 7 -and $Record.tests.crossing_mutations_detected -ge 3) 'TDD/mutation record is incomplete.'
 }

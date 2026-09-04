@@ -14,5 +14,5 @@ anvl-semantic = { path = "../anvl-semantic" }
 anvl-spec = { path = "../anvl-spec" }
 anvl-syntax = { path = "../anvl-syntax" }
 anvl-type = { path = "../anvl-type" }
-serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.151"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"

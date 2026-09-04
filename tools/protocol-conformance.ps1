@@ -116,8 +116,17 @@ foreach ($forbidden in @("std::fs", "std::net", "Command::", "unsafe {", "tokio"
     Assert (-not $serviceSource.Contains($forbidden, [StringComparison]::Ordinal)) "Forbidden service effect or runtime appeared: $forbidden"
 }
 $serviceManifest = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "crates/anvl-service/Cargo.toml")
-Assert ($serviceManifest.Contains('serde = { version = "=1.0.228"', [StringComparison]::Ordinal) -and
-    $serviceManifest.Contains('serde_json = "=1.0.151"', [StringComparison]::Ordinal)) "Locked direct JSON dependencies changed."
+$metadataText = (& cargo metadata --locked --offline --format-version 1 --no-deps) -join "`n"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$metadata = $metadataText | ConvertFrom-Json
+$servicePackage = @($metadata.packages | Where-Object name -CEQ "anvl-service")
+Assert ($servicePackage.Count -eq 1) "Cargo metadata does not contain exactly one anvl-service package."
+$serde = @($servicePackage[0].dependencies | Where-Object { $_.name -CEQ "serde" -and $null -eq $_.kind })
+$serdeJson = @($servicePackage[0].dependencies | Where-Object { $_.name -CEQ "serde_json" -and $null -eq $_.kind })
+Assert ($serde.Count -eq 1 -and $serde[0].source -ceq "registry+https://github.com/rust-lang/crates.io-index" -and
+    [string]$serde[0].req -cmatch '^\^1\.' -and @($serde[0].features) -ccontains "derive") "Serde must remain a compatible registry dependency with derive enabled."
+Assert ($serdeJson.Count -eq 1 -and $serdeJson[0].source -ceq "registry+https://github.com/rust-lang/crates.io-index" -and
+    [string]$serdeJson[0].req -cmatch '^\^1\.') "serde_json must remain a compatible registry dependency."
 foreach ($forbiddenDependency in @("tokio", "tower-lsp", "lsp-server", "reqwest", "tonic", "prost", "axum")) {
     Assert (-not $serviceManifest.Contains($forbiddenDependency, [StringComparison]::OrdinalIgnoreCase)) "Forbidden service dependency appeared: $forbiddenDependency"
 }

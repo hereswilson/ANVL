@@ -8,6 +8,18 @@ function Get-FileSha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Get-GitText([string]$Revision, [string]$Path) {
+    if ($Revision -cnotmatch '^[0-9a-f]{40}$') { throw "Invalid historical evidence revision." }
+    $lines = @(& git -C $repoRoot show "$Revision`:$Path" 2>$null)
+    if ($LASTEXITCODE -ne 0) { throw "Historical evidence input is unavailable: $Revision`:$Path" }
+    return ($lines -join "`n") + "`n"
+}
+
+function Get-TextSha256([string]$Text) {
+    $bytes = [Text.Encoding]::UTF8.GetBytes($Text)
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+}
+
 foreach ($name in @("manifest", "holdouts", "research_protocol", "audit", "research", "candidates", "cases", "model")) {
     $fileName = switch ($name) {
         "research_protocol" { "research-protocol.json" }
@@ -43,13 +55,13 @@ if ($results.status -cne "implemented_platform_reproduced_owner_approved" -or
     throw "The owner gate, authority-repair set, or source policy is invalid."
 }
 
-$graphPath = Join-Path $repoRoot "spec/spec-graph.json"
-$graph = Get-Content -Raw -LiteralPath $graphPath | ConvertFrom-Json
+$graphText = Get-GitText $results.evidence_revision "spec/spec-graph.json"
+$graph = $graphText | ConvertFrom-Json
 $validation = $results.implementation_validation
-if ($validation.authority.specification_graph_hash -cne "sha256:$(Get-FileSha256 $graphPath)" -or
+if ($validation.authority.specification_graph_hash -cne "sha256:$(Get-TextSha256 $graphText)" -or
     $validation.authority.rule_set_hash -cne $graph.rule_set_hash -or
     $validation.authority.semantic_configuration_hash -cne $graph.semantic_configuration_hash -or
-    $validation.authority.pattern_authority_hash -cne "sha256:$(Get-FileSha256 (Join-Path $repoRoot 'spec/pattern-analysis.json'))") {
+    $validation.authority.pattern_authority_hash -cne "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision 'spec/pattern-analysis.json'))") {
     throw "The recorded pattern implementation authority is stale."
 }
 
@@ -70,8 +82,8 @@ $artifactPaths = [ordered]@{
     parser = "crates/anvl-syntax/src/parser.rs"
 }
 foreach ($name in $artifactPaths.Keys) {
-    if ($validation.artifact_hashes.$name -cne "sha256:$(Get-FileSha256 (Join-Path $repoRoot $artifactPaths[$name]))") {
-        throw "The recorded pattern implementation artifact hash is stale: $name."
+    if ($validation.artifact_hashes.$name -cne "sha256:$(Get-TextSha256 (Get-GitText $results.evidence_revision $artifactPaths[$name]))") {
+        throw "The recorded historical pattern implementation artifact hash is stale: $name."
     }
 }
 

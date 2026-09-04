@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a";
+    "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2";
 pub const RULE_SET_HASH: &str =
     "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -6685,7 +6685,7 @@ pub const SCHEMAS: &[SchemaBinding] = &[
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1",
         path: "spec/schemas/m2-restricted-host-profile.schema.json",
-        sha256: "sha256:dd6cd7096340f0c7b5631ec9f1269b8d5dfd1dc4b4ba42ed178e604a022d2ace",
+        sha256: "sha256:a18e896666fd4e1b692be138567480e102d56c6572ec33e8976f5c7caa2de92a",
         json: include_str!("../../../spec/schemas/m2-restricted-host-profile.schema.json"),
     },
     SchemaBinding {

@@ -59,7 +59,8 @@ fn compiler_emitted_primary_ssa_corpus_agrees_with_both_engines() {
         for engine in [EngineKind::Wasmtime, EngineKind::Wasmi] {
             let control = Control::default();
             if let Some(encoded) = row["core"]["encoded"].as_str() {
-                let result = execute_worker(engine, &invocation, control).unwrap();
+                let result = execute_worker(engine, &invocation, control)
+                    .unwrap_or_else(|failure| panic!("{} {engine:?}: {failure:?}", invocation.id));
                 let expected_inout = row["expected"]["inout_outputs"]
                     .as_array()
                     .unwrap()
