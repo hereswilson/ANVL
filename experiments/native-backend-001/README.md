@@ -25,10 +25,37 @@ strata and eight candidates. Selected Alive2, Csmith and EMI methods have also
 been reviewed; the remaining paper-specific follow-ups are named, not hidden.
 [P01/P02 fixtures](fixtures-p01-p02.json) freeze five real-source arithmetic
 programs over every u8 pair at widths 32/64, plus guarded division branches.
-No bridge or native candidate has executed those fixtures yet.
+The standalone [bridge](bridge/src/main.rs) now compiles those actual sources,
+exports a closed scalar subset of `VerifiedProgram`, and preserves input-only
+graph/ordinal projections. Native emitters will receive SSA only, not oracle
+answers. Unsupported shapes fail closed. The [fixture clarification](fixture-clarifications.md)
+records the existing panic-payload representation without changing the freeze.
+
+Fail-first Rust export tests and Python response-validation tests now pass.
+Windows and Ubuntu/WSL each agree with the independent model on 60 boundary
+observations across 12 source/target combinations; all 32 response-corruption
+controls are detected, 12 exact replays match, and three malformed/oversized
+process inputs are rejected. Both hosts produce the same canonical observation
+stream digest. This is not the exhaustive 655360-case comparison or native code
+execution. The two Rust implementations remain correlated; the Python model is
+separate, but trusts the pinned producer's source-to-input projection.
+
+Run the new aggregate-integrated bridge check with:
+
+```powershell
+pwsh -NoProfile -File experiments/native-backend-001/check-bridge.ps1 -Python <python-executable>
+```
+
+`ANVL_NATIVE_PROBE_PYTHON` may select an existing Python executable; otherwise
+the check uses `python` on Windows or `python3` on Linux. No interpreter is
+downloaded or installed. The standalone Cargo lock uses the same versions and
+checksums as the root lock for every external package. No production crate or
+workspace changed. Bridge subprocesses have a 60-second timeout and bounded
+request/interpreter inputs. These checks do not qualify native execution
+containment or enforce the later native probe's 2 GiB OS process boundary.
 
 Next: finish the named paper/contract follow-ups, qualify final probe tool/SDK
-inputs, implement fail-first bridge/lowering tests, and freeze the remaining
+inputs, implement fail-first native lowering tests, and freeze the remaining
 P03–P08 cases before execution. Then measure/compare and draft the owner decision
 and ordered M3 tasks. The full native-gate completion checker and architecture
 proposal remain pending. RELEASE-001 is unchanged.
@@ -59,7 +86,9 @@ The bundled lld remains unused because ICU 70 is absent; this is an explicit
 toolchain gap, not permission for ambient installation. The pinned LLVM license
 was retrieved; complete redistribution license packaging and native target SDKs
 remain release/implementation obligations. No tools were installed globally,
-and no candidate correctness or performance result exists yet.
+and no candidate correctness or performance result exists yet. Installed WSL
+GitHub CLI 2.45.0 is available for repository operations; it is not a dependency
+of bridge replay.
 
 The reusable seams identified so far are the checked-source elaborator,
 Core SSA verifier/interpreter, independent Python model and mechanized bridge,

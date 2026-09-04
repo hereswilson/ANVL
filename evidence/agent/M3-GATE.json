@@ -39,7 +39,14 @@
       "experiments/native-backend-001/seam-audit.md",
       "experiments/native-backend-001/research-review.md",
       "experiments/native-backend-001/toolchain-runtime.json",
-      "experiments/native-backend-001/fixtures-p01-p02.json"
+      "experiments/native-backend-001/fixtures-p01-p02.json",
+      "experiments/native-backend-001/fixture-clarifications.md",
+      "experiments/native-backend-001/bridge/Cargo.toml",
+      "experiments/native-backend-001/bridge/Cargo.lock",
+      "experiments/native-backend-001/bridge/src/main.rs",
+      "experiments/native-backend-001/bridge.py",
+      "experiments/native-backend-001/test-bridge.py",
+      "experiments/native-backend-001/check-bridge.ps1"
     ],
     "semantic_change": false
   },
@@ -97,45 +104,77 @@
       ],
       "exit_code": 0,
       "output_hash": "sha256:91667be8e3909b966ff8d8d87aa915bcbc9e90cfa79e833ba2883f4339413e85"
+    },
+    {
+      "argv": ["cargo", "test", "--offline", "--locked", "--manifest-path", "experiments/native-backend-001/bridge/Cargo.toml", "--target-dir", "target/native-backend-001/bridge"],
+      "exit_code": 101,
+      "output_hash": "sha256:1f1b6d7d2e1b86ae72dc3e9b6f9829dd1e02a6b5a0ed1f6adc9c2af76b3c46d9"
+    },
+    {
+      "argv": ["cargo", "test", "--offline", "--locked", "--manifest-path", "experiments/native-backend-001/bridge/Cargo.toml", "--target-dir", "target/native-backend-001/bridge"],
+      "exit_code": 0,
+      "output_hash": "sha256:feccd6a047db5d037ade34b5d776b3797671012a4068bdf68a6291bb02fa86d0"
+    },
+    {
+      "argv": ["C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe", "-B", "experiments/native-backend-001/test-bridge.py", "target/native-backend-001/bridge/debug/anvl-native-probe-bridge.exe"],
+      "exit_code": 1,
+      "output_hash": "sha256:4468c1ecdfb07450c1b75ac1158497a30578182e1b08d78501cd03c7517338a8"
+    },
+    {
+      "argv": ["C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe", "-B", "experiments/native-backend-001/test-bridge.py", "target/native-backend-001/bridge/debug/anvl-native-probe-bridge.exe"],
+      "exit_code": 0,
+      "output_hash": "sha256:131ab54ede56bbaa7e2a1b8a712c1b42efc00e7cae0bcff5df852da85353222f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/native-backend-001/check-bridge.ps1", "-Python", "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"],
+      "exit_code": 0,
+      "output_hash": "sha256:49fe5c93c98735ec1fd957d92b806d7672625cae6dc3af7ec7e946aa6f478765"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--exec", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/timeout 60 /home/wilson/.cargo/bin/cargo test --offline --locked --manifest-path experiments/native-backend-001/bridge/Cargo.toml --target-dir target/native-backend-001/bridge-linux"],
+      "exit_code": 0,
+      "output_hash": "sha256:af471ec4514211d3f542b642a1d030227926689a5bdb825c82b8e4fbd049f185"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--exec", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/timeout 60 /home/wilson/.cargo/bin/cargo build --offline --locked --manifest-path experiments/native-backend-001/bridge/Cargo.toml --target-dir target/native-backend-001/bridge-linux && /usr/bin/timeout 60 /usr/bin/python3 -B experiments/native-backend-001/test-bridge.py target/native-backend-001/bridge-linux/debug/anvl-native-probe-bridge"],
+      "exit_code": 0,
+      "output_hash": "sha256:897d0111d2a7f3f9a6220fc74a9e185dd66cf6a414d78d78264bf75c06b9ff01"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:5f5981f8c26e9134a4bb0a03916e7a608d9add5f630ce106373856bad3f1e985"
     }
   ],
   "development": {
     "strategy": "tdd",
     "red": {
-      "argv": [
-        "pwsh",
-        "-NoProfile",
-        "-File",
-        "experiments/native-backend-001/test-protocol.ps1"
-      ],
-      "exit_code": 1,
-      "output_hash": "sha256:51d50476cff681da849ef2cbb96f960817709b07b5cf0192a75df9c6d94a71cb",
-      "expected_failure": "The preparation-contract check rejected the missing preregistration before the frozen protocol was added."
+      "argv": ["cargo", "test", "--offline", "--locked", "--manifest-path", "experiments/native-backend-001/bridge/Cargo.toml", "--target-dir", "target/native-backend-001/bridge"],
+      "exit_code": 101,
+      "output_hash": "sha256:1f1b6d7d2e1b86ae72dc3e9b6f9829dd1e02a6b5a0ed1f6adc9c2af76b3c46d9",
+      "expected_failure": "The compiled test rejected the missing checked-SSA export for frozen source. This is distinct from the preserved initial test-harness compilation error. The original protocol and independent transport red/green cycles remain recorded in commands and results.json."
     },
     "green": {
-      "argv": [
-        "pwsh",
-        "-NoProfile",
-        "-File",
-        "experiments/native-backend-001/test-protocol.ps1"
-      ],
+      "argv": ["cargo", "test", "--offline", "--locked", "--manifest-path", "experiments/native-backend-001/bridge/Cargo.toml", "--target-dir", "target/native-backend-001/bridge"],
       "exit_code": 0,
-      "output_hash": "sha256:67700e9fffa349c8beb4af7d7f68c1ff8f684fe9cfd0fe7288dd6fbd9359db88"
+      "output_hash": "sha256:feccd6a047db5d037ade34b5d776b3797671012a4068bdf68a6291bb02fa86d0"
     }
   },
   "results": {
-    "tests_passed": 13,
+    "tests_passed": 19,
     "tests_failed": 0,
     "schema_valid": true
   },
   "known_limits": [
-    "Only preparation-contract controls and tool version checks have passed; no ANVL-native candidate has executed or been selected.",
+    "Preparation-contract controls, tool version checks and Windows/WSL scalar bridge tests passed; no ANVL-native candidate has executed or been selected.",
     "The primary-source contract review and selected Alive2/Csmith/EMI methods are recorded; remaining original-paper follow-ups and actual comparative evaluation are still required.",
     "Selected official LLVM 23.1.0 tools were signature/hash verified, selectively extracted, runtime-inventoried and version checked. lld is unavailable due to absent ICU 70; no native target SDK or redistribution license closure is claimed.",
     "P01/P02 exact source fixtures are frozen before bridge/candidate implementation. P03–P08 detailed fixtures, TDD lowering probes, measurements, evaluation, completion checker and owner approval remain required.",
     "The failed initial directory creation and sandboxed WSL inventory were local setup limitations; task-scoped directory creation and read-only WSL inventory subsequently succeeded.",
-    "This continuation changed documentation, fixture data and recorded tool observations only; validation-first checks apply to these changes. It introduces no new executable behavior and claims no additional red/green cycle.",
-    "Full scripts/check.ps1 passed after this preparation work; fresh schema/status checks also validated the updated frontier ledger. Current native probe count remains zero."
+    "The earlier research-preparation continuation was documentation/data-only. The current bridge adds executable behavior and two actual red/green cycles, with a separate record of initial harness compilation and negative-fixture assumptions that failed. See results.json bridge_preparation.",
+    "The 19 governing checks count 13 preparation controls, two Rust tests per host, and one independent integration check per host. Each integration checks 60 complete observations, 12 replays, 32 response mutations and three invalid process inputs; these are not exhaustive or native measurements.",
+    "Both bridge hosts produce identical complete-observation stream hashes. Source projection still trusts the pinned compiler producer; byte/input limits and subprocess timeouts are not native sandbox or 2 GiB OS-boundary evidence.",
+    "Full scripts/check.ps1 passed with the new bridge gate included. Subsequent edits only record that result and receive fresh schema/status validation. Historical external engine evidence is not represented as newly executed."
   ],
   "review": {
     "reviewer": "repository owner hereswilson",

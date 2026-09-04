@@ -43,3 +43,16 @@ native code generation, debug information, SDK closure, ABI or containment.
 These remain explicit M3 work, not failed M2 promises. This audit identifies the
 interfaces to exercise; the experiment still must demonstrate their correct
 use with fail-first tests and valid-but-wrong controls before a recommendation.
+
+## Bridge follow-up
+
+The P01/P02 bridge now exercises actual checked source and SSA on Windows/WSL,
+with input-only independent-model projection and complete-observation corruption
+controls. It adds no production code. During test construction, a `u16` source
+signature was found to be rejected by the existing elaborator's scalar preflight
+(`crates/anvl-elaborate/src/lib.rs::preflight_function`), before bridge export.
+The test now distinguishes that upstream limit from an explicit bridge type
+rejection and from accepted-source calls/inout rejected by the narrower bridge.
+Contracts are also rejected upstream (`generic_or_contract`). P03 must preserve
+these actual source-versus-graph boundaries rather than claim broader checked
+source support or silently modify production elaboration.

@@ -1,7 +1,7 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
-  "status": "preparation_only",
+  "status": "bridge_qualified_native_probes_pending",
   "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
   "preregistration_sha256": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
   "preparation_tests": {
@@ -11,12 +11,62 @@
     "red_output_sha256": "sha256:51d50476cff681da849ef2cbb96f960817709b07b5cf0192a75df9c6d94a71cb",
     "green_output_sha256": "sha256:67700e9fffa349c8beb4af7d7f68c1ff8f684fe9cfd0fe7288dd6fbd9359db88"
   },
+  "bridge_preparation": {
+    "base_revision": "ea114e4512ff62692636801b5ba5fdd16091f538",
+    "date": "2026-09-04",
+    "scope": "Standalone experiment-only scalar bridge; no production crate/workspace changes or native lowering. Every external package version/checksum in the standalone lock matches the root lock.",
+    "input_hashes": {
+      "bridge/Cargo.toml": "sha256:b9e84a8c9ddad27b939e037dfa4d0ab85c79ced1c6626d8cd679e073001bc12a",
+      "bridge/Cargo.lock": "sha256:9d1ae09075e32792d1d9bd9374e2f45715e02cbc5cbb000cd9a78fa95e8bb04c",
+      "bridge/src/main.rs": "sha256:088f4dbc1456092a6eb5d6c33e7fadefbfbc715bce25f1db511e4d8b8be76a5b",
+      "bridge.py": "sha256:dac6f5af4eb1196a4ac6251f59624541b587c6025ecf489973f0845c391395f6",
+      "test-bridge.py": "sha256:3ed69e0426f9d3bde6badc2179620d6770c01467036c43686909bd923f73d3a7"
+    },
+    "tdd": [
+      {
+        "check": "cargo test --offline --locked --manifest-path experiments/native-backend-001/bridge/Cargo.toml --target-dir target/native-backend-001/bridge",
+        "expected_red": "Frozen checked source must export: checked-SSA export not implemented.",
+        "red_exit": 101,
+        "red_log": "target/native-backend-001/bridge-red-intended.log",
+        "red_sha256": "sha256:1f1b6d7d2e1b86ae72dc3e9b6f9829dd1e02a6b5a0ed1f6adc9c2af76b3c46d9",
+        "green_exit": 0,
+        "green_log": "target/native-backend-001/bridge-green.log",
+        "green_sha256": "sha256:feccd6a047db5d037ade34b5d776b3797671012a4068bdf68a6291bb02fa86d0"
+      },
+      {
+        "check": "python -B experiments/native-backend-001/test-bridge.py target/native-backend-001/bridge/debug/anvl-native-probe-bridge.exe",
+        "python": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "expected_red": "ValueError: bridge response validation not implemented.",
+        "red_exit": 1,
+        "red_log": "target/native-backend-001/bridge-independent-red.log",
+        "red_sha256": "sha256:4468c1ecdfb07450c1b75ac1158497a30578182e1b08d78501cd03c7517338a8",
+        "green_exit": 0,
+        "green_log": "target/native-backend-001/bridge-independent-green.log",
+        "green_sha256": "sha256:131ab54ede56bbaa7e2a1b8a712c1b42efc00e7cae0bcff5df852da85353222f"
+      }
+    ],
+    "retained_harness_failures": [
+      {"log":"target/native-backend-001/bridge-red.log","sha256":"sha256:11629e347dde924a8215cb589e5273f0c33288c21e15f2d77cba542d06b53995","exit":101,"cause":"SHA-256 0.11 digest array lacks LowerHex; test helper corrected to format each byte. Not the intentional TDD red."},
+      {"log":"target/native-backend-001/bridge-green-attempt.log","sha256":"sha256:2c522c2438f4548dad77f64f2d6db869f8c2e1851f00f3bbbd46c247433cca88","exit":101,"cause":"A negative-test assumption that u16 source reaches the bridge was false: existing elaboration rejects its signature. Kept upstream rejection and separate bridge type/call/inout checks. No frozen P01/P02 input changed."}
+    ],
+    "per_host_counts": {"rust_tests":2,"source_target_combinations":12,"source_ssa_independent_observations":60,"exact_replays":12,"corrupted_responses_detected":32,"malformed_or_oversized_process_inputs_rejected":3},
+    "windows": {"producer_sha256":"sha256:ef410d35daac345e11f0d95810f325ec4b054e30b27bb890717bed917ac8360c","integrated_gate_log":"target/native-backend-001/bridge-integrated-check.log","integrated_gate_sha256":"sha256:49fe5c93c98735ec1fd957d92b806d7672625cae6dc3af7ec7e946aa6f478765","exit":0},
+    "ubuntu_wsl": {"producer_sha256":"sha256:dfa8dfda0d2d36400b370a0d05de74bb6e7774aa0d0c447932e91c69c84e1c82","rust_test_log":"target/native-backend-001/bridge-linux-tests.log","rust_test_sha256":"sha256:af471ec4514211d3f542b642a1d030227926689a5bdb825c82b8e4fbd049f185","independent_log":"target/native-backend-001/bridge-linux-independent.log","independent_sha256":"sha256:897d0111d2a7f3f9a6220fc74a9e185dd66cf6a414d78d78264bf75c06b9ff01","exit":0,"python":"/usr/bin/python3 3.12.3","cargo":"/home/wilson/.cargo/bin/cargo 1.96.0","command_timeout_seconds":60},
+    "matching_observation_stream_sha256": "sha256:73e7bfcb7c7fb5ffc8159ae441b20c843df7982c80d02bb0348a7a5c117595b8",
+    "native_fixture_executions": 0,
+    "exhaustive_pairs_executed": 0,
+    "limits": [
+      "Only boundary smoke inputs were run, not the frozen exhaustive domain. Scalar bridge observations are not native candidate measurements.",
+      "The Python model is independent execution but trusts the pinned Rust producer's input projection and semantic identity mapping; serialized SSA and hashes are not proofs.",
+      "Closed scalar input/shape/interpreter limits and 60-second bridge subprocess timeouts do not establish native sandboxing or the later native probe's 2 GiB OS memory boundary."
+    ]
+  },
   "candidate_measurements": [],
   "recommendation": null,
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "Detailed P01/P02 sources, code-seam audit, broad contract review and version-only tool qualification are recorded. Remaining paper/contract follow-ups, P03–P08 case freezes, bridge/lowering/measurement, comparison, completion checker and owner decision remain required.",
+    "Detailed P01/P02 sources, code-seam audit, broad contract review, version-only tool qualification and Windows/WSL bridge checks are recorded. Remaining paper/contract follow-ups, P03–P08 case freezes, native lowering/measurement, exhaustive comparison, completion checker and owner decision remain required.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {
@@ -41,6 +91,14 @@
     "native_fixture_executions": 0,
     "version_only_tools_passed": 12,
     "unavailable_tool": "lld: ICU 70 missing"
+  },
+  "repository_bridge_gate": {
+    "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+    "environment": {"ANVL_NATIVE_PROBE_PYTHON":"C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"},
+    "exit_code": 0,
+    "log": "target/native-backend-001/bridge-repository-gate.log",
+    "output_hash": "sha256:5f5981f8c26e9134a4bb0a03916e7a608d9add5f630ce106373856bad3f1e985",
+    "scope": "Full aggregate gate including fresh bridge checks; later edits only record this output and receive fresh schema/status validation. External historical engines are checked in recorded-evidence mode, not rerun."
   },
   "repository_research_preparation_gate": {
     "argv": [

@@ -80,7 +80,14 @@
     "experiments/native-backend-001/seam-audit.md",
     "experiments/native-backend-001/research-review.md",
     "experiments/native-backend-001/toolchain-runtime.json",
-    "experiments/native-backend-001/fixtures-p01-p02.json"
+    "experiments/native-backend-001/fixtures-p01-p02.json",
+    "experiments/native-backend-001/fixture-clarifications.md",
+    "experiments/native-backend-001/bridge/Cargo.toml",
+    "experiments/native-backend-001/bridge/Cargo.lock",
+    "experiments/native-backend-001/bridge/src/main.rs",
+    "experiments/native-backend-001/bridge.py",
+    "experiments/native-backend-001/test-bridge.py",
+    "experiments/native-backend-001/check-bridge.ps1"
   ],
   "constraints": {
     "semantic_change": false,
