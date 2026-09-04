@@ -15,6 +15,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $controller = Join-Path $repoRoot 'tools/portable-hardware.ps1'
 $workflow = Join-Path $repoRoot '.github/workflows/m2-portability.yml'
 $armCampaign = Join-Path $repoRoot 'experiments/portable-hardware-001/run-arm-containment.ps1'
+$remoteEvidence = Join-Path $repoRoot 'experiments/portable-hardware-001/remote-run-results.json'
 Require (Test-Path -LiteralPath $controller -PathType Leaf) 'Missing M2-006 portability controller.'
 $armCampaignText = Get-Content -Raw -LiteralPath $armCampaign
 Require ($armCampaignText.Contains('$worker, $probeTool, $requestTool =', [StringComparison]::Ordinal)) 'ARM probe path can collide with the case-insensitive Probe switch.'
@@ -26,6 +27,22 @@ Require ($armCampaignText.Contains('current_case = $currentCase', [StringCompari
 Require ($armCampaignText.Contains('runtime_diagnostics = $runtimeDiagnostics', [StringComparison]::Ordinal)) 'ARM failure artifacts omit runtime identity and mode diagnostics.'
 Require ($armCampaignText.Contains('ANVL_ARM_CASE_START', [StringComparison]::Ordinal) -and $armCampaignText.Contains('ANVL_ARM_CASE_PASS', [StringComparison]::Ordinal)) 'ARM job logs omit bounded per-case trace markers.'
 . $controller
+
+$remote = Get-Content -Raw -LiteralPath $remoteEvidence | ConvertFrom-Json
+Assert-AnvlRemoteRunEvidence -Record $remote
+foreach ($mutation in @('commit', 'conclusion', 'artifact', 'containment', 'permission', 'verifier', 'actions')) {
+    $badRemote = $remote | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+    switch ($mutation) {
+        commit { $badRemote.run.commit = 'b0d00e4344f3b20b43225d825edbc359e13bee2f' }
+        conclusion { $badRemote.run.conclusion = 'failure' }
+        artifact { $badRemote.artifacts[0].digest = 'sha256:' + ('0' * 64); $badRemote.artifacts[1].digest = 'sha256:' + ('0' * 64) }
+        containment { $badRemote.campaign.arm64_containment.passed_cases = 23 }
+        permission { $badRemote.workflow_controls.permissions = 'contents:write' }
+        verifier { $badRemote.campaign.independent_verifier.input_artifacts_downloaded = 6 }
+        actions { $badRemote.workflow_controls.actions_policy_after_evidence_capture = 'enabled' }
+    }
+    Reject { Assert-AnvlRemoteRunEvidence -Record $badRemote } "Remote evidence mutation escaped: $mutation"
+}
 
 $commit = '0123456789abcdef0123456789abcdef01234567'
 $arm = [pscustomobject]@{
@@ -59,7 +76,7 @@ if ($RecordedEvidenceOnly) {
     $record = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'implementation-results.json') | ConvertFrom-Json
     Assert-AnvlImplementationRecord -Record $record -RepositoryRoot $repoRoot
     Test-AnvlPortabilityWorkflow -Path $workflow
-    Write-Output 'Recorded M2-006 implementation and workflow controls are current; remote ARM evidence is checked separately and is not claimed here.'
+    Write-Output 'Recorded M2-006 implementation, workflow controls, native ARM64 run, four-cell matrix, containment campaign, independent verifier, and eight artifact digests are current.'
     exit 0
 }
 

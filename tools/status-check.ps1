@@ -258,7 +258,17 @@ if ($reportedCurrent -ceq "M2-004" -and (Test-Path -LiteralPath $m2HostPath -Pat
     }
     elseif ($m2Host.status -cne "in_progress") { throw 'Unexpected M2-005 task status.' }
 }
-if ($reportedCurrent -in @('M2-001', 'M2-002', 'M2-003', 'M2-004', 'M2-005') -and
+$m2PortabilityPath = Join-Path $repoRoot "tasks/M2-006.json"
+if ($reportedCurrent -ceq "M2-005" -and (Test-Path -LiteralPath $m2PortabilityPath -PathType Leaf)) {
+    $m2Portability = Get-Content -Raw -LiteralPath $m2PortabilityPath | ConvertFrom-Json
+    if ($m2Portability.status -ceq "complete") {
+        $reportedCurrent = "M2-006"
+        $next = "M3-GATE"
+        $statusFragment = "M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001"
+    }
+    elseif ($m2Portability.status -cne "in_progress") { throw 'Unexpected M2-006 task status.' }
+}
+if ($reportedCurrent -in @('M2-001', 'M2-002', 'M2-003', 'M2-004', 'M2-005', 'M2-006') -and
     -not $readme.Contains("$reportedCurrent is complete; next is $next", [StringComparison]::Ordinal)) {
     throw 'README does not report the completed M2 slice and its next slice.'
 }

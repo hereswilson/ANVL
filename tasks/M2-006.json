@@ -1,7 +1,7 @@
 {
   "schema": "anvl-task/0.4.1",
   "id": "M2-006",
-  "status": "in_progress",
+  "status": "complete",
   "objective": "After exact owner approval, establish the bounded M2 portable backend on a separate provider-operated native ARM64 Linux host using a private GitHub Actions two-builder/two-host crossing matrix, durable hash-bound evidence, honest containment decomposition, and no bare-metal performance overclaim.",
   "non_goals": [
     "No change to ANVL source semantics, Core SSA, existing M2 target/profile schemas, capability authority, engine failure taxonomy, limits, or accepted x86-64 behavior.",

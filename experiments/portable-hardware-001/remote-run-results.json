@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-portable-hardware-remote-results/1",
+  "task_id": "M2-006",
+  "provider": "github-actions",
+  "repository": {
+    "name": "hereswilson/ANVL",
+    "visibility": "private"
+  },
+  "run": {
+    "id": "33901567694",
+    "url": "https://github.com/hereswilson/ANVL/actions/runs/33901567694",
+    "workflow": "M2 native second-ISA portability",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "commit": "a0d00e4344f3b20b43225d825edbc359e13bee2f",
+    "conclusion": "success",
+    "duration_seconds": 658
+  },
+  "campaign": {
+    "native_builds": {
+      "status": "passed",
+      "count": 2,
+      "hosts": ["x86_64", "aarch64"]
+    },
+    "crossing_matrix": {
+      "status": "complete-four-cell-agreement",
+      "count": 4,
+      "cells": ["x86_64/x86_64", "x86_64/aarch64", "aarch64/x86_64", "aarch64/aarch64"]
+    },
+    "arm64_containment": {
+      "status": "passed",
+      "attempted_cases": 24,
+      "passed_cases": 24,
+      "environment": "linux-controlled",
+      "duration_seconds": 258
+    },
+    "independent_verifier": {
+      "status": "passed",
+      "host": "ubuntu-24.04-x86_64",
+      "input_artifacts_downloaded": 7,
+      "checks": ["exact-two-builders", "semantic-build-identity", "exact-four-crossing-cells", "complete-oracle-agreement", "arm64-containment-passed", "implementation-record-current"]
+    }
+  },
+  "workflow_controls": {
+    "trigger": "manual-only",
+    "permissions": "contents:read",
+    "repository_secrets_consumed": 0,
+    "persisted_checkout_credential": false,
+    "full_sha_action_pins": true,
+    "artifact_retention_days": 7,
+    "actions_policy_after_evidence_capture": "disabled"
+  },
+  "artifacts": [
+    {
+      "name": "m2-build-aarch64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:51fd0f94c9fa1f1d34eb5d91429884c668536065e9814bf95fba7e83b99ea46c",
+      "role": "native-builder-aarch64"
+    },
+    {
+      "name": "m2-build-x86_64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:3b05f6504022d9c842fb6bb80d72215af8b7e08c5d73d0a42dbbda5412108b7b",
+      "role": "native-builder-x86_64"
+    },
+    {
+      "name": "m2-containment-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:d33b9249233df5aa9ba0579034496295262993461710b7c2485c66bc0b57246f",
+      "role": "arm64-containment"
+    },
+    {
+      "name": "m2-cross-aarch64-aarch64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:b1c09f6bc51fdba2e02e5261305b497baa9217fba6c9b42aa6de218841c3b34b",
+      "role": "cross-aarch64-aarch64"
+    },
+    {
+      "name": "m2-cross-aarch64-x86_64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:bf9763522c75faed0f0e91a2e663d393083072c534cd88dbfbf5388abd8a6b20",
+      "role": "cross-aarch64-x86_64"
+    },
+    {
+      "name": "m2-cross-x86_64-aarch64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:9ff53d4c791eebd3bf908726754af2823d49e34413963bb7c7678866b642769b",
+      "role": "cross-x86_64-aarch64"
+    },
+    {
+      "name": "m2-cross-x86_64-x86_64-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:5153677ae2f8ab1b53194d0f3eed2f633ac12d4373dfee25c50cc8c290d81065",
+      "role": "cross-x86_64-x86_64"
+    },
+    {
+      "name": "m2-verified-a0d00e4344f3b20b43225d825edbc359e13bee2f",
+      "digest": "sha256:40de1ea82dc12741b26a7bf8ea9abfdabc6c261c6709e5167fc23e5ef4b50cde",
+      "role": "independently-verified-run-bundle"
+    }
+  ],
+  "claim": "The bounded M2 portable artifacts and compiler/runtime path reproduced on a separate provider-operated virtualized ARM64 Linux host and agreed across the complete two-builder/two-host matrix, including the exact Linux restricted-host containment campaign.",
+  "limits": [
+    "This is bounded WebAssembly host/ISA portability evidence, not an ANVL native ARM target.",
+    "GitHub-hosted runners are virtualized; the measurements do not establish bare-metal or representative cross-machine performance.",
+    "This is not production-security, hard-real-time, side-channel, safety, flight, certification, public-release, or independent-human-review evidence.",
+    "GitHub artifacts expire; this committed record preserves their provider-reported digests and exact run identity, not their bytes."
+  ]
+}

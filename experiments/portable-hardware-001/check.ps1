@@ -79,7 +79,7 @@ function Check-Decision([string]$Decision) {
 }
 
 function Check-Task($Task) {
-    Require ($Task.id -ceq 'M2-006' -and $Task.status -ceq 'in_progress') 'M2-006 status drifted.'
+    Require ($Task.id -ceq 'M2-006' -and $Task.status -ceq 'complete') 'M2-006 is not complete.'
     Require (-not $Task.completion_dependencies.agent_executable) 'Physical/external completion was falsely marked agent-executable.'
     $external = @($Task.completion_dependencies.external | Sort-Object)
     $expected = @('external_account_or_credential', 'owner_decision', 'physical_hardware' | Sort-Object)
@@ -87,8 +87,8 @@ function Check-Task($Task) {
 }
 
 function Check-Record($Record) {
-    Require ($Record.status -ceq 'owner-approved-ready-for-implementation-no-remote-run') 'Preparation falsely claims remote execution or completion.'
-    Require (-not $Record.remote_run_started) 'Remote execution began before approval.'
+    Require ($Record.status -ceq 'owner-approved-ready-for-implementation-no-remote-run') 'Frozen preparation record drifted.'
+    Require (-not $Record.remote_run_started) 'Frozen preparation record falsely claims a run.'
     Require ($Record.owner_decision -ceq 'approved') 'Owner approval disappeared.'
     Require ($Record.decision_sha256 -ceq (Hash (Join-Path $PSScriptRoot '../../spec/decisions/0043-native-second-isa-portability.md'))) 'Accepted decision record is stale.'
     foreach ($name in @('research.json', 'candidates.json', 'preregistration.json', 'probe-results.json', 'proposal.md', 'owner-review.json')) {
@@ -134,4 +134,4 @@ $rejected = $false
 try { Check-Record $recordMutation } catch { $rejected = $true }
 Require $rejected 'Owner-approval removal mutation escaped.'
 
-Write-Output 'M2-006 Decision 0043 is current and owner-approved: private visibility, native-ARM correctness scope, external dependencies and preregistration are locked without claiming a remote run.'
+Write-Output 'M2-006 Decision 0043 preparation remains byte-bound and M2-006 is complete; remote execution is recorded separately from this frozen pre-run record.'

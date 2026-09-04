@@ -2,11 +2,11 @@
   "schema": "anvl-evidence/0.4.1",
   "task_id": "M2-006",
   "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
-  "result_revision": "working-tree-local-workflow-ready",
+  "result_revision": "a0d00e4344f3b20b43225d825edbc359e13bee2f",
   "agent": {
     "system": "OpenAI Codex desktop",
     "model": "runtime-managed",
-    "policy": "Owner-approved M2-006 local implementation; private repository; official and primary sources; Ponytail-minimal design; fail-first controller and exact-subject runtime tests; no agent substitution for external-account or native-hardware evidence"
+    "policy": "Owner-approved Decision 0043; private repository; official and primary research; Ponytail-minimal design; fail-first controller and exact-subject runtime tests; external account and provider-operated native hardware evidenced only by the owner-authorized immutable GitHub run; bounded claims"
   },
   "inputs": {
     "spec_rules": [
@@ -52,6 +52,20 @@
       "attestor_kind": "repository_owner",
       "attested_by": "hereswilson",
       "artifact": "experiments/portable-hardware-001/owner-review.json"
+    },
+    {
+      "class": "external_account_or_credential",
+      "status": "satisfied",
+      "attestor_kind": "external_account_or_credential_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/portable-hardware-001/remote-run-results.json and https://github.com/hereswilson/ANVL/actions/runs/33901567694"
+    },
+    {
+      "class": "physical_hardware",
+      "status": "satisfied",
+      "attestor_kind": "physical_hardware_operator",
+      "attested_by": "GitHub Actions hosted runner service",
+      "artifact": "experiments/portable-hardware-001/remote-run-results.json and run-bound aarch64 architecture manifest"
     }
   ],
   "commands": [
@@ -84,36 +98,57 @@
       "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
       "exit_code": 0,
       "output_hash": "sha256:bc4e64ea1ab4aa00960b978f137dcd3231839aba0e14a7a6d6613b85a1fd1815"
+    },
+    {
+      "argv": ["github-actions", "workflow_dispatch", "M2 native second-ISA portability", "run:33901567694", "commit:a0d00e4344f3b20b43225d825edbc359e13bee2f"],
+      "exit_code": 0,
+      "output_hash": "sha256:40de1ea82dc12741b26a7bf8ea9abfdabc6c261c6709e5167fc23e5ef4b50cde"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1", "-RecordedEvidenceOnly"],
+      "exit_code": 1,
+      "output_hash": "sha256:fdc0d73476e0b3f0b4313480bb46b8d1f2c71790b96be92e163fbae1e8c89592"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/check.ps1", "-RecordedEvidenceOnly"],
+      "exit_code": 0,
+      "output_hash": "sha256:0a89b82920c4277156fc358e66a14949f081bb0509d1a70f242f3241acf3dc2f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1", "-RecordedEvidenceOnly"],
+      "exit_code": 0,
+      "output_hash": "sha256:872b1cb6be967f20de8bcb1e4351d709ea8b1cf4b66e83041a35cd3269a71a17"
     }
   ],
   "development": {
     "strategy": "tdd",
     "red": {
-      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1", "-RecordedEvidenceOnly"],
       "exit_code": 1,
-      "output_hash": "sha256:a6d0209a2cd0f21dffbaa0a45124b53516ac1e00aea839be0230f7d7c94d6fa8",
-      "expected_failure": "The implementation checker rejected the absent controller before implementation; the focused Rust test separately rejected the absent exact-subject dual-engine seam."
+      "output_hash": "sha256:fdc0d73476e0b3f0b4313480bb46b8d1f2c71790b96be92e163fbae1e8c89592",
+      "expected_failure": "The unchanged completion checker rejected the missing durable remote-run evidence before the normalized run record and its fail-closed validator were implemented."
     },
     "green": {
-      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1", "-RecordedEvidenceOnly"],
       "exit_code": 0,
-      "output_hash": "sha256:bc4e64ea1ab4aa00960b978f137dcd3231839aba0e14a7a6d6613b85a1fd1815"
+      "output_hash": "sha256:872b1cb6be967f20de8bcb1e4351d709ea8b1cf4b66e83041a35cd3269a71a17"
     }
   },
   "results": {
-    "tests_passed": 17,
+    "tests_passed": 24,
     "tests_failed": 0,
     "schema_valid": true
   },
   "known_limits": [
-    "Decision 0043 and the local implementation are complete, but no remote repository, Actions run, external-account evidence, ARM64 execution, or portability promotion has occurred.",
-    "The current computer and Rust host are x86-64; QEMU or cross-compilation on it cannot satisfy the native external-hardware class.",
+    "The successful ARM64 host was a provider-operated virtual machine, not owner-controlled bare metal; no representative physical-performance conclusion follows.",
+    "The M2 target remains the approved WebAssembly profile; this result does not create or validate an ANVL native AArch64 backend.",
     "GitHub's hosted ARM64 machine is virtualized and unsuitable for bare-metal or stable cross-machine performance claims.",
-    "Private GitHub repositories below Enterprise Cloud cannot use GitHub artifact attestations; the proposed fallback is exact run identity plus committed hash-bound normalized evidence.",
-    "The exact M2-005 Linux containment profile may be unavailable on a hosted runner and must fail its ARM containment subclaim closed if so."
+    "Private GitHub repositories below Enterprise Cloud cannot use GitHub artifact attestations; this task uses exact run identity, a separate downloaded-bundle verifier, provider-reported artifact digests and committed normalized evidence instead of claiming a signed attestation.",
+    "GitHub artifacts expire after seven days; the committed record preserves their digests and run identity, not a duplicate of every artifact byte.",
+    "Production security, safety, hard-real-time, side-channel, certification, independent-human review and public-release approval remain separately gated."
   ],
   "review": {
     "reviewer": "hereswilson",
-    "status": "Decision 0043 approved; local TDD implementation passes; private repository and external ARM evidence pending"
+    "status": "Decision 0043 approved; private run 33901567694, native ARM64 campaign, four-cell matrix, 24-case containment, separate verifier, durable digests and focused completion gates passed"
   }
 }

@@ -29,15 +29,18 @@ parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
-M2-005 is complete; next is M2-006 (physical hardware and second-ISA
-portability evidence).
-M2-006 research and preregistration now select a private GitHub Actions
-`ubuntu-24.04`/`ubuntu-24.04-arm` two-builder/two-host correctness campaign;
-Decision 0043 is owner-approved. Its TDD controller and manual-only,
-least-authority workflow pass locally, including exact Core execution through
-Wasmtime, Wasmi and V8 plus exact Component execution through pinned Wasmtime.
-Private-repository creation, the first hosted ARM64 run, downloaded durable
-evidence and any resulting second-ISA claim remain pending.
+M2-006 is complete; next is M3-GATE. M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001.
+Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
+revision `a0d00e4344f3b20b43225d825edbc359e13bee2f`: two native x86-64/ARM64
+builders, all four builder/runtime crossings, complete source/independent/SSA/
+Wasmtime/Wasmi agreement, Component execution, and all 24 ARM64 Linux
+containment cases. A separate Ubuntu verifier downloaded the seven input
+artifacts and validated the complete bundle before publishing the eighth,
+verified artifact. The repository records the exact run and all eight GitHub
+artifact digests; Actions was disabled again after evidence capture. This is
+bounded WebAssembly host/ISA portability evidence, not a native ARM target,
+bare-metal performance, production-security, certification, or public-release
+claim.
 Decision 0042 is accepted. The bounded restricted host admits only the exact
 approved Core-Wasm profile and test trace capability, validates module-bound
 time/scope/lineage grants before process creation and before every effect, and

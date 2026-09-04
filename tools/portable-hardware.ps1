@@ -161,12 +161,61 @@ function Test-AnvlPortabilityWorkflow([string]$Path) {
     }
 }
 
+function Assert-AnvlRemoteRunEvidence {
+    param($Record)
+    Assert-Anvl ($Record.schema -ceq 'anvl-portable-hardware-remote-results/1' -and $Record.task_id -ceq 'M2-006') 'Wrong remote-run evidence identity.'
+    Assert-Anvl ($Record.provider -ceq 'github-actions') 'Wrong remote-run provider.'
+    Assert-Anvl ($Record.repository.name -ceq 'hereswilson/ANVL' -and $Record.repository.visibility -ceq 'private') 'Remote run is not bound to the approved private repository.'
+    Assert-Anvl ([string]$Record.run.id -cmatch '^[0-9]+$') 'Remote run id is invalid.'
+    Assert-Anvl ($Record.run.url -ceq "https://github.com/hereswilson/ANVL/actions/runs/$($Record.run.id)") 'Remote run URL does not bind its identity.'
+    Assert-Anvl ($Record.run.workflow -ceq 'M2 native second-ISA portability' -and $Record.run.event -ceq 'workflow_dispatch' -and $Record.run.attempt -eq 1) 'Remote workflow identity or trigger drifted.'
+    Assert-Anvl ([string]$Record.run.commit -cmatch '^[0-9a-f]{40}$' -and $Record.run.conclusion -ceq 'success' -and $Record.run.duration_seconds -gt 0) 'Remote run did not complete successfully at an immutable commit.'
+
+    Assert-Anvl ($Record.campaign.native_builds.status -ceq 'passed' -and $Record.campaign.native_builds.count -eq 2) 'Native two-builder campaign is incomplete.'
+    Assert-Anvl ((@($Record.campaign.native_builds.hosts | Sort-Object) -join ',') -ceq 'aarch64,x86_64') 'Native builder identities are incomplete.'
+    Assert-Anvl ($Record.campaign.crossing_matrix.status -ceq 'complete-four-cell-agreement' -and $Record.campaign.crossing_matrix.count -eq 4) 'Crossing matrix is incomplete.'
+    $expectedCells = @('aarch64/aarch64','aarch64/x86_64','x86_64/aarch64','x86_64/x86_64')
+    Assert-Anvl ((@($Record.campaign.crossing_matrix.cells | Sort-Object) -join ',') -ceq ($expectedCells -join ',')) 'Crossing matrix identities are incomplete.'
+    Assert-Anvl ($Record.campaign.arm64_containment.status -ceq 'passed' -and $Record.campaign.arm64_containment.attempted_cases -eq 24 -and $Record.campaign.arm64_containment.passed_cases -eq 24) 'ARM64 containment campaign is incomplete.'
+    Assert-Anvl ($Record.campaign.arm64_containment.environment -ceq 'linux-controlled') 'ARM64 containment used the wrong environment contract.'
+    Assert-Anvl ($Record.campaign.independent_verifier.status -ceq 'passed' -and $Record.campaign.independent_verifier.input_artifacts_downloaded -eq 7) 'Separate bundle verification is incomplete.'
+    Assert-Anvl ((@($Record.campaign.independent_verifier.checks | Sort-Object -Unique).Count) -eq 6) 'Separate verifier coverage is incomplete.'
+
+    Assert-Anvl ($Record.workflow_controls.trigger -ceq 'manual-only' -and $Record.workflow_controls.permissions -ceq 'contents:read') 'Remote workflow authority is excessive.'
+    Assert-Anvl ($Record.workflow_controls.repository_secrets_consumed -eq 0 -and -not $Record.workflow_controls.persisted_checkout_credential) 'Remote workflow consumed ambient credentials.'
+    Assert-Anvl ($Record.workflow_controls.full_sha_action_pins -and $Record.workflow_controls.artifact_retention_days -eq 7) 'Remote workflow pin or retention policy drifted.'
+    Assert-Anvl ($Record.workflow_controls.actions_policy_after_evidence_capture -ceq 'disabled') 'Post-run Actions policy is not fail-closed.'
+
+    $artifacts = @($Record.artifacts)
+    Assert-Anvl ($artifacts.Count -eq 8) 'Expected exactly eight GitHub artifacts.'
+    $expectedNames = @(
+        "m2-build-aarch64-$($Record.run.commit)", "m2-build-x86_64-$($Record.run.commit)",
+        "m2-containment-$($Record.run.commit)",
+        "m2-cross-aarch64-aarch64-$($Record.run.commit)", "m2-cross-aarch64-x86_64-$($Record.run.commit)",
+        "m2-cross-x86_64-aarch64-$($Record.run.commit)", "m2-cross-x86_64-x86_64-$($Record.run.commit)",
+        "m2-verified-$($Record.run.commit)"
+    ) | Sort-Object
+    Assert-Anvl ((@($artifacts.name | Sort-Object) -join ',') -ceq ($expectedNames -join ',')) 'Remote artifact set or commit binding is incomplete.'
+    Assert-Anvl (@($artifacts.name | Sort-Object -Unique).Count -eq 8 -and @($artifacts.role | Sort-Object -Unique).Count -eq 8) 'Remote artifact identities are duplicated.'
+    foreach ($artifact in $artifacts) {
+        Assert-Anvl ([string]$artifact.digest -cmatch '^sha256:[0-9a-f]{64}$') "Invalid GitHub artifact digest: $($artifact.name)"
+    }
+    Assert-Anvl (@($artifacts.digest | Sort-Object -Unique).Count -eq 8) 'Remote artifact digests are duplicated.'
+}
+
 function Assert-AnvlImplementationRecord {
     param($Record, [string]$RepositoryRoot)
     Assert-Anvl ($Record.schema -ceq 'anvl-portable-hardware-implementation-results/1' -and $Record.task_id -ceq 'M2-006') 'Wrong M2-006 implementation record.'
-    Assert-Anvl ($Record.status -ceq 'local-workflow-ready-no-remote-run') 'Local implementation record falsely claims remote evidence.'
-    Assert-Anvl ($Record.remote_repository_created -eq $false -and $Record.remote_run_started -eq $false) 'Local implementation record falsely claims external work.'
+    Assert-Anvl ($Record.status -ceq 'complete-native-arm64-four-cell-and-containment') 'M2-006 implementation record is not complete.'
+    Assert-Anvl ($Record.remote_repository_created -eq $true -and $Record.remote_run_started -eq $true -and $Record.remote_run_succeeded -eq $true) 'M2-006 implementation record omits successful external work.'
     Assert-Anvl ($Record.authority.decision -ceq '0043' -and $Record.authority.owner_approved) 'Decision 0043 approval is absent.'
+    Assert-Anvl ([string]$Record.remote_evidence.run_id -cmatch '^[0-9]+$' -and [string]$Record.remote_evidence.commit -cmatch '^[0-9a-f]{40}$') 'Implementation record omits immutable remote identity.'
+    $remotePath = Join-Path $RepositoryRoot 'experiments/portable-hardware-001/remote-run-results.json'
+    Assert-Anvl (Test-Path -LiteralPath $remotePath -PathType Leaf) 'Implementation record is missing remote evidence.'
+    $remote = Get-Content -Raw -LiteralPath $remotePath | ConvertFrom-Json
+    Assert-AnvlRemoteRunEvidence -Record $remote
+    Assert-Anvl ($Record.remote_evidence.run_id -ceq $remote.run.id -and $Record.remote_evidence.commit -ceq $remote.run.commit) 'Implementation and remote-run identities disagree.'
+    Assert-Anvl ($Record.remote_evidence.sha256 -ceq (Get-AnvlSha256 $remotePath)) 'Implementation record has stale remote evidence.'
     foreach ($input in $Record.input_hashes.PSObject.Properties) {
         $path = Join-Path $RepositoryRoot $input.Name
         Assert-Anvl (Test-Path -LiteralPath $path -PathType Leaf) "Missing implementation input: $($input.Name)"

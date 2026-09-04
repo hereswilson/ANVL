@@ -1623,12 +1623,12 @@
       "coverage_level": "competing_design_experiment",
       "source_ids": ["S002", "S028", "S090", "S093"],
       "alternatives_reviewed": ["current machine plus WSL", "local QEMU or Docker emulation", "x86-only CI", "OCI Ampere VM", "AWS Graviton VM or bare metal", "private GitHub x86-64/ARM64 matrix", "owned or borrowed ARM board", "hosted Apple Silicon", "third-party cross-architecture CI"],
-      "executable_evidence": ["experiments/portable-hardware-001/check.ps1", "experiments/portable-hardware-001/implementation-check.ps1", "experiments/portable-hardware-001/preregistration.json", "experiments/portable-hardware-001/owner-review.json", ".github/workflows/m2-portability.yml"],
+      "executable_evidence": ["experiments/portable-hardware-001/check.ps1", "experiments/portable-hardware-001/implementation-check.ps1", "experiments/portable-hardware-001/preregistration.json", "experiments/portable-hardware-001/owner-review.json", "experiments/portable-hardware-001/remote-run-results.json", ".github/workflows/m2-portability.yml"],
       "migration_and_rollback": "Delete the manual workflow and local controller while retaining M2 portable artifacts, minimized failures and x86 evidence. Never reinterpret emulation, cross-compilation or a failed containment subclaim as native ARM proof.",
       "revisit_triggers": ["The standard ARM runner is unavailable or emulated.", "The exact crossing or oracle matrix fails.", "Included Actions minutes are unavailable.", "Representative physical performance, bare-metal behavior or a native AArch64 backend is needed.", "A simpler provider supplies equal or stronger bounded evidence."],
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
-      "notes": "Owner hereswilson approved Decision 0043 on 2026-09-04. It authorizes a private manual standard-runner workflow with no paid overage, full-SHA action pins, two native builders and four portable-runtime cells. The local TDD implementation is ready; hosted ARM execution, external-account evidence, downloaded durable results and the bounded portability claim remain unfulfilled until the approved workflow passes."
+      "notes": "Owner hereswilson approved Decision 0043 on 2026-09-04. Private manual run 33901567694 passed at immutable revision a0d00e4344f3b20b43225d825edbc359e13bee2f with two native builders, four portable-runtime cells, 24/24 ARM64 containment cases, a separate verifier and eight provider-reported artifact digests. Actions returned to disabled after evidence capture. The bounded result does not establish a native ARM target, bare-metal performance, production security, certification or public release."
     }
   ],
   "frontiers": [
@@ -1942,19 +1942,19 @@
       "id": "F-M2-SECOND-ISA",
       "scope": "Native second-host-ISA build reproducibility, portable-subject crossing, complete observations, provider hardware identity, workflow authority, durable evidence, containment decomposition and performance-claim boundaries",
       "risk": "high",
-      "review_state": "active",
+      "review_state": "satisfied",
       "earliest_review_point": "After M2-005 fixes the bounded artifacts and host contract",
       "latest_safe_point": "Before M2-006 or any second-ISA portability claim is marked complete",
       "activation_tasks": ["M2-006"],
       "evidence_trigger": "One immutable private-repository revision can build on native x86-64 and ARM64 runners and exchange both builders' exact portable subjects across all four runtime cells.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "Decision 0043 authorizes the minimal private manual workflow, but no second-ISA or ARM containment claim exists until native identity, semantic role equality, complete crossing/oracle results, bounded measurements, downloaded hashes and aggregate gates all pass.",
+      "blocking_effect": "Satisfied by private manual run 33901567694: native identity, semantic-role equality, four crossing/oracle cells, 24/24 ARM64 containment cases, bounded telemetry, separate downloaded-bundle verification, durable provider artifact digests and aggregate gates all pass.",
       "owner_gate": "repository_owner",
       "source_ids": ["S002", "S028", "S090", "S093"],
       "alternatives_to_compare": ["same-machine WSL", "emulated ARM", "provider-operated ARM VM matrix", "manually provisioned ARM cloud VM", "owned physical ARM board", "first-principles: portable semantic subjects crossed independently from host-bearing provenance"],
       "experiment_required": true,
       "migration_and_rollback": "Retain portable M2 semantics and local evidence, remove the workflow, preserve every minimized mismatch, and use the preregistered OCI or physical-device fallback only after new owner authority.",
-      "notes": "The 25-source, nine-candidate Decision 0043 record is owner-approved. Local fail-first tests cover native-identity forgeries, semantic-role binding, missing/substituted crossing cells, complete oracle fields and least-authority workflow policy. The external GitHub repository/run and real ARM64 result are still required."
+      "notes": "The 25-source, nine-candidate Decision 0043 record is owner-approved and complete at its bounded evidence level. Local fail-first tests cover native-identity forgeries, semantic-role binding, missing/substituted crossing cells, complete oracle fields, least-authority workflow policy, remote identity, containment count, separate verification and artifact-digest shape. Private run 33901567694 supplies the real provider-operated ARM64 result; physical-device, performance, production, certification and release claims remain separately gated."
     },
     {
       "id": "F-M3-NATIVE",

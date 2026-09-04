@@ -1,10 +1,11 @@
 {
   "schema": "anvl-portable-hardware-implementation-results/1",
   "task_id": "M2-006",
-  "status": "local-workflow-ready-no-remote-run",
+  "status": "complete-native-arm64-four-cell-and-containment",
   "date": "2026-09-04",
-  "remote_repository_created": false,
-  "remote_run_started": false,
+  "remote_repository_created": true,
+  "remote_run_started": true,
+  "remote_run_succeeded": true,
   "authority": {
     "decision": "0043",
     "owner": "hereswilson",
@@ -50,22 +51,34 @@
     "artifact_retention_days": 7,
     "maximum_job_timeout_minutes": 30
   },
+  "remote_evidence": {
+    "run_id": "33901567694",
+    "run_url": "https://github.com/hereswilson/ANVL/actions/runs/33901567694",
+    "commit": "a0d00e4344f3b20b43225d825edbc359e13bee2f",
+    "sha256": "sha256:cf11864ffde84f3d51faba976c8dd180e2443a138b721e7143f5729be8208ffc",
+    "native_builders": 2,
+    "crossing_cells": 4,
+    "arm64_containment_cases": 24,
+    "github_artifacts": 8,
+    "separate_verifier": "passed"
+  },
   "input_hashes": {
     "spec/decisions/0043-native-second-isa-portability.md": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
-    "tools/portable-hardware.ps1": "sha256:a1f52210003d3294a21cf77c3bc501ac9f49bd05ea49801839658e9098cbf460",
+    "tools/portable-hardware.ps1": "sha256:48aa26fa06b9065f3a1bce1f93aad70e030e7582c8fd934e25f9d1d851b2b5c4",
     ".github/workflows/m2-portability.yml": "sha256:8f3c4f8c249987b10e0888816914e307f63761dc34250cb14a07a6acd686e87d",
     "experiments/restricted-host-001/linux-host-check.py": "sha256:1e90df5a1f9af78ff78dbfc5c473728d9b6b5793c1a4bc9f053b7e2965e103a4",
-    "experiments/portable-hardware-001/implementation-check.ps1": "sha256:998ab78e8d2cd101e3692390b640858789505c22a3e09181ef5b3e983f09154f",
+    "experiments/portable-hardware-001/implementation-check.ps1": "sha256:d59cdef347e5be6a4b0d9768a0b695a2f2ac6ee2e10bde91144325db77ac5a3a",
     "experiments/portable-hardware-001/write-architecture.ps1": "sha256:f70c3847901c4576af2a35a94ba2f653d8f5e93f110df69e66e3e2d58e21f813",
     "experiments/portable-hardware-001/run-cross.ps1": "sha256:8e26ad644a07c4532c179bc059a60bbc30be8295b2268707f3ebf81608d28c3b",
     "experiments/portable-hardware-001/run-arm-containment.ps1": "sha256:d73edb4d6b37b3fec8153e1642879637b8b628285b7fea96f8193eab9c29a722",
     "experiments/portable-hardware-001/execute-core.cjs": "sha256:d87bd24bb932fb230897ffa11fa04aaf999673cf7061a2c158f6f9dc4ef55293",
     "experiments/portable-hardware-001/prepare-component-host.ps1": "sha256:174dea8b9f0117e910ab07855ca6e35c84449a81c3d45047ac5515fc1974b6be",
     "experiments/portable-hardware-001/execute-component-artifact.py": "sha256:b0d721b38d819300b48a9378019845e5c9f3ff3d7bb666e12ba15fe4b43a091f",
+    "experiments/portable-hardware-001/remote-run-results.json": "sha256:cf11864ffde84f3d51faba976c8dd180e2443a138b721e7143f5729be8208ffc",
     "crates/anvl-host/src/lib.rs": "sha256:e3d32994e4c1008f8eccaff67a115c8722e022cae16943f76e73d64be492432c",
     "crates/anvl-host/src/engines.rs": "sha256:4748c9759a8df7572724f361a3d73ff48bc08b0985692bc3ea2f4a4c286b4431",
     "crates/anvl-host/src/bin/anvl-portability-runner.rs": "sha256:45f2ee20fa25923c3da19534b3a8afaff51a8c22853b5d3a2d5c1cf8d6a29e40",
     "crates/anvl-host/tests/portable_core.rs": "sha256:1c3381c02dd67e47adbb8965c80895cae6265493784aee3ff7b39eb74020e636"
   },
-  "claim": "The local TDD controller and private manual workflow are ready to request external x86-64/ARM64 evidence. No remote repository, hosted run, ARM execution, physical-hardware evidence, or M2-006 completion is claimed by this record."
+  "claim": "The approved bounded M2 portable artifacts and compiler/runtime path reproduced on a separate provider-operated virtualized ARM64 Linux host and agreed across the complete two-builder/two-host matrix. The exact 24-case Linux restricted-host containment campaign also passed. This is bounded WebAssembly host/ISA portability evidence, not a native ARM target, bare-metal performance, production-security, certification, or public-release claim."
 }
