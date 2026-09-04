@@ -3,6 +3,9 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $repoRoot
 $records = [Collections.Generic.List[object]]::new()
+$attemptedCount = 0
+$currentCase = 'initialization'
+$runtimeDiagnostics = $null
 
 function Require([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
@@ -12,6 +15,7 @@ function Write-Result([string]$Status, [string]$Detail) {
     [ordered]@{
         schema = 'anvl-arm-containment-results/1'; status = $Status; machine = (& uname -m).Trim()
         mechanism = 'bubblewrap+systemd/cgroup-v2'; record_count = $records.Count; records = @($records)
+        attempted_count = $attemptedCount; current_case = $currentCase; runtime_diagnostics = $runtimeDiagnostics
         missing_containment_failed_closed = $true; detail = $Detail
     } | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $Output -Encoding utf8NoBOM
 }
@@ -30,6 +34,13 @@ try {
     Require ($LASTEXITCODE -eq 0) 'Could not seal the ARM64 tools as read/execute-only.'
     $identity = (& file $worker).Trim()
     Require ($identity -cmatch 'ARM aarch64' -and $identity -cmatch 'statically linked') 'Restricted worker is not a static native aarch64 binary.'
+    $workerMode, $probeMode, $requestToolMode = (& stat -c '%a' $worker).Trim(), (& stat -c '%a' $probeTool).Trim(), (& stat -c '%a' $requestTool).Trim()
+    Require ($LASTEXITCODE -eq 0 -and $workerMode -ceq '555' -and $probeMode -ceq '555' -and $requestToolMode -ceq '555') 'ARM tool modes do not match the sealed executable contract.'
+    $runtimeDiagnostics = [ordered]@{
+        working_directory = (Get-Location).Path; worker_path = $worker; worker_mode = $workerMode
+        probe_path = $probeTool; probe_mode = $probeMode; request_tool_path = $requestTool
+        request_tool_mode = $requestToolMode; worker_identity = $identity
+    }
     $checker = Join-Path $repoRoot 'experiments/restricted-host-001/linux-host-check.py'
 
     if (-not (Get-Command bwrap -ErrorAction SilentlyContinue) -or -not (Get-Command systemd-run -ErrorAction SilentlyContinue)) {
@@ -43,6 +54,14 @@ try {
         $lines = @(& $requestTool $Engine $Id $Scenario)
         Require ($LASTEXITCODE -eq 0 -and $lines.Count -eq 1) "Could not generate $Id."
         $lines[0]
+    }
+    function Start-Case([string]$Id) {
+        $script:currentCase = $Id
+        $script:attemptedCount += 1
+        Write-Host "ANVL_ARM_CASE_START index=$script:attemptedCount id=$Id"
+    }
+    function Complete-Case([string]$Id) {
+        Write-Host "ANVL_ARM_CASE_PASS index=$script:attemptedCount id=$Id"
     }
     function Assert-PublicResult([string]$Json, [string]$Expected, [bool]$WorkerStarted) {
         Require (-not [string]::IsNullOrWhiteSpace($Json)) 'Containment host emitted no public result.'
@@ -68,7 +87,9 @@ try {
             @{ scenario='max'; expected='success' }
         )) {
             $id = "arm-$engine-$($case.scenario)"
+            Start-Case $id
             $result = Invoke-Contained (New-Request $engine $id $case.scenario) $case.expected $true
+            Complete-Case $id
             $records.Add([ordered]@{ engine=$engine; case=$case.scenario; result=$result })
         }
     }
@@ -78,7 +99,10 @@ try {
         @{ option='--cancel-after-effect'; expected='cancelled' },
         @{ option='--withhold-after-effect'; expected='deadline_exceeded' }
     )) {
+        $id = "arm-control-$($case.option.TrimStart('-'))"
+        Start-Case $id
         $result = Invoke-Contained $control $case.expected $true @($case.option)
+        Complete-Case $id
         $records.Add([ordered]@{ engine='wasmtime'; case=$case.option; result=$result })
     }
     $valid = New-Request 'wasmi' 'arm-preflight'
@@ -91,7 +115,9 @@ try {
         @{ name='denied-before-worker'; expected='capability_denied'; request=($denied | ConvertTo-Json -Compress -Depth 8) },
         @{ name='malformed-before-worker'; expected='protocol_violation'; request=($malformed | ConvertTo-Json -Compress -Depth 8) }
     )) {
+        Start-Case $case.name
         $result = Invoke-Contained $case.request $case.expected $false
+        Complete-Case $case.name
         $records.Add([ordered]@{ engine='wasmi'; case=$case.name; result=$result })
     }
     foreach ($case in @(
@@ -100,13 +126,18 @@ try {
         @{ mode='duplicate'; expected='protocol_violation' }, @{ mode='truncated'; expected='protocol_violation' },
         @{ mode='nonzero'; expected='worker_crash' }, @{ mode='setup'; expected='deadline_exceeded' }
     )) {
-        $request = [ordered]@{ schema='anvl-sandbox-probe/1'; invocation_id="arm-$($case.mode)"; deny_path=(Join-Path $repoRoot 'Cargo.toml'); environment='arm-controlled'; mode=$case.mode } | ConvertTo-Json -Compress
+        $id = "arm-probe-$($case.mode)"
+        $request = [ordered]@{ schema='anvl-sandbox-probe/1'; invocation_id=$id; deny_path=(Join-Path $repoRoot 'Cargo.toml'); environment='linux-controlled'; mode=$case.mode } | ConvertTo-Json -Compress
+        Start-Case $id
         $result = Invoke-Contained $request $case.expected $true @() -Probe
+        Complete-Case $id
         $records.Add([ordered]@{ engine=$null; case="probe-$($case.mode)"; result=$result })
     }
+    $currentCase = 'missing-containment-negative-control'
     $missing = @(New-Request 'wasmi' 'arm-missing-bwrap' | & python3 $checker $worker --bwrap anvl-definitely-missing-bwrap --expected success --public-result 2>&1)
     Require ($LASTEXITCODE -ne 0 -and ($missing -join "`n") -cmatch 'required containment primitive is absent') 'Missing containment did not fail closed.'
     Require ($records.Count -eq 24) 'Incomplete ARM containment campaign.'
+    $currentCase = 'complete'
     Write-Result 'passed' 'All 24 native ARM64 restricted-host cases passed under the exact approved containment profile.'
 } catch {
     Write-Result 'failed-closed' $_.Exception.Message

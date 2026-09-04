@@ -20,6 +20,11 @@ $armCampaignText = Get-Content -Raw -LiteralPath $armCampaign
 Require ($armCampaignText.Contains('$worker, $probeTool, $requestTool =', [StringComparison]::Ordinal)) 'ARM probe path can collide with the case-insensitive Probe switch.'
 Require ($armCampaignText.Contains('$binary = if ($Probe) { $probeTool } else { $worker }', [StringComparison]::Ordinal)) 'ARM probe dispatch can resolve the Probe switch as the executable path.'
 Require ($armCampaignText.Contains('& chmod 0555 $worker $probeTool $requestTool', [StringComparison]::Ordinal)) 'ARM tools do not receive an explicit sealed executable mode.'
+Require ($armCampaignText.Contains("environment='linux-controlled'", [StringComparison]::Ordinal)) 'ARM probes do not request the approved Linux environment contract.'
+Require ($armCampaignText.Contains('attempted_count = $attemptedCount', [StringComparison]::Ordinal)) 'ARM failure artifacts omit the attempted-case count.'
+Require ($armCampaignText.Contains('current_case = $currentCase', [StringComparison]::Ordinal)) 'ARM failure artifacts omit the active case.'
+Require ($armCampaignText.Contains('runtime_diagnostics = $runtimeDiagnostics', [StringComparison]::Ordinal)) 'ARM failure artifacts omit runtime identity and mode diagnostics.'
+Require ($armCampaignText.Contains('ANVL_ARM_CASE_START', [StringComparison]::Ordinal) -and $armCampaignText.Contains('ANVL_ARM_CASE_PASS', [StringComparison]::Ordinal)) 'ARM job logs omit bounded per-case trace markers.'
 . $controller
 
 $commit = '0123456789abcdef0123456789abcdef01234567'
