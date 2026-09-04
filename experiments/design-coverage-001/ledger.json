@@ -979,6 +979,16 @@
       "accessed_on": "2026-09-04",
       "supports": ["F-M3-NATIVE"],
       "caution": "1058 complete source/SSA/independent observations and 54 response/projection faults per host on Windows/Ubuntu; matching export/observation digests. P03 native admission, ABI execution, host effects and layouts remain pending; no backend or tier promotion."
+    },
+    {
+      "id": "S098",
+      "kind": "local_evidence",
+      "title": "M3 actual native calls, ordered inout and compiled copyback faults",
+      "url": "experiments/native-backend-001/calls-results.json",
+      "pin": "sha256:3616265a541ad6a8110b48b03882159d818cb23572f5a73dcfe8c4187dba5294",
+      "accessed_on": "2026-09-04",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "156 binaries / 6348 complete observations and 84 detected compiled faults on x86-64 Linux, including panic copyback and 128 inout parameters. Shared admission/ABI/runner and LLVM correlation remains; host effects/layout and architecture selection are pending. No production, performance or target-tier claim."
     }
   ],
   "decisions": [
@@ -2008,11 +2018,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Unsafe LLVM assumptions, unversioned target facts, or premature ABI stability block native release claims.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095", "S096", "S097"],
+      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095", "S096", "S097", "S098"],
       "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "C lowering", "Cranelift", "retained Wasm AOT", "verified compiler infrastructure", "small direct native emitter", "first-principles: independently checked evidence-carrying lowering with conservative fallback"],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "M3-GATE began after UPGRADE-001 requalification. The frozen eight-candidate/ten-hard-constraint protocol and checked bridge remain intact. Three actual scalar routes pass 360 boundary observations, 72 compiled semantic fault controls and all 3932160 exhaustive native evaluations. P03 now exports 13 actual source programs with 1058 complete independent agreements and 54 response/projection controls per host, including nested/panic copyback and 128 ordered inout parameters. Three new TDD cycles and source-pinned fresh/recorded checks supplement the previous scalar evidence. Native P03 admission, ABI, host/layout probes, remaining P04-P08 measurements, comparison and owner decision are still required. Source widths 32/64 share an x86-64 scalar adapter, not i386 execution. The guide baseline, production code and release gates are unchanged."
+      "notes": "M3-GATE began after UPGRADE-001 requalification. The frozen eight-candidate/ten-hard-constraint protocol and checked bridge remain intact. Three actual scalar routes pass 360 boundary observations, 72 compiled semantic fault controls and all 3932160 exhaustive native evaluations. P03 source export has 1058 complete independent agreements and 54 response/projection controls per host. Its subsequent native calls/inout campaign passes 156 binaries / 6348 complete observations and all 84 compiled faults, including nested/panic copyback and 128 parameters. Five new fail-first cycles, closed admission, codec and exact evidence checks supplement the source/scalar evidence without production changes. P03 externally collected host events and width-sensitive layouts, P04-P08 remainder, comparison and owner decision are still required. Source widths 32/64 share an x86-64 ABI, not i386 execution. Shared LLVM, admission, arithmetic helpers and ABI/runner remain correlated; buffer/copy efficiency is unmeasured. The guide baseline and release gates are unchanged."
     },
     {
       "id": "F-M4-BUILD-STAGE1",

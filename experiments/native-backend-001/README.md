@@ -184,3 +184,54 @@ input-only projector by adapting schema tags in copies; it does not deserialize
 a Rust proof or independently verify serialized SSA. Closed native admission,
 exact ABI framing/decoder tests, actual N01/N02/N03 execution, native copyback
 faults and externally collected host effects are still required before P03 closes.
+
+## P03 native calls/inout checkpoint
+
+The preceding source-only checkpoint is preserved unchanged. The subsequent
+[private ABI freeze](p03-native-abi.json) and [compiled-fault freeze](p03-faults.json)
+now have actual evidence in [calls-results.json](calls-results.json):
+
+- **156 native binaries / 6348 complete observations** pass across MLIR/LLVM,
+  direct LLVM and GCC C, O0/O2, and both source widths. This includes nested
+  calls, normal/panic copyback, mixed bool/u8 updates and 128 inout parameters.
+- **84 compiled wrong-code controls** are detected: 48 complete-observation
+  mismatches and 36 invalid observations. None is a compiler syntax failure or
+  abnormal termination. Exact native artifacts and one-input reproducers are
+  retained in task scratch, with recorded hashes.
+- Closed SSA admission accepts 26 source/width exports and rejects 46 targeted
+  malformed variants. All 78 emission texts are deterministic. Codec tests
+  compare 1058 complete encodings and reject 22 noncanonical frames.
+- Fourteen SDK, containment and input-framing controls pass before native
+  candidate execution. The unchanged OS sandbox is reused; the bounded runner
+  permits 64 input frames and rejects a 65th. It gains no ambient authority.
+- Five real red/green cycles cover admission, emission, native compilation,
+  compiled-fault detection and evidence accounting. The codec is additional
+  regression coverage, not a separately claimed fail-first cycle.
+
+The private ABI uses exact-signature pointers to initialized u64 buffers and an
+explicit tagged outcome, with ordered copyback on both normal and panic paths.
+It supplies no alias, overflow or dereferenceability promises. This keeps the
+probe reversible but adds buffers/copies; efficiency is **unmeasured** until P06.
+Both source widths execute on x86-64 Linux, not two native machine ABIs.
+
+The new adapter reuses the existing compiler pipeline, scalar arithmetic helpers
+and containment. Its scoped emitter hook is sequential-only. There is no new
+dependency or production crate change. Shared admission, representation, ABI,
+runner and (for N01/N02) LLVM remain correlated trust boundaries.
+
+`check-bridge.ps1` includes fresh admission/emission/codec replay and 15 native
+record-corruption controls. It checks exact input pins and recorded coverage;
+when local scratch exists it also verifies binary, SSA, observation and
+reproducer hashes. It does **not** rerun the heavy native campaigns or claim
+fresh native execution on a checkout without those artifacts. Native replay:
+
+```bash
+python3 -B experiments/native-backend-001/test-calls-native.py
+python3 -B experiments/native-backend-001/test-calls-mutations.py
+```
+
+The baseline pins inputs before and after execution. Mutation source pins were
+captured after that campaign; code remained unchanged during it. This difference
+is explicit in the record. P03 graph-only host effects with externally collected
+events, width-sensitive layout, the remaining P04-P08 work, architecture
+comparison and owner approval are still required. No target tier is promoted.

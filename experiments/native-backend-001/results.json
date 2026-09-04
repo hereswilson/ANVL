@@ -1,6 +1,22 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
+  "repository_p03_native_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/p03-native-repository-gate.log",
+    "output_hash": "sha256:398e801ecb66e20c491435ebd834fefea2fe07131d92b6a2ed6c233c9ab79c3d",
+    "scope": "Full aggregate gate passed with fresh P03 admission/emission/codec replay and native recorded-evidence checks. Actual native baseline/mutations were separate completed campaigns. Historical external engines remain recorded-evidence checks. Later metadata-only receipt updates receive fresh schema/status validation."
+  },
+  "p03_native_budget_checkpoint": {"retained_scratch_bytes":6369449798,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch after native calls/inout baseline and mutants, measured during aggregate validation. Not compiler/runtime RSS or speed."},
   "repository_p03_source_gate": {
     "argv": [
       "pwsh",
@@ -16,7 +32,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_native_passed_p03_source_export_qualified_native_pending",
+  "status": "scalar_and_p03_calls_inout_native_passed_host_layout_pending",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -159,12 +175,44 @@
       }
     ],
     "retained_harness_failures": [
-      {"log":"target/native-backend-001/bridge-red.log","sha256":"sha256:11629e347dde924a8215cb589e5273f0c33288c21e15f2d77cba542d06b53995","exit":101,"cause":"SHA-256 0.11 digest array lacks LowerHex; test helper corrected to format each byte. Not the intentional TDD red."},
-      {"log":"target/native-backend-001/bridge-green-attempt.log","sha256":"sha256:2c522c2438f4548dad77f64f2d6db869f8c2e1851f00f3bbbd46c247433cca88","exit":101,"cause":"A negative-test assumption that u16 source reaches the bridge was false: existing elaboration rejects its signature. Kept upstream rejection and separate bridge type/call/inout checks. No frozen P01/P02 input changed."}
+      {
+        "log": "target/native-backend-001/bridge-red.log",
+        "sha256": "sha256:11629e347dde924a8215cb589e5273f0c33288c21e15f2d77cba542d06b53995",
+        "exit": 101,
+        "cause": "SHA-256 0.11 digest array lacks LowerHex; test helper corrected to format each byte. Not the intentional TDD red."
+      },
+      {
+        "log": "target/native-backend-001/bridge-green-attempt.log",
+        "sha256": "sha256:2c522c2438f4548dad77f64f2d6db869f8c2e1851f00f3bbbd46c247433cca88",
+        "exit": 101,
+        "cause": "A negative-test assumption that u16 source reaches the bridge was false: existing elaboration rejects its signature. Kept upstream rejection and separate bridge type/call/inout checks. No frozen P01/P02 input changed."
+      }
     ],
-    "per_host_counts": {"rust_tests":2,"source_target_combinations":12,"source_ssa_independent_observations":60,"exact_replays":12,"corrupted_responses_detected":32,"malformed_or_oversized_process_inputs_rejected":3},
-    "windows": {"producer_sha256":"sha256:ef410d35daac345e11f0d95810f325ec4b054e30b27bb890717bed917ac8360c","integrated_gate_log":"target/native-backend-001/bridge-integrated-check.log","integrated_gate_sha256":"sha256:49fe5c93c98735ec1fd957d92b806d7672625cae6dc3af7ec7e946aa6f478765","exit":0},
-    "ubuntu_wsl": {"producer_sha256":"sha256:dfa8dfda0d2d36400b370a0d05de74bb6e7774aa0d0c447932e91c69c84e1c82","rust_test_log":"target/native-backend-001/bridge-linux-tests.log","rust_test_sha256":"sha256:af471ec4514211d3f542b642a1d030227926689a5bdb825c82b8e4fbd049f185","independent_log":"target/native-backend-001/bridge-linux-independent.log","independent_sha256":"sha256:897d0111d2a7f3f9a6220fc74a9e185dd66cf6a414d78d78264bf75c06b9ff01","exit":0,"python":"/usr/bin/python3 3.12.3","cargo":"/home/wilson/.cargo/bin/cargo 1.96.0","command_timeout_seconds":60},
+    "per_host_counts": {
+      "rust_tests": 2,
+      "source_target_combinations": 12,
+      "source_ssa_independent_observations": 60,
+      "exact_replays": 12,
+      "corrupted_responses_detected": 32,
+      "malformed_or_oversized_process_inputs_rejected": 3
+    },
+    "windows": {
+      "producer_sha256": "sha256:ef410d35daac345e11f0d95810f325ec4b054e30b27bb890717bed917ac8360c",
+      "integrated_gate_log": "target/native-backend-001/bridge-integrated-check.log",
+      "integrated_gate_sha256": "sha256:49fe5c93c98735ec1fd957d92b806d7672625cae6dc3af7ec7e946aa6f478765",
+      "exit": 0
+    },
+    "ubuntu_wsl": {
+      "producer_sha256": "sha256:dfa8dfda0d2d36400b370a0d05de74bb6e7774aa0d0c447932e91c69c84e1c82",
+      "rust_test_log": "target/native-backend-001/bridge-linux-tests.log",
+      "rust_test_sha256": "sha256:af471ec4514211d3f542b642a1d030227926689a5bdb825c82b8e4fbd049f185",
+      "independent_log": "target/native-backend-001/bridge-linux-independent.log",
+      "independent_sha256": "sha256:897d0111d2a7f3f9a6220fc74a9e185dd66cf6a414d78d78264bf75c06b9ff01",
+      "exit": 0,
+      "python": "/usr/bin/python3 3.12.3",
+      "cargo": "/home/wilson/.cargo/bin/cargo 1.96.0",
+      "command_timeout_seconds": 60
+    },
     "matching_observation_stream_sha256": "sha256:73e7bfcb7c7fb5ffc8159ae441b20c843df7982c80d02bb0348a7a5c117595b8",
     "native_fixture_executions": 0,
     "exhaustive_pairs_executed": 0,
@@ -372,7 +420,12 @@
     "output_hash": "sha256:7f59fdbb33458627c79e61fb97faa92d962670b03198523fba1fe8840d7823ed",
     "scope": "Final aggregate gate including completed P02 recorded-evidence validation. Subsequent edits only record this result and receive fresh schema/status checks. Native campaign remains separately executed and hash-bound; historical external engines are not rerun."
   },
-  "local_budget_checkpoint": {"retained_scratch_bytes":5669496356,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch size after completed native campaign; not a compiler/runtime RSS or speed benchmark."},
+  "local_budget_checkpoint": {
+    "retained_scratch_bytes": 5669496356,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Task scratch size after completed native campaign; not a compiler/runtime RSS or speed benchmark."
+  },
   "repository_scalar_gate": {
     "argv": [
       "pwsh",
@@ -389,7 +442,7 @@
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "P01 native boundary, P02 exhaustive scalar execution and targeted fault controls passed under the pinned scalar SDK. P03-P08 case freezes and measurements, full completion checker, evaluation and owner decision remain required.",
+    "P01/P02 scalar and P03 calls/inout execution with targeted compiled fault controls passed. P03 host effects/layout, P04-P08 remainder, full completion checker, evaluation and owner decision remain required. Earlier checkpoint sections preserve their historical scope; p03_native is the current native extension.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {
@@ -416,8 +469,15 @@
     "unavailable_tool": "lld: ICU 70 missing"
   },
   "repository_bridge_gate": {
-    "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
-    "environment": {"ANVL_NATIVE_PROBE_PYTHON":"C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"},
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
     "exit_code": 0,
     "log": "target/native-backend-001/bridge-repository-gate.log",
     "output_hash": "sha256:5f5981f8c26e9134a4bb0a03916e7a608d9add5f630ce106373856bad3f1e985",
@@ -434,5 +494,138 @@
     "output_hash": "sha256:91667be8e3909b966ff8d8d87aa915bcbc9e90cfa79e833ba2883f4339413e85",
     "log": "target/native-backend-001/research-preparation-gate.log",
     "scope": "Aggregate repository gate; final registry metadata additionally passed fresh schema/status validation. No new native fixture execution is included."
+  },
+  "p03_native": {
+    "status": "calls_inout_passed_host_effects_and_width_layout_pending",
+    "base_revision": "0465e83d947b7dced26c25598f13c9da0fe464cd",
+    "abi": "p03-native-abi.json",
+    "faults": "p03-faults.json",
+    "record": "calls-results.json",
+    "record_sha256": "sha256:3616265a541ad6a8110b48b03882159d818cb23572f5a73dcfe8c4187dba5294",
+    "native_binaries": 156,
+    "native_observations": 6348,
+    "compiled_mutants": 84,
+    "mutant_detection": {
+      "complete_observation_mismatch": 48,
+      "invalid_observation": 36,
+      "abnormal_execution": 0,
+      "compiler_syntax_failure": 0
+    },
+    "closed_admission": {
+      "accepted_exports": 26,
+      "rejected_variants": 46
+    },
+    "deterministic_emissions": 78,
+    "codec": {
+      "comparisons": 1058,
+      "invalid_frames": 22,
+      "classification": "regression coverage, no separate fail-first claim",
+      "log": "target/native-backend-001/p03-codec-green.log",
+      "sha256": "sha256:c4c78197a812d09a9e772887486b0ca31fd657bce190fbda2bf8c70b164c3557"
+    },
+    "sdk_containment_framing_controls": 14,
+    "evidence_controls": 15,
+    "tdd": [
+      {
+        "name": "admission",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-calls.py",
+          "target/native-backend-001/bridge/debug/p03.exe"
+        ],
+        "red_exit": 1,
+        "expected_red": "Closed P03 SSA admission is not implemented.",
+        "red_log": "target/native-backend-001/p03-admission-red.log",
+        "red_sha256": "sha256:319b877d098a399044d2cac250da1110ab8db71c4d2a9a6ae3d285e5991590e3",
+        "green_log": "target/native-backend-001/p03-admission-green-final.log",
+        "green_sha256": "sha256:e1bc2cb91d0ecb5ec6779c5bc2207405039c51f9121f8767289b50624634f9ab",
+        "green_exit": 0
+      },
+      {
+        "name": "emission",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-calls.py",
+          "target/native-backend-001/bridge/debug/p03.exe",
+          "--emission"
+        ],
+        "red_exit": 1,
+        "expected_red": "26 accepted / 46 malformed controls pass, then native lowering is not implemented.",
+        "red_log": "target/native-backend-001/p03-emission-red.log",
+        "red_sha256": "sha256:6652d0423d06c7119c7bf215f570be268413d9a74ca73836a2d1768d2205bd6c",
+        "green_log": "target/native-backend-001/p03-emission-green.log",
+        "green_sha256": "sha256:9dea250569799ecaeac938d07b8a74610c1f7648da0e1179a3e90c008f1103f0",
+        "green_exit": 0
+      },
+      {
+        "name": "native",
+        "check": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-calls-native.py"
+        ],
+        "red_exit": 1,
+        "expected_red": "SDK/containment/framing checks pass before the missing native compilation stub fails.",
+        "red_log": "target/native-backend-001/p03-native-red.log",
+        "red_sha256": "sha256:c6e1e417c3fa5836e13c78d86eb0253c6d704a5df8b32f0225114eb033165f42",
+        "green_log": "target/native-backend-001/p03-native-green-attempt-1.log",
+        "green_sha256": "sha256:8c4e0da085dd657f89c8f905877bc3c847a07f1b9ba697f4bad7a1640cafe84b",
+        "green_exit": 0
+      },
+      {
+        "name": "compiled_faults",
+        "check": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-calls-mutations.py"
+        ],
+        "red_exit": 1,
+        "expected_red": "A compiled no-op injection returns the correct result and is rejected as undetected.",
+        "red_log": "target/native-backend-001/p03-mutations-red.log",
+        "red_sha256": "sha256:22b511c32ea79222afc0b1b20c72592b774a71eafc42aceff49d17ffac350a5d",
+        "green_log": "target/native-backend-001/p03-mutations-green-attempt-1.log",
+        "green_sha256": "sha256:bc026bf3a755d549719d22d41bd5c0479aae1bc71fe64beac28e9937f2a3160a",
+        "green_exit": 0
+      },
+      {
+        "name": "record",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-calls-record.py"
+        ],
+        "red_exit": 1,
+        "expected_red": "Native evidence admission is not implemented.",
+        "red_log": "target/native-backend-001/p03-native-record-red.log",
+        "red_sha256": "sha256:79285241509bfbdd5b53340c9ecb963de9d06a5168d02ea0ac0827481be80acd",
+        "green_log": "target/native-backend-001/p03-native-record-green-attempt-1.log",
+        "green_sha256": "sha256:c1aa6118375568c3d31ec78661dc7112d9ed03edc599ebbc9e746f0bf56a9324",
+        "green_exit": 0
+      }
+    ],
+    "retained_earlier_green": {
+      "log": "target/native-backend-001/p03-admission-green-attempt.log",
+      "sha256": "sha256:96a5fdad19ae8033a90df68766a30c7669b8c4508b56a84602456f82c52b3302",
+      "scope": "Initial 26 accepted exports before the 46 malformed controls were added; retained, not discarded."
+    },
+    "first_implemented_baseline_attempt": "passed",
+    "performance": "unmeasured",
+    "pending": [
+      "P03 graph-only host events collected outside guest",
+      "P03 width-sensitive layout",
+      "P04-P08 remainder",
+      "eight-candidate architecture comparison",
+      "recommendation and explicit owner approval"
+    ]
   }
 }

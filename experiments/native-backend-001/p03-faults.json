@@ -1,0 +1,100 @@
+{
+  "schema": "anvl-native-p03-faults/1",
+  "state": "frozen_before_fault_injection_or_execution",
+  "base_revision": "0465e83d947b7dced26c25598f13c9da0fe464cd",
+  "routes": [
+    "N01",
+    "N02",
+    "N03"
+  ],
+  "source_widths": [
+    32,
+    64
+  ],
+  "levels": [
+    0,
+    2
+  ],
+  "cases": [
+    {
+      "fault": "normal_old_copyback",
+      "fixture": "nested",
+      "inputs": [
+        [
+          10
+        ]
+      ],
+      "mutation": "Entry normal exit writes its original inout argument instead of the completed value; retains correct return."
+    },
+    {
+      "fault": "panic_old_copyback",
+      "fixture": "panic",
+      "inputs": [
+        [
+          10
+        ]
+      ],
+      "mutation": "Entry panic exit writes its original inout argument instead of the callee update; retains panic payload/site."
+    },
+    {
+      "fault": "swapped_mixed_copyback",
+      "fixture": "mixed",
+      "inputs": [
+        [
+          2,
+          3,
+          false,
+          4
+        ]
+      ],
+      "mutation": "Swap output inout slots 1 and 2 in emitted stores/GEPs; successful compilation required."
+    },
+    {
+      "fault": "wrong_panic_owner",
+      "fixture": "panic",
+      "inputs": [
+        [
+          10
+        ]
+      ],
+      "mutation": "Change the emitted divide panic's definition index to the next valid definition; retain ordinal and payload."
+    },
+    {
+      "fault": "wrong_call_result",
+      "fixture": "read-call",
+      "inputs": [
+        [
+          true
+        ]
+      ],
+      "mutation": "The non-entry bool callee writes zero as its result instead of the argument; no inout exists."
+    },
+    {
+      "fault": "wrong_slot_offset",
+      "fixture": "mixed",
+      "inputs": [
+        [
+          2,
+          3,
+          false,
+          4
+        ]
+      ],
+      "mutation": "Write inout slot 1 to reserved output slot 3 (within the actual 129-word runner buffer)."
+    },
+    {
+      "fault": "bad_bool_inout",
+      "fixture": "mixed",
+      "inputs": [
+        [
+          2,
+          3,
+          false,
+          4
+        ]
+      ],
+      "mutation": "Write integer 2 to the bool inout output slot."
+    }
+  ],
+  "success": "All 84 variants must compile and link. Require a decoded complete-observation mismatch, noncanonical observation rejection or abnormal/incomplete execution; compiler syntax errors never count. Retain original SSA, input, expected, actual/raw, command and executable identities."
+}

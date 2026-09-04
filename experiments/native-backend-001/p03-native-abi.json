@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-native-p03-abi/1",
+  "base_revision": "0465e83d947b7dced26c25598f13c9da0fe464cd",
+  "state": "frozen_before_native_p03_implementation",
+  "source_fixtures": "fixtures-p03-source.json",
+  "native_triple": "x86_64-unknown-linux-gnu",
+  "source_widths": [
+    32,
+    64
+  ],
+  "routes": [
+    "N01",
+    "N02",
+    "N03"
+  ],
+  "optimization_levels": [
+    0,
+    2
+  ],
+  "signature": "void anvl_p03(const u64 *arguments, u64 *outputs); private callees use the same two-pointer C convention",
+  "word_bits": 64,
+  "word_bytes": 8,
+  "alignment_bytes": 8,
+  "input_slots": 128,
+  "output_slots": 129,
+  "batch_rows": 64,
+  "input_frame_bytes": 1024,
+  "output_frame_bytes": 1032,
+  "encoding": {
+    "return": "output[0] is canonical u8/bool (0..255 or 0..1); unused output slots must be zero",
+    "panic": "output[0] = 2^63 | (lexicographically sorted definition index << 40) | (u32 node ordinal << 8) | payload; payload 1 Overflow, 2 DivideByZero; bits 43..62 reserved zero",
+    "inout": "output[1+i] is the ith inout parameter in signature order, canonical scalar, on normal and panic completion",
+    "padding": "input slots after arity and output slots after 1+inout count are zero; invalid padding is rejected",
+    "calls": "caller-owned argument and outcome arrays; initialize all slots, copy arguments then call; capture outcome plus every inout field before checked branching; preserve explicit commits on both exits"
+  },
+  "budgets": {
+    "rows_per_native_process": 64,
+    "request_bytes_upper_bound": 66560,
+    "process_memory_mib": 2048,
+    "output_file_bytes": 4194304,
+    "command_timeout_seconds": 60,
+    "maximum_definitions": 8,
+    "maximum_parameters": 128,
+    "maximum_blocks_per_function": 512,
+    "maximum_values_per_function": 4096
+  },
+  "containment": "Reuse unchanged native.py prlimit/bwrap/seccomp and pinned local-sdk.json; no extra syscall, host path or network capability. New runner has exactly the same denial controls and framing-specific controls.",
+  "controls": {
+    "ssa": [
+      "unknown_fields",
+      "bad_width",
+      "duplicate_function",
+      "missing_entry",
+      "cyclic_callee",
+      "wrong_call_signature",
+      "wrong_call_mode",
+      "wrong_effects",
+      "missing_access",
+      "ended_access",
+      "duplicate_access",
+      "bad_access_root",
+      "unclosed_access",
+      "bad_checked_projection",
+      "bad_inout_index",
+      "wrong_inout_type",
+      "missing_definition",
+      "duplicate_value",
+      "bad_dominance",
+      "cyclic_cfg",
+      "missing_subject",
+      "boolean_subject_ordinal",
+      "unexpected_attribute"
+    ],
+    "decoder": [
+      "bad_word",
+      "bad_bool",
+      "bad_u8",
+      "unknown_owner",
+      "unknown_site",
+      "bad_payload",
+      "reserved_bits",
+      "missing_inout",
+      "bad_inout_type",
+      "nonzero_padding",
+      "wrong_length"
+    ],
+    "compiled_faults": [
+      "normal_old_copyback",
+      "panic_old_copyback",
+      "swapped_mixed_copyback",
+      "wrong_panic_owner",
+      "wrong_call_result",
+      "wrong_slot_offset",
+      "bad_bool_inout"
+    ]
+  },
+  "limits": [
+    "Only frozen scalar calls/inout here, not host effects or width-sensitive aggregate/usize layout.",
+    "Real source/SSA/independent comparisons across 156 binaries and 6348 complete native observations; no performance ranking.",
+    "No platform exception unwinding, noalias/sret/byval/dereferenceable/nonnull/inbounds/overflow/exact promises, production ABI, target tier, or certified sandbox."
+  ]
+}

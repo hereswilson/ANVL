@@ -155,3 +155,29 @@ The pinned LLVM tools must still validate the eventual native syntax/layout.
 Actual source, SSA and independent-model evidence now qualifies the 13 frozen
 source programs on Windows and Ubuntu. This establishes usable input projection,
 not native call correctness, layout support or a new backend recommendation.
+
+### Native calls/inout follow-through
+
+Before emitting memory operations, the current primary
+[MLIR LLVM alloca](https://mlir.llvm.org/docs/Dialects/LLVM/#llvmalloca-llvmallocaop),
+[GEP](https://mlir.llvm.org/docs/Dialects/LLVM/#llvmgetelementptr-llvmgepop),
+[load](https://mlir.llvm.org/docs/Dialects/LLVM/#llvmload-llvmloadop), and
+[LLVM alloca contract](https://llvm.org/docs/LangRef.html#alloca-instruction)
+were checked. These moving references guide implementation; actual syntax and
+compatibility were validated with the pinned LLVM 23.1 tools, not assumed from
+documentation alone. All 156 baseline native variants compiled, linked and
+matched complete observations on their first implemented campaign.
+
+The frozen private ABI uses entry-allocated initialized buffers and exact
+two-pointer function signatures. Source checked-call updates are copied before
+branching on panic, including the original panic owner/site. No LLVM overflow,
+alias, inbounds or dereferenceability assumptions are introduced. These choices
+reduce the experimental ABI surface; they do not establish the best production
+calling convention or a speed advantage. P06 must measure the buffer/copy cost.
+
+The 84 compiled faults test lost normal/panic updates, swapped slots, incorrect
+panic owner or call result, a reserved-slot write and a noncanonical bool. All
+are detected by complete observations or strict framing. Shared admission,
+arithmetic helpers and ABI/runner can still hide common-mode errors. The source
+and independent-model agreement is useful evidence, not an independent proof
+of those native mechanisms; graph-only host events and layout are next.

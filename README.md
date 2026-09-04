@@ -47,8 +47,10 @@ now pass 360 complete boundary observations and detect all 72 compiled fault
 controls in contained x86-64 Linux execution. The full u8-pair campaign also
 passed: 655360 source/target inputs and 3932160 complete native evaluations.
 The separate P03 calls/inout exporter now agrees with source/SSA/independent
-execution on 1058 cases per host, with 54 response/projection controls; native
-P03 lowering and host/layout probes are still pending.
+execution on 1058 cases per host, with 54 response/projection controls. Its
+native calls/inout campaign now passes 6348 complete observations across 156
+binaries and detects all 84 compiled semantic faults, including panic copyback
+and 128 ordered inout parameters. P03 host effects and layouts remain pending.
 Broader native contracts, comparative measurements and owner approval remain
 pending. This is not a production native backend or a new target-support tier.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
