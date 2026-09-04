@@ -25,8 +25,8 @@ try {
     & cargo build --release --locked --target aarch64-unknown-linux-gnu -p anvl-host --bins --examples
     Require ($LASTEXITCODE -eq 0) 'Native ARM64 restricted-host build failed.'
     $release = Join-Path $target 'aarch64-unknown-linux-gnu/release'
-    $worker, $probe, $requestTool = (Join-Path $release 'anvl-host'), (Join-Path $release 'anvl-host-probe'), (Join-Path $release 'examples/request')
-    & chmod 0555 $worker $probe $requestTool
+    $worker, $probeTool, $requestTool = (Join-Path $release 'anvl-host'), (Join-Path $release 'anvl-host-probe'), (Join-Path $release 'examples/request')
+    & chmod 0555 $worker $probeTool $requestTool
     Require ($LASTEXITCODE -eq 0) 'Could not seal the ARM64 tools as read/execute-only.'
     $identity = (& file $worker).Trim()
     Require ($identity -cmatch 'ARM aarch64' -and $identity -cmatch 'statically linked') 'Restricted worker is not a static native aarch64 binary.'
@@ -53,7 +53,7 @@ try {
         $value
     }
     function Invoke-Contained([string]$Request, [string]$Expected, [bool]$WorkerStarted, [string[]]$Options = @(), [switch]$Probe) {
-        $binary = if ($Probe) { $probe } else { $worker }
+        $binary = if ($Probe) { $probeTool } else { $worker }
         $arguments = @($checker, $binary, '--expected', $Expected, '--public-result') + $Options
         if ($Probe) { $arguments += '--probe' }
         $output = @($Request | & python3 @arguments)

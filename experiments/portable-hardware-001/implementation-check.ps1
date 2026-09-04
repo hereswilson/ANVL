@@ -16,7 +16,10 @@ $controller = Join-Path $repoRoot 'tools/portable-hardware.ps1'
 $workflow = Join-Path $repoRoot '.github/workflows/m2-portability.yml'
 $armCampaign = Join-Path $repoRoot 'experiments/portable-hardware-001/run-arm-containment.ps1'
 Require (Test-Path -LiteralPath $controller -PathType Leaf) 'Missing M2-006 portability controller.'
-Require ((Get-Content -Raw -LiteralPath $armCampaign).Contains('& chmod 0555 $worker $probe $requestTool', [StringComparison]::Ordinal)) 'ARM tools do not receive an explicit sealed executable mode.'
+$armCampaignText = Get-Content -Raw -LiteralPath $armCampaign
+Require ($armCampaignText.Contains('$worker, $probeTool, $requestTool =', [StringComparison]::Ordinal)) 'ARM probe path can collide with the case-insensitive Probe switch.'
+Require ($armCampaignText.Contains('$binary = if ($Probe) { $probeTool } else { $worker }', [StringComparison]::Ordinal)) 'ARM probe dispatch can resolve the Probe switch as the executable path.'
+Require ($armCampaignText.Contains('& chmod 0555 $worker $probeTool $requestTool', [StringComparison]::Ordinal)) 'ARM tools do not receive an explicit sealed executable mode.'
 . $controller
 
 $commit = '0123456789abcdef0123456789abcdef01234567'
