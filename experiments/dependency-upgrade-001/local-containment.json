@@ -1,0 +1,1146 @@
+{
+  "schema": "anvl-restricted-host-live-results/1",
+  "records": [
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "echo",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmtime-echo",
+        "class": "success",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": {
+          "encoded": 42,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ],
+          "fuel_consumed": 8
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 40,
+          "peak_worker_memory_bytes": 2211840,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "panic",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmtime-panic",
+        "class": "language_panic",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": {
+          "encoded": 256,
+          "inout": [],
+          "trace": [],
+          "fuel_consumed": 2
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 20,
+          "peak_worker_memory_bytes": 2195456,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "fuel",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmtime-fuel",
+        "class": "fuel_exhausted",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 22,
+          "peak_worker_memory_bytes": 2195456,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "bad-conversion",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmtime-bad-conversion",
+        "class": "guest_trap",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 32,
+          "peak_worker_memory_bytes": 2191360,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "max",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmtime-max",
+        "class": "success",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": {
+          "encoded": 42,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ],
+          "fuel_consumed": 8
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 55,
+          "peak_worker_memory_bytes": 7421952,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "echo",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmi-echo",
+        "class": "success",
+        "engine": "wasmi",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": {
+          "encoded": 42,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ],
+          "fuel_consumed": 8
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 21,
+          "peak_worker_memory_bytes": 1937408,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "panic",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmi-panic",
+        "class": "language_panic",
+        "engine": "wasmi",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": {
+          "encoded": 256,
+          "inout": [],
+          "trace": [],
+          "fuel_consumed": 2
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 19,
+          "peak_worker_memory_bytes": 1921024,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "fuel",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmi-fuel",
+        "class": "fuel_exhausted",
+        "engine": "wasmi",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 19,
+          "peak_worker_memory_bytes": 1933312,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "bad-conversion",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmi-bad-conversion",
+        "class": "guest_trap",
+        "engine": "wasmi",
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 22,
+          "peak_worker_memory_bytes": 1929216,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "max",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-wasmi-max",
+        "class": "success",
+        "engine": "wasmi",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": {
+          "encoded": 42,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ],
+          "fuel_consumed": 8
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 48,
+          "peak_worker_memory_bytes": 7479296,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "echo",
+      "result": {
+        "class": "success",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmtime",
+        "execution": {
+          "encoded": 42,
+          "fuel_consumed": 8,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ]
+        },
+        "invocation_id": "ubuntu-wasmtime-echo",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 28983000,
+          "elapsed_ms": 213,
+          "peak_worker_memory_bytes": 11239424,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "panic",
+      "result": {
+        "class": "language_panic",
+        "effect_prefix": [],
+        "engine": "wasmtime",
+        "execution": {
+          "encoded": 256,
+          "fuel_consumed": 2,
+          "inout": [],
+          "trace": []
+        },
+        "invocation_id": "ubuntu-wasmtime-panic",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 9214000,
+          "elapsed_ms": 152,
+          "peak_worker_memory_bytes": 4087808,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "fuel",
+      "result": {
+        "class": "fuel_exhausted",
+        "effect_prefix": [],
+        "engine": "wasmtime",
+        "execution": null,
+        "invocation_id": "ubuntu-wasmtime-fuel",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 63869000,
+          "elapsed_ms": 415,
+          "peak_worker_memory_bytes": 4874240,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "bad-conversion",
+      "result": {
+        "class": "guest_trap",
+        "effect_prefix": [],
+        "engine": "wasmtime",
+        "execution": null,
+        "invocation_id": "ubuntu-wasmtime-bad-conversion",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 73059000,
+          "elapsed_ms": 505,
+          "peak_worker_memory_bytes": 4349952,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "max",
+      "result": {
+        "class": "success",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmtime",
+        "execution": {
+          "encoded": 42,
+          "fuel_consumed": 8,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ]
+        },
+        "invocation_id": "ubuntu-wasmtime-max",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 91743000,
+          "elapsed_ms": 288,
+          "peak_worker_memory_bytes": 15536128,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "echo",
+      "result": {
+        "class": "success",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmi",
+        "execution": {
+          "encoded": 42,
+          "fuel_consumed": 8,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ]
+        },
+        "invocation_id": "ubuntu-wasmi-echo",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 20757000,
+          "elapsed_ms": 231,
+          "peak_worker_memory_bytes": 6184960,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "panic",
+      "result": {
+        "class": "language_panic",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": {
+          "encoded": 256,
+          "fuel_consumed": 2,
+          "inout": [],
+          "trace": []
+        },
+        "invocation_id": "ubuntu-wasmi-panic",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 14766000,
+          "elapsed_ms": 183,
+          "peak_worker_memory_bytes": 4349952,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "fuel",
+      "result": {
+        "class": "fuel_exhausted",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": null,
+        "invocation_id": "ubuntu-wasmi-fuel",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 24398000,
+          "elapsed_ms": 139,
+          "peak_worker_memory_bytes": 3829760,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "bad-conversion",
+      "result": {
+        "class": "guest_trap",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": null,
+        "invocation_id": "ubuntu-wasmi-bad-conversion",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 22046000,
+          "elapsed_ms": 171,
+          "peak_worker_memory_bytes": 4878336,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "max",
+      "result": {
+        "class": "success",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmi",
+        "execution": {
+          "encoded": 42,
+          "fuel_consumed": 8,
+          "inout": [
+            42
+          ],
+          "trace": [
+            42
+          ]
+        },
+        "invocation_id": "ubuntu-wasmi-max",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 32058000,
+          "elapsed_ms": 172,
+          "peak_worker_memory_bytes": 9244672,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "RevokeProbe",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-control",
+        "class": "capability_revoked",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 43,
+          "peak_worker_memory_bytes": 2203648,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "CancelProbe",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-control",
+        "class": "cancelled",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 53,
+          "peak_worker_memory_bytes": 2187264,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmtime",
+      "case": "DeadlineProbe",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-control",
+        "class": "deadline_exceeded",
+        "engine": "wasmtime",
+        "worker_started": true,
+        "effect_prefix": [
+          42
+        ],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 1018,
+          "peak_worker_memory_bytes": 2203648,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "--revoke-after-effect",
+      "result": {
+        "class": "capability_revoked",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmtime",
+        "execution": null,
+        "invocation_id": "ubuntu-control",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 38051000,
+          "elapsed_ms": 808,
+          "peak_worker_memory_bytes": 11165696,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "--cancel-after-effect",
+      "result": {
+        "class": "cancelled",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmtime",
+        "execution": null,
+        "invocation_id": "ubuntu-control",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 39956000,
+          "elapsed_ms": 232,
+          "peak_worker_memory_bytes": 11685888,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmtime",
+      "case": "--withhold-after-effect",
+      "result": {
+        "class": "deadline_exceeded",
+        "effect_prefix": [
+          42
+        ],
+        "engine": "wasmtime",
+        "execution": null,
+        "invocation_id": "ubuntu-control",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 34587000,
+          "elapsed_ms": 1212,
+          "peak_worker_memory_bytes": 11431936,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "revoked-before-worker",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-preflight",
+        "class": "capability_revoked",
+        "engine": "wasmi",
+        "worker_started": false,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": false,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "denied-before-worker",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-preflight",
+        "class": "capability_denied",
+        "engine": "wasmi",
+        "worker_started": false,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": false,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": "wasmi",
+      "case": "malformed-before-worker",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-preflight",
+        "class": "protocol_violation",
+        "engine": "wasmi",
+        "worker_started": false,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": false,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "revoked-before-worker",
+      "result": {
+        "class": "capability_revoked",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": null,
+        "invocation_id": "ubuntu-preflight",
+        "operational": {
+          "contained": false,
+          "cpu_ns": 0,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": false
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "denied-before-worker",
+      "result": {
+        "class": "capability_denied",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": null,
+        "invocation_id": "ubuntu-preflight",
+        "operational": {
+          "contained": false,
+          "cpu_ns": 0,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": false
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": "wasmi",
+      "case": "malformed-before-worker",
+      "result": {
+        "class": "protocol_violation",
+        "effect_prefix": [],
+        "engine": "wasmi",
+        "execution": null,
+        "invocation_id": "ubuntu-preflight",
+        "operational": {
+          "contained": false,
+          "cpu_ns": 0,
+          "elapsed_ms": 0,
+          "peak_worker_memory_bytes": 0,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": false
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-escape",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-sandbox-probe",
+        "class": "success",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": {
+          "encoded": 0,
+          "fuel_consumed": 0,
+          "inout": [],
+          "trace": []
+        },
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 97,
+          "peak_worker_memory_bytes": 2084864,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-escape",
+      "result": {
+        "class": "success",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": {
+          "encoded": 0,
+          "fuel_consumed": 0,
+          "inout": [],
+          "trace": []
+        },
+        "invocation_id": "linux-escape",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 8100000,
+          "elapsed_ms": 83,
+          "peak_worker_memory_bytes": 2281472,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-memory",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-memory",
+        "class": "resource_exhausted",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 245,
+          "peak_worker_memory_bytes": 269037568,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-memory",
+      "result": {
+        "class": "resource_exhausted",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-memory",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 7866000,
+          "elapsed_ms": 266,
+          "peak_worker_memory_bytes": 268435456,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-output",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-output",
+        "class": "resource_exhausted",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 130,
+          "peak_worker_memory_bytes": 2117632,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-output",
+      "result": {
+        "class": "resource_exhausted",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-output",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 9853000,
+          "elapsed_ms": 69,
+          "peak_worker_memory_bytes": 2277376,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-crash",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-crash",
+        "class": "worker_crash",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 241,
+          "peak_worker_memory_bytes": 2039808,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-crash",
+      "result": {
+        "class": "worker_crash",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-crash",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 7349000,
+          "elapsed_ms": 99,
+          "peak_worker_memory_bytes": 2281472,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-duplicate",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-duplicate",
+        "class": "protocol_violation",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 113,
+          "peak_worker_memory_bytes": 2084864,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-duplicate",
+      "result": {
+        "class": "protocol_violation",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-duplicate",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 6360000,
+          "elapsed_ms": 99,
+          "peak_worker_memory_bytes": 2281472,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-truncated",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-truncated",
+        "class": "protocol_violation",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 103,
+          "peak_worker_memory_bytes": 2052096,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-truncated",
+      "result": {
+        "class": "protocol_violation",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-truncated",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 6965000,
+          "elapsed_ms": 113,
+          "peak_worker_memory_bytes": 2281472,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-nonzero",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-nonzero",
+        "class": "worker_crash",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 110,
+          "peak_worker_memory_bytes": 2048000,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-nonzero",
+      "result": {
+        "class": "worker_crash",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-nonzero",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 10377000,
+          "elapsed_ms": 84,
+          "peak_worker_memory_bytes": 2281472,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    },
+    {
+      "platform": "windows",
+      "engine": null,
+      "case": "probe-setup",
+      "result": {
+        "schema": "anvl-restricted-host-result/0.1",
+        "invocation_id": "windows-setup",
+        "class": "deadline_exceeded",
+        "engine": null,
+        "worker_started": true,
+        "effect_prefix": [],
+        "execution": null,
+        "operational": {
+          "platform": "windows",
+          "contained": true,
+          "elapsed_ms": 5086,
+          "peak_worker_memory_bytes": 1916928,
+          "cpu_ns": null
+        }
+      }
+    },
+    {
+      "platform": "ubuntu",
+      "engine": null,
+      "case": "probe-setup",
+      "result": {
+        "class": "deadline_exceeded",
+        "effect_prefix": [],
+        "engine": null,
+        "execution": null,
+        "invocation_id": "linux-setup",
+        "operational": {
+          "contained": true,
+          "cpu_ns": 0,
+          "elapsed_ms": 5008,
+          "peak_worker_memory_bytes": 0,
+          "platform": "ubuntu"
+        },
+        "schema": "anvl-restricted-host-result/0.1",
+        "worker_started": true
+      }
+    }
+  ],
+  "record_count": 48,
+  "public_schema_validated": true,
+  "missing_containment_failed_closed": true
+}

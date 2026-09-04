@@ -30,6 +30,13 @@ verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
 M2-006 is complete; next is M3-GATE. M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001.
+The active goal is M3-GATE. [UPGRADE-001](tasks/UPGRADE-001.json) has requalified
+the current locked dependencies: both local test/corpus paths, 48 local and 24
+ARM64 containment cases, two native builders, all four frozen-program crossings,
+a fresh advisory scan and independently checked artifact digests passed.
+[Current-version evidence](experiments/dependency-upgrade-001/README.md) is
+separate from historical M2 results; Actions is disabled again. M3-GATE will
+qualify the native-backend architecture, not implement the full backend.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
 revision `a0d00e4344f3b20b43225d825edbc359e13bee2f`: two native x86-64/ARM64
 builders, all four builder/runtime crossings, complete source/independent/SSA/

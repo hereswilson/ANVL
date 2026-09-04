@@ -1,0 +1,248 @@
+{
+  "schema": "anvl-dependency-requalification/1",
+  "task_id": "UPGRADE-001",
+  "date": "2026-09-04",
+  "status": "complete_current_dependency_requalification",
+  "implementation_revision": "5f676832363f674f7521ef8674cf125d3634f9a8",
+  "implementation_changes_during_validation": false,
+  "repository_gate": {
+    "command": "pwsh -NoProfile -File scripts/check.ps1",
+    "exit_code": 0,
+    "output_hash": "sha256:f07fe606c7d7c0ba1a38ec3c4e3f8d8609e24ef1239f77705b1ac60b67f0e61e",
+    "log": "target/dependency-upgrade-001/repository-check-final.log"
+  },
+  "lockfile_sha256": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554",
+  "sbom_sha256": "sha256:9e5e9f2eeffd53e325b917d37340c7be97c77747af111388006317185c42c806",
+  "rust_toolchain": "1.96.0",
+  "resolved_features": {
+    "base64@0.23.1": [
+      "alloc",
+      "std"
+    ],
+    "wasmi@2.0.0": [
+      "auto-dispatch",
+      "extra-checks",
+      "prefer-btree-collections",
+      "std",
+      "validate"
+    ]
+  },
+  "tests": {
+    "windows_host_service": {
+      "passed": 38,
+      "failed": 0,
+      "log": "windows-tests.log"
+    },
+    "ubuntu_host_service": {
+      "passed": 38,
+      "failed": 0,
+      "log": "ubuntu-tests.log"
+    },
+    "windows_compiler_corpus": {
+      "passed": true,
+      "elapsed_seconds": 10.05,
+      "log": "windows-corpus.log"
+    },
+    "ubuntu_compiler_corpus": {
+      "passed": true,
+      "elapsed_seconds": 9.24,
+      "log": "ubuntu-corpus.log"
+    },
+    "compiler_corpus_input": {
+      "path": "target/m2-005-corpus/host-ssa.json",
+      "sha256": "sha256:db275b16614de6a635c61377fe92bb6f2005d30b69e961d160f9dffb5c62ebd1",
+      "bytes": 9482696,
+      "scope": "Retained compiler-generated corpus consumed by both current runtime engines."
+    }
+  },
+  "containment": {
+    "artifact": "local-containment.json",
+    "passed_cases": 48,
+    "public_schema_validated": true,
+    "missing_containment_failed_closed": true,
+    "class_counts": {
+      "success": 10,
+      "language_panic": 4,
+      "fuel_exhausted": 4,
+      "guest_trap": 4,
+      "capability_revoked": 4,
+      "cancelled": 2,
+      "deadline_exceeded": 4,
+      "capability_denied": 2,
+      "protocol_violation": 6,
+      "resource_exhausted": 4,
+      "worker_crash": 4
+    },
+    "maximum_profile": [
+      {
+        "platform": "windows",
+        "engine": "wasmtime",
+        "contained": true,
+        "elapsed_ms": 55,
+        "peak_worker_memory_bytes": 7421952,
+        "cpu_ns": null
+      },
+      {
+        "platform": "windows",
+        "engine": "wasmi",
+        "contained": true,
+        "elapsed_ms": 48,
+        "peak_worker_memory_bytes": 7479296,
+        "cpu_ns": null
+      },
+      {
+        "platform": "ubuntu",
+        "engine": "wasmtime",
+        "contained": true,
+        "cpu_ns": 91743000,
+        "elapsed_ms": 288,
+        "peak_worker_memory_bytes": 15536128
+      },
+      {
+        "platform": "ubuntu",
+        "engine": "wasmi",
+        "contained": true,
+        "cpu_ns": 32058000,
+        "elapsed_ms": 172,
+        "peak_worker_memory_bytes": 9244672
+      }
+    ],
+    "driver_caveat": "The ad-hoc enclosing shell returned 1 after inspecting LASTEXITCODE left by the deliberately failing missing-bwrap control. The existing harness reached its complete final JSON only after all its assertions passed. A separate validation checked the final record count and flags; the full 48 records are retained. No failed case was removed or changed."
+  },
+  "static_workers": {
+    "windows": {
+      "target": "x86_64-pc-windows-msvc",
+      "sha256": "sha256:4bf50439dcd8b2b88dc7668e972ae10cad68ae267d874fe15c9958bfe1d4a440",
+      "bytes": 13873152
+    },
+    "ubuntu": {
+      "target": "x86_64-unknown-linux-gnu",
+      "sha256": "sha256:fc4bf6de89f18ec62a40239fb5d604db0c8ba368a07ab663e6bc886c7789876d",
+      "bytes": 15082992
+    }
+  },
+  "advisory_scan": {
+    "artifact": "audit.json",
+    "tool": "cargo-audit 0.22.2",
+    "tool_sha256": "sha256:c6041d3a42c83e51a017fa6f46d856022e8b1c3f80aed560b0c842dd9ec22959",
+    "database_source": "https://github.com/RustSec/advisory-db.git",
+    "database_fresh_clone_date": "2026-09-04",
+    "database_revision": "5a0ebedfe8bdd2e295b171f4162f8c977bcad9a5",
+    "database_revision_date": "2026-09-02T11:13:32+02:00",
+    "advisories": 1239,
+    "locked_dependencies": 144,
+    "external_sbom_packages": 130,
+    "vulnerabilities": 0,
+    "warnings": 0,
+    "exit_code": 0,
+    "yanked_check": "Default enabled; no --no-yanked or advisory-ignore flags used.",
+    "limit": "Audit JSON omits database commit metadata; a separate git log observation binds the fresh database. Known-advisory scanning is not a security proof."
+  },
+  "remote": {
+    "status": "passed_independently_verified",
+    "repository": "hereswilson/ANVL",
+    "private_verified": true,
+    "remote_main_revision": "5f676832363f674f7521ef8674cf125d3634f9a8",
+    "actions_enabled": false,
+    "github_auth_available_via_wsl": true,
+    "github_cli": "gh 2.45.0 in Ubuntu/WSL",
+    "push_authorization": "Repository owner said: you can push to main. The fast-forward cabd97c..5f67683 then succeeded.",
+    "attempt": {
+      "run_id": "33912249576",
+      "url": "https://github.com/hereswilson/ANVL/actions/runs/33912249576",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "conclusion": "startup_failure",
+      "jobs_started": 0,
+      "artifacts": 0
+    },
+    "failure_diagnosis": "GitHub's run-page annotation rejects actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 because the repository's selected-action policy still allows the old checkout SHA. The action commit itself resolves successfully in the official checkout repository.",
+    "selected_action_policy_observed": {
+      "github_owned_allowed": false,
+      "verified_allowed": false,
+      "patterns_allowed": [
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+      ],
+      "sha_pinning_required_while_enabled": true
+    },
+    "restoration": "After successful run 33913244971, the controller restored repository Actions to disabled and ordinary CI's workflow state to active. Separate read-only API checks confirmed both and private visibility. No ordinary CI run was dispatched. The disabled Actions endpoint reports sha_pinning_required=false; full-SHA enforcement was verified true while enabled before dispatch.",
+    "billing_api": "404: existing token lacks user scope; no scope expansion attempted.",
+    "billing_browser_observation": {
+      "date": "2026-09-04",
+      "included_minutes": 3000,
+      "used_minutes": 167.2,
+      "actions_paid_budget_usd": 0,
+      "stop_usage": true,
+      "settings_changed": false
+    },
+    "prior_push_rejection": "Automatic safety review initially rejected the main push. The owner's subsequent explicit approval resolved that boundary; the first failed attempt remains recorded.",
+    "allowlist_update_attempt": "Automatic safety review initially rejected the persistent checkout-SHA allowlist replacement without explicit approval; no modification occurred in that rejected attempt. The owner subsequently answered yes to replacing only the old checkout SHA, retaining all other restrictions and retrying manual validation.",
+    "approved_selected_action_policy": {
+      "github_owned_allowed": false,
+      "verified_allowed": false,
+      "patterns_allowed": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+      ],
+      "sha_pinning_required_while_enabled": true
+    },
+    "retry": {
+      "run_id": "33913244971",
+      "url": "https://github.com/hereswilson/ANVL/actions/runs/33913244971",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "status": "completed",
+      "conclusion": "success",
+      "duration_seconds": 672
+    },
+    "required": "No remaining UPGRADE-001 external dependency. M3-GATE may now begin; its eventual architecture decision still requires owner approval.",
+    "preflight_policy_failure": "Setting allowed_actions=selected unexpectedly enabled github_owned_allowed. The pre-dispatch guard rejected the widened policy before any job was started and restored Actions to disabled. The retry explicitly restored both blanket-allow booleans to false and verified all three exact pins plus full-SHA enforcement before dispatch.",
+    "verification": {
+      "artifact": "remote-verification.json",
+      "sha256": "sha256:ae6b543b319f530441839d6ca5b24798e2aee380385a5784cafa7f57510c44c6",
+      "native_builders": 2,
+      "crossing_cells": 4,
+      "arm_containment_cases": 24,
+      "zip_digests_and_lengths_checked": 8,
+      "duplicate_bundle_files_checked": 93,
+      "public_host_schemas_checked": 24,
+      "maximum_profiles": [
+        {
+          "engine": "wasmtime",
+          "contained": true,
+          "cpu_ns": 27668000,
+          "elapsed_ms": 66,
+          "peak_worker_memory_bytes": 5349376,
+          "platform": "ubuntu"
+        },
+        {
+          "engine": "wasmi",
+          "contained": true,
+          "cpu_ns": 10235000,
+          "elapsed_ms": 44,
+          "peak_worker_memory_bytes": 4648960,
+          "platform": "ubuntu"
+        }
+      ]
+    }
+  },
+  "artifact_hashes": {
+    "audit.json": "sha256:5484e72d19ff5433d1ec0414543870287ae9ed15634ccfa9d8580844e0dc71a9",
+    "windows-tests.log": "sha256:fe0b000898bf80b83e34bef7097400634a1da11ba5b888f52569f6a6b876d6de",
+    "ubuntu-tests.log": "sha256:3c49736b18c5108e2f8709ce9913d6490f3f843162142cc7b0836bdbbd8b8f23",
+    "windows-corpus.log": "sha256:afe06e93e96314650ff9c551673f0784573328081e2cfc7635a3afee4e5c71fc",
+    "ubuntu-corpus.log": "sha256:65210aff1c4bbf362cac02111d9c1d170b67f3c07796cf45d782c19b1edf6fbf",
+    "local-containment.json": "sha256:220c0c9884ce234d47734e58e76c30759ae77faf8822fd388ff49574e6a9b254",
+    "remote-verification.json": "sha256:ae6b543b319f530441839d6ca5b24798e2aee380385a5784cafa7f57510c44c6"
+  },
+  "limits": [
+    "M3-GATE may begin only after this task's final documentation and evidence gates pass.",
+    "Local and hosted timings are single-run engineering observations, not comparative performance or stable platform guarantees.",
+    "Historical M2 records and original measurements remain unchanged; this separate campaign qualifies the current locked dependencies.",
+    "The compiler corpus is retained at its original generated input hash, not a newly expanded language corpus.",
+    "Remote crossing is the frozen arithmetic program with an independently known result, not the general independent Python machine or the full compiler corpus on ARM64.",
+    "Provider-operated ARM64 virtualization is not bare metal or an ANVL native backend. Artifact ZIPs expire after seven days; normalized evidence and digests are retained here.",
+    "Independent review still gates public release through RELEASE-001."
+  ]
+}

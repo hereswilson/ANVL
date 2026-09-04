@@ -1,0 +1,123 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "UPGRADE-001",
+  "base_revision": "5f676832363f674f7521ef8674cf125d3634f9a8",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Validate current dependency behavior without rewriting historical evidence, weakening controls, or treating planning as completion."
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-015",
+      "ENG-002",
+      "PORT-001",
+      "PORT-002",
+      "REPRO-001",
+      "ROADMAP-001",
+      "SUPPLY-001",
+      "TST-001",
+      "TST-003",
+      "TST-004",
+      "TST-006"
+    ],
+    "context_hash": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "tasks/UPGRADE-001.json",
+      "evidence/agent/UPGRADE-001.json",
+      "experiments/dependency-upgrade-001/README.md",
+      "experiments/dependency-upgrade-001/results.json",
+      "experiments/dependency-upgrade-001/audit.json",
+      "experiments/dependency-upgrade-001/local-containment.json",
+      "experiments/dependency-upgrade-001/windows-tests.log",
+      "experiments/dependency-upgrade-001/ubuntu-tests.log",
+      "experiments/dependency-upgrade-001/windows-corpus.log",
+      "experiments/dependency-upgrade-001/ubuntu-corpus.log",
+      "experiments/dependency-upgrade-001/remote-verification.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "physical_hardware",
+      "status": "satisfied",
+      "attestor_kind": "physical_hardware_operator",
+      "attested_by": "GitHub Actions hosted runner service",
+      "artifact": "experiments/dependency-upgrade-001/remote-verification.json: run 33913244971 and native ARM64 architecture/containment records"
+    },
+    {
+      "class": "external_account_or_credential",
+      "status": "satisfied",
+      "attestor_kind": "external_account_or_credential_owner",
+      "attested_by": "repository owner hereswilson",
+      "artifact": "experiments/dependency-upgrade-001/results.json: explicit push and exact action allowlist approvals; authenticated private campaign and post-run restoration"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/status-check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:130fbd873dc80cbb20cd54453c1d4d39e67978c2183860e0ca9039fb6056b704"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f07fe606c7d7c0ba1a38ec3c4e3f8d8609e24ef1239f77705b1ac60b67f0e61e"
+    },
+    {
+      "argv": [
+        "github-actions",
+        "workflow_dispatch",
+        "M2 native second-ISA portability",
+        "run:33913244971",
+        "commit:5f676832363f674f7521ef8674cf125d3634f9a8"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:219676f9e244c03a266a8146c42efc752bf3b5849c6abc7ccf1feadb8302efe2"
+    }
+  ],
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f07fe606c7d7c0ba1a38ec3c4e3f8d8609e24ef1239f77705b1ac60b67f0e61e"
+    }
+  },
+  "results": {
+    "tests_passed": 78,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The 78 counted tests are 38 host/service tests and one retained corpus test per local platform. Separate campaigns passed 48 local containment cases, four native architecture crossings, and 24 ARM64 containment cases.",
+    "All eight downloaded provider ZIP hashes and lengths matched; both builds were rederived, all crossing/runtime reports checked, all 24 ARM containment results checked against the public schema and expected cases, and all 93 final-bundle input files matched their source artifacts.",
+    "The initial startup failure, pre-dispatch policy widening, and local inspection/wrapper errors remain disclosed. No compiler or runtime implementation changed during UPGRADE-001.",
+    "Actions is disabled again. Only the approved exact checkout allowlist SHA changed persistently; private visibility, blanket-allow restrictions and billing controls remain unchanged.",
+    "Remote crossings cover one frozen arithmetic program; independent denotes a known-value expectation, not general independent Python execution. Broader corpus coverage is local. Hosted ARM64 is virtualized; no native-backend, certification, public-release or performance-superiority claim follows."
+  ],
+  "review": {
+    "reviewer": "repository owner hereswilson",
+    "status": "Owner-authorized push and exact allowlist replacement; current dependency validation and independent downloaded-artifact checks passed; not independent human review."
+  }
+}

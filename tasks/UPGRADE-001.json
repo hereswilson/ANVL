@@ -1,0 +1,66 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "UPGRADE-001",
+  "status": "complete",
+  "objective": "Requalify the dependency integration at 5f676832363f674f7521ef8674cf125d3634f9a8 before starting M3-GATE, preserving completed M2 evidence at its original immutable revisions.",
+  "non_goals": [
+    "No source-semantic change, production native backend, new public platform tier, performance-superiority or security-certification claim.",
+    "No public repository, paid overage, larger runner, new provider account, automatic recurring Actions policy, or fabricated current-version evidence.",
+    "Do not overwrite historical experiment measurements or include the unrelated untracked PDF."
+  ],
+  "rules": [
+    "AGENT-015",
+    "ENG-002",
+    "PORT-001",
+    "PORT-002",
+    "REPRO-001",
+    "ROADMAP-001",
+    "SUPPLY-001",
+    "TST-001",
+    "TST-003",
+    "TST-004",
+    "TST-006"
+  ],
+  "depends_on": [
+    "M2-006"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "tasks/UPGRADE-001.json",
+    "evidence/agent/UPGRADE-001.json",
+    "experiments/dependency-upgrade-001/**",
+    "target/**"
+  ],
+  "acceptance": [
+    "Bind the exact compiler source revision, lockfile, toolchain, resolved runtime features, SBOM, audit tool, advisory database revision, binaries and test inputs to new evidence.",
+    "Pass current-version Windows and Ubuntu/WSL host/service tests and the retained compiler-generated dual-engine corpus without weakening limits or expected observations.",
+    "Rebuild the static workers and pass the existing 48-case Windows/Ubuntu containment campaign, resource-headroom criteria and missing-containment negative control.",
+    "Scan the upgraded lockfile against a freshly obtained pinned RustSec database; record vulnerabilities, warnings, yanked-check availability and tool/database limits without treating an audit as proof of security.",
+    "Verify the private repository, available included minutes and existing manual-only workflow controls before any remote run; request missing authority rather than enabling recurring or paid work.",
+    "Obtain a new immutable-revision two-builder/four-crossing native x86-64/ARM64 run and all 24 ARM64 containment cases, independently check downloaded evidence and retain its run/artifact/input identities separately from M2-006's original campaign.",
+    "Preserve every failed attempt; any behavior fix requires a scoped TDD task with a genuine fail-first regression, followed by requalification of the changed revision.",
+    "Keep this task incomplete until all local and remote evidence is present, document residual limits, and pass focused and aggregate repository checks before M3-GATE starts."
+  ],
+  "required_outputs": [
+    "experiments/dependency-upgrade-001/README.md",
+    "experiments/dependency-upgrade-001/results.json",
+    "evidence/agent/UPGRADE-001.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "This task reuses existing executable tests and containment campaigns to qualify committed upgrades. It does not manufacture a red run for rerunning validation; any discovered behavior fix must receive a separate fail-first TDD record."
+  },
+  "completion_dependencies": {
+    "agent_executable": false,
+    "external": [
+      "physical_hardware",
+      "external_account_or_credential"
+    ]
+  }
+}

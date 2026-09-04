@@ -1,0 +1,1074 @@
+{
+  "schema": "anvl-upgrade-remote-verification/1",
+  "task_id": "UPGRADE-001",
+  "date": "2026-09-04",
+  "status": "passed",
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-09-04T19:50:52Z",
+    "event": "workflow_dispatch",
+    "head_sha": "5f676832363f674f7521ef8674cf125d3634f9a8",
+    "html_url": "https://github.com/hereswilson/ANVL/actions/runs/33913244971",
+    "id": 33913244971,
+    "name": "M2 native second-ISA portability",
+    "run_attempt": 1,
+    "run_started_at": "2026-09-04T19:50:52Z",
+    "status": "completed",
+    "updated_at": "2026-09-04T20:02:04Z",
+    "duration_seconds": 672
+  },
+  "repository": {
+    "name": "hereswilson/ANVL",
+    "private": true,
+    "actions_enabled_after_run": false,
+    "ordinary_ci_workflow_state_after_run": "active"
+  },
+  "provider_artifacts": [
+    {
+      "digest": "sha256:219676f9e244c03a266a8146c42efc752bf3b5849c6abc7ccf1feadb8302efe2",
+      "expired": false,
+      "id": 9952492759,
+      "name": "m2-verified-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 23422034
+    },
+    {
+      "digest": "sha256:b9c6865b620c75029caf21fa32c31f54204ad52c7e15e839b46bd11b0a39de8f",
+      "expired": false,
+      "id": 9952482151,
+      "name": "m2-containment-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 1729
+    },
+    {
+      "digest": "sha256:7b6d1f71d95c2dc41c972e9a99476077cfe2105a41e8af837f68b6bfbec0f5b1",
+      "expired": false,
+      "id": 9952348898,
+      "name": "m2-cross-x86_64-x86_64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 2647
+    },
+    {
+      "digest": "sha256:f8eab82aca299dea2cc41cabfa348184bd30e66d1c8a325a80764f573b8c79d9",
+      "expired": false,
+      "id": 9952347212,
+      "name": "m2-cross-aarch64-aarch64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 2629
+    },
+    {
+      "digest": "sha256:1fadd3dbfb204c11ac0c7d62f6de3d00acf5e9ceee140cd30446cbd1de975576",
+      "expired": false,
+      "id": 9952345138,
+      "name": "m2-cross-x86_64-aarch64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 2632
+    },
+    {
+      "digest": "sha256:04fb108d9ba1e70c97789127ba1b74695837e3e39e4bb111007c90cd9f48cebd",
+      "expired": false,
+      "id": 9952345027,
+      "name": "m2-cross-aarch64-x86_64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 2663
+    },
+    {
+      "digest": "sha256:f74d0eb51ab7cf976468bf79134c19ee0ed3378fb595ce1842ce586dcde2a200",
+      "expired": false,
+      "id": 9952327441,
+      "name": "m2-build-x86_64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 35704809
+    },
+    {
+      "digest": "sha256:ae14ecf905c114ad0ddf21e35fae817158e9fed1c184aa3c7057b9f75ab9e384",
+      "expired": false,
+      "id": 9952280636,
+      "name": "m2-build-aarch64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "size_in_bytes": 29874582
+    }
+  ],
+  "verification": {
+    "artifact_zip_digests_and_lengths": 8,
+    "derived_native_builds": 2,
+    "crossing_cells": 4,
+    "public_host_schemas": 24,
+    "expected_arm_containment_cases": 24,
+    "duplicate_bundle_files_checked": 93,
+    "missing_containment_failed_closed": true
+  },
+  "builds": [
+    {
+      "schema": "anvl-portable-build-record/1",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "x86_64",
+      "architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "x86_64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "X64",
+        "uname_machine": "x86_64",
+        "rustc_host": "x86_64-unknown-linux-gnu",
+        "worker_file": "target/m2-portability/x86_64/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=158d65fa445431a951cf194af862aee003eeb4e2, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24",
+        "runner_image_version": "20260831.293.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026 GNU/Linux",
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      },
+      "core": {
+        "projection": "restricted-core",
+        "manifest_sha256": "sha256:5824de87bd91e9add1c3175467e6f954d844560a1c871e73d9553f56f529b7d4",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+        "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+        "semantic_roles": {
+          "source": "sha256:8b3a150fc278ee470d978f9223e093e0d66465a8917f144f0b084309ff9bc476",
+          "semantic_graph": "sha256:861951de6d4ff6e1487c62f1b26621a5bf5a102c8d45897a292d956d3c22755f",
+          "core_ssa": "sha256:bd105467ae40aa047c5632bdccbe26e6f3a0a6474908a0b6219dfc08afddb887",
+          "target": "sha256:bffd787a3189a835e7aecc170ceb761ec00eea46e0d5eaa5b3fbdced98473337",
+          "profile": "sha256:ed17f5d5ee562b09fa34173ad211c0bf772a8bb685327c66097809f3432a853d",
+          "interface": "sha256:b605efa8154b079e568433b5acd2ccb2a97fd7cd92b38d35a1a9e39d5b600aae",
+          "dependency_lock": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554",
+          "compiler_configuration": "sha256:a35e93605366450baaff53db392073e0441fdcb564f48cadeef1b0c43c980c97",
+          "environment": "sha256:ca33cd48ff735329e33ff41b47dd4367fabfb9b6ecb14ca9959f25b4c26dd66c",
+          "debug": "sha256:772bc1dcea4b9a9a08b2db91e2d80fc2d250a4af10259b0496926cb5a019ab2b",
+          "payload": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da"
+        }
+      },
+      "component": {
+        "projection": "component",
+        "manifest_sha256": "sha256:36960d133c345dd0578959420454283e570b66236cfaf83a28388397db31594c",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+        "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+        "semantic_roles": {
+          "source": "sha256:8b3a150fc278ee470d978f9223e093e0d66465a8917f144f0b084309ff9bc476",
+          "semantic_graph": "sha256:861951de6d4ff6e1487c62f1b26621a5bf5a102c8d45897a292d956d3c22755f",
+          "core_ssa": "sha256:bd105467ae40aa047c5632bdccbe26e6f3a0a6474908a0b6219dfc08afddb887",
+          "target": "sha256:233d74baef76b041c4ee6ebb7acdded1a885c041f92b825d6e8279f47500ef48",
+          "profile": "sha256:a2e1f1158a7e05f474494ffb5f9d0cf10ddc008a3ad755fdd084400e8a2dca0b",
+          "interface": "sha256:b605efa8154b079e568433b5acd2ccb2a97fd7cd92b38d35a1a9e39d5b600aae",
+          "dependency_lock": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554",
+          "compiler_configuration": "sha256:9f0a7ca6754c0b1347615f80d0090db378f5461318d4c8e134717704608fad89",
+          "environment": "sha256:ca33cd48ff735329e33ff41b47dd4367fabfb9b6ecb14ca9959f25b4c26dd66c",
+          "debug": "sha256:4ea8b4c8d42a4e9cae88c6489bb048d569233e4c7cfeca9b2a57ea2f5bf0cc89",
+          "semantic_core": "sha256:f3078891551a14b162114fce4f5a674c1e4daf4e9c31948b648c58866e2effba",
+          "wit": "sha256:eee3865e754d6e06ba7f027c10da3e9d40168c8d1d9a8c118e542972bce21637",
+          "adapter": "sha256:096bfea0e6457f67b1ad84af432ae555107e20234e79a466ac462bd514648238",
+          "adapter_configuration": "sha256:6c78889461f2505eef31d62bd966d8e2cd22c936395b1ba39518f8f77b8b6340",
+          "payload": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3"
+        }
+      }
+    },
+    {
+      "schema": "anvl-portable-build-record/1",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "aarch64",
+      "architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "aarch64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "ARM64",
+        "uname_machine": "aarch64",
+        "rustc_host": "aarch64-unknown-linux-gnu",
+        "worker_file": "target/m2-portability/aarch64/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=ce449505ab3867fba47e1a080a088f1dbf9f1e8b, for GNU/Linux 3.7.0, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24-arm64",
+        "runner_image_version": "20260831.111.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:12:01 UTC 2026 GNU/Linux",
+        "cpu_model": "0xd49",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      },
+      "core": {
+        "projection": "restricted-core",
+        "manifest_sha256": "sha256:8f09256af992e7755f3ddea1b29ff62ed5bc20d4820b4e73ae96d7abf2e07675",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+        "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+        "semantic_roles": {
+          "source": "sha256:8b3a150fc278ee470d978f9223e093e0d66465a8917f144f0b084309ff9bc476",
+          "semantic_graph": "sha256:861951de6d4ff6e1487c62f1b26621a5bf5a102c8d45897a292d956d3c22755f",
+          "core_ssa": "sha256:bd105467ae40aa047c5632bdccbe26e6f3a0a6474908a0b6219dfc08afddb887",
+          "target": "sha256:bffd787a3189a835e7aecc170ceb761ec00eea46e0d5eaa5b3fbdced98473337",
+          "profile": "sha256:ed17f5d5ee562b09fa34173ad211c0bf772a8bb685327c66097809f3432a853d",
+          "interface": "sha256:b605efa8154b079e568433b5acd2ccb2a97fd7cd92b38d35a1a9e39d5b600aae",
+          "dependency_lock": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554",
+          "compiler_configuration": "sha256:a35e93605366450baaff53db392073e0441fdcb564f48cadeef1b0c43c980c97",
+          "environment": "sha256:ca33cd48ff735329e33ff41b47dd4367fabfb9b6ecb14ca9959f25b4c26dd66c",
+          "debug": "sha256:772bc1dcea4b9a9a08b2db91e2d80fc2d250a4af10259b0496926cb5a019ab2b",
+          "payload": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da"
+        }
+      },
+      "component": {
+        "projection": "component",
+        "manifest_sha256": "sha256:f97e6d377b77796748be564e2443e459fc9d866c5e8d2a97ca1c320915827f15",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+        "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+        "semantic_roles": {
+          "source": "sha256:8b3a150fc278ee470d978f9223e093e0d66465a8917f144f0b084309ff9bc476",
+          "semantic_graph": "sha256:861951de6d4ff6e1487c62f1b26621a5bf5a102c8d45897a292d956d3c22755f",
+          "core_ssa": "sha256:bd105467ae40aa047c5632bdccbe26e6f3a0a6474908a0b6219dfc08afddb887",
+          "target": "sha256:233d74baef76b041c4ee6ebb7acdded1a885c041f92b825d6e8279f47500ef48",
+          "profile": "sha256:a2e1f1158a7e05f474494ffb5f9d0cf10ddc008a3ad755fdd084400e8a2dca0b",
+          "interface": "sha256:b605efa8154b079e568433b5acd2ccb2a97fd7cd92b38d35a1a9e39d5b600aae",
+          "dependency_lock": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554",
+          "compiler_configuration": "sha256:9f0a7ca6754c0b1347615f80d0090db378f5461318d4c8e134717704608fad89",
+          "environment": "sha256:ca33cd48ff735329e33ff41b47dd4367fabfb9b6ecb14ca9959f25b4c26dd66c",
+          "debug": "sha256:4ea8b4c8d42a4e9cae88c6489bb048d569233e4c7cfeca9b2a57ea2f5bf0cc89",
+          "semantic_core": "sha256:f3078891551a14b162114fce4f5a674c1e4daf4e9c31948b648c58866e2effba",
+          "wit": "sha256:eee3865e754d6e06ba7f027c10da3e9d40168c8d1d9a8c118e542972bce21637",
+          "adapter": "sha256:096bfea0e6457f67b1ad84af432ae555107e20234e79a466ac462bd514648238",
+          "adapter_configuration": "sha256:6c78889461f2505eef31d62bd966d8e2cd22c936395b1ba39518f8f77b8b6340",
+          "payload": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3"
+        }
+      }
+    }
+  ],
+  "build_pair": {
+    "schema": "anvl-portable-build-pair/1",
+    "status": "semantic-builds-identical",
+    "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+    "builders": [
+      "x86_64",
+      "aarch64"
+    ],
+    "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+    "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+    "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+    "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
+  },
+  "crossings": [
+    {
+      "schema": "anvl-portable-cross-result/1",
+      "status": "passed",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "x86_64",
+      "runtime_host": "x86_64",
+      "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+      "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+      "oracles": {
+        "source": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "independent": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "ssa": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmi": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1"
+      },
+      "component_wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "v8": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "runtime_architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "x86_64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "X64",
+        "uname_machine": "x86_64",
+        "rustc_host": "x86_64-unknown-linux-gnu",
+        "worker_file": "target/m2-cross/host/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=158d65fa445431a951cf194af862aee003eeb4e2, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24",
+        "runner_image_version": "20260831.293.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026 GNU/Linux",
+        "cpu_model": "Intel(R) Xeon(R) 6973P-C",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      }
+    },
+    {
+      "schema": "anvl-portable-cross-result/1",
+      "status": "passed",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "aarch64",
+      "runtime_host": "aarch64",
+      "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+      "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+      "oracles": {
+        "source": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "independent": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "ssa": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmi": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1"
+      },
+      "component_wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "v8": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "runtime_architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "aarch64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "ARM64",
+        "uname_machine": "aarch64",
+        "rustc_host": "aarch64-unknown-linux-gnu",
+        "worker_file": "target/m2-cross/host/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=ce449505ab3867fba47e1a080a088f1dbf9f1e8b, for GNU/Linux 3.7.0, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24-arm64",
+        "runner_image_version": "20260831.111.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:12:01 UTC 2026 GNU/Linux",
+        "cpu_model": "0xd49",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      }
+    },
+    {
+      "schema": "anvl-portable-cross-result/1",
+      "status": "passed",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "x86_64",
+      "runtime_host": "aarch64",
+      "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+      "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+      "oracles": {
+        "source": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "independent": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "ssa": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmi": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1"
+      },
+      "component_wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "v8": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "runtime_architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "aarch64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "ARM64",
+        "uname_machine": "aarch64",
+        "rustc_host": "aarch64-unknown-linux-gnu",
+        "worker_file": "target/m2-cross/host/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=ce449505ab3867fba47e1a080a088f1dbf9f1e8b, for GNU/Linux 3.7.0, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24-arm64",
+        "runner_image_version": "20260831.111.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:12:01 UTC 2026 GNU/Linux",
+        "cpu_model": "0xd49",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      }
+    },
+    {
+      "schema": "anvl-portable-cross-result/1",
+      "status": "passed",
+      "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+      "builder_host": "aarch64",
+      "runtime_host": "x86_64",
+      "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+      "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+      "oracles": {
+        "source": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "independent": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "ssa": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "wasmi": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1"
+      },
+      "component_wasmtime": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "v8": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "runtime_architecture": {
+        "schema": "anvl-native-architecture/1",
+        "host_id": "x86_64",
+        "repository": "hereswilson/ANVL",
+        "repository_private": true,
+        "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+        "runner_arch": "X64",
+        "uname_machine": "x86_64",
+        "rustc_host": "x86_64-unknown-linux-gnu",
+        "worker_file": "target/m2-cross/host/runtime/anvl-portability-runner: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=158d65fa445431a951cf194af862aee003eeb4e2, stripped",
+        "qemu_aarch64_binfmt": false,
+        "runner_image": "ubuntu24",
+        "runner_image_version": "20260831.293.1",
+        "kernel": "Linux 6.17.0-1022-azure #22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026 GNU/Linux",
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+        "virtualization": "provider-operated-github-hosted-vm:microsoft"
+      }
+    }
+  ],
+  "matrix": {
+    "schema": "anvl-portable-crossing-matrix/1",
+    "status": "complete-four-cell-agreement",
+    "commit": "5f676832363f674f7521ef8674cf125d3634f9a8",
+    "cells": 4,
+    "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1"
+  },
+  "arm_containment": {
+    "schema": "anvl-arm-containment-results/1",
+    "status": "passed",
+    "machine": "aarch64",
+    "mechanism": "bubblewrap+systemd/cgroup-v2",
+    "record_count": 24,
+    "records": [
+      {
+        "engine": "wasmtime",
+        "case": "echo",
+        "result": {
+          "class": "success",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmtime",
+          "execution": {
+            "encoded": 42,
+            "fuel_consumed": 8,
+            "inout": [
+              42
+            ],
+            "trace": [
+              42
+            ]
+          },
+          "invocation_id": "arm-wasmtime-echo",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5252000,
+            "elapsed_ms": 56,
+            "peak_worker_memory_bytes": 1241088,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "panic",
+        "result": {
+          "class": "language_panic",
+          "effect_prefix": [],
+          "engine": "wasmtime",
+          "execution": {
+            "encoded": 256,
+            "fuel_consumed": 2,
+            "inout": [],
+            "trace": []
+          },
+          "invocation_id": "arm-wasmtime-panic",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 7458000,
+            "elapsed_ms": 29,
+            "peak_worker_memory_bytes": 1474560,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "fuel",
+        "result": {
+          "class": "fuel_exhausted",
+          "effect_prefix": [],
+          "engine": "wasmtime",
+          "execution": null,
+          "invocation_id": "arm-wasmtime-fuel",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 6610000,
+            "elapsed_ms": 32,
+            "peak_worker_memory_bytes": 1499136,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "bad-conversion",
+        "result": {
+          "class": "guest_trap",
+          "effect_prefix": [],
+          "engine": "wasmtime",
+          "execution": null,
+          "invocation_id": "arm-wasmtime-bad-conversion",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5646000,
+            "elapsed_ms": 37,
+            "peak_worker_memory_bytes": 1245184,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "max",
+        "result": {
+          "class": "success",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmtime",
+          "execution": {
+            "encoded": 42,
+            "fuel_consumed": 8,
+            "inout": [
+              42
+            ],
+            "trace": [
+              42
+            ]
+          },
+          "invocation_id": "arm-wasmtime-max",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 27668000,
+            "elapsed_ms": 66,
+            "peak_worker_memory_bytes": 5349376,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "echo",
+        "result": {
+          "class": "success",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmi",
+          "execution": {
+            "encoded": 42,
+            "fuel_consumed": 8,
+            "inout": [
+              42
+            ],
+            "trace": [
+              42
+            ]
+          },
+          "invocation_id": "arm-wasmi-echo",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 4269000,
+            "elapsed_ms": 35,
+            "peak_worker_memory_bytes": 970752,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "panic",
+        "result": {
+          "class": "language_panic",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": {
+            "encoded": 256,
+            "fuel_consumed": 2,
+            "inout": [],
+            "trace": []
+          },
+          "invocation_id": "arm-wasmi-panic",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 4353000,
+            "elapsed_ms": 31,
+            "peak_worker_memory_bytes": 974848,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "fuel",
+        "result": {
+          "class": "fuel_exhausted",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": null,
+          "invocation_id": "arm-wasmi-fuel",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5938000,
+            "elapsed_ms": 35,
+            "peak_worker_memory_bytes": 782336,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "bad-conversion",
+        "result": {
+          "class": "guest_trap",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": null,
+          "invocation_id": "arm-wasmi-bad-conversion",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5020000,
+            "elapsed_ms": 38,
+            "peak_worker_memory_bytes": 786432,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "max",
+        "result": {
+          "class": "success",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmi",
+          "execution": {
+            "encoded": 42,
+            "fuel_consumed": 8,
+            "inout": [
+              42
+            ],
+            "trace": [
+              42
+            ]
+          },
+          "invocation_id": "arm-wasmi-max",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 10235000,
+            "elapsed_ms": 44,
+            "peak_worker_memory_bytes": 4648960,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "--revoke-after-effect",
+        "result": {
+          "class": "capability_revoked",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmtime",
+          "execution": null,
+          "invocation_id": "arm-control",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5973000,
+            "elapsed_ms": 40,
+            "peak_worker_memory_bytes": 1503232,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "--cancel-after-effect",
+        "result": {
+          "class": "cancelled",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmtime",
+          "execution": null,
+          "invocation_id": "arm-control",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 6403000,
+            "elapsed_ms": 43,
+            "peak_worker_memory_bytes": 1241088,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmtime",
+        "case": "--withhold-after-effect",
+        "result": {
+          "class": "deadline_exceeded",
+          "effect_prefix": [
+            42
+          ],
+          "engine": "wasmtime",
+          "execution": null,
+          "invocation_id": "arm-control",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 5658000,
+            "elapsed_ms": 1046,
+            "peak_worker_memory_bytes": 1245184,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "revoked-before-worker",
+        "result": {
+          "class": "capability_revoked",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": null,
+          "invocation_id": "arm-preflight",
+          "operational": {
+            "contained": false,
+            "cpu_ns": 0,
+            "elapsed_ms": 0,
+            "peak_worker_memory_bytes": 0,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": false
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "denied-before-worker",
+        "result": {
+          "class": "capability_denied",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": null,
+          "invocation_id": "arm-preflight",
+          "operational": {
+            "contained": false,
+            "cpu_ns": 0,
+            "elapsed_ms": 0,
+            "peak_worker_memory_bytes": 0,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": false
+        }
+      },
+      {
+        "engine": "wasmi",
+        "case": "malformed-before-worker",
+        "result": {
+          "class": "protocol_violation",
+          "effect_prefix": [],
+          "engine": "wasmi",
+          "execution": null,
+          "invocation_id": "arm-preflight",
+          "operational": {
+            "contained": false,
+            "cpu_ns": 0,
+            "elapsed_ms": 0,
+            "peak_worker_memory_bytes": 0,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": false
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-escape",
+        "result": {
+          "class": "success",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": {
+            "encoded": 0,
+            "fuel_consumed": 0,
+            "inout": [],
+            "trace": []
+          },
+          "invocation_id": "arm-probe-escape",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3863000,
+            "elapsed_ms": 34,
+            "peak_worker_memory_bytes": 778240,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-memory",
+        "result": {
+          "class": "resource_exhausted",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-memory",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3702000,
+            "elapsed_ms": 126,
+            "peak_worker_memory_bytes": 268435456,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-output",
+        "result": {
+          "class": "resource_exhausted",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-output",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3881000,
+            "elapsed_ms": 38,
+            "peak_worker_memory_bytes": 786432,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-crash",
+        "result": {
+          "class": "worker_crash",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-crash",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3892000,
+            "elapsed_ms": 102,
+            "peak_worker_memory_bytes": 782336,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-duplicate",
+        "result": {
+          "class": "protocol_violation",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-duplicate",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3703000,
+            "elapsed_ms": 38,
+            "peak_worker_memory_bytes": 782336,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-truncated",
+        "result": {
+          "class": "protocol_violation",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-truncated",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 3890000,
+            "elapsed_ms": 56,
+            "peak_worker_memory_bytes": 1044480,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-nonzero",
+        "result": {
+          "class": "worker_crash",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-nonzero",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 4036000,
+            "elapsed_ms": 42,
+            "peak_worker_memory_bytes": 782336,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      },
+      {
+        "engine": null,
+        "case": "probe-setup",
+        "result": {
+          "class": "deadline_exceeded",
+          "effect_prefix": [],
+          "engine": null,
+          "execution": null,
+          "invocation_id": "arm-probe-setup",
+          "operational": {
+            "contained": true,
+            "cpu_ns": 0,
+            "elapsed_ms": 5010,
+            "peak_worker_memory_bytes": 0,
+            "platform": "ubuntu"
+          },
+          "schema": "anvl-restricted-host-result/0.1",
+          "worker_started": true
+        }
+      }
+    ],
+    "attempted_count": 24,
+    "current_case": "complete",
+    "runtime_diagnostics": {
+      "working_directory": "/home/runner/work/ANVL/ANVL",
+      "worker_path": "/home/runner/work/ANVL/ANVL/target/m2-arm-containment/aarch64-unknown-linux-gnu/release/anvl-host",
+      "worker_mode": "555",
+      "probe_path": "/home/runner/work/ANVL/ANVL/target/m2-arm-containment/aarch64-unknown-linux-gnu/release/anvl-host-probe",
+      "probe_mode": "555",
+      "request_tool_path": "/home/runner/work/ANVL/ANVL/target/m2-arm-containment/aarch64-unknown-linux-gnu/release/examples/request",
+      "request_tool_mode": "555",
+      "worker_identity": "/home/runner/work/ANVL/ANVL/target/m2-arm-containment/aarch64-unknown-linux-gnu/release/anvl-host: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, BuildID[sha1]=3100fb1e4ee8c79aaea80f14e6bf041a0b1f95ad, for GNU/Linux 3.7.0, stripped"
+    },
+    "missing_containment_failed_closed": true,
+    "detail": "All 24 native ARM64 restricted-host cases passed under the exact approved containment profile."
+  },
+  "runtime_reports": [
+    {
+      "artifact": "m2-cross-x86_64-x86_64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "engines": {
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "schema": "anvl-portable-core-execution/1",
+        "status": "passed",
+        "wasmi": 42,
+        "wasmtime": 42
+      },
+      "component": {
+        "machine": "x86_64",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "schema": "anvl-portable-component-execution/1",
+        "status": "passed",
+        "wasmtime": "48.0.1"
+      },
+      "v8": {
+        "schema": "anvl-portable-core-v8-execution/1",
+        "status": "passed",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56"
+      }
+    },
+    {
+      "artifact": "m2-cross-aarch64-aarch64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "engines": {
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "schema": "anvl-portable-core-execution/1",
+        "status": "passed",
+        "wasmi": 42,
+        "wasmtime": 42
+      },
+      "component": {
+        "machine": "aarch64",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "schema": "anvl-portable-component-execution/1",
+        "status": "passed",
+        "wasmtime": "48.0.1"
+      },
+      "v8": {
+        "schema": "anvl-portable-core-v8-execution/1",
+        "status": "passed",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56"
+      }
+    },
+    {
+      "artifact": "m2-cross-x86_64-aarch64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "engines": {
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "schema": "anvl-portable-core-execution/1",
+        "status": "passed",
+        "wasmi": 42,
+        "wasmtime": 42
+      },
+      "component": {
+        "machine": "aarch64",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "schema": "anvl-portable-component-execution/1",
+        "status": "passed",
+        "wasmtime": "48.0.1"
+      },
+      "v8": {
+        "schema": "anvl-portable-core-v8-execution/1",
+        "status": "passed",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56"
+      }
+    },
+    {
+      "artifact": "m2-cross-aarch64-x86_64-5f676832363f674f7521ef8674cf125d3634f9a8",
+      "engines": {
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "schema": "anvl-portable-core-execution/1",
+        "status": "passed",
+        "wasmi": 42,
+        "wasmtime": 42
+      },
+      "component": {
+        "machine": "x86_64",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+        "schema": "anvl-portable-component-execution/1",
+        "status": "passed",
+        "wasmtime": "48.0.1"
+      },
+      "v8": {
+        "schema": "anvl-portable-core-v8-execution/1",
+        "status": "passed",
+        "payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+        "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+        "node": "v22.23.2",
+        "v8": "12.4.254.21-node.56"
+      }
+    }
+  ],
+  "limits": [
+    "Frozen arithmetic crossing only; the independent oracle field is a known-value expectation, not the general independent Python abstract machine.",
+    "The retained full compiler corpus was rerun locally, not on ARM64.",
+    "Hosted native ARM64 Linux is a provider-operated virtual machine, not bare metal or an ANVL native backend.",
+    "Provider artifact ZIPs expire after seven days; this record preserves their digests and normalized observations, not all runtime binary bytes.",
+    "Public release, independent human review, performance superiority, certification, and production-security claims remain separately gated."
+  ]
+}
