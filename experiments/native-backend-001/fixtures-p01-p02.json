@@ -1,0 +1,44 @@
+{
+  "schema": "anvl-native-fixture-freeze/1",
+  "task_id": "M3-GATE",
+  "date": "2026-09-04",
+  "base_revision": "73d42df92ce464c75f0dd1d28e82a0ef3e09ccff",
+  "state": "frozen_before_bridge_and_candidate_implementation",
+  "probe_groups": ["P01", "P02"],
+  "input_kind": "checked_source_via_anvl_elaborate_compile_source",
+  "target_pointer_widths": [32, 64],
+  "lowering_input": "The exact VerifiedProgram produced for each source and target; native emitters may not consume the expected result or substitute a separate hand-authored function.",
+  "arithmetic_domain": {
+    "arguments": ["left", "right"],
+    "order": "operator order below, target width ascending, left ascending, right ascending",
+    "left_inclusive": [0, 255],
+    "right_inclusive": [0, 255],
+    "cases_per_operator_per_width": 65536,
+    "cases_all_operators_per_width": 327680,
+    "cases_all_operators_both_widths": 655360
+  },
+  "arithmetic": [
+    {"id":"u8-add","operator":"add","source":"module main; fn main(left: u8, right: u8) -> u8 !{panic} { left + right }"},
+    {"id":"u8-sub","operator":"subtract","source":"module main; fn main(left: u8, right: u8) -> u8 !{panic} { left - right }"},
+    {"id":"u8-mul","operator":"multiply","source":"module main; fn main(left: u8, right: u8) -> u8 !{panic} { left * right }"},
+    {"id":"u8-div","operator":"divide","source":"module main; fn main(left: u8, right: u8) -> u8 !{panic} { left / right }"},
+    {"id":"u8-rem","operator":"remainder","source":"module main; fn main(left: u8, right: u8) -> u8 !{panic} { left % right }"}
+  ],
+  "branch": {
+    "id":"guarded-divide",
+    "source":"module main; fn main(flag: bool, left: u8, right: u8) -> u8 !{panic} { if flag { left / right } else { left } }",
+    "arguments":[[false,0,0],[false,255,0],[true,255,0],[true,255,2],[false,255,2]],
+    "purpose":"The unchosen zero-divisor branch must not execute; the selected zero-divisor branch must report the exact language panic."
+  },
+  "oracles": {
+    "source":"Run the existing executable-graph interpreter on the same compiled source, arguments and target.",
+    "ssa":"Run the existing SSA interpreter on the same VerifiedProgram and input.",
+    "independent":"Project graph inputs, not native outputs, into the existing independent Python model; check source/node ordinal correspondence. A small arithmetic formula can be an additional cross-check, not a replacement for the complete observation.",
+    "equality":"Complete value or PanicInfo including definition/node/payload/message, ordered host/allocation events, ordered inout outputs, invalid and incomplete classes; do not reduce to return code or numeric answer."
+  },
+  "candidate_execution":"N01 minimal MLIR-to-LLVM, N02 direct LLVM, N03 defined C through a pinned available C compiler; pin final commands and SDK/runtime inputs before execution. Three lowering routes are not necessarily independent compiler implementations.",
+  "optimization_levels":["unoptimized","optimized"],
+  "negative_controls":["add replaced by subtract in otherwise valid code","overflow guard removed","division guard removed","branch arms exchanged","wrong panic payload","wrong panic semantic subject","source digest mismatch","target-width mismatch","input digest mismatch"],
+  "evidence":"Retain exact fixture/bridge/tool hashes, all commands and counts, canonical complete-observation stream digests, first mismatch with full input/expected/actual data and minimized reproducer. Batching is permitted within the existing command/resource limits; never skip pairs on timeout.",
+  "limits":["Finite scalar u8 domain, not a language-wide proof.","No allocation, external host authority, calls or inout are claimed by P01/P02; those remain required P03 work.","No native target support or architecture promotion follows from parsing these fixtures.","If any frozen source is rejected, retain that result and amend the fixture explicitly before candidate execution; do not silently replace it."]
+}

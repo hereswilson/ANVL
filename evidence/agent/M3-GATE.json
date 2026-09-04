@@ -35,7 +35,11 @@
       "experiments/design-coverage-001/ledger.json",
       "experiments/design-coverage-001/results.json",
       "scripts/check.ps1",
-      "experiments/native-backend-001/toolchain-verification.json"
+      "experiments/native-backend-001/toolchain-verification.json",
+      "experiments/native-backend-001/seam-audit.md",
+      "experiments/native-backend-001/research-review.md",
+      "experiments/native-backend-001/toolchain-runtime.json",
+      "experiments/native-backend-001/fixtures-p01-p02.json"
     ],
     "semantic_change": false
   },
@@ -70,6 +74,29 @@
       ],
       "exit_code": 0,
       "output_hash": "sha256:1b4c4b062138aed3c14469db010581fe64d4919e318411c1a309f2f43f532b94"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "set -e; task_dir=/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/toolchain; task_bin=$task_dir/LLVM-23.1.0-Linux-X64/bin; for tool in clang-23 mlir-opt mlir-translate opt llc llvm-as llvm-dis llvm-readobj llvm-dwarfdump llvm-objdump llvm-size llubi; do printf \"%s\\n\" \"$tool\"; /usr/bin/env -i LANG=C LC_ALL=C /usr/bin/timeout 60 \"$task_bin/$tool\" --version; done"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ac437b42e0023bdbf4a57a447b0ed1229b466cd8d7ef9f30a3e4fe5c44047a8b"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:91667be8e3909b966ff8d8d87aa915bcbc9e90cfa79e833ba2883f4339413e85"
     }
   ],
   "development": {
@@ -102,11 +129,13 @@
     "schema_valid": true
   },
   "known_limits": [
-    "Only the preparation protocol and twelve unsafe-policy controls have passed; no native candidate has been executed or selected.",
-    "The initial primary-source collection is not the completed broad/deep research review.",
-    "The exact official LLVM archive was downloaded and its digest and detached GPG signature verified in task-local storage; no LLVM binary has been extracted or executed. License files, selected executable hashes and runtime closure remain pending.",
-    "Detailed fixtures, code-level seam audit, research, pinned tools, TDD probes, evaluation, full completion checker and owner approval remain required.",
-    "The failed initial directory creation and sandboxed WSL inventory were local setup limitations; task-scoped directory creation and read-only WSL inventory subsequently succeeded."
+    "Only preparation-contract controls and tool version checks have passed; no ANVL-native candidate has executed or been selected.",
+    "The primary-source contract review and selected Alive2/Csmith/EMI methods are recorded; remaining original-paper follow-ups and actual comparative evaluation are still required.",
+    "Selected official LLVM 23.1.0 tools were signature/hash verified, selectively extracted, runtime-inventoried and version checked. lld is unavailable due to absent ICU 70; no native target SDK or redistribution license closure is claimed.",
+    "P01/P02 exact source fixtures are frozen before bridge/candidate implementation. P03–P08 detailed fixtures, TDD lowering probes, measurements, evaluation, completion checker and owner approval remain required.",
+    "The failed initial directory creation and sandboxed WSL inventory were local setup limitations; task-scoped directory creation and read-only WSL inventory subsequently succeeded.",
+    "This continuation changed documentation, fixture data and recorded tool observations only; validation-first checks apply to these changes. It introduces no new executable behavior and claims no additional red/green cycle.",
+    "Full scripts/check.ps1 passed after this preparation work; fresh schema/status checks also validated the updated frontier ledger. Current native probe count remains zero."
   ],
   "review": {
     "reviewer": "repository owner hereswilson",

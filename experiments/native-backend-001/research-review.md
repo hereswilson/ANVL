@@ -1,0 +1,100 @@
+# Native architecture research: contract review
+
+M3-GATE, 2026-09-04. This review informs experiments; it does not select a
+backend. [research.json](research.json) records primary sources, claim limits
+and specific paper follow-ups. [seam-audit.md](seam-audit.md) separates existing
+ANVL behavior from missing native obligations. The original protocol is intact.
+
+## What changes the experiment design
+
+| Research stratum | Finding and consequence | Evidence and remaining limit |
+| --- | --- | --- |
+| LLVM/MLIR lowering | MLIR full conversion can enforce a closed legal operation set; partial conversion can leave unknown operations. Require complete final legalization and no unresolved conversion casts. | [MLIR conversion](https://mlir.llvm.org/docs/DialectConversion/), R09. Neither conversion mode proves semantic preservation. |
+| Alternative architectures | Compare integration/proof/maintenance boundaries, not popularity. Cranelift, C, AOT and verified infrastructures solve different portions of the problem. | R03, R13–R19, R29–R30; candidate-specific implications below. All ANVL costs are unmeasured. |
+| Poison, UB, attributes | An unchosen divide must stay unexecuted when its divisor can be zero. Panic cannot become LLVM UB: that can invalidate earlier I/O. Conservative lowering must establish range, validity, lifetime and alias facts before asserting them. | Release-pinned UB manual R07; [LangRef](https://llvm.org/docs/LangRef.html), R08; [MLIR arithmetic](https://mlir.llvm.org/docs/Dialects/ArithOps/), R10. Inference: use widened u8 arithmetic and guarded division first; test stronger assumptions as negative controls, not optimizations. |
+| Layout/ABI/runtime | ISA identity does not determine calling convention or object/runtime contract. Explicit widths do not define a native ABI. | [AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst), [Windows x64](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170), [Apple ARM64](https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms), R24–R26. Scalar tests leave aggregates, variadics, unwind and broader FFI unproved. |
+| Cross-SDK closure | A multi-target compiler still needs the correct linker, sysroot and runtime inputs. Reject missing components before attempting publication. | [Clang cross compilation](https://clang.llvm.org/docs/CrossCompilation.html) and [toolchain components](https://clang.llvm.org/docs/Toolchain.html), R22–R23. Local example: the selected lld needs absent ICU 70. No ambient installation or target-SDK claim follows. |
+| Debug/provenance | Correct values do not demonstrate correct debug information. Preserve source/node identities separately from code bytes and compare unoptimized/optimized mappings. | [LLVM debugging](https://llvm.org/docs/SourceLevelDebugging.html), R27; [Debug2 paper](https://arxiv.org/abs/2011.13994), R28. Debug2's detailed invariants and our actual native mappings still need evaluation. |
+| Translation/mechanized validation | Alive2 checks bounded LLVM transformations; CompCert/CakeML prove different source/backend relations. Keep these proof boundaries explicit. | [Alive2 paper](https://web.ist.utl.pt/nuno.lopes/pubs.php?id=alive2-pldi21), [current tool limitations](https://github.com/AliveToolkit/alive2), [CompCert theorem](https://compcert.org/man/manual001.html), [CakeML](https://cakeml.org/index.html), R04/R12/R15/R18. None establishes ANVL-to-native correctness merely by integration. |
+| Miscompilation testing | Differential testing and input-conditioned metamorphic variants are complementary. Well-formed wrong output must fail, and an unchosen branch can be an important control. | [Csmith](https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf), [EMI](https://web.cs.ucdavis.edu/~su/publications/emi.pdf), R20–R21. Preserve each variant's definedness and exact input set; do not treat a compiler majority as truth. Detailed generator/reduction methodology remains follow-up. |
+| Supply chain/isolation | Authenticity requires checking provenance against expected identities. Native process authority needs explicit OS enforcement in addition to compiler checks. | [SLSA verification](https://slsa.dev/spec/v1.2/verifying-artifacts), [seccomp](https://kernel.org/doc/html/latest/userspace-api/seccomp_filter.html), R32/R36. Hashes prove identity, not correctness; resource limits are not a filesystem/network sandbox. No SLSA level or hostile-code containment is claimed. |
+| Build latency/memory | Measure the actual route, including startup and intermediate tools, and distinguish warm tool invocation from clean toolchain build cost. | R03/R19 describe design motivations; [benchmark guidance](https://github.com/google/benchmark/blob/main/docs/user_guide.md), R33, informs repeated measurements. Vendor speed claims cannot supply ANVL scores. |
+| Runtime/startup/size | Keep inputs runtime-dependent and verify result consumption; report harness, generated object/debug bytes and runtime closure separately. | R33. An optimization barrier alone does not guarantee the computation remains. Five samples on this host cannot establish application performance, energy use or another ISA's speed. |
+| Model-independent tooling | A machine-checkable schedule or receipt can keep proposal generation outside the trusted base, but its checker must establish a useful property over the actual input/output. | [Transform dialect](https://mlir.llvm.org/docs/Dialects/Transform/), [PCC](https://people.eecs.berkeley.edu/~necula/Papers/pcc_fmcs97.pdf), [llubi](https://www.llvm.org/docs/CommandGuide/llubi.html), R11/R31/R34. Schedule handles need validity checks; deterministic replay and diagnostics are tooling proxies, not AI-productivity evidence. |
+
+## Consequences for the eight frozen alternatives
+
+- **N01, minimal MLIR → LLVM:** retain the guide baseline. Existing `arith`,
+  control-flow and function dialects are sufficient to investigate the scalar
+  seam without building a speculative domain dialect. Preserve the option for
+  higher-level/domain transformations later; do not count that future value as
+  measured benefit now. The extra conversion layer adds failure/provenance and
+  tool-version boundaries as well as reusable infrastructure (R02/R09/R11).
+- **N02, direct LLVM:** a credible smaller integration for already lowered SSA.
+  It inherits LLVM's UB/attribute obligations, and must not make LLVM IR ANVL's
+  public semantic or distribution contract. Both N01 and N02 use LLVM, so their
+  agreement is correlated evidence (R01/R07/R08).
+- **N03, restricted C:** use explicit types, sequencing, guards and a pinned
+  toolchain. Wider checked operations may use supported overflow builtins or
+  explicit limb arithmetic, but compiler extensions must be named (R35).
+  C does not remove source mapping, aliasing, ABI or SDK obligations. A Clang C
+  route would also share LLVM with N01/N02; do not call that three independent
+  code generators. Prefer a pinned already-installed GCC execution control if
+  its dependency closure is available within the frozen budget.
+- **N04, Cranelift:** serious standalone integration candidate, with useful
+  compiler-validation prior art. VeriISLE and allocator checking validate
+  particular components; they do not imply every optimization, emitter, ABI or
+  ANVL lowering is verified (R03/R13/R14). Pin the relevant release before
+  asserting current capabilities or comparing compilation cost.
+- **N05, Wasm AOT:** reuse can reduce new lowering work, but the result retains a
+  runtime/configuration contract. Wasmtime native deserialization accepts
+  trusted compiled code, not arbitrary safe Wasm. Bind provenance and engine
+  configuration before admission; compatibility hashes alone are insufficient
+  (R29/R30). Inventory retained Python and Rust engine versions separately.
+- **N06, verified infrastructure:** higher assurance is possible only with a
+  specified ANVL translation and compatible runtime semantics. CompCert's
+  theorem stops at particular AST boundaries, and the public distribution has
+  commercial-use restrictions; no purchase or commercial adoption is implied
+  (R15–R17). CakeML offers another verified pipeline, with a different language,
+  memory and proof integration problem (R18). Do not reject proof-based work
+  because it is unfamiliar, or claim its theorem for an unproved bridge.
+- **N07, direct native emitter:** small code generation is possible, but owning
+  instruction encoding, relocations, register allocation, ABI and debug support
+  is real work. QBE is contextual evidence that a maintained compact backend is
+  also possible; it is not an added ninth candidate or a measured ANVL result
+  (R19). Compare lifetime maintenance, not just a tiny initial assembly sample.
+- **N08, evidence-carrying lowering:** compare a bounded checker against ordinary
+  verified-SSA plus differential validation and available UB checks. Prior PCC,
+  register-allocation checking and VeriISLE mean the general idea is not new
+  (R13/R14/R31). Promote only a concrete incremental detection or efficiency
+  benefit. A receipt listing trusted assertions or hashing wrong code is not
+  proof; the checker must inspect the actual lowering and fail on targeted
+  valid-but-wrong controls. Declining an unhelpful extra checker is a valid
+  experimental outcome.
+
+## Outstanding depth and evidence
+
+The selected Alive2, Csmith and EMI methods have now also been read: refinement
+queries distinguish new UB from value mismatch; finite unrolling bounds the
+claim; Csmith's shallow coverage metrics showed little improvement despite
+finding defects; EMI prunes only code uncovered by its fixed input set. Those
+findings reinforce complete-observation checks and guard/unchosen-branch
+controls, not test-count or coverage-percentage claims (R12/R20/R21).
+
+The CompCert TCB paper's proof-checking/extraction and assembly-expansion sections
+were also reviewed. Its historical well-formed-but-wrong instruction printing
+and clobber-contract examples show why successful assembly alone is insufficient;
+they are not claims about present CompCert defects (R16).
+
+Before architectural scoring, inspect the remaining papers' applicable methods,
+coverage and trusted-base assumptions (VeriISLE, Debug2, PCC and
+selected CakeML memory/FFI work). Keep abstract-only sources labelled
+as such in `research.json`; a bibliography is not completed deep validation.
+
+P01/P02 exact source fixtures are now frozen in `fixtures-p01-p02.json` before
+bridge or candidate implementation. Next freeze the remaining probe-specific
+tool/target contracts and P03–P08 detailed cases, implement
+the fail-first checks, and collect all attempted results. Score only evidence
+that actually exists, retain unknowns, run sensitivity analysis, and present
+the owner decision. No production rework, baseline change, target promotion or
+release authorization follows from this contract review.

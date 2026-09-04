@@ -1,7 +1,7 @@
 {
   "schema": "anvl-native-backend-research/1",
   "task_id": "M3-GATE",
-  "status": "initial_sources_only_review_incomplete",
+  "status": "broad_contract_review_recorded_probe_and_paper_followups_pending",
   "accessed_on": "2026-09-04",
   "sources": [
     {
@@ -51,6 +51,246 @@
       "title": "LLVM release license and public release-signing keys",
       "supports": "Authoritative release-key distribution and stated Apache-2.0 with LLVM-exception license.",
       "limit": "Archive license files and third-party runtime closure still require local inspection before any redistribution."
+    },
+    {
+      "id": "R07",
+      "kind": "official_documentation",
+      "url": "https://github.com/llvm/llvm-project/blob/ea7d852a70e8bdfaf601d6626a760f9771b2c4b4/llvm/docs/UndefinedBehavior.rst",
+      "title": "Pinned LLVM undefined-behavior manual",
+      "supports": "Speculating division can introduce immediate UB on an unchosen branch; UB can invalidate preceding observable I/O. Explicit guards are required.",
+      "limit": "The pinned file was retrieved and hashed through the GitHub API after the versioned HTML/raw fetch failed. This describes LLVM, not ANVL."
+    },
+    {
+      "id": "R08",
+      "kind": "official_documentation",
+      "url": "https://llvm.org/docs/LangRef.html",
+      "title": "LLVM Language Reference: attributes, pointers and data layout",
+      "supports": "noundef, nonnull, inbounds, alias and alignment assertions carry semantic obligations rather than runtime checks.",
+      "limit": "Moving documentation; consult release-pinned definitions before enabling an attribute. Omit unproved assumptions in probes."
+    },
+    {
+      "id": "R09",
+      "kind": "official_documentation",
+      "url": "https://mlir.llvm.org/docs/DialectConversion/",
+      "title": "MLIR conversion legality and materialization",
+      "supports": "Full conversion requires all operations to be legal; partial conversion permits some unknown operations. Rollback and materialization add integration/debug complexity.",
+      "limit": "Legality is structural, not a semantic-preservation proof. Use a closed final dialect set and reject unreconciled casts."
+    },
+    {
+      "id": "R10",
+      "kind": "official_documentation",
+      "url": "https://mlir.llvm.org/docs/Dialects/ArithOps/",
+      "title": "MLIR arithmetic operation semantics",
+      "supports": "arith.divui has UB on a zero divisor and exact can introduce poison. MLIR does not automatically supply ANVL checked arithmetic.",
+      "limit": "Pinned tool acceptance and direct source inspection must establish the exact release operation form."
+    },
+    {
+      "id": "R11",
+      "kind": "official_documentation",
+      "url": "https://mlir.llvm.org/docs/Dialects/Transform/",
+      "title": "MLIR Transform dialect handle validity and checking",
+      "supports": "Transform handles can be invalidated; using them can be undefined. Explicit expensive checks and use analysis exist.",
+      "limit": "Agent-generated schedules must remain untrusted bounded proposals. This is an optional later mechanism, not necessary for scalar lowering."
+    },
+    {
+      "id": "R12",
+      "kind": "original_research",
+      "url": "https://web.ist.utl.pt/nuno.lopes/pubs.php?id=alive2-pldi21",
+      "title": "Alive2: Bounded Translation Validation for LLVM (PLDI 2021)",
+      "supports": "SMT-backed translation validation can detect valid-but-wrong transformations beyond syntactic tests.",
+      "limit": "Reviewed paper sections 5–7 (refinement subqueries, function-call modeling, loop unrolling); bounded loops miss longer counterexamples and the current tool's interprocedural/build warnings remain. No Alive2 execution has occurred."
+    },
+    {
+      "id": "R13",
+      "kind": "implementation_documentation",
+      "url": "https://github.com/bytecodealliance/wasmtime/blob/main/cranelift/isle/veri/README.md",
+      "title": "VeriISLE verification strategy and 2024/2025 papers",
+      "supports": "Rule-chain verification combines manual specifications and authoritative ISA-derived semantics, with solver dependencies.",
+      "limit": "In-development coverage is not end-to-end compiler correctness. Review the linked papers' evaluation/coverage before assigning assurance ratings."
+    },
+    {
+      "id": "R14",
+      "kind": "implementation_author",
+      "url": "https://cfallin.org/blog/2021/03/15/cranelift-isel-3/",
+      "title": "Cranelift register-allocation symbolic checker",
+      "supports": "A symbolic checker can validate a particular allocator result independently of the allocator's heuristic search.",
+      "limit": "Historical design account; current enabled defaults and cost must be checked in the chosen version. Evidence-carrying validation is not novel by itself."
+    },
+    {
+      "id": "R15",
+      "kind": "official_documentation",
+      "url": "https://compcert.org/man/manual001.html",
+      "title": "CompCert semantic-preservation theorem and trusted boundary",
+      "supports": "The theorem relates CompCert C AST to assembly AST; observable traces exclude runtime and memory consumption, and preprocessing/assembly/linking boundaries remain.",
+      "limit": "ANVL-to-C lowering and runtime contracts need their own correspondence. A verified backend does not automatically verify this project."
+    },
+    {
+      "id": "R16",
+      "kind": "original_research",
+      "url": "https://arxiv.org/abs/2201.10280",
+      "title": "The Trusted Computing Base of the CompCert Verified Compiler",
+      "supports": "The authors analyze assumptions outside the checked compiler proof, relevant to honest assurance claims.",
+      "limit": "Reviewed sections 2.1–2.2 and 5.1–5.2: proof kernel/extraction, assembly printing, pseudo-instruction expansion and ABI/clobber assumptions. Historical examples are not claims of defects in current CompCert 3.18; ANVL correspondence still requires its own evidence."
+    },
+    {
+      "id": "R17",
+      "kind": "official_documentation",
+      "url": "https://compcert.org/download.html",
+      "title": "CompCert distribution and evaluation/commercial-use conditions",
+      "supports": "The official public distribution permits evaluation/research/education but excludes commercial use; a separately licensed commercial offering exists.",
+      "limit": "No purchase or adoption is authorized. Selected component licenses and commercial distribution obligations require explicit review; do not label it Apache-compatible infrastructure by default."
+    },
+    {
+      "id": "R18",
+      "kind": "official_documentation",
+      "url": "https://cakeml.org/index.html",
+      "title": "CakeML verified compiler project",
+      "supports": "Machine-code compilation with mechanized source-behavior guarantees is an alternative assurance architecture.",
+      "limit": "CakeML's language/runtime and proof stack are not ANVL's. No ANVL translation or whole native theorem exists; selected memory/FFI theorem details remain follow-up."
+    },
+    {
+      "id": "R19",
+      "kind": "official_documentation",
+      "url": "https://c9x.me/compile/",
+      "title": "QBE compact backend design",
+      "supports": "A compact maintained SSA backend illustrates the middle ground between LLVM and owning a direct emitter; documented targets include amd64, arm64 and riscv64.",
+      "limit": "QBE is contextual evidence under N07, not a ninth candidate. Its size/performance slogans are not measurements; complete ANVL target/debug requirements are not established."
+    },
+    {
+      "id": "R20",
+      "kind": "original_research",
+      "url": "https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf",
+      "title": "Finding and Understanding Bugs in C Compilers (PLDI 2011)",
+      "supports": "Random valid-program generation and compiler differential testing expose combinations missed by ordinary tests.",
+      "limit": "Reviewed sections 2.1–2.2, 3.2, 3.5 and 3.7: heuristic voting, single-meaning generation, optimization variants, shallow coverage's negative result and safety-check defects. This does not establish ANVL bug rates."
+    },
+    {
+      "id": "R21",
+      "kind": "original_research",
+      "url": "https://web.cs.ucdavis.edu/~su/publications/emi.pdf",
+      "title": "Compiler Validation via Equivalence Modulo Inputs (PLDI 2014)",
+      "supports": "Input-conditioned program variants offer a metamorphic oracle complementary to cross-compiler comparison.",
+      "limit": "Reviewed section 3.2 and Algorithm 1: profile the fixed input set, prune only uncovered statements, compare compiler configurations. Preserving those inputs does not prove universal equivalence; ANVL must preserve complete effects/panics as well."
+    },
+    {
+      "id": "R22",
+      "kind": "official_documentation",
+      "url": "https://clang.llvm.org/docs/CrossCompilation.html",
+      "title": "Clang cross-compilation guide",
+      "supports": "Target selection alone is insufficient: sysroot, ABI flags, headers, libraries and linker selection must match.",
+      "limit": "Moving documentation; no target SDK is installed by this review. Host headers/tools must not silently satisfy a target requirement."
+    },
+    {
+      "id": "R23",
+      "kind": "official_documentation",
+      "url": "https://clang.llvm.org/docs/Toolchain.html",
+      "title": "Assembling a complete Clang toolchain",
+      "supports": "Compiler, assembler/linker, compiler runtime, language/OS libraries are distinct toolchain components.",
+      "limit": "Record exact components for each probe. A single compiler archive is not a self-contained multi-OS SDK."
+    },
+    {
+      "id": "R24",
+      "kind": "official_specification",
+      "url": "https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst",
+      "title": "AAPCS64 procedure-call standard",
+      "supports": "AArch64 interoperability depends on a platform ABI, parameter/result rules and stack conventions, not merely the ISA.",
+      "limit": "Pin a released ABI revision in a native SDK; selected scalar probes do not establish aggregates, variadics, SVE/SME or all platform variants."
+    },
+    {
+      "id": "R25",
+      "kind": "official_documentation",
+      "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170",
+      "title": "Microsoft x64 calling convention",
+      "supports": "Windows x64 uses its own register/stack argument and unwind conventions.",
+      "limit": "COFF identity alone is not an ABI test. Native execution and boundary tests are needed before Windows support claims."
+    },
+    {
+      "id": "R26",
+      "kind": "official_documentation",
+      "url": "https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms",
+      "title": "Apple ARM64 platform ABI differences",
+      "supports": "Apple's platform decisions qualify the generic ARM64 ABI.",
+      "limit": "Mach-O output does not establish SDK availability, valid signing, successful linking or macOS execution."
+    },
+    {
+      "id": "R27",
+      "kind": "official_documentation",
+      "url": "https://llvm.org/docs/SourceLevelDebugging.html",
+      "title": "LLVM source-level debug information",
+      "supports": "Debug records and source mappings must be maintained as optimization changes instructions and values.",
+      "limit": "Metadata existence is weaker than correct observable debugging. Probe source subjects and inspect emitted debug information separately."
+    },
+    {
+      "id": "R28",
+      "kind": "original_research",
+      "url": "https://arxiv.org/abs/2011.13994",
+      "title": "Who is Debugging the Debuggers? (Debug2)",
+      "supports": "Optimized/unoptimized debug-behavior comparison can expose debug information defects.",
+      "limit": "Abstract reviewed; no Debug2 execution or general debugger-correctness claim. Paper invariants remain follow-up."
+    },
+    {
+      "id": "R29",
+      "kind": "official_api",
+      "url": "https://docs.wasmtime.dev/api/wasmtime/struct.Module.html",
+      "title": "Wasmtime Module deserialization safety",
+      "supports": "Precompiled native module deserialization does not validate arbitrary bytes as safe executable code.",
+      "limit": "N05 needs trusted byte provenance and exact admission; never apply ordinary Wasm-byte validation as an AOT native-code safety claim."
+    },
+    {
+      "id": "R30",
+      "kind": "official_api",
+      "url": "https://docs.wasmtime.dev/api/wasmtime/struct.Engine.html",
+      "title": "Wasmtime Engine precompilation compatibility",
+      "supports": "Precompiled output is tied to compatible engine configuration; a compatibility hash is available.",
+      "limit": "Compatibility is not authenticity or portability to arbitrary hosts. Inspect the exact retained engine release before execution."
+    },
+    {
+      "id": "R31",
+      "kind": "original_research",
+      "url": "https://people.eecs.berkeley.edu/~necula/Papers/pcc_fmcs97.pdf",
+      "title": "Proof-carrying code for mobile-code security",
+      "supports": "Separating untrusted proof production from a small checker is established prior art for N08.",
+      "limit": "Safety-policy satisfaction is not full source/native equivalence. Detailed checker/TCB methodology remains follow-up; no novelty claim."
+    },
+    {
+      "id": "R32",
+      "kind": "official_specification",
+      "url": "https://slsa.dev/spec/v1.2/verifying-artifacts",
+      "title": "SLSA 1.2 artifact verification",
+      "supports": "Verify artifact digest, signature, expected builder and build parameters against an explicit trust root.",
+      "limit": "Provenance does not prove semantic correctness or eliminate trust in the builder. This review does not assign ANVL a SLSA level."
+    },
+    {
+      "id": "R33",
+      "kind": "implementation_documentation",
+      "url": "https://github.com/google/benchmark/blob/main/docs/user_guide.md",
+      "title": "Benchmark measurement and optimization controls",
+      "supports": "Warmup, repeated samples, optimization barriers and separate memory reporting help structure measurements.",
+      "limit": "DoNotOptimize does not forbid optimizing an expression itself. Use runtime-dependent inputs and inspect generated code; no new benchmark dependency is required."
+    },
+    {
+      "id": "R34",
+      "kind": "official_documentation",
+      "url": "https://www.llvm.org/docs/CommandGuide/llubi.html",
+      "title": "LLVM UB-aware interpreter",
+      "supports": "llubi can detect executed immediate UB and poison-sensitive behavior and supports step, memory and stack limits.",
+      "limit": "An execution-based checker covers only executed paths and is not translation validation. Defaults can be unbounded; set explicit limits and verify pinned tool behavior."
+    },
+    {
+      "id": "R35",
+      "kind": "official_documentation",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.1.0/gcc/Integer-Overflow-Builtins.html",
+      "title": "GCC integer-overflow builtins",
+      "supports": "Checked overflow builtins have defined full-domain behavior rather than relying on signed overflow.",
+      "limit": "This is a compiler extension, not portable ISO C. The initial u8 C probe can use explicit widening/guards; larger widths need their own checked representation contract."
+    },
+    {
+      "id": "R36",
+      "kind": "official_documentation",
+      "url": "https://kernel.org/doc/html/latest/userspace-api/seccomp_filter.html",
+      "title": "Linux seccomp filtering",
+      "supports": "Syscall filtering and no_new_privs are explicit kernel mechanisms for restricting native execution.",
+      "limit": "Filtering alone is not a full sandbox. Time/memory limits do not deny filesystem/network authority; the native runner's actual boundary must be documented and tested."
     }
   ],
   "tool_feasibility": {
@@ -61,8 +301,10 @@
     "archive_bytes": 2014511320,
     "provider_digest": "sha256:18da30f77f475688a18f7704d23f9f155ae007ed9922dbed6850a9419d9fec8c",
     "downloaded": true,
-    "executed": false,
-    "signature_and_attestation": "Detached GPG signature and archive hash verified; see toolchain-verification.json. Attestation companion retained but not cryptographically verified because installed gh lacks that command. No LLVM binary has executed."
+    "executed": true,
+    "signature_and_attestation": "GPG/hash verification preceded selective extraction and runtime inventory. Twelve pinned tools passed version checks; lld remains unused because ICU 70 is absent. See toolchain-runtime.json. No ANVL native candidate has executed."
   },
-  "remaining": "All twelve preregistered strata need a complete claim-to-source review, especially independent semantics, UB/provenance, SDK/ABI/debug boundaries, formal/translation validation, alternative backend tradeoffs, supply chain and resource costs. No final candidate score or recommendation exists."
+  "remaining": "Primary implementation/specification contracts across all twelve strata are recorded, but this is not final architectural evaluation. Read the identified papers' relevant method/coverage/TCB sections, pin probe-specific language/ABI contracts, execute the frozen probes, and assign evidence-backed uncertainty and sensitivity ratings. No recommendation or owner promotion exists.",
+  "review_file": "research-review.md",
+  "code_seam_audit": "seam-audit.md"
 }

@@ -949,6 +949,16 @@
       "accessed_on": "2026-09-04",
       "supports": ["F-M3-NATIVE"],
       "caution": "Preparation and initial research only; no native candidate result, completed architecture review, owner promotion or new target claim."
+    },
+    {
+      "id": "S095",
+      "kind": "local_evidence",
+      "title": "M3 native code-seam and research contract review",
+      "url": "experiments/native-backend-001/research.json",
+      "pin": "sha256:4828590c33f6df391978853d52818854790176115044469580f917ae0afae148",
+      "accessed_on": "2026-09-04",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "Contract review, selected paper methods, source-fixture freeze and version-only tool qualification; remaining paper follow-ups, native probes, comparison and owner promotion are not complete."
     }
   ],
   "decisions": [
@@ -1978,11 +1988,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Unsafe LLVM assumptions, unversioned target facts, or premature ABI stability block native release claims.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S016", "S018", "S019", "S026", "S094"],
+      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095"],
       "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "C lowering", "Cranelift", "retained Wasm AOT", "verified compiler infrastructure", "small direct native emitter", "first-principles: independently checked evidence-carrying lowering with conservative fallback"],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "M3-GATE began only after UPGRADE-001 completed current dependency requalification. Its frozen protocol compares eight approaches and keeps ten hard constraints ahead of ratings. Preparation tests pass; code-level audit, research, tool verification, candidate probes, architecture evaluation and owner decision remain pending. The guide's MLIR-to-LLVM baseline is not changed by activation."
+      "notes": "M3-GATE began only after UPGRADE-001 completed current dependency requalification. Its frozen protocol compares eight approaches with ten hard constraints ahead of ratings. Code-seam audit, primary-source contracts, selected paper methods, P01/P02 source fixtures and twelve tool version checks are recorded. Remaining paper/contract follow-ups, P03–P08 fixture freezes, native TDD probes, evaluation and owner decision remain pending. The guide's MLIR-to-LLVM baseline is unchanged."
     },
     {
       "id": "F-M4-BUILD-STAGE1",

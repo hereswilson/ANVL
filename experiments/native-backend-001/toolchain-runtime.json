@@ -1,0 +1,181 @@
+{
+  "schema": "anvl-native-toolchain-runtime/1",
+  "task_id": "M3-GATE",
+  "date": "2026-09-04",
+  "state": "twelve_tools_version_smoke_passed_lld_unavailable",
+  "release": "llvmorg-23.1.0",
+  "release_tag_object": "9b0f9b1eb4a233717c6ed014cff6f8a7c65512de",
+  "source_commit": "ea7d852a70e8bdfaf601d6626a760f9771b2c4b4",
+  "host": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux",
+  "tool_directory": "target/native-backend-001/toolchain/LLVM-23.1.0-Linux-X64",
+  "selected_tree_apparent_bytes": 1578969265,
+  "tools": [
+    {
+      "name": "clang-23",
+      "bytes": 282462064,
+      "sha256": "sha256:31f2365833470578901e5c2aea2686665a04ffecdc08f8d97a041e54e2639e07",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llc",
+      "bytes": 191019232,
+      "sha256": "sha256:b96d87ffad96a845377167b79b9cde57f928abc0b2cafe6eecc5d2470a17695b",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "lld",
+      "bytes": 213649328,
+      "sha256": "sha256:5e69cd53058246af05ba4d9a899994fe55a9023b7e9207b3e786cbdc8c64d03c",
+      "execution_allowed": false,
+      "reason": "Missing ICU 70 runtime; do not execute or silently install/substitute."
+    },
+    {
+      "name": "llvm-as",
+      "bytes": 7350896,
+      "sha256": "sha256:3e5b9efb59e5391febe138c26f46a7f2422ef68ecf5a442d1556651cd3b1f8d2",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llvm-dis",
+      "bytes": 5119312,
+      "sha256": "sha256:4944008c383ed1ae5685e48dd01ccf60178510f8d71f0523469806a4612b8f27",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llvm-dwarfdump",
+      "bytes": 46295272,
+      "sha256": "sha256:ffe97f0f429b14825bd9c295da29975ce50e969e9062778bebd31d83511fd3d2",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llvm-objdump",
+      "bytes": 53217864,
+      "sha256": "sha256:bcfd58c9e1b37050f19b85c974d571ecd240befd53c2be82652510260281b692",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llvm-readobj",
+      "bytes": 13106704,
+      "sha256": "sha256:0d162a2768c991b4936ba776a6abb86ab0f336fd570e88ea0a0b868fc8af7805",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llvm-size",
+      "bytes": 7247088,
+      "sha256": "sha256:aeef20a9b4be8386cac38ea107eeac54e765c8ee1760d359c7675f66c65ee6d0",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "mlir-opt",
+      "bytes": 442888528,
+      "sha256": "sha256:8747b3726d796becbd8dc0c42825bdc759437d34ad42ea2ff9660e2d3c7f6d89",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "mlir-translate",
+      "bytes": 93618536,
+      "sha256": "sha256:b39d8960dd96463231aff0d235a9628d257de535296ea743a393ccb62cc8ee1a",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "opt",
+      "bytes": 199980592,
+      "sha256": "sha256:24511b1078e00c797bc68408539085c3f47a0ec420aa5b3e551b7ec71252f370",
+      "execution_allowed": true,
+      "reason": "ELF dependencies match explicit WSL runtime inventory below."
+    },
+    {
+      "name": "llubi",
+      "bytes": 6903672,
+      "sha256": "sha256:d1f853b25831d13b68c0bdefe16d45eaff803cb507c464ecee7c48789c8610c1",
+      "execution_allowed": true,
+      "reason": "Extracted from the same verified archive; readelf confirms the same six pinned runtime dependencies before execution."
+    }
+  ],
+  "runtime_libraries": [
+    {
+      "name": "libm.so.6",
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "sha256:1b87a1a50b496cfead2b0ad134c2ff536705c82608db240c7e8aa48d6c0e4217"
+    },
+    {
+      "name": "libz.so.1",
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3",
+      "sha256": "sha256:9b64150b28505a33d6bc3ecf709c279f6de97a1c184dbda65d06ee4537f6d286"
+    },
+    {
+      "name": "libstdc++.so.6",
+      "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+      "sha256": "sha256:1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+    },
+    {
+      "name": "libgcc_s.so.1",
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "sha256": "sha256:d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+    },
+    {
+      "name": "libc.so.6",
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "sha256:d8db8739a1633c972cec6a4fe0566bdcec6fd088f98723492ab0361f66238f75"
+    },
+    {
+      "name": "ld-linux-x86-64.so.2",
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "sha256:1cd555ac46b7887edeaf3c42aac5408c8135e52f6b37870da2cf82d5fe14e829"
+    }
+  ],
+  "packages": {
+    "libc6:amd64": "2.39-0ubuntu8.7",
+    "libgcc-s1:amd64": "14.2.0-4ubuntu2~24.04.1",
+    "libstdc++6:amd64": "14.2.0-4ubuntu2~24.04.1",
+    "zlib1g:amd64": "1:1.3.dfsg-3.1ubuntu2.1"
+  },
+  "licenses": {
+    "llvm": {
+      "path": "target/native-backend-001/toolchain/llvm-LICENSE.TXT",
+      "sha256": "sha256:8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "source": "https://github.com/llvm/llvm-project/blob/ea7d852a70e8bdfaf601d6626a760f9771b2c4b4/llvm/LICENSE.TXT"
+    },
+    "redistribution_authorized": false,
+    "limit": "Task-local evaluation only. The binary archive contains only the Support/LICENSE.TXT notice among license-named members. Full per-component and transitive license packaging remains a release-SDK obligation; these local system libraries are not bundled or redistributed."
+  },
+  "documentation": {
+    "ub": {
+      "path": "target/native-backend-001/toolchain/UndefinedBehavior.rst",
+      "sha256": "sha256:0e1bc27deaf1f5e6f899d374a8b28c7f11a23b3f7821933219085810112e17d4"
+    }
+  },
+  "inspection": "System readelf -d inspected every selected binary. All except lld need exactly the six recorded runtime SONAMEs; their transitive DT_NEEDED sets also close over these six libraries. Release RUNPATH references adjacent extracted lib directories, and no shared libraries from the archive were extracted. All twelve permitted tools passed clean-environment version checks; Clang reports the pinned source commit. This is local host-tool compatibility, not a target SDK. Recheck hashes and resolution at replay; clear LD_PRELOAD/LD_LIBRARY_PATH and use absolute tool paths.",
+  "failures": [
+    "WSL /usr/bin/rg is absent; read-only ELF filtering used grep instead.",
+    "Initial raw.githubusercontent.com license fetch returned HTTP 404; GitHub contents API returned the pinned file successfully.",
+    "Windows hashing of WSL symlink aliases failed; hashes were computed for nonzero-length real binaries, with aliases inspected using WSL readelf."
+  ],
+  "total_tool_storage_bytes": 3594916598,
+  "version_smoke": {
+    "argv": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu",
+      "--exec",
+      "bash",
+      "-lc",
+      "set -e; task_dir=/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/toolchain; task_bin=$task_dir/LLVM-23.1.0-Linux-X64/bin; for tool in clang-23 mlir-opt mlir-translate opt llc llvm-as llvm-dis llvm-readobj llvm-dwarfdump llvm-objdump llvm-size llubi; do printf \"%s\\n\" \"$tool\"; /usr/bin/env -i LANG=C LC_ALL=C /usr/bin/timeout 60 \"$task_bin/$tool\" --version; done"
+    ],
+    "exit_code": 0,
+    "output_hash": "sha256:ac437b42e0023bdbf4a57a447b0ed1229b466cd8d7ef9f30a3e4fe5c44047a8b",
+    "log": "target/native-backend-001/toolchain/version-smoke.log",
+    "tools_passed": 12,
+    "all_versions": "23.1.0"
+  }
+}

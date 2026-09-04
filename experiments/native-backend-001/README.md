@@ -1,6 +1,7 @@
 # Native backend architecture gate
 
-Status: M3-GATE in progress; comparison protocol frozen, not architecture-approved.
+Status: M3-GATE in progress; protocol and first source fixtures frozen,
+code-seam/contract review recorded, not architecture-approved.
 UPGRADE-001 completed at `a94b47d8c0f804dadd1dcab64cfd3ad30da43f66` before this
 gate started. No native backend or new target support is implemented here yet.
 
@@ -18,13 +19,21 @@ Run the preparation check with:
 pwsh -NoProfile -File experiments/native-backend-001/test-protocol.ps1
 ```
 
-Next: finish the actual code-seam audit and primary-source review; acquire and
-verify a pinned task-local toolchain; freeze detailed semantic fixtures; add
-fail-first lowering/validation probes; measure and compare; draft the owner
-decision and ordered M3 tasks. The full native-gate completion checker and
-architecture proposal are still pending. RELEASE-001 is unchanged.
+The [code-seam audit](seam-audit.md) and [research contract review](research-review.md)
+now map existing interfaces and primary-source findings to all twelve research
+strata and eight candidates. Selected Alive2, Csmith and EMI methods have also
+been reviewed; the remaining paper-specific follow-ups are named, not hidden.
+[P01/P02 fixtures](fixtures-p01-p02.json) freeze five real-source arithmetic
+programs over every u8 pair at widths 32/64, plus guarded division branches.
+No bridge or native candidate has executed those fixtures yet.
 
-## Initial findings, not the completed research review
+Next: finish the named paper/contract follow-ups, qualify final probe tool/SDK
+inputs, implement fail-first bridge/lowering tests, and freeze the remaining
+P03–P08 cases before execution. Then measure/compare and draft the owner decision
+and ordered M3 tasks. The full native-gate completion checker and architecture
+proposal remain pending. RELEASE-001 is unchanged.
+
+## Research and tool preparation
 
 - LLVM 23.1.0 is available. Its release notes include IR and API changes, so
   moving documentation or an unpinned system compiler cannot define our native
@@ -43,13 +52,17 @@ The official LLVM 23.1.0 Linux x64 archive is approximately 2 GB. It is now
 downloaded in task-local scratch storage; its digest and detached release
 signature passed verification against the release keys linked by LLVM.
 [Verification evidence](toolchain-verification.json) records the fingerprint,
-trust assumptions and warnings. Nothing was installed globally or executed.
-The complete archive plus expanded contents would exceed the frozen scratch
-budget, so extraction must select the required tools. License files, executable
-hashes, runtime closure and native compatibility remain explicit work.
+trust assumptions and warnings. The selected extraction stays within the frozen
+scratch budget; [runtime inventory](toolchain-runtime.json) pins executable and
+WSL shared-library hashes. Twelve tools pass clean-environment version checks.
+The bundled lld remains unused because ICU 70 is absent; this is an explicit
+toolchain gap, not permission for ambient installation. The pinned LLVM license
+was retrieved; complete redistribution license packaging and native target SDKs
+remain release/implementation obligations. No tools were installed globally,
+and no candidate correctness or performance result exists yet.
 
 The reusable seams identified so far are the checked-source elaborator,
 Core SSA verifier/interpreter, independent Python model and mechanized bridge,
 portable artifact binding helpers, and existing target/profile authority.
-Their exact native applicability still needs code-level review. Remote M2
-evidence establishes a bounded Wasm host crossing, not a native SDK or ABI.
+Their native applicability and remaining obligations are recorded in the audit.
+Remote M2 evidence establishes a bounded Wasm host crossing, not a native SDK or ABI.

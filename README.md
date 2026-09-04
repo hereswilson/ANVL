@@ -38,8 +38,10 @@ a fresh advisory scan and independently checked artifact digests passed.
 separate from historical M2 results; Actions is disabled again. M3-GATE will
 qualify the native-backend architecture, not implement the full backend.
 [M3-GATE preparation](experiments/native-backend-001/README.md) is now active:
-the comparison protocol and its test-first safety controls are in place;
-native experiments and the owner architecture decision remain pending.
+the comparison protocol, code-seam audit, primary-source contract review and
+first exhaustive source fixtures are in place. A pinned LLVM/MLIR tool subset
+passes local version checks; native experiments and the owner architecture
+decision remain pending.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
 revision `a0d00e4344f3b20b43225d825edbc359e13bee2f`: two native x86-64/ARM64
 builders, all four builder/runtime crossings, complete source/independent/SSA/

@@ -16,7 +16,7 @@
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "Research, detailed case freeze, tool verification, lowering probes, comparison, completion checker and owner decision remain required.",
+    "Detailed P01/P02 sources, code-seam audit, broad contract review and version-only tool qualification are recorded. Remaining paper/contract follow-ups, P03–P08 case freezes, bridge/lowering/measurement, comparison, completion checker and owner decision remain required.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {
@@ -30,5 +30,28 @@
     "output_hash": "sha256:1b4c4b062138aed3c14469db010581fe64d4919e318411c1a309f2f43f532b94",
     "log": "target/native-backend-001/repository-preparation.log"
   },
-  "toolchain_preparation": "Archive digest and release signature verified; extraction, licenses, runtime closure and execution pending. See toolchain-verification.json."
+  "toolchain_preparation": "Selected official LLVM 23.1.0 binaries are hash/signature-bound and twelve pass version checks with an explicitly inventoried WSL runtime closure. lld is unused due to missing ICU 70. This is not a native target SDK; see toolchain-runtime.json.",
+  "preparation_review": {
+    "base_revision": "73d42df92ce464c75f0dd1d28e82a0ef3e09ccff",
+    "code_seams": "seam-audit.md",
+    "research": "research-review.md",
+    "research_status": "contract_review_and_selected_paper_methods_complete_remaining_paper_followups_pending",
+    "fixtures": "fixtures-p01-p02.json",
+    "fixtures_sha256": "sha256:428916c7833b88342593d17cf327a927537b6ec91f41e429a82a81a3ea00dcda",
+    "native_fixture_executions": 0,
+    "version_only_tools_passed": 12,
+    "unavailable_tool": "lld: ICU 70 missing"
+  },
+  "repository_research_preparation_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 0,
+    "output_hash": "sha256:91667be8e3909b966ff8d8d87aa915bcbc9e90cfa79e833ba2883f4339413e85",
+    "log": "target/native-backend-001/research-preparation-gate.log",
+    "scope": "Aggregate repository gate; final registry metadata additionally passed fresh schema/status validation. No new native fixture execution is included."
+  }
 }

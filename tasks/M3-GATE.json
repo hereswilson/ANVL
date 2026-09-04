@@ -8,9 +8,54 @@
     "No mandatory model, custom VM, speculative optimizer, general FFI, concurrency, managed memory or domain language feature.",
     "No ambient tool installation, paid service, recurring Actions, public repository, weakened validator, altered historical evidence or unrelated PDF change."
   ],
-  "rules": ["ABI-001", "AGENT-LIFE-001", "AGENT-LIFE-004", "AGENT-LIFE-005", "AGENT-LIFE-006", "BACKEND-001", "BACKEND-002", "CPU-001", "CPU-002", "CPU-003", "ENG-001", "ENG-002", "ENG-003", "LAB-001", "LAB-002", "LAB-REVIEW-001", "LLVM-001", "OPT-001", "OPT-002", "PORT-001", "PORT-002", "REPRO-001", "ROADMAP-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "TST-006"],
-  "depends_on": ["UPGRADE-001", "M2-006", "M1F-001", "M1F-004"],
-  "allowed_paths": ["README.md", "tasks/M3-GATE.json", "evidence/agent/M3-GATE.json", "experiments/native-backend-001/**", "experiments/design-coverage-001/ledger.json", "experiments/design-coverage-001/results.json", "scripts/check.ps1", "tools/status-check.ps1", "spec/decisions/0044-*.md", "target/native-backend-001/**"],
+  "rules": [
+    "ABI-001",
+    "AGENT-LIFE-001",
+    "AGENT-LIFE-004",
+    "AGENT-LIFE-005",
+    "AGENT-LIFE-006",
+    "BACKEND-001",
+    "BACKEND-002",
+    "CPU-001",
+    "CPU-002",
+    "CPU-003",
+    "ENG-001",
+    "ENG-002",
+    "ENG-003",
+    "LAB-001",
+    "LAB-002",
+    "LAB-REVIEW-001",
+    "LLVM-001",
+    "OPT-001",
+    "OPT-002",
+    "PORT-001",
+    "PORT-002",
+    "REPRO-001",
+    "ROADMAP-001",
+    "SUPPLY-001",
+    "TST-001",
+    "TST-003",
+    "TST-004",
+    "TST-006"
+  ],
+  "depends_on": [
+    "UPGRADE-001",
+    "M2-006",
+    "M1F-001",
+    "M1F-004"
+  ],
+  "allowed_paths": [
+    "README.md",
+    "tasks/M3-GATE.json",
+    "evidence/agent/M3-GATE.json",
+    "experiments/native-backend-001/**",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/results.json",
+    "scripts/check.ps1",
+    "tools/status-check.ps1",
+    "spec/decisions/0044-*.md",
+    "target/native-backend-001/**"
+  ],
   "acceptance": [
     "Audit the actual reusable checked-source, Core SSA, interpreter, independent/mechanized oracle, target/profile, artifact, capability, diagnostic and reproducibility seams; distinguish existing coverage from missing native contracts.",
     "Freeze hard constraints, candidate scope, comparison axes, probe inputs, budgets, failure policy and stopping/promotion criteria before candidate measurements; record amendments separately and never backdate preregistration.",
@@ -23,8 +68,34 @@
     "Produce a researched recommendation with uncertainty, tradeoffs, sensitivity analysis and ordered M3 implementation slices. Keep the guide baseline unless an owner-approved decision explicitly changes it.",
     "Pass focused and aggregate repository gates, synchronize the design frontier/task/evidence/status records, and obtain owner approval before marking M3-GATE complete. RELEASE-001 is unchanged."
   ],
-  "required_outputs": ["experiments/native-backend-001/README.md", "experiments/native-backend-001/preregistration.json", "experiments/native-backend-001/research.json", "experiments/native-backend-001/results.json", "experiments/native-backend-001/proposal.md", "experiments/native-backend-001/test-protocol.ps1", "experiments/native-backend-001/check.ps1", "evidence/agent/M3-GATE.json"],
-  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
-  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "The experimental validators, comparison contracts and lowering probes are executable behavior. Each receives real fail-first regressions; research and evidence-only updates use validation without fabricated red runs."},
-  "completion_dependencies": {"agent_executable": true, "external": ["owner_decision"]}
+  "required_outputs": [
+    "experiments/native-backend-001/README.md",
+    "experiments/native-backend-001/preregistration.json",
+    "experiments/native-backend-001/research.json",
+    "experiments/native-backend-001/results.json",
+    "experiments/native-backend-001/proposal.md",
+    "experiments/native-backend-001/test-protocol.ps1",
+    "experiments/native-backend-001/check.ps1",
+    "evidence/agent/M3-GATE.json",
+    "experiments/native-backend-001/seam-audit.md",
+    "experiments/native-backend-001/research-review.md",
+    "experiments/native-backend-001/toolchain-runtime.json",
+    "experiments/native-backend-001/fixtures-p01-p02.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The experimental validators, comparison contracts and lowering probes are executable behavior. Each receives real fail-first regressions; research and evidence-only updates use validation without fabricated red runs."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": [
+      "owner_decision"
+    ]
+  }
 }
