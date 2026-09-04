@@ -19,9 +19,12 @@ $producer = Join-Path $target ('debug/anvl-native-probe-bridge' + $(if ($IsWindo
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $Python -B (Join-Path $PSScriptRoot 'test-lowering.py') $producer
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$p03Producer = Join-Path $target ('debug/p03' + $(if ($IsWindows) { '.exe' } else { '' }))
+& $Python -B (Join-Path $PSScriptRoot 'test-p03.py') $p03Producer
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 foreach ($check in @('test-exhaustive.py', 'test-scalar-record.py')) {
     & $Python -B (Join-Path $PSScriptRoot $check)
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-Write-Output 'M3 bridge, lowering admission, domain accounting and recorded scalar evidence verified; native execution is a separate campaign and architecture promotion remains pending.'
+Write-Output 'M3 scalar and P03 source bridges, scalar lowering admission, domain accounting and evidence bindings verified; native execution is a separate campaign and architecture promotion remains pending.'
 exit 0

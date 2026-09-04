@@ -1,7 +1,120 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
-  "status": "scalar_native_p01_p02_and_targeted_fault_controls_passed",
+  "repository_p03_source_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/p03-repository-gate.log",
+    "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
+    "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
+  },
+  "status": "scalar_native_passed_p03_source_export_qualified_native_pending",
+  "p03_source": {
+    "status": "source_export_and_independent_replay_passed_native_pending",
+    "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
+    "contract": "p03-contract.md",
+    "record": "p03-results.json",
+    "record_sha256": "sha256:2f0d3d0d25bcd202549e43c3e34c34c36ca7ad6bbf8b8479003e6ea228448c0c",
+    "per_host": {
+      "rust_checks": 3,
+      "source_target_combinations": 26,
+      "source_ssa_independent_agreements": 1058,
+      "exact_replays": 26,
+      "response_projection_mutations": 54,
+      "process_input_rejections": 3,
+      "record_mutations": 8
+    },
+    "matching_export_and_observation_digests": true,
+    "observation_stream_sha256": "b356f298a2f7b6f01c4b08bcc502fb39c75e7f592e2ebda546644c2d6c5be4a0",
+    "tdd": [
+      {
+        "check": [
+          "cargo",
+          "test",
+          "--offline",
+          "--locked",
+          "--manifest-path",
+          "experiments/native-backend-001/bridge/Cargo.toml",
+          "--target-dir",
+          "target/native-backend-001/bridge",
+          "--bin",
+          "p03"
+        ],
+        "red_exit": 101,
+        "expected_red": "Compiled tests fail because P03 checked-source export is not implemented.",
+        "red_log": "target/native-backend-001/p03-export-red.log",
+        "red_sha256": "sha256:9e6a2e82bfa537e85fa287100f35b22921fe401854f94b4262d0f0df66070dba",
+        "green_log": "target/native-backend-001/p03-export-green-final.log",
+        "green_sha256": "sha256:68734ddfb2c206c3fcd1f9f2c3ebcfd0f99344e7f7b8dec30b5ebe0388111fc4",
+        "green_exit": 0
+      },
+      {
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-p03.py",
+          "target/native-backend-001/bridge/debug/p03.exe"
+        ],
+        "red_exit": 1,
+        "expected_red": "P03 independent-response admission is not implemented.",
+        "red_log": "target/native-backend-001/p03-response-red.log",
+        "red_sha256": "sha256:c4786d8b701c0ccc0b333a7d10ff1e66fc1c43b74c844feefb9033b8d4a5bd8c",
+        "green_log": "target/native-backend-001/p03-response-windows.log",
+        "green_sha256": "sha256:7dece06edd69ee350a7a7f84c9ac16a7d4c83118e41fb08731763906c87322a2",
+        "green_exit": 0
+      },
+      {
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-p03.py",
+          "target/native-backend-001/bridge/debug/p03.exe"
+        ],
+        "red_exit": 1,
+        "expected_red": "P03 recorded/fresh correspondence check is not implemented.",
+        "red_log": "target/native-backend-001/p03-record-red.log",
+        "red_sha256": "sha256:4b2c79f8741807a6988d2505deda4d798169307794b9b63e42dff46ee4805563",
+        "green_log": "target/native-backend-001/p03-record-green.log",
+        "green_sha256": "sha256:b60f1d48ed7249ecbe8abdd359751d5ee02bb6522cdd26cad236b3781a024145",
+        "green_exit": 0
+      }
+    ],
+    "retained_earlier_green": [
+      {
+        "log": "target/native-backend-001/p03-export-green-attempt-1.log",
+        "sha256": "sha256:bba34f85cfdc9378a7e68997ae679dc56e53fbeb9f795cfa9a00ea9cf2c34913",
+        "exit": 0,
+        "scope": "Earlier green before added defensive regression controls; not discarded."
+      },
+      {
+        "log": "target/native-backend-001/p03-response-green-attempt-1.log",
+        "sha256": "sha256:00d5f67e9959ad21ce55b2395f54eab57dbcda47dcfa9dbd0b25c5629bf13188",
+        "exit": 0,
+        "scope": "Earlier green before added defensive regression controls; not discarded."
+      }
+    ],
+    "ubuntu_final": {
+      "log": "target/native-backend-001/p03-record-linux-green.log",
+      "sha256": "sha256:c838cf084f34bdd2025ce934d1a939208ce112fe38e861a07c289f3473537b5f",
+      "exit": 0
+    },
+    "native_executions": 0,
+    "pending": [
+      "Independent closed serialized-SSA admission including call signatures, checked projections and access metadata",
+      "Exact native ABI framing/decoder freeze and real N01/N02/N03 calls/inout execution with compiled faults",
+      "Graph-only host fixtures, externally collected ordered effects, request boundary and omission/reordering controls",
+      "Width-sensitive layout/target SDK checks; no i386 or source usize/aggregate support inferred"
+    ],
+    "scope": "Reused shared input projector, independent Python interpreter and transport comparator. P01/P02 implementation and evidence unchanged; no production crate or public schema changes."
+  },
   "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
   "preregistration_sha256": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
   "preparation_tests": {

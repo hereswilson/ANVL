@@ -56,7 +56,8 @@ request/interpreter inputs. These checks do not qualify native execution
 containment by themselves. The separate native campaign applies its own
 namespace/syscall/resource boundary, described below.
 
-Next: freeze the remaining P03–P08 cases and contracts before execution.
+Next: qualify native P03 calls/inout admission and ABI using the now-frozen source
+cases below; freeze host graph/layout and remaining P04–P08 details before execution.
 Measure/compare and draft the owner decision
 and ordered M3 tasks. The full native-gate completion checker and architecture
 proposal remain pending. RELEASE-001 is unchanged.
@@ -153,3 +154,33 @@ These are bounded semantic microprobes, not performance benchmarks or a
 whole-language proof. Calls/inout/effects/layout, target objects, debug mappings,
 repeatable resource measurements, the N08 comparison and the owner decision
 remain required. Production code, public schemas and RELEASE-001 are unchanged.
+
+## P03 checked-source export checkpoint
+
+[P03 source fixtures](fixtures-p03-source.json) freeze 13 real programs and
+1058 source/argument/width observations before implementation. The separate
+`p03` binary exports actual verified calls, access tokens, checked-call edge
+projections and ordered entry commits. It rejects recursion, oversized signatures,
+unsupported ownership/types and requests outside the frozen source/id registry.
+No production crate, existing scalar exporter or P01/P02 input changed.
+
+Windows and Ubuntu/WSL each passed all 1058 source/SSA/independent agreements,
+26 exact replays, 54 response/input-projection corruption controls and three
+malformed/oversized process inputs. The canonical complete export and observation
+digests match across hosts. This covers nested and panic copyback across all u8
+entry values, local inout, bool/read calls, mixed updates and 16/17/128 ordered
+inout parameters. It is **source-export evidence, not native P03 execution**.
+
+[p03-results.json](p03-results.json) binds source pins, complete per-cell digests
+and both host logs. The normal bridge gate reruns the corpus and checks it against
+the record, with eight corrupted-record controls. Missing historical scratch logs
+on a fresh checkout do not imply fresh execution on both hosts; the current-host
+replay still checks its exact observations and source pins. Producer executable
+hashes describe the recorded builds, not a cross-host binary-identity claim.
+
+The [P03 contract](p03-contract.md) records the researched ABI direction and
+remaining host/layout work. The Python wrapper reuses the independent model and
+input-only projector by adapting schema tags in copies; it does not deserialize
+a Rust proof or independently verify serialized SSA. Closed native admission,
+exact ABI framing/decoder tests, actual N01/N02/N03 execution, native copyback
+faults and externally collected host effects are still required before P03 closes.

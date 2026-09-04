@@ -11,7 +11,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:baa83e8ab1176401d8950c24b7adc5b618c9f2bae90180e1b17fba13b02ece60"
+    "ledger": "sha256:597f229dc8d86192c8562395d31c7084d01ee49986d4e92bf3cee9192c0408b9"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",

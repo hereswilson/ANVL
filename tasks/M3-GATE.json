@@ -103,7 +103,13 @@
     "experiments/native-backend-001/mutations.py",
     "experiments/native-backend-001/test-mutations.py",
     "experiments/native-backend-001/scalar-results.json",
-    "experiments/native-backend-001/test-scalar-record.py"
+    "experiments/native-backend-001/test-scalar-record.py",
+    "experiments/native-backend-001/fixtures-p03-source.json",
+    "experiments/native-backend-001/p03-contract.md",
+    "experiments/native-backend-001/bridge/src/bin/p03.rs",
+    "experiments/native-backend-001/p03.py",
+    "experiments/native-backend-001/test-p03.py",
+    "experiments/native-backend-001/p03-results.json"
   ],
   "constraints": {
     "semantic_change": false,

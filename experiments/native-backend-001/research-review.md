@@ -141,3 +141,17 @@ the fail-first checks, and collect all attempted results. Score only evidence
 that actually exists, retain unknowns, run sensitivity analysis, and present
 the owner decision. No production rework, baseline change, target promotion or
 release authorization follows from this contract review.
+
+## P03 call/ABI follow-up
+
+The current LLVM call-convention, parameter-attribute and data-layout sections,
+plus MLIR func/LLVM call documentation, were checked before the P03 source
+exporter. [P03 contract](p03-contract.md) maps these sources to exact-signature
+calls, explicit initialized scalar buffers and normal/panic copyback. The
+representation is a reversible probe choice, not a production ABI preference;
+large aggregate returns and richer conventions remain architecture tradeoffs.
+The pinned LLVM tools must still validate the eventual native syntax/layout.
+
+Actual source, SSA and independent-model evidence now qualifies the 13 frozen
+source programs on Windows and Ubuntu. This establishes usable input projection,
+not native call correctness, layout support or a new backend recommendation.

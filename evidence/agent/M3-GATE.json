@@ -62,12 +62,104 @@
       "experiments/native-backend-001/mutations.py",
       "experiments/native-backend-001/test-mutations.py",
       "experiments/native-backend-001/scalar-results.json",
-      "experiments/native-backend-001/test-scalar-record.py"
+      "experiments/native-backend-001/test-scalar-record.py",
+      "experiments/native-backend-001/fixtures-p03-source.json",
+      "experiments/native-backend-001/p03-contract.md",
+      "experiments/native-backend-001/bridge/src/bin/p03.rs",
+      "experiments/native-backend-001/p03.py",
+      "experiments/native-backend-001/test-p03.py",
+      "experiments/native-backend-001/p03-results.json"
     ],
     "semantic_change": false
   },
   "external_validations": [],
   "commands": [
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4"},
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "experiments/native-backend-001/bridge/Cargo.toml",
+        "--target-dir",
+        "target/native-backend-001/bridge",
+        "--bin",
+        "p03"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:9e6a2e82bfa537e85fa287100f35b22921fe401854f94b4262d0f0df66070dba"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "experiments/native-backend-001/bridge/Cargo.toml",
+        "--target-dir",
+        "target/native-backend-001/bridge",
+        "--bin",
+        "p03"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:68734ddfb2c206c3fcd1f9f2c3ebcfd0f99344e7f7b8dec30b5ebe0388111fc4"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-p03.py",
+        "target/native-backend-001/bridge/debug/p03.exe"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:c4786d8b701c0ccc0b333a7d10ff1e66fc1c43b74c844feefb9033b8d4a5bd8c"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-p03.py",
+        "target/native-backend-001/bridge/debug/p03.exe"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7dece06edd69ee350a7a7f84c9ac16a7d4c83118e41fb08731763906c87322a2"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-p03.py",
+        "target/native-backend-001/bridge/debug/p03.exe"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:4b2c79f8741807a6988d2505deda4d798169307794b9b63e42dff46ee4805563"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-p03.py",
+        "target/native-backend-001/bridge/debug/p03.exe"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:b60f1d48ed7249ecbe8abdd359751d5ee02bb6522cdd26cad236b3781a024145"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "set -e; cd /mnt/c/Users/Wilson/dev/repos/AILang; /usr/bin/python3 -B experiments/native-backend-001/test-p03.py target/native-backend-001/bridge-linux/debug/p03"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c838cf084f34bdd2025ce934d1a939208ce112fe38e861a07c289f3473537b5f"
+    },
     {
       "argv": [
         "pwsh",
@@ -335,7 +427,7 @@
     }
   },
   "results": {
-    "tests_passed": 25,
+    "tests_passed": 30,
     "tests_failed": 0,
     "schema_valid": true
   },
@@ -349,7 +441,9 @@
     "Native code uses a single freestanding C/assembly harness, explicit private tagged scalar ABI and OS containment. Address-space bounds are not RSS measurements. Stateless execve remains permitted for the sole visible executable; this is not a complete hostile-code runtime.",
     "N01/N02 share LLVM; all routes share the admission/representation/harness. Source-to-graph projection still trusts the pinned producer. No source semantic or production crate changes.",
     "The aggregate-integrated lightweight gate checks source pins, exact recorded cell coverage, malformed SSA and batching, but does not rerun native code. Missing local artifacts on another checkout are not represented as fresh execution.",
-    "The final full aggregate gate passed with completed P02 record validation included. Subsequent metadata-only evidence updates receive fresh schema/status checks; task scratch is 5669496356 bytes, below its 12 GiB bound."
+    "The final full aggregate gate passed with completed P02 record validation included. Subsequent metadata-only evidence updates receive fresh schema/status checks; task scratch is 5669496356 bytes, below its 12 GiB bound.",
+    "P03 source-only export now passes 1058 source/SSA/independent observations, 26 exact replays, 54 response/projection mutations and three bad process inputs on each of Windows and Ubuntu. Their complete export/observation digests agree. Three new Rust checks and two Python replay/record suites bring governing checks to thirty; these are not new native executions.",
+    "P03 adds real fail-first export, independent transport and recorded/fresh correspondence cycles. Source pins, exact fresh corpus digests and eight record controls prevent silent evidence drift. Native P03 SSA admission, ABI, host effect supervisor, width-sensitive layouts and compiled controls remain pending; no architecture or target promotion."
   ],
   "review": {
     "reviewer": "repository owner hereswilson",
