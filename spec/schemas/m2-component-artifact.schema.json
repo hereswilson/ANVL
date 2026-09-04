@@ -1,0 +1,575 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-m2-component-artifact/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bindings": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "adapter_configuration": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "compiler_configuration": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "core_ssa": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "debug": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "dependency_lock": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "environment": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "interface": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "producer": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "profile": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "semantic_core": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "semantic_graph": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "source": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "target": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        },
+        "wit": {
+          "additionalProperties": false,
+          "properties": {
+            "bytes": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "maxLength": 71,
+              "minLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "source",
+        "semantic_graph",
+        "core_ssa",
+        "target",
+        "profile",
+        "interface",
+        "dependency_lock",
+        "compiler_configuration",
+        "environment",
+        "debug",
+        "provenance",
+        "producer",
+        "semantic_core",
+        "wit",
+        "adapter",
+        "adapter_configuration",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "capabilities": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0"
+      },
+      "maxItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "component_adapter": {
+      "const": "anvl-component-adapter/0.1"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "imports": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0#echo"
+      },
+      "maxItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "optional_features": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "pointer_width": {
+      "const": 32
+    },
+    "predecessor": {
+      "anyOf": [
+        {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "producer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "anvl-stage0"
+        },
+        "version": {
+          "maxLength": 64,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?![\\s\\S])",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "profile": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "projection": {
+      "const": "component"
+    },
+    "resources": {
+      "additionalProperties": false,
+      "properties": {
+        "component_bytes": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "control_depth": {
+          "maximum": 64,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "core_functions": {
+          "maximum": 256,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "core_instances": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "function_locals": {
+          "maximum": 4096,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "function_operators": {
+          "maximum": 100000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "handles": {
+          "const": 0
+        },
+        "memory_pages": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "operand_stack": {
+          "maximum": 4096,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tables": {
+          "const": 0
+        }
+      },
+      "required": [
+        "component_bytes",
+        "core_functions",
+        "function_locals",
+        "function_operators",
+        "control_depth",
+        "operand_stack",
+        "memory_pages",
+        "core_instances",
+        "tables",
+        "handles"
+      ],
+      "type": "object"
+    },
+    "rollback": {
+      "anyOf": [
+        {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema": {
+      "const": "anvl-m2-component-artifact/0.1"
+    },
+    "semantic_configuration_hash": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "specification_graph_hash": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "target": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "edition",
+    "projection",
+    "specification_graph_hash",
+    "semantic_configuration_hash",
+    "target",
+    "profile",
+    "pointer_width",
+    "producer",
+    "component_adapter",
+    "capabilities",
+    "imports",
+    "optional_features",
+    "bindings",
+    "resources",
+    "predecessor",
+    "rollback"
+  ],
+  "title": "anvl-m2-component-artifact",
+  "type": "object"
+}

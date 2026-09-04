@@ -1,0 +1,177 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-m2-component-profile/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "asynchronous": {
+      "const": false
+    },
+    "capabilities": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0"
+      },
+      "maxItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "component_adapter": {
+      "const": "anvl-component-adapter/0.1"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "guest_memory_growth": {
+      "const": false
+    },
+    "imports": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0#echo"
+      },
+      "maxItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "component_bytes": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "control_depth": {
+          "maximum": 64,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "core_functions": {
+          "maximum": 256,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "core_instances": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "deadline_ms": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "fuel": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "function_locals": {
+          "maximum": 4096,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "function_operators": {
+          "maximum": 100000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "handles": {
+          "const": 0
+        },
+        "host_requests": {
+          "maximum": 128,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "host_trace_bytes": {
+          "maximum": 16384,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "memory_pages": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "operand_stack": {
+          "maximum": 4096,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tables": {
+          "const": 0
+        }
+      },
+      "required": [
+        "component_bytes",
+        "core_functions",
+        "function_locals",
+        "function_operators",
+        "control_depth",
+        "operand_stack",
+        "memory_pages",
+        "core_instances",
+        "tables",
+        "handles",
+        "fuel",
+        "deadline_ms",
+        "host_requests",
+        "host_trace_bytes"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "const": "core0-component-scalar-test"
+    },
+    "optional_features": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "projection": {
+      "const": "component"
+    },
+    "reentrant": {
+      "const": false
+    },
+    "required_enforcement": {
+      "items": {
+        "enum": [
+          "independent-validation",
+          "structural-limits",
+          "fuel",
+          "deadline",
+          "cancellation",
+          "revocation",
+          "trap-containment"
+        ]
+      },
+      "maxItems": 7,
+      "minItems": 7,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema": {
+      "const": "anvl-m2-component-profile/0.1"
+    },
+    "wasi": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "edition",
+    "projection",
+    "capabilities",
+    "imports",
+    "optional_features",
+    "limits",
+    "required_enforcement",
+    "component_adapter",
+    "wasi",
+    "guest_memory_growth",
+    "reentrant",
+    "asynchronous"
+  ],
+  "title": "anvl-m2-component-profile",
+  "type": "object"
+}

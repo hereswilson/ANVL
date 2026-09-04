@@ -1,0 +1,13 @@
+{
+  "schema": "anvl-owner-review/1",
+  "task_id": "M2-004",
+  "decision": "approved",
+  "candidate": "C",
+  "proposal_sha256": "deac5724d83b711cd08546bad84f92318524f0f40f0b04b97597594299254865",
+  "reviewer": "hereswilson",
+  "reviewed_at": "2026-09-03",
+  "statement": "Ok I approve",
+  "context": "Approval follows the explicit Decision 0041 tradeoff review distinguishing researched alternatives and six handwritten wire tests from unimplemented compiler/host/inout behavior and unoptimized starting budgets.",
+  "accepted_decision": "spec/decisions/0041-bounded-typed-component-projection.md",
+  "scope": "Approve the exact bounded, versioned synchronous Component contract and test-only capability for M2-004 implementation. Do not widen the old restricted profile, change ANVL semantics, claim production completion or optimized budgets, grant broader I/O, or authorize commits, pushes, publication or certification."
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "anvl-restricted-host-protocol/1",
+  "status": "frozen-before-production-implementation",
+  "date": "2026-09-03",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "question": "Can one admitted restricted-Core module execute through two independent engines in a fresh capability-sealed worker while enforcing exact grants, complete revocation, deterministic work, wall deadlines, cancellation, whole-process limits, and failure containment on Windows and Ubuntu?",
+  "authority_gate": "Do not add public host/profile/result schemas, dependencies, production workers, or accepted Decision 0042 until the repository owner approves the exact proposal bytes.",
+  "selected_candidate": "C04",
+  "pins": {
+    "primary_engine": "wasmtime=48.0.1, default-features=false, features=std,runtime,cranelift",
+    "secondary_engine": "wasmi=1.1.0, default-features=false, features=std,prefer-btree-collections,extra-checks",
+    "admission": "wasmparser=0.258.0",
+    "secondary_internal_parser": "wasmparser=0.239.0 through wasmi=1.1.0",
+    "windows_isolation": "Job Objects plus AppContainer using documented STARTUPINFOEX attributes",
+    "ubuntu_isolation": "bubblewrap=0.9.0 plus systemd=255 user transient cgroup"
+  },
+  "implementation_order": [
+    "Add a failing public contract/schema/failure-taxonomy test before each minimal schema and checker implementation.",
+    "Add a failing shared host-policy test for exact grant, lineage, time window, audience, resource, action, scope, generation, revocation, and control-state transitions.",
+    "Add failing engine tests, then implement the minimal Wasmtime and eager extra-checks Wasmi adapters over exactly the already admitted bytes.",
+    "Add failing host-call tests for denial, deterministic first-call and mid-run revocation barriers, cancellation, deadline, fuel, request and trace exhaustion, and prefix preservation.",
+    "Add failing process/protocol tests, then implement one fresh worker, bounded inherited pipes, output caps, crash classification, no retry, and unconditional teardown.",
+    "Add failing Windows escape/resource probes, then create the worker atomically inside both a no-capability AppContainer and configured Job Object before any guest byte is accepted.",
+    "Add failing Ubuntu escape/resource probes, then require the exact bubblewrap namespace policy inside a systemd user cgroup with no network or user-file visibility.",
+    "Run differential, mutation, determinism, memory, runtime, compile-time, and dependency closure campaigns on Windows and native Ubuntu; minimize every mismatch."
+  ],
+  "required_cases": [
+    "ordinary return, full supported PanicInfo, inout, nested call, and ordered echo observations agree with primary, SSA, independent Python, Wasmtime, and Wasmi models",
+    "missing, wrong, expired, not-yet-valid, wrong-audience, wrong-resource, wrong-action, wrong-scope, stale-generation, revoked, widened, guest-claimed, and metadata-only grants reject",
+    "revocation before invocation rejects without starting a worker",
+    "barrier-controlled revocation after one committed echo preserves exactly that one-event prefix and prevents the next effect",
+    "cancellation before start, during guest compute, and during a bounded host callback is distinct from revocation and deadline",
+    "fuel exhaustion and wall deadline stop infinite guest computation without becoming ANVL panic",
+    "request, trace, protocol input, protocol output, structural, engine-stack, whole-memory, CPU-rate, process-tree, and setup deadline boundaries reject or terminate in their declared class",
+    "unreachable, divide-by-zero, bounds, bad conversion, explicit unreachable, engine panic simulation, worker abort, malformed frame, truncated frame, duplicate final record, oversized output, and nonzero unexplained exit remain distinct",
+    "guest cannot see user files, environment secrets, network, unrelated processes, or undeclared handles; child-process creation is unavailable or contained",
+    "completed effects are never rolled back, hidden, duplicated, or automatically retried after any failure",
+    "every missing containment primitive fails closed rather than silently falling back",
+    "byte-identical input and grant/control schedule produce the same semantic observation and effect prefix; operational timing and engine counters remain nonsemantic"
+  ],
+  "mutation_controls": [
+    "skip grant check",
+    "trust artifact capability metadata as a grant",
+    "check revocation only at invocation start",
+    "commit echo before the final revocation check",
+    "map runtime trap to ANVL panic",
+    "drop completed effects on failure",
+    "retry after worker crash",
+    "reuse a worker after failure",
+    "start a Windows worker before Job assignment",
+    "omit AppContainer",
+    "omit Linux network namespace",
+    "omit cgroup memory cap",
+    "disable Wasmtime fuel",
+    "use Wasmi Lazy translation",
+    "disable Wasmi extra checks",
+    "accept an engine-only memory limit as whole-process proof",
+    "accept extra import or WASI",
+    "allow unknown failure code",
+    "trust guest-supplied effect trace",
+    "exceed output cap by one byte"
+  ],
+  "measurements": [
+    "cold setup and invocation distributions separately per engine and platform",
+    "peak whole-worker committed memory or cgroup peak, plus guest and engine-reported limits",
+    "CPU time and wall time with exact termination cause",
+    "worker and dependency closure sizes",
+    "protocol and result bytes",
+    "fuel consumed for completing supported corpus, reported only within each engine",
+    "effect-prefix length and exact event digest",
+    "deterministic replay hashes"
+  ],
+  "stopping_rules": [
+    "Stop and return for owner review if Windows AppContainer plus Job or Ubuntu bubblewrap plus cgroup cannot be activated before worker execution.",
+    "Stop rather than raise a public limit if either exact engine cannot execute valid maximum-profile artifacts within the proposed ceiling; report distributions and propose a measured change.",
+    "Any semantic, inout, PanicInfo, host-event, denial, revocation-order, or failure-class mismatch blocks completion and becomes a minimized permanent regression.",
+    "Any engine crash or sandbox escape blocks that engine/profile; do not count process termination alone as semantic agreement.",
+    "If fresh-process overhead misses a later owner-approved representative threshold, measure pooling only behind an unchanged contract and prove reset/grant isolation before adoption.",
+    "Do not raise physical-host, second-ISA, production-security, hard-real-time, safety, flight, certification, or public-release claims from these local trials."
+  ]
+}

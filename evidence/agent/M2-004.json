@@ -1,0 +1,405 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-004",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "result_revision": "working-tree-complete",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decisions 0017/0040/0041; TDD; primary and historical research; Ponytail reuse of pinned tools and shared strict metadata validation; genuine owner approval before production contract changes"
+  },
+  "inputs": {
+    "spec_rules": [
+      "ABI-001",
+      "BACKEND-001",
+      "PORT-001",
+      "PORT-002",
+      "RESEARCH-001",
+      "RESEARCH-002",
+      "RESEARCH-003",
+      "TST-001",
+      "WASM-001"
+    ],
+    "context_hash": "sha256:5c6ecf712c8b16f3ff5e755abc2a71b5c6b4ac80de4c4dd466fd961f353343c7"
+  },
+  "changes": {
+    "files": [
+      "experiments/component-contract-001/**",
+      "experiments/component-projection-001/**",
+      "examples/quickstart.executable-manifest.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "tasks/M2-004.json",
+      "evidence/agent/M2-004.json",
+      "README.md",
+      "scripts/check.ps1",
+      "spec/decisions/0041-bounded-typed-component-projection.md",
+      "spec/schemas/m2-component-*.schema.json",
+      "tools/specgen.ps1",
+      "spec/spec-graph.json",
+      "spec/checksums.sha256",
+      "crates/anvl-spec/src/generated.rs",
+      "tools/portable-contract.ps1",
+      "tools/component-contract.ps1",
+      "experiments/wasm-emitter-001/results.json",
+      "experiments/wasm-validation-001/results.json",
+      "experiments/constant-engine-001/results.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "experiments/m1-closure-001/reconciliation.json",
+      "semantics/independent/fixtures/checked-i8-add.json",
+      "semantics/independent/fixtures/checked-i8-add.expected.json",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "crates/anvl-elaborate/**",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-wasm/**",
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates/anvl-wasm/Cargo.toml",
+      "supply-chain/sbom.spdx.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-contract-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:cf9ef274d8cdd1fda7e82e42f34f8773a845885632e1cc84078bc10613704077"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-contract-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c982646d62e196d2ddc9aef68ef2451436bd38d589a0f220614f2a48e6c53e85"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-contract-001/check.ps1",
+        "-RecordedEvidenceOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c2e5a03dd90340a14dd4042079abfb6ca26d66708e612c9dc6933999e3d62f97"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/test-contract.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5fce65abaf830fc168884501078485d885cfec6fd67e2e787c9c83645ff22e52"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/component-projection-001/test-contract.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5fce65abaf830fc168884501078485d885cfec6fd67e2e787c9c83645ff22e52"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:91e1f50cca67a4ebf582ff7b3da9d4ffdd29233f4510869dfab6d2bd6f812125"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:72a057e7756d90369fc2b98cd0307e32c10b523c59e70ccc3352362370195bdf"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -SourceOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:59578571203f39381cc3c4f9c6871f54394c071a2e9a9d172e7c740d4276c6fd"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:362b34baa6d038194ac25ad4ddf7de940e0fd47dc6294e42baf5ea1b02834a92"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4bde8f7507918164d68ac4c492c174c7bcb6d1d69005457746e06b042253e102"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -SourceOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4496ea158ba63a35a557587d93223d9e693af942acd8d10bfb540c92411ca2bc"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:59f28cad427ca2b52f2e45f2637c0dab50e02e25ed6427272c92f738f21d02e5"
+    },
+    {
+      "exit_code": 0,
+      "output_hash": "sha256:42135fa454d33cf70fa83ee43de5e9d5c2d3313c71101561644163c858aa12c0",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ]
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bf7e416991bd63b1ce2ad292cd16fff27336def7f5d67a80ba358229519ef802"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:df0598ac168ddb7824c700a411d4b5fe8d54588db6fe2fd5d64049417cd70b6f"
+    },
+    {
+      "exit_code": 0,
+      "output_hash": "sha256:47c61da2dc43b2dd4714e7fbce16265a04cf0f9459632fe217f2957bca47b6d5",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "output_hash": "sha256:292cd95b42e8b5b4e6f29e0ea4edf7a25f6ded253c5ad9973fe043c0261d0ad7",
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+      ]
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7b6896354f9d938a2f9e075943d342c7e09dd5464b698592414d834a00b623a9"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a2af63fc456b8ff6269d91f79426e68d168d57cbb40568ceb8849de1f43d93ef"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c52b68804abcfe805016df2a719a993189297db4a7601a2148f62431d300e306"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e9ca13b7c25128a5dbd38c4b558af55c3c4449c71a332170b389cbccccc5c3e4"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f9eb2f072d6242b9a5d79c17afdfaf1cd943a1b8db62b48373b285c7df594838"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:afd95b9fd5a002d99c97aa6374947a44e82afb47c1f255cc16ab6dbd316a49b5"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:561dd02f18824a8e1267f4ccaf5c2ce2adfba51af74cd8869a018811dfb2aedf"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:aa3debba6b117a4c86c090343e9665157a485bca3a41cb93e4d21d3e019f8800"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7d5030514fec51438b8fa561a2a07bf26761fcad50a6f6ebf7a4b09ba8b701e1"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/test-contract.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:2ef824bb2a37f536ce7099f340631e8dbff7c4124f2615f2269c0f1daf3c6ed0",
+      "expected_failure": "New Component metadata contract entry point does not exist before implementation."
+    },
+    "green": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/test-contract.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5fce65abaf830fc168884501078485d885cfec6fd67e2e787c9c83645ff22e52"
+    }
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/component-contract-001/owner-review.json"
+    }
+  ],
+  "results": {
+    "tests_passed": 150,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Decision 0041 is owner-approved and M2-004 is complete; M2-005 is not started.",
+    "Metadata checking, actual nested-byte/type/feature/resource admission and WIT equivalence are independently enforced, but none grants execution permission.",
+    "Approval changes recorded authority but not ANVL source semantics or existing restricted /0.1 schema meaning.",
+    "No independent second Component engine, second physical host/ISA, measured total process memory, representative speed, sandbox certification or release claim.",
+    "150 test functions/cases: 113 prior wire/metadata, 14 source/Core tests, 17 HostCall/policy/native-Core functions, 4 typed/admission Rust functions and 2 Python typed/artifact additions. Domain corpora and mutations are separately reported, not inflated into unique programs.",
+    "Actual typed Components pass 2062 complete observations per native platform plus 12 large-argument invocations, 20 typed mutations and 68 valid WIT mismatch controls. Source and host models remain independent.",
+    "Actual deterministic typed packaging, self-contained WIT, independent nested admission and the real create-only 17-role artifact producer/CLI are validated on Windows and native Ubuntu.",
+    "M2-002 and M2-003 live executions were replayed without semantic or restricted-payload drift; the first aggregate caught and repaired only the live quickstart dependency-lock pointer, and the final current aggregate passed."
+  ],
+  "review": {
+    "status": "owner_approved_implementation_complete",
+    "reviewer": "repository owner hereswilson"
+  }
+}

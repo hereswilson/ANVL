@@ -1,0 +1,65 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-006",
+  "status": "in_progress",
+  "objective": "After exact owner approval, establish the bounded M2 portable backend on a separate provider-operated native ARM64 Linux host using a private GitHub Actions two-builder/two-host crossing matrix, durable hash-bound evidence, honest containment decomposition, and no bare-metal performance overclaim.",
+  "non_goals": [
+    "No change to ANVL source semantics, Core SSA, existing M2 target/profile schemas, capability authority, engine failure taxonomy, limits, or accepted x86-64 behavior.",
+    "No native AArch64 backend or target tier, broad WASI, second Component engine, public repository, public release, paid runner, Enterprise purchase, new cloud account, or automatic recurring workflow without a later explicit approval.",
+    "No bare-metal, stable microarchitecture performance, language-superiority, production-security, hard-real-time, side-channel, safety, flight, certification, or independent-review claim."
+  ],
+  "rules": [
+    "AGENT-015", "BACKEND-001", "CPU-001", "CPU-003", "ENG-002", "IMP-004",
+    "PORT-001", "PORT-002", "REPRO-001", "RESEARCH-001", "RESEARCH-002",
+    "RESEARCH-003", "SUPPLY-001", "TST-001", "TST-003", "TST-004",
+    "TST-005", "TST-006", "WASM-001"
+  ],
+  "depends_on": ["M2-005"],
+  "allowed_paths": [
+    ".github/workflows/ci.yml", ".github/workflows/m2-portability.yml", "README.md",
+    "Cargo.toml", "Cargo.lock", "crates/anvl-host/**", "crates/anvl-wasm/**", "crates/anvl-spec/src/generated.rs",
+    "conformance/**", "evidence/agent/M2-005.json", "evidence/agent/M2-006.json",
+    "experiments/portable-hardware-001/**", "experiments/restricted-host-001/**",
+    "experiments/design-coverage-001/ledger.json", "experiments/design-coverage-001/results.json",
+    "experiments/constant-engine-001/results.json", "experiments/m1-closure-001/reconciliation.json",
+    "experiments/pattern-usefulness-001/results.json", "experiments/component-projection-001/results.json",
+    "experiments/wasm-emitter-001/results.json",
+    "scripts/check.ps1", "spec/decisions/0043-*.md", "spec/spec-graph.json",
+    "spec/checksums.sha256", "supply-chain/**", "tasks/M2-006.json",
+    "tools/portable-hardware.ps1", "tools/status-check.ps1",
+    "semantics/independent/fixtures/**"
+  ],
+  "acceptance": [
+    "Bind genuine repository-owner approval of Decision 0043 to the exact research, candidate comparison, preregistration, private-repository scope, costs, stopping rules, rollback plan, and proposal bytes before remote creation or execution.",
+    "Create only the approved private GitHub repository and one initially manual, timeout-bounded workflow using standard ubuntu-24.04 and ubuntu-24.04-arm runners, contents:read, no secrets, no persisted checkout credential, and full-SHA action pins.",
+    "Prove counted ARM execution is native through mutually consistent runner, kernel, Rust-host, native-binary, virtualization, and binfmt evidence; cross-compilation or emulation alone rejects.",
+    "Build from one immutable revision on both ISAs, exchange digest-addressed Core-Wasm and Component subjects, and pass all four builder/runtime-host crossing cells with correct semantic-byte identity and structured provenance differences.",
+    "Compare complete supported observations across source, independent, SSA, Wasmtime, and Wasmi oracles on ARM64; validate and execute the bounded Component projection through pinned Wasmtime; minimize every mismatch.",
+    "Pass architecture-leak, artifact-substitution, stale-input, incomplete-matrix, reduced-observation, workflow-permission, moving-pin, false-attestation, and claim-overreach mutations plus the exact maximum profile without raising a limit.",
+    "Attempt the exact Linux restricted-host bubblewrap plus systemd/cgroup-v2 policy and report its ARM containment status independently; any unavailable enforcement fails closed and cannot be inferred from portable-semantic success.",
+    "Record repeated resource and time distributions only as virtualized-runner engineering telemetry; publish no cross-machine ranking or representative physical-performance conclusion.",
+    "Download and independently verify the run bundle; retain immutable run identity and normalized SLSA-shaped hashes durably in the repository; refresh task/evidence/status/supply-chain records and pass focused plus aggregate gates."
+  ],
+  "required_outputs": [
+    "spec/decisions/0043-native-second-isa-portability.md",
+    "experiments/portable-hardware-001/implementation-results.json",
+    "experiments/portable-hardware-001/implementation-check.ps1",
+    "tools/portable-hardware.ps1",
+    ".github/workflows/m2-portability.yml",
+    "evidence/agent/M2-006.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The preregistration fixes fail-first architecture, crossing, oracle, artifact, workflow-security, external-boundary, containment, measurement, and false-claim cases before any controller, workflow, remote repository, or run exists."
+  },
+  "completion_dependencies": {
+    "agent_executable": false,
+    "external": ["owner_decision", "physical_hardware", "external_account_or_credential"]
+  }
+}

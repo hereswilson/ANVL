@@ -1,0 +1,198 @@
+{
+  "schema": "anvl-portable-hardware-research/1",
+  "accessed_on": "2026-09-04",
+  "scope": "Pre-authority research for M2-006. This compares ways to obtain native second-ISA evidence while the repository remains private; it does not create a remote repository, spend money, run external infrastructure, promote a support tier, or establish bare-metal performance.",
+  "sources": [
+    {
+      "id": "R01",
+      "class": "local_authority",
+      "url": "spec/decisions/0040-portable-backend-architecture.md",
+      "finding": "The accepted portable backend requires a second physical host and second ISA before any portability-tier increase. Backend mismatches block publication and become minimized regressions."
+    },
+    {
+      "id": "R02",
+      "class": "local_authority",
+      "url": "anvl_unified_development_guide_v0_4.md#29-build-host-and-target-model",
+      "finding": "ANVL distinguishes build, host, and target. Cross-compilation alone is insufficient for a support claim; safe semantics must not depend on compiler host, native byte order, object format, or backend."
+    },
+    {
+      "id": "R03",
+      "class": "local_authority",
+      "url": "tasks/M2-005.json",
+      "finding": "M2-005 established the bounded restricted host on Windows and Ubuntu x86-64 but explicitly excludes physical second-ISA evidence and a second Component engine."
+    },
+    {
+      "id": "R04",
+      "class": "local_authority",
+      "url": "spec/rules.json#AGENT-015",
+      "finding": "A task depending on physical hardware or external credentials must declare those external classes and retain the attestor kind, named attestor, and durable artifact; an agent simulation cannot substitute."
+    },
+    {
+      "id": "R05",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+      "pin": "Accessed 2026-09-04",
+      "finding": "GitHub standard hosted runners include Ubuntu 24.04 ARM64 under label ubuntu-24.04-arm for public and private repositories. Each ordinary hosted runner is a fresh GitHub-hosted virtual machine, and workflow history records the runner."
+    },
+    {
+      "id": "R06",
+      "class": "official_ci_documentation",
+      "url": "https://github.com/actions/runner-images/blob/main/README.md",
+      "pin": "Accessed 2026-09-04",
+      "finding": "The maintained runner-image catalog identifies ubuntu-24.04-arm as ARM64 and distinguishes it from the preview Ubuntu 26.04 image. Pin the explicit 24.04 label rather than a moving latest label."
+    },
+    {
+      "id": "R07",
+      "class": "official_ci_documentation",
+      "url": "https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Arm64-Readme.md",
+      "pin": "Accessed 2026-09-04; exact image version must be captured by each run",
+      "finding": "The ARM64 Ubuntu image includes Bash, PowerShell, Python, Rust, Cargo, Node, Git, compilers, systemd, and other tools needed by the repository, but image contents and versions evolve."
+    },
+    {
+      "id": "R08",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Private repositories receive plan-dependent included standard-runner minutes. GitHub Free currently includes 2,000 minutes per month; use beyond the allowance requires a valid payment method and is billed."
+    },
+    {
+      "id": "R09",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Standard two-core Linux ARM64 time is currently listed at USD 0.005 per minute after included allowance. The first experiment must set a job timeout and must not authorize paid overage."
+    },
+    {
+      "id": "R10",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "pin": "Accessed 2026-09-04",
+      "finding": "A full commit SHA is the only immutable way to pin an action. The workflow should grant contents:read only, persist no checkout credential, consume no repository secrets, and pin every action."
+    },
+    {
+      "id": "R11",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/actions/tutorials/store-and-share-data",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Workflow artifacts can exchange outputs between jobs and set retention-days, but retention is bounded by repository policy. Canonical normalized evidence therefore belongs in the repository rather than only in expiring artifacts or logs."
+    },
+    {
+      "id": "R12",
+      "class": "official_ci_documentation",
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+      "pin": "Accessed 2026-09-04",
+      "finding": "GitHub artifact attestations can bind provenance, but private/internal repositories require Enterprise Cloud; GitHub Free, Pro, and Team expose them only for public repositories.",
+      "caution": "Do not silently require Enterprise or pretend a private Actions artifact has a GitHub provenance attestation. Use repository-committed hashes, exact run identity, minimal permissions, and downloaded-artifact verification for this stage."
+    },
+    {
+      "id": "R13",
+      "class": "official_toolchain_documentation",
+      "url": "https://doc.rust-lang.org/stable/rustc/platform-support/aarch64-unknown-linux-gnu.html",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Rust classifies aarch64-unknown-linux-gnu as Tier 1 with host tools for little-endian ARMv8-A Linux with glibc, distributes it through rustup, and supports native testing."
+    },
+    {
+      "id": "R14",
+      "class": "official_runtime_documentation",
+      "url": "https://docs.wasmtime.dev/stability-platform-support.html",
+      "pin": "Accessed 2026-09-04; ANVL remains pinned to Wasmtime 48.0.1",
+      "finding": "Wasmtime and Cranelift support AArch64 and Linux. Wasmtime can use platform-specific defaults, so ANVL must continue to select the approved engine features explicitly rather than trusting defaults."
+    },
+    {
+      "id": "R15",
+      "class": "official_runtime_documentation",
+      "url": "https://docs.wasmtime.dev/stability-tiers.html",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Wasmtime currently lists aarch64-unknown-linux-gnu at Tier 2 because continuous fuzzing is the missing Tier-1 element, while the reviewed AArch64 Cranelift feature table covers the Component Model and the Core features relevant to ANVL."
+    },
+    {
+      "id": "R16",
+      "class": "official_runtime_documentation",
+      "url": "https://github.com/wasmi-labs/wasmi/tree/v1.1.0",
+      "pin": "Wasmi 1.1.0",
+      "finding": "Wasmi is an architecture-independent Rust interpreter and remains ANVL's independently implemented second engine. A native ARM build tests its host/toolchain portability without changing the approved eager extra-checks configuration."
+    },
+    {
+      "id": "R17",
+      "class": "official_specification",
+      "url": "https://github.com/WebAssembly/spec",
+      "pin": "Core specification repository accessed 2026-09-04",
+      "finding": "WebAssembly semantics are defined independently of a concrete embedding and linear-memory accesses are little-endian. ANVL must still test that its emitter and host code do not leak the native host's byte order or pointer width."
+    },
+    {
+      "id": "R18",
+      "class": "official_platform_documentation",
+      "url": "https://github.com/containers/bubblewrap/blob/main/README.md",
+      "pin": "Accessed 2026-09-04",
+      "finding": "Bubblewrap supplies namespace-building primitives rather than a complete sandbox policy. A hosted runner may restrict user namespaces, so ARM containment must be tested and separately claimed rather than assumed from semantic portability."
+    },
+    {
+      "id": "R19",
+      "class": "official_platform_documentation",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html",
+      "pin": "Accessed 2026-09-04",
+      "finding": "systemd cgroup-v2 properties supply process-level resource accounting and limits, but the hosted VM must actually delegate a usable manager and cgroup before ANVL can claim the restricted-host containment profile on ARM."
+    },
+    {
+      "id": "R20",
+      "class": "official_emulator_documentation",
+      "url": "https://www.qemu.org/docs/master/user/main.html",
+      "pin": "Accessed 2026-09-04",
+      "finding": "QEMU user-mode emulation can run programs built for another CPU architecture. It is useful for fail-fast rehearsal but cannot satisfy Decision 0040's second physical-host evidence or CPU-003 performance evidence."
+    },
+    {
+      "id": "R21",
+      "class": "official_supply_chain_specification",
+      "url": "https://slsa.dev/spec/v1.2/provenance",
+      "pin": "SLSA provenance v1.2 accessed 2026-09-04",
+      "finding": "Useful build provenance identifies subjects by digest and records builder, build definition, external parameters, dependencies, and run details. ANVL's private-repository fallback should retain these fields even without GitHub's signed attestation feature."
+    },
+    {
+      "id": "R22",
+      "class": "primary_benchmark_research",
+      "url": "https://kar.kent.ac.uk/33611/1/pap188s2-kalibera.pdf",
+      "pin": "Kalibera and Jones, Rigorous Benchmarking in Reasonable Time, ISMM 2013",
+      "finding": "Performance experiments need a declared execution hierarchy, repeated measurements, uncertainty, and a stopping rule; one timing or an average without distribution evidence is not enough."
+    },
+    {
+      "id": "R23",
+      "class": "primary_benchmark_research",
+      "url": "https://doi.org/10.1145/1508244.1508275",
+      "pin": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong, ASPLOS 2009",
+      "finding": "Seemingly irrelevant environment and layout changes can bias measurements. Ephemeral shared-runner distributions are diagnostic capacity evidence only and cannot support fine-grained cross-machine performance rankings."
+    },
+    {
+      "id": "R24",
+      "class": "official_cloud_documentation",
+      "url": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+      "pin": "Accessed 2026-09-04",
+      "finding": "OCI lists Ampere A1 ARM instances in Always Free resources. This offers an interactive fallback but adds an account, credentials, availability risk, provider configuration, and a separate authority boundary."
+    },
+    {
+      "id": "R25",
+      "class": "official_cloud_documentation",
+      "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html",
+      "pin": "Accessed 2026-09-04",
+      "finding": "AWS offers ARM64 Graviton virtual machines and some bare-metal families. They are useful later when controlled interactive or physical performance evidence justifies the added spending and account surface."
+    }
+  ],
+  "synthesis": [
+    "The smallest credible M2-006 correctness step is a GitHub-hosted Ubuntu 24.04 ARM64 standard runner because it uses the owner's existing GitHub path, supports private repositories, runs native ARM64 host tools, and is repeatable in CI.",
+    "The runner is a provider-operated virtual machine. Its result can establish a separate native ARM64 host and second-ISA execution, but not bare-metal identity, stable microarchitecture performance, hard-real-time behavior, or certification.",
+    "M2-006 must keep build, host, and target distinct: ARM64 is the compiler/runtime host in this slice; the emitted target remains the approved WebAssembly profile, not an ANVL native ARM target.",
+    "The strongest low-cost test is a two-build/two-run matrix: x86 and ARM builds from one commit, byte/digest comparison, and execution of each portable artifact on both hosts.",
+    "Private GitHub plans below Enterprise cannot use GitHub artifact attestations. Exact commit, workflow, runner image, environment, subject digests, downloaded-artifact verification, run URL, and committed normalized results are the honest fallback.",
+    "The existing source, independent, SSA, Wasmtime, and Wasmi oracles must compare complete observations. Architecture metadata alone cannot satisfy portability.",
+    "Hosted-runner timing is useful for headroom and regression diagnosis only. Report distributions and uncertainty separately per runner/engine; never rank x86 against ARM from these machines.",
+    "ARM restricted-host containment is a separate subclaim. Attempt the exact bubblewrap/systemd profile and fail closed; if the provider blocks a primitive, do not weaken it or hide the gap behind the portable-semantic result.",
+    "QEMU rehearsal, cross-compilation, and local static inspection should catch cheap failures before consuming private Actions minutes, but none substitutes for the external native run."
+  ],
+  "unresolved_before_implementation": [
+    "Repository-owner approval of proposed Decision 0043, including the provider-operated virtualized ARM64 evidence scope and claim exclusions.",
+    "Creation of a private GitHub repository under the owner's account, remote configuration, and a committed revision suitable for remote execution.",
+    "Confirmation that the owner's plan has available Actions minutes; no paid overage is authorized by this proposal.",
+    "Executable confirmation that ubuntu-24.04-arm exposes every required tool and that the exact Wasmtime/Wasmi build succeeds natively.",
+    "Executable confirmation whether the exact bubblewrap plus systemd/cgroup-v2 restricted-host policy is available on the hosted runner.",
+    "Selection and verification of full immutable commit pins for any newly used artifact upload/download actions before the workflow lands."
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-002",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Accepted Decision 0040; fail-first tests; reused checked pipeline and unchanged interpreters; primary-source follow-up; Ponytail minimal direct emitter with measured limits"
+  },
+  "inputs": {
+    "spec_rules": [
+      "BACKEND-001",
+      "CPU-001",
+      "ENG-002",
+      "PORT-001",
+      "PORT-002",
+      "REPRO-001",
+      "SUPPLY-001",
+      "TST-001",
+      "TST-003",
+      "WASM-001"
+    ],
+    "context_hash": "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b"
+  },
+  "changes": {
+    "files": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/src/bin/anvl.rs",
+      "crates/anvl-elaborate/tests/target.rs",
+      "crates/anvl-wasm/**",
+      "examples/m2-arithmetic.anvl",
+      "examples/quickstart.executable-manifest.json",
+      "experiments/wasm-emitter-001/**",
+      "experiments/portable-contract-001/README.md",
+      "tools/portable-contract.ps1",
+      "scripts/check.ps1",
+      "tools/status-check.ps1",
+      "README.md",
+      "tasks/M2-002.json",
+      "evidence/agent/M2-002.json",
+      "supply-chain/sbom.spdx.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7618da68ff1e77f2a7e0f1bd1bd54f5831536e20447ab362f99271f9cde185f2"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ba8afd6de34252d138bd514162879339b3af9e1bef2120a900b22cb2f96aeeb8"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "target"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c4eebe468ec72ed75ef0ebf0b46b1ee16fc1906e2102f5c40af3b0c4621152c4"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/test-producer-budget.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6a2c96a19c73467fb7029be56f6b66597a773eca0f1a3aed04983ebf6ac21d80"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:afb97f0c487db7315e8a0a4a2876ec0f4877b588c11f8846ad04b54dfe073082"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:68770e9c4e707b9bd53d18f6c402890601b8902926f82663e4348109d7122f01"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:efa2b315e457ae5d7693fd901db01ac66daae3b0a6bee2894166a3021b93da5a"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/test-evidence-mode.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3e0b130b5f62d3d0a909e74d242b4fe1d47894f82f72fdd12b907ce777999786"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/status-check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f84d4f39673f31f5d7483f0ecba66b655c625d1745f4db9047cb1c028feecb62"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:887f9ad0847dae9b2c40f762b6279d765c97d000f9dae3fee98932aa3bd80b1a"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "emitter"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:695c6fef86b8e146ec2319badfd5e35ae4f3eb4117757e2126c8f91817b9996c",
+      "expected_failure": "The first emitter tests failed with unresolved imports emit and validate before implementation. The same tests pass after implementation; only rustfmt layout changed. Target-aware compilation also failed first because compile_source did not exist, and the producer-budget extension failed before its implementation; their hashes are retained in results.json."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "emitter"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f24c412a48aeea86fa8c44d2170534056f7942d550b194df8f504e5e6130aac6"
+    }
+  },
+  "results": {
+    "tests_passed": 9,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Single no-argument u8/bool function only; no calls, source loops, memory, host imports, additional widths or stable ABI.",
+    "SSA and panic debug snapshots are exact-compiler-private inspection records, not canonical/reloadable IR.",
+    "No runtime authorization, authenticated provenance, secure host filesystem, reproducible producer-build, general optimization, production isolation, Component/WIT or native claim.",
+    "Independent byte validator and encoder share an upstream project/version line; Wasmtime and V8 execution provide additional different-consumer checks, not formal proof.",
+    "WSL is the same physical host and ISA; only Wasmtime is native Linux in these trials.",
+    "CI reruns Rust unit tests and verifies evidence freshness; external engines run only through the explicitly invoked focused modes.",
+    "RELEASE-001 still requires genuine independent review before public release."
+  ],
+  "review": {
+    "reviewer": "Codex implementation self-review; not an independent external review",
+    "status": "Complete: focused Windows/native Linux Wasmtime comparisons, exhaustive V8 checks, and final aggregate Windows repository gate passed. Final status and inherited-exit regression are included. Historical scored evidence and specification authority are unchanged."
+  }
+}

@@ -8,7 +8,7 @@
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
     "source_rendering_hash": "sha256:2bd1a79aac6bb4205992245401b3de808a4ba8789829a8b491db482179091780",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:0c71d1100360b0a36c57c5237c70104862d6af0961092aafd6a4cae8770a1b07"
+    "tool_hash": "sha256:e27a98f2a1ab615f7ad354a86a8915243b5cf98fe8b30aa251c71bc82df11fc6"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -235,6 +235,21 @@
       "sha256": "sha256:6c26538e034b599b71dc2119bd80908bc361526594e943d19a090b451266646d"
     },
     {
+      "kind": "decision",
+      "path": "spec/decisions/0041-bounded-typed-component-projection.md",
+      "sha256": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
+      "sha256": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0043-native-second-isa-portability.md",
+      "sha256": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1"
+    },
+    {
       "kind": "registry",
       "path": "spec/diagnostics.json",
       "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
@@ -411,8 +426,63 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/m2-component-adapter.schema.json",
+      "sha256": "sha256:0d2bf5bf2e756cdde139ff385afa01eec6f1c58c9ab5c5646b35ecb4762ea6b3"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-artifact.schema.json",
+      "sha256": "sha256:86c6643dbdc3d9f2d657d103fb63437dc591bcae7ea4ec042708ff539c85c75d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-profile.schema.json",
+      "sha256": "sha256:e9b73efca92e3079d9268965c4e5203cd6a72f328f96912dde315c5907e8cf90"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-target.schema.json",
+      "sha256": "sha256:8f599b3757a74faf451e8cb595ccd547c45800a6b71dcb61d826c84b2d01726c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-control.schema.json",
+      "sha256": "sha256:1f6fc3417dbed9381fd247d35b41c14489903051662f54982f41aeb3e67c6f0d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-preflight.schema.json",
+      "sha256": "sha256:31ba1981f8ad78e009de71958205bccb90d0e8e3315465b941ae8f5462f17b59"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-request.schema.json",
+      "sha256": "sha256:acffd76ec86ad04299f3331172b81dce08cd6af712c0a03b5c86e6350414adb1"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-result.schema.json",
+      "sha256": "sha256:0fc1d74245ac86c3d14d89c7ed232fc24cb13d5041c6012375f1d1ee7468a982"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-worker.schema.json",
+      "sha256": "sha256:f2445eb257072dd19483b023f398c043560b6468f4320f73219865efa9754752"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/m2-profile.schema.json",
       "sha256": "sha256:da53efd09be5b32d05061813b239160df6e2b72f6f230e674193224a5cf2437c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-restricted-capability-grant.schema.json",
+      "sha256": "sha256:0240f323896307a2bf93537e424c6acb4520cbaf2f47ffad31745d6b482d7d0c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-restricted-host-profile.schema.json",
+      "sha256": "sha256:dd6cd7096340f0c7b5631ec9f1269b8d5dfd1dc4b4ba42ed178e604a022d2ace"
     },
     {
       "kind": "schema",
@@ -689,6 +759,7 @@
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
     "https://anvl.dev/schemas/anvl-capability-delta-v2/0.4.1",
     "https://anvl.dev/schemas/anvl-capability-delta/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-grant/0.1",
     "https://anvl.dev/schemas/anvl-capability-grant/0.4.1",
     "https://anvl.dev/schemas/anvl-capability-lineage/0.4.1",
     "https://anvl.dev/schemas/anvl-capability-requirement/0.4.1",
@@ -706,9 +777,17 @@
     "https://anvl.dev/schemas/anvl-executable-semantic-graph/0.4.1",
     "https://anvl.dev/schemas/anvl-experiment/0.4.1",
     "https://anvl.dev/schemas/anvl-formatter-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-host-control/0.1",
+    "https://anvl.dev/schemas/anvl-host-preflight/0.1",
+    "https://anvl.dev/schemas/anvl-host-request/0.1",
+    "https://anvl.dev/schemas/anvl-host-worker/0.1",
     "https://anvl.dev/schemas/anvl-incremental-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-m2-artifact/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-adapter/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-artifact/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-profile/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-target/0.1",
     "https://anvl.dev/schemas/anvl-m2-profile/0.1",
     "https://anvl.dev/schemas/anvl-m2-target/0.1",
     "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
@@ -727,6 +806,8 @@
     "https://anvl.dev/schemas/anvl-protocol-snapshot/0.4.1",
     "https://anvl.dev/schemas/anvl-repair-claim/1",
     "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1",
+    "https://anvl.dev/schemas/anvl-restricted-host-result/0.1",
     "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
     "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
     "https://anvl.dev/schemas/anvl-rules/0.4.1",

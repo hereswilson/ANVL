@@ -1,0 +1,46 @@
+{
+  "schema": "anvl-portable-hardware-probes/1",
+  "status": "local-preparation-only",
+  "date": "2026-09-04",
+  "remote_execution": "not-run",
+  "probes": [
+    {
+      "id": "P01",
+      "question": "What architecture is the current physical Windows host?",
+      "method": "System.Runtime.InteropServices.RuntimeInformation.OSArchitecture",
+      "result": "observed",
+      "observation": "X64",
+      "meaning": "The current computer cannot itself supply the required second ISA."
+    },
+    {
+      "id": "P02",
+      "question": "What native Rust host is currently active?",
+      "method": "rustc -vV",
+      "result": "observed",
+      "observation": "host: x86_64-pc-windows-msvc",
+      "meaning": "A native AArch64 build must come from external hardware rather than the current toolchain."
+    },
+    {
+      "id": "P03",
+      "question": "Can the existing CI skeleton be extended without introducing another workflow framework?",
+      "method": "Static inspection and SHA-256 of .github/workflows/ci.yml",
+      "result": "observed",
+      "observation": "The tracked workflow already supports push, pull_request, and workflow_dispatch; uses contents:read; pins checkout to a full SHA with persist-credentials=false; and currently selects only windows-latest plus ubuntu-latest. SHA-256 27746043a3f786a301e892b3085e4032aa378f2247532384e7a7484a82a07bc7.",
+      "meaning": "Reuse the existing security posture and native GitHub matrix primitives; add only the evidence-specific ARM crossing job after approval."
+    },
+    {
+      "id": "P04",
+      "question": "Can a hosted run start from the current checkout now?",
+      "method": "git remote and repository-state inspection",
+      "result": "observed",
+      "observation": "The current checkout has zero configured Git remotes and contains completed but uncommitted M2-002 through M2-005 work plus an unrelated untracked PDF.",
+      "meaning": "A clean bounded commit and owner-authorized private GitHub repository/remote are prerequisites. The unrelated PDF must not be added or uploaded."
+    }
+  ],
+  "limitations": [
+    "No GitHub repository was created, no remote was configured, no credential was requested, and no workflow was run.",
+    "Official GitHub documentation establishes runner availability and declared architecture, not the outcome of ANVL's exact build or containment policy.",
+    "The current environment cannot supply physical ARM64 evidence; local QEMU or cross-compilation would remain rehearsal only.",
+    "Private-repository Actions allowance, account plan, runner availability, image identity, and containment primitives remain live external facts to record at execution time."
+  ]
+}

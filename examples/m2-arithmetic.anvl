@@ -1,0 +1,5 @@
+module main;
+pub fn main() -> u8 !{panic} {
+    let base = 40_u8;
+    if true { base + 2_u8 } else { 1_u8 / 0_u8 }
+}

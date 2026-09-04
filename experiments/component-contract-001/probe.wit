@@ -1,0 +1,26 @@
+package anvl:component-contract-probe@0.1.0;
+
+interface observations {
+    record digest {
+        a: u64,
+        b: u64,
+        c: u64,
+        d: u64,
+    }
+    enum panic-payload { overflow, divide-by-zero }
+    record panic-info {
+        definition: digest,
+        owner: digest,
+        ordinal: u32,
+        payload: panic-payload,
+    }
+    record observation {
+        outcome: result<u8, panic-info>,
+        updated: u8,
+    }
+    probe: func(mode: u8) -> observation;
+}
+
+world probe {
+    export observations;
+}

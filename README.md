@@ -16,7 +16,7 @@ implementation-kit hashes through the accepted bootstrap decision.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b` |
+| Specification graph | `sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a` |
 | Rule set | `sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314` |
 | Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
 
@@ -29,17 +29,76 @@ parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
-M2-001 is complete; next is M2-002 (the tiny deterministic Wasm emitter).
-Versioned target/profile and artifact metadata contracts now have 57 passing
-cases/controls under the owner-approved C09 architecture. M1F and pre-M2 M1 closure
-remain complete. No production backend is implemented by this architecture
-gate, and the separate pre-public-release review requirement is unchanged.
+M2-005 is complete; next is M2-006 (physical hardware and second-ISA
+portability evidence).
+M2-006 research and preregistration now select a private GitHub Actions
+`ubuntu-24.04`/`ubuntu-24.04-arm` two-builder/two-host correctness campaign;
+Decision 0043 is owner-approved. Its TDD controller and manual-only,
+least-authority workflow pass locally, including exact Core execution through
+Wasmtime, Wasmi and V8 plus exact Component execution through pinned Wasmtime.
+Private-repository creation, the first hosted ARM64 run, downloaded durable
+evidence and any resulting second-ISA claim remain pending.
+Decision 0042 is accepted. The bounded restricted host admits only the exact
+approved Core-Wasm profile and test trace capability, validates module-bound
+time/scope/lineage grants before process creation and before every effect, and
+runs each invocation in a fresh contained worker. Wasmtime 48.0.1 and eager
+Wasmi 1.1.0 agree across a 1,028-case compiler corpus. A 48-case live campaign
+passes on both a zero-capability Windows AppContainer with creation-time Job
+controls and Ubuntu bubblewrap with systemd/cgroup-v2 controls, including all
+11 result classes, revocation/cancellation effect prefixes, malformed protocol,
+resource exhaustion, worker crashes and missing-containment fail-closed checks.
+The exact maximum profile stayed below 210 ms and 15.3 MiB in the recorded run,
+well inside its 1 s/256 MiB ceilings. Static builds, a 130-package external SPDX
+closure, and a pinned 1,239-advisory RustSec audit with zero findings are bound
+to replayable evidence. This is bounded local evidence, not production
+certification, broad WASI, source host syntax, or public-release authorization.
+Decision 0041 is accepted; M2-004's [bounded Component contract](spec/decisions/0041-bounded-typed-component-projection.md)
+is implemented. Its [separate metadata contract](experiments/component-projection-001/README.md)
+passes 107 test-first cases on Windows and Ubuntu/WSL, reusing strict decoding
+and binding checks without changing the restricted schemas. Six earlier wire
+probes remain preparation. Checked-source mutable roots and scalar inout now
+lower through the shared semantic Core emitter: 1,036 source/input/target cases
+agree across primary, SSA and independent Python models; 518 wasm32 cases also
+pass V8 execution with full panic and ordered copyback checks. Another 1,028
+actual semantic-graph/SSA host cases agree across the models; no source host-call
+syntax is implied. Both Windows and native Ubuntu execute the source/host Core
+corpora in pinned Wasmtime: 2,062 complete observations per platform, with exact
+grants, bounded ordered traces and runtime-failure controls. Effect-omission
+mutations are caught even when values and panic/inout results stay correct.
+Actual typed Components pass the same 2,062 complete observations per
+platform, plus mixed 16/17/128-parameter boundary checks. Complete self-contained
+WIT matches independently decoded interfaces; typed wrong-code and malformed-ABI
+controls are detected. Independent admission walks every nested Core module,
+recomputes the complete approved structural/resource envelope and rejects forbidden
+types, instructions, starts, memories, tables, handles and async forms. The real
+create-only CLI emits deterministic 17-role Component artifacts and keeps metadata,
+WIT equivalence, structural admission, host grants and execution authorization
+separate. Rebound wrong Core/WIT bytes and forged resource counts are detected.
+Validation now bounds control/operand stacks and rejects non-Core-1 type forms
+before payload decoding. All 296 additional programs agreed with the independent
+Python model, both interpreters, and Wasmtime/V8; 5,819 hostile inputs and 32
+valid-but-wrong code controls were checked. [Validation evidence and limits](experiments/wasm-validation-001/README.md)
+include exact pins, deterministic reductions, sampled resource measurements,
+and freshness gates. M2-005 supplies only its separately authorized restricted
+Core execution path; no general execution authority or full-language
+conformance is implied.
+The first experimental compiler now lowers verified SSA to independently validated
+Core Wasm: one no-argument function, `u8`/`bool`, branches, and checked arithmetic.
+All 102 source cases matched both interpreters under Windows and native Ubuntu/WSL
+Wasmtime; V8 also passed 327,680 exhaustive arithmetic comparisons. The example
+emits 288 deterministic bytes. These are bounded correctness results, not a
+general-language, performance, sandboxing, or public-release claim. M1F, pre-M2
+M1 closure and M2-001 remain complete; RELEASE-001 is unchanged.
 
 The [M2 contract notes](experiments/portable-contract-001/README.md) describe
 strict metadata validation, exact content bindings, required resource limits,
 and the boundary between metadata integrity and execution permission. The
-checker never authorizes execution. The next emitter slice must make the
-existing 64-bit quickstart pipeline target-aware before producing wasm32.
+checker never authorizes execution. The shared checked pipeline now supports
+explicit target width: the quickstart remains 64-bit and Wasm compilation uses
+32-bit throughout. [Emitter research, evidence and reproduction](experiments/wasm-emitter-001/README.md)
+describe the private observation encoding, actual input bindings, tested limits,
+and automatic evidence-freshness checks. Calls, memory, imports and a stable ABI
+are not part of the first emitter slice.
 
 ## Local foundation check
 
@@ -438,8 +497,9 @@ Core and Component proofs, bounded infinite-loop rejection, and agreement at
 `42` across Windows, Ubuntu/WSL, Wasmtime, and pinned SpaceWasm support the
 proposal. This selects architecture only: second-ISA portability, production
 backend correctness, performance, isolation, flight qualification, and public
-release remain unclaimed. The first M2 schema/TDD slice is authorized but not
-implemented; independent review still gates public release through RELEASE-001.
+release remain unclaimed. M2-001's metadata contracts and M2-002's first emitter
+and M2-003 validation hardening are implemented. Independent review
+still gates public release through RELEASE-001.
 
 - [ ] **Pre-public-release TODO:** obtain the independent review specified in
   `experiments/independent-semantics-001/external-review.json`; use a separate

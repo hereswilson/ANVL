@@ -1,0 +1,70 @@
+{
+  "schema": "anvl-portable-hardware-implementation-results/1",
+  "task_id": "M2-006",
+  "status": "local-workflow-ready-no-remote-run",
+  "date": "2026-09-04",
+  "remote_repository_created": false,
+  "remote_run_started": false,
+  "authority": {
+    "decision": "0043",
+    "owner": "hereswilson",
+    "owner_approved": true,
+    "repository_visibility": "private",
+    "paid_overage_authorized": false
+  },
+  "pins": {
+    "checkout": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+    "upload_artifact": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    "download_artifact": "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+    "wasmtime": "48.0.1",
+    "wasmi": "1.1.0",
+    "wasmtime_aarch64_c_api_archive_sha256": "sha256:1c521a9be661644541158b360df8f7c7ec5bc2d88d23ff4dbbc12f639247c266",
+    "wasmtime_aarch64_library_sha256": "sha256:6a113cb547f181577eddd0ecc81588ad3306c747b8ba3880d5593f37d8697a74"
+  },
+  "tests": {
+    "strategy": "tdd",
+    "fail_first_observed": true,
+    "red_cases": [
+      "implementation checker rejected the absent portability controller",
+      "Rust test rejected the absent exact-subject dual-engine execution seam",
+      "workflow checker rejected the absent native ARM64 containment campaign"
+    ],
+    "portable_core_rust_cases": 2,
+    "architecture_mutations_detected": 7,
+    "crossing_mutations_detected": 3,
+    "arm_containment_cases_required": 24,
+    "local_real_artifact": {
+      "core_payload_sha256": "sha256:b348bd288f3d951588ad588e00eb147346a730e2f4c24d595273a0388cda78da",
+      "component_payload_sha256": "sha256:9f093825c9b1aaebd65decc188886a19f678f09b465e6445d60c554e06ff6ad3",
+      "observation_sha256": "sha256:d22a3786185ce13b1f6aa254f89892dfdaeeb345db9302bb325a60ef6ac0ddb1",
+      "engines": ["wasmtime-48.0.1", "wasmi-1.1.0", "v8-12.4.254.21-node.33", "wasmtime-component-48.0.1"]
+    }
+  },
+  "workflow": {
+    "trigger": "manual-only",
+    "permissions": "contents:read",
+    "secrets": 0,
+    "runners": ["ubuntu-24.04", "ubuntu-24.04-arm"],
+    "builders": 2,
+    "crossing_cells": 4,
+    "artifact_retention_days": 7,
+    "maximum_job_timeout_minutes": 30
+  },
+  "input_hashes": {
+    "spec/decisions/0043-native-second-isa-portability.md": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
+    "tools/portable-hardware.ps1": "sha256:b21febfee9f88a5be841196f3cefa20ef589be0604fe7d59de22e682dad3fc4a",
+    ".github/workflows/m2-portability.yml": "sha256:5562b6ce33580776a5c8c6979ceb6703e8a237cb9bba8467eddfbf3b1cf1e740",
+    "experiments/portable-hardware-001/implementation-check.ps1": "sha256:58714aaa6e1b2a57d97ec949a6066366a45cf580a4b29d8ca9ee26356950c565",
+    "experiments/portable-hardware-001/write-architecture.ps1": "sha256:f70c3847901c4576af2a35a94ba2f653d8f5e93f110df69e66e3e2d58e21f813",
+    "experiments/portable-hardware-001/run-cross.ps1": "sha256:8e26ad644a07c4532c179bc059a60bbc30be8295b2268707f3ebf81608d28c3b",
+    "experiments/portable-hardware-001/run-arm-containment.ps1": "sha256:9f8e52bd8c869c62a085e6a572dcb00146dd5a1d1f4014bfe82f0d966ba8c878",
+    "experiments/portable-hardware-001/execute-core.cjs": "sha256:d87bd24bb932fb230897ffa11fa04aaf999673cf7061a2c158f6f9dc4ef55293",
+    "experiments/portable-hardware-001/prepare-component-host.ps1": "sha256:174dea8b9f0117e910ab07855ca6e35c84449a81c3d45047ac5515fc1974b6be",
+    "experiments/portable-hardware-001/execute-component-artifact.py": "sha256:b0d721b38d819300b48a9378019845e5c9f3ff3d7bb666e12ba15fe4b43a091f",
+    "crates/anvl-host/src/lib.rs": "sha256:e3d32994e4c1008f8eccaff67a115c8722e022cae16943f76e73d64be492432c",
+    "crates/anvl-host/src/engines.rs": "sha256:4748c9759a8df7572724f361a3d73ff48bc08b0985692bc3ea2f4a4c286b4431",
+    "crates/anvl-host/src/bin/anvl-portability-runner.rs": "sha256:45f2ee20fa25923c3da19534b3a8afaff51a8c22853b5d3a2d5c1cf8d6a29e40",
+    "crates/anvl-host/tests/portable_core.rs": "sha256:1c3381c02dd67e47adbb8965c80895cae6265493784aee3ff7b39eb74020e636"
+  },
+  "claim": "The local TDD controller and private manual workflow are ready to request external x86-64/ARM64 evidence. No remote repository, hosted run, ARM execution, physical-hardware evidence, or M2-006 completion is claimed by this record."
+}

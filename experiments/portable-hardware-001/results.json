@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-portable-hardware-preparation-results/1",
+  "status": "owner-approved-ready-for-implementation-no-remote-run",
+  "date": "2026-09-04",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "remote_run_started": false,
+  "remote_repository_created": false,
+  "owner_decision": "approved",
+  "repository_visibility": "private",
+  "selected_candidate": "C06",
+  "proposal_sha256": "sha256:71ffe80f658a3f2eeafed8255984b9c5a210529cc4039b605736a61a6195f2be",
+  "preregistration_sha256": "sha256:4ebe5562224419954890d49fb7be3a04e58cfaf0eda2a68bc6a9f786b8d5fc2c",
+  "decision_sha256": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
+  "input_hashes": {
+    "research.json": "sha256:55fa79b3461d3ca912e2fca1a8f76d8e0f8f33be12a13156c1d60c64500ac8d8",
+    "candidates.json": "sha256:175c6ff4aee19cd8d17255584cec9f12eb9133e48bf46d9a457fc6db07226015",
+    "preregistration.json": "sha256:4ebe5562224419954890d49fb7be3a04e58cfaf0eda2a68bc6a9f786b8d5fc2c",
+    "probe-results.json": "sha256:4bdfc216bb77d4b8fb9be04a859e6c3ba4243a19c05262442ffc2f4617ba7114",
+    "proposal.md": "sha256:71ffe80f658a3f2eeafed8255984b9c5a210529cc4039b605736a61a6195f2be",
+    "owner-review.json": "sha256:1f81370f25212feb519a1bc6d09d57921aa57dcd34f0c7de93545a0cb6e605a2"
+  },
+  "observations": {
+    "research_sources": 25,
+    "hard_constraints": 12,
+    "candidates": 9,
+    "provisional_hard_pass": "C06",
+    "required_case_strata": 15,
+    "planned_mutations": 22,
+    "planned_measurements": 9,
+    "local_probes": 4,
+    "remote_runs": 0
+  },
+  "claim": "Decision 0043 is owner-approved and M2-006 implementation is authorized at the exact bounded private-repository scope. This record does not create or push a repository, execute ARM64, establish physical evidence, or complete M2-006."
+}

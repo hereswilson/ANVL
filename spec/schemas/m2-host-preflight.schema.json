@@ -1,0 +1,38 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-host-preflight/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "enum": [
+        "accepted",
+        "language_panic",
+        "capability_denied",
+        "capability_revoked",
+        "cancelled",
+        "deadline_exceeded",
+        "fuel_exhausted",
+        "guest_trap",
+        "resource_exhausted",
+        "worker_crash",
+        "protocol_violation"
+      ]
+    },
+    "invocation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-host-preflight/0.1"
+    }
+  },
+  "required": [
+    "schema",
+    "invocation_id",
+    "class"
+  ],
+  "title": "anvl-host-preflight",
+  "type": "object"
+}

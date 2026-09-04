@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-003",
+  "status": "complete",
+  "objective": "Harden the first verified-SSA Core Wasm slice with bounded independent validation, exact empty import closure, deterministic hostile-input and semantic differential campaigns, and permanent minimized regressions.",
+  "non_goals": ["No new ANVL semantics, public ABI/schema/profile capabilities, Component adapter, runtime authorization, full-language conformance, or production isolation claim.", "M2-004 and M2-005 remain required by the parent goal; absence of calls, host effects and inout in this first slice is not coverage of those later requirements."],
+  "rules": ["BACKEND-001", "CPU-001", "ENG-002", "IMP-004", "PORT-001", "PORT-002", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "WASM-001"],
+  "depends_on": ["M2-002"],
+  "allowed_paths": ["crates/anvl-wasm/**", "experiments/wasm-validation-001/**", "experiments/wasm-emitter-001/results.json", "README.md", "tools/status-check.ps1", "scripts/check.ps1", "tasks/M2-003.json", "evidence/agent/M2-003.json"],
+  "acceptance": [
+    "Fail-first boundaries demonstrate excessive control nesting and operand stacks reject, including unreachable code; local, operator and byte budgets remain enforced.",
+    "Reuse the pinned independent Wasm type validator; reject malformed types/control/section order, all imports, unknown features, memory/table/start/custom sections and signatures outside the first emitter subset.",
+    "Deterministic byte mutations, truncations and generated hostile input never panic; accepted mutations validate in an independently implemented consumer without being executed or treated as semantically equivalent.",
+    "Compare emitted execution with the primary, SSA and independently implemented semantic oracle on generated supported cases and full PanicInfo identities; retain deterministic and metamorphic checks.",
+    "Seed executable wrong-code controls that pass byte validation and prove the differential checker detects them; minimize failures deterministically and retain fixed regressions.",
+    "Record primary-source research, conservative and alternative methods, bounded time/memory observations, exact pins and limitations; no guessed superiority claim.",
+    "Run focused Windows and native Ubuntu/WSL execution checks, refresh affected live emitter evidence, pass aggregate repository gates, and synchronize status without rewriting historical scored artifacts."
+  ],
+  "required_outputs": ["crates/anvl-wasm/tests/validation.rs", "experiments/wasm-validation-001/README.md", "experiments/wasm-validation-001/check.ps1", "experiments/wasm-validation-001/results.json", "evidence/agent/M2-003.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "Run hostile but valid structural boundary cases before adding the missing bounds; preserve independent type validation and semantic oracles, and test the differential detector with valid wrong-code mutations."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

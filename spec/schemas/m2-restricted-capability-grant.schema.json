@@ -1,0 +1,75 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-capability-grant/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "echo"
+    },
+    "audience": {
+      "const": "anvl-host-worker/0.1"
+    },
+    "generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "issuer": {
+      "const": "anvl-trusted-local-supervisor/0.1"
+    },
+    "lineage": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "not_after": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "not_before": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "policy": {
+      "const": "anvl-complete-mediation-no-retry/0.1"
+    },
+    "resource": {
+      "const": "anvl:test/trace@0.1.0"
+    },
+    "schema": {
+      "const": "anvl-capability-grant/0.1"
+    },
+    "scope": {
+      "const": "canonical-u8-identity"
+    },
+    "subject_sha256": {
+      "maxLength": 71,
+      "minLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "issuer",
+    "subject_sha256",
+    "audience",
+    "resource",
+    "action",
+    "scope",
+    "policy",
+    "not_before",
+    "not_after",
+    "lineage",
+    "generation"
+  ],
+  "title": "anvl-capability-grant",
+  "type": "object"
+}

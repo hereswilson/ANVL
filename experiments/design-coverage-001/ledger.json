@@ -7,7 +7,7 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-09-02",
+  "reviewed_on": "2026-09-03",
   "decision_root": "spec/decisions",
   "sources": [
     {
@@ -909,6 +909,36 @@
       "accessed_on": "2026-09-02",
       "supports": ["0040", "F-M2-PORTABLE"],
       "caution": "Structured scores and the hand-authored proof support a starting architecture, not optimality, a production compiler, representative performance, second-ISA portability, independent hardware, production isolation, flight qualification, or certification."
+    },
+    {
+      "id": "S091",
+      "kind": "local_evidence",
+      "title": "Bounded Component contract primary/historical research and typed wire experiment",
+      "url": "experiments/component-contract-001/research.json",
+      "pin": "sha256:a5fe9d199adfde56dc9bb5e065ea8352bed7c5d9466df5a3ab0a79c5ea4cd501",
+      "accessed_on": "2026-09-03",
+      "supports": ["0041", "F-M2-COMPONENT-CONTRACT"],
+      "caution": "Decision 0041 accepts the bounded contract, not implementation completion. Six handwritten wire cases on Windows/Ubuntu establish only adapter feasibility; actual generated compiler output, source inout, native host effects, independent semantics and production bounds remain mandatory."
+    },
+    {
+      "id": "S092",
+      "kind": "local_evidence",
+      "title": "M2 restricted-host security, runtime, platform and historical research",
+      "url": "experiments/restricted-host-001/research.json",
+      "pin": "sha256:4adba2e8541ae5870cfa8bd633a936779ffd8cfed4251aae2b67c4b4fe30a774",
+      "accessed_on": "2026-09-03",
+      "supports": ["0042", "F-M2-RESTRICTED-HOST"],
+      "caution": "Twenty-seven sources, eight candidates and local feasibility probes support the bounded design choice, not universal sandbox safety, optimal limits, production readiness, second-ISA portability, certification or release."
+    },
+    {
+      "id": "S093",
+      "kind": "local_evidence",
+      "title": "M2 native second-ISA portability research, alternatives, probes and frozen campaign",
+      "url": "experiments/portable-hardware-001/research.json",
+      "pin": "sha256:55fa79b3461d3ca912e2fca1a8f76d8e0f8f33be12a13156c1d60c64500ac8d8",
+      "accessed_on": "2026-09-04",
+      "supports": ["0043", "F-M2-SECOND-ISA"],
+      "caution": "Twenty-five sources, nine candidates and local probes justify the private hosted-runner experiment, not a native AArch64 backend, bare-metal performance, certification, production security or public release."
     }
   ],
   "decisions": [
@@ -1551,6 +1581,54 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "Repository owner hereswilson approved Decision 0040 and the exact C09 proposal on 2026-09-02 after the 38-source, ten-candidate, ten-hard-constraint comparison, twelve detected mutations, deterministic Core/Component builds, runtime agreement, and work-bound probes. The architecture and first schema/TDD slice are authorized, not implemented. Scores are engineering judgments rather than benchmarks; broader backend, performance, portability, security, certification, and release claims retain their gates."
+    },
+    {
+      "id": "0041",
+      "path": "spec/decisions/0041-bounded-typed-component-projection.md",
+      "content_hash": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S002", "S028", "S091"],
+      "alternatives_reviewed": ["scalar value plus engine trap", "packed private result plus sidecar", "typed outcome plus updated primitive values", "mutable resource handles", "first-principles: content-bound typed observation adapter over one semantic lowering with independent host grants"],
+      "executable_evidence": ["experiments/component-contract-001/check.ps1", "experiments/component-contract-001/results.json", "experiments/component-contract-001/owner-review.json"],
+      "migration_and_rollback": "Preserve existing restricted artifacts and ANVL semantics. Replace or remove the separately versioned adapter while retaining primary/SSA execution and mismatch regressions; reject unavailable versions and never infer host authority from metadata.",
+      "revisit_triggers": ["Typed observations cannot preserve full supported panic, inout or ordered host effects.", "The boundary needs affine or aggregate values, strings/lists, resources, async, reentry or real I/O.", "Measurements require higher ceilings or reveal unjustified adapter cost.", "Independent validation or the required host enforcement cannot be provided.", "A competing design satisfies the same observations and constraints more simply."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Repository owner hereswilson approved the exact proposal deac5724d83b711cd08546bad84f92318524f0f40f0b04b97597594299254865 on 2026-09-03. Primary/historical research compares four alternatives; only the selected typed-wire candidate was prototyped. Six deterministic Windows/Ubuntu cases justify feasibility, not optimal limits, production compiler equivalence, actual host or source-inout coverage, containment, certification or completion. M2-004 is in progress; M2-005 enforcement and a second engine remain required."
+    },
+    {
+      "id": "0042",
+      "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
+      "content_hash": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S002", "S028", "S090", "S092"],
+      "alternatives_reviewed": ["in-process Wasmtime", "pooled Wasmtime workers", "fresh Wasmtime workers without OS isolation", "fresh Wasmtime workers with OS isolation", "Wazero", "WAMR", "Wasmer", "native subprocesses", "first-principles: capability-sealed fresh workers with independent admission, dual engines and layered OS containment"],
+      "executable_evidence": ["experiments/restricted-host-001/check.ps1", "experiments/restricted-host-001/probe-results.json", "experiments/restricted-host-001/owner-review.json", "crates/anvl-host/tests/contract.rs", "crates/anvl-host/tests/worker_protocol.rs"],
+      "migration_and_rollback": "Remove the separately versioned restricted-host profile, schemas, worker and platform launchers while retaining the existing zero-capability Core profile, Component projection, primary/SSA semantics and mismatch regressions. Never replace missing containment with an implicit weaker mode.",
+      "revisit_triggers": ["Any authority race, effect loss or duplication, escape, uncontained process, advisory or cross-engine mismatch is found.", "A valid maximum-profile artifact cannot execute inside the approved ceilings.", "A capability, WASI, guest memory, table, async operation, reentry, worker pool, engine version or limit must change.", "A competing design satisfies the same contract with materially less complexity or risk."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Owner hereswilson approved the exact Decision 0042 proposal on 2026-09-03 after reviewing its researched tradeoffs. The choice is deliberately narrow: exact trace-echo authority, fresh workers, Wasmtime plus independent Wasmi, AppContainer+Job on Windows, and namespaces+cgroup on Ubuntu. Approval authorizes implementation and local tests, not M2-005 completion, general sandbox safety, production readiness, certification, or release."
+    },
+    {
+      "id": "0043",
+      "path": "spec/decisions/0043-native-second-isa-portability.md",
+      "content_hash": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S002", "S028", "S090", "S093"],
+      "alternatives_reviewed": ["current machine plus WSL", "local QEMU or Docker emulation", "x86-only CI", "OCI Ampere VM", "AWS Graviton VM or bare metal", "private GitHub x86-64/ARM64 matrix", "owned or borrowed ARM board", "hosted Apple Silicon", "third-party cross-architecture CI"],
+      "executable_evidence": ["experiments/portable-hardware-001/check.ps1", "experiments/portable-hardware-001/implementation-check.ps1", "experiments/portable-hardware-001/preregistration.json", "experiments/portable-hardware-001/owner-review.json", ".github/workflows/m2-portability.yml"],
+      "migration_and_rollback": "Delete the manual workflow and local controller while retaining M2 portable artifacts, minimized failures and x86 evidence. Never reinterpret emulation, cross-compilation or a failed containment subclaim as native ARM proof.",
+      "revisit_triggers": ["The standard ARM runner is unavailable or emulated.", "The exact crossing or oracle matrix fails.", "Included Actions minutes are unavailable.", "Representative physical performance, bare-metal behavior or a native AArch64 backend is needed.", "A simpler provider supplies equal or stronger bounded evidence."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Owner hereswilson approved Decision 0043 on 2026-09-04. It authorizes a private manual standard-runner workflow with no paid overage, full-SHA action pins, two native builders and four portable-runtime cells. The local TDD implementation is ready; hosted ARM execution, external-account evidence, downloaded durable results and the bounded portability claim remain unfulfilled until the approved workflow passes."
     }
   ],
   "frontiers": [
@@ -1823,6 +1901,60 @@
       "experiment_required": true,
       "migration_and_rollback": "Keep ANVL public interfaces independent from WIT, fixed-import, SpaceWasm, and transport adapters; retain the reference interpreter, native path, and Component path if any constrained runtime, feature, resource, or assurance gate fails.",
       "notes": "Repository owner hereswilson approved Decision 0040 on 2026-09-02. M2-GATE supplies a frozen 38-source, ten-candidate, ten-hard-constraint, 36-case, and twelve-mutation comparison plus byte-stable Core and Component proofs. The no-capability Core workload returns 42 through the ANVL reference/SSA path, pinned Wasmtime on Windows and Ubuntu/WSL, and pinned SpaceWasm; 1,000-unit work bounds stop an infinite loop in both runtimes. C09 selects one verified-SSA-to-strict-Core-Wasm semantic lowering with separately pinned Component/WIT and restricted-Core projections. This satisfies architecture selection, not implementation or second-ISA, independent hardware, production correctness, performance, isolation, flight, or certification claims."
+    },
+    {
+      "id": "F-M2-COMPONENT-CONTRACT",
+      "scope": "Experimental typed Component observation, primitive inout projection, complete supported PanicInfo, bounded adapter profile, exact artifact bindings and explicitly granted scalar test host",
+      "risk": "high",
+      "review_state": "satisfied",
+      "earliest_review_point": "After M2-003 independent Core validation and before new Component schemas or host imports are implemented",
+      "latest_safe_point": "Before M2-004 publishes or relies on a Component target/profile/envelope, Canonical ABI contract or capability grant",
+      "activation_tasks": ["M2-004"],
+      "evidence_trigger": "The zero-memory/no-capability restricted profile cannot honestly describe compound typed results, adapter memory, or a real host-effect test.",
+      "review_depth": "competing_design_experiment",
+      "blocking_effect": "Decision 0041 satisfies contract selection and authorizes its bounded implementation, not completion or automatic host grants. Actual compiler, source-inout, host-effect, resource, platform and independent-oracle evidence remains mandatory; broader capabilities or higher ceilings reopen owner review.",
+      "owner_gate": "repository_owner",
+      "source_ids": ["S002", "S028", "S090", "S091"],
+      "alternatives_to_compare": ["scalar value plus engine trap", "packed private result plus sidecar", "typed outcome plus updated primitive values", "mutable resource handles", "first-principles: content-bound typed observation adapter derived from one shared semantic lowering with separate host grants"],
+      "experiment_required": true,
+      "migration_and_rollback": "Keep all existing restricted artifacts and ANVL semantic identities unchanged; remove or version the adapter independently and retain reference/SSA execution plus mismatch regressions. Never infer authorization from metadata or resource availability.",
+      "notes": "Owner hereswilson approved the exact bounded proposal in Decision 0041 on 2026-09-03. A preregistered six-case test-first fixture preserves full supported panic fields and updated state and rejects malformed results on Windows and native Ubuntu/WSL. Its deterministic 2,220-byte Component declares one fixed 64 KiB page. Host-shape inspection is exploratory, not execution; actual compiler, source inout, host trace and independent-oracle gates remain open."
+    },
+    {
+      "id": "F-M2-RESTRICTED-HOST",
+      "scope": "Capability-sealed restricted Core execution, exact grants and revocation, independent engine, bounded fresh workers, process isolation, failure taxonomy and effect-prefix preservation",
+      "risk": "critical",
+      "review_state": "satisfied",
+      "earliest_review_point": "After M2-004 fixes the bounded Component contract and before host schemas, dependencies or production workers are added",
+      "latest_safe_point": "Before M2-005 publishes or relies on a capability profile, engine pair, worker protocol, isolation policy, resource ceiling or failure class",
+      "activation_tasks": ["M2-005"],
+      "evidence_trigger": "A real admitted Core module performs the approved trace effect through two engines under Windows and Ubuntu containment, with hostile authority, resource, protocol and escape cases.",
+      "review_depth": "formal_or_independent_evidence",
+      "blocking_effect": "Decision 0042 satisfies design selection and authorizes only the exact bounded implementation. M2-005 cannot complete until independent admission, both engines, exact grants, effect-prefix behavior, all failure classes, resource ceilings, platform containment, dependency audit and stale-evidence checks pass.",
+      "owner_gate": "repository_owner",
+      "source_ids": ["S002", "S028", "S090", "S092"],
+      "alternatives_to_compare": ["in-process single engine", "pooled workers", "fresh workers without OS isolation", "Wazero or WAMR as the second engine", "first-principles: capability-sealed fresh workers with independent admission, dual engines and layered OS containment"],
+      "experiment_required": true,
+      "migration_and_rollback": "Keep ANVL semantics and portable artifacts independent of this host; delete or version the experimental profile and adapters if any stopping rule fails, while preserving minimized regressions and the zero-capability execution path.",
+      "notes": "Decision 0042 binds the exact proposal after 27-source research, an eight-candidate comparison and disposable platform probes. M2-005 now passes the separately gated bounded implementation evidence: 48 live Windows/Ubuntu cases, two engines, the 1,028-case compiler corpus, all result classes, containment/resource/protocol mutations, current SBOM and a clean pinned RustSec audit. Stronger production-security, second-ISA, performance, certification and release claims remain gated."
+    },
+    {
+      "id": "F-M2-SECOND-ISA",
+      "scope": "Native second-host-ISA build reproducibility, portable-subject crossing, complete observations, provider hardware identity, workflow authority, durable evidence, containment decomposition and performance-claim boundaries",
+      "risk": "high",
+      "review_state": "active",
+      "earliest_review_point": "After M2-005 fixes the bounded artifacts and host contract",
+      "latest_safe_point": "Before M2-006 or any second-ISA portability claim is marked complete",
+      "activation_tasks": ["M2-006"],
+      "evidence_trigger": "One immutable private-repository revision can build on native x86-64 and ARM64 runners and exchange both builders' exact portable subjects across all four runtime cells.",
+      "review_depth": "formal_or_independent_evidence",
+      "blocking_effect": "Decision 0043 authorizes the minimal private manual workflow, but no second-ISA or ARM containment claim exists until native identity, semantic role equality, complete crossing/oracle results, bounded measurements, downloaded hashes and aggregate gates all pass.",
+      "owner_gate": "repository_owner",
+      "source_ids": ["S002", "S028", "S090", "S093"],
+      "alternatives_to_compare": ["same-machine WSL", "emulated ARM", "provider-operated ARM VM matrix", "manually provisioned ARM cloud VM", "owned physical ARM board", "first-principles: portable semantic subjects crossed independently from host-bearing provenance"],
+      "experiment_required": true,
+      "migration_and_rollback": "Retain portable M2 semantics and local evidence, remove the workflow, preserve every minimized mismatch, and use the preregistered OCI or physical-device fallback only after new owner authority.",
+      "notes": "The 25-source, nine-candidate Decision 0043 record is owner-approved. Local fail-first tests cover native-identity forgeries, semantic-role binding, missing/substituted crossing cells, complete oracle fields and least-authority workflow policy. The external GitHub repository/run and real ARM64 result are still required."
     },
     {
       "id": "F-M3-NATIVE",

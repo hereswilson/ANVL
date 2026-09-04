@@ -1,0 +1,54 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-m2-component-adapter/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "canonical_abi_revision": {
+      "const": "7c676115e93cd7d54c1732d95c54c6a3de7c5ae0"
+    },
+    "canonical_abi_subset": {
+      "const": "synchronous-scalars-records-results/0.1"
+    },
+    "digest_word_order": {
+      "const": "little-endian-u64"
+    },
+    "name": {
+      "const": "anvl-component-adapter/0.1"
+    },
+    "schema": {
+      "const": "anvl-m2-component-adapter/0.1"
+    },
+    "updates": {
+      "const": "parameter-order-on-normal-and-anvl-panic"
+    },
+    "wasi": {
+      "type": "null"
+    },
+    "wasm_tools": {
+      "const": {
+        "sha256": "sha256:c04da4981b66aa92f56d71a5f033f86265273b42f27724fb5a3c3638306fe991",
+        "version": "1.258.0"
+      }
+    },
+    "wasmtime": {
+      "const": {
+        "linux_sha256": "sha256:5a61e28214e31c2a52154103407bae5265a36732b3af502609e5ffe19f249463",
+        "version": "48.0.1",
+        "windows_sha256": "sha256:330d446f804341e3c3614c871b928ddb2813a37c37f78039ad10de87c16138c4"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "canonical_abi_revision",
+    "canonical_abi_subset",
+    "digest_word_order",
+    "updates",
+    "wasm_tools",
+    "wasmtime",
+    "wasi"
+  ],
+  "title": "anvl-m2-component-adapter",
+  "type": "object"
+}

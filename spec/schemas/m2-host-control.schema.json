@@ -1,0 +1,35 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-host-control/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "invocation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "continue",
+        "revoke",
+        "cancel"
+      ]
+    },
+    "schema": {
+      "const": "anvl-host-control/0.1"
+    },
+    "sequence": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "invocation_id",
+    "kind",
+    "sequence"
+  ],
+  "title": "anvl-host-control",
+  "type": "object"
+}

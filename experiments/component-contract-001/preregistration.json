@@ -1,0 +1,44 @@
+{
+  "schema": "anvl-component-contract-experiment/1",
+  "status": "frozen-before-probe",
+  "date": "2026-09-03",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "baseline": "M2-002 and M2-003 are validated but uncommitted; this disposable adapter experiment changes no production compiler or accepted authority.",
+  "question": "Can a synchronous, explicitly versioned WIT projection preserve full supported PanicInfo and scalar inout updates with bounded adapter memory, without freezing ANVL's internal ABI?",
+  "candidates": [
+    "A: scalar success plus Wasm trap on ANVL panic",
+    "B: opaque private integer observation plus sidecar decoding",
+    "C: typed outcome and explicit updated scalar inout values",
+    "D: resource handles exposing mutable cells and panic objects"
+  ],
+  "hard_constraints": [
+    "ANVL panics remain distinct from engine traps and resource failures.",
+    "A typed consumer receives definition digest, node owner digest, structural ordinal and supported payload.",
+    "Updated inout values survive normal and panic exits; invalid access cannot be hidden by wire copying.",
+    "Adapter memory has an explicit bound and is separate from the unchanged zero-memory restricted profile.",
+    "No implicit WASI, asynchronous callbacks, resources or ambient host permission.",
+    "The eventual compiler uses one SSA-to-Core semantic emitter; this handwritten probe is not compiler evidence."
+  ],
+  "pins": {
+    "wasm_tools": "1.258.0 (5c6d31c78)",
+    "wasmtime": "48.0.1 (7bac2c277)",
+    "component_model_research_revision": "7c676115e93cd7d54c1732d95c54c6a3de7c5ae0",
+    "research_revision_date": "2026-08-31T22:21:36Z",
+    "compatibility_scope": "Only the synchronous scalar/record/enum/result Canonical ABI accepted by the pinned tools, not all proposals present in the research revision."
+  },
+  "probe_cases": [
+    "success returns ok(42) and updated state 43",
+    "overflow returns complete distinct definition/owner digests, ordinal 7, payload overflow, and updated state 44",
+    "divide-by-zero returns the same complete identity with ordinal 8, payload divide-by-zero, and updated state 45",
+    "out-of-bounds canonical return pointer traps",
+    "invalid panic payload discriminant traps",
+    "explicit engine trap is not reported as an ANVL panic"
+  ],
+  "measurements": ["exact tool/source/artifact hashes", "byte-identical rebuild", "module/component byte lengths", "declared linear-memory bound"],
+  "execution": "Use already pinned Wasmtime on Windows and native Ubuntu/WSL, fuel 100000 and timeout 1s, no WASI CLI. Record unavailable or failed trials rather than counting them as passes.",
+  "limitations": [
+    "Handwritten wire fixtures do not establish ANVL lowering correctness, actual host capability enforcement, source-level inout support, production security or representative speed.",
+    "Before M2-004 completion, real host imports and ordered events, actual SSA inout behavior including panic copyback, and primary/SSA/independent-oracle agreement remain mandatory.",
+    "Selection is constraint-based engineering judgment, not a benchmark score or proof of an optimal ABI."
+  ]
+}

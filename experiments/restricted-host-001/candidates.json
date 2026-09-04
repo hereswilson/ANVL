@@ -1,0 +1,87 @@
+{
+  "schema": "anvl-restricted-host-candidates/1",
+  "status": "frozen-before-production-implementation",
+  "method": "Hard-constraint comparison followed by qualitative soft tradeoffs. This is structured engineering judgment, not a performance benchmark or universal ranking.",
+  "hard_constraints": [
+    {"id": "H01", "requirement": "Preserve one admitted Core semantic module and existing ANVL semantics."},
+    {"id": "H02", "requirement": "Default-deny exact imports and grants with no ambient WASI."},
+    {"id": "H03", "requirement": "Bound guest work deterministically and retain an independent wall/cancel kill path."},
+    {"id": "H04", "requirement": "Bound whole-worker memory, CPU rate, lifetime, process tree, protocol output, guest structure, and host trace."},
+    {"id": "H05", "requirement": "Completely mediate grants and monotone revocation before every host effect."},
+    {"id": "H06", "requirement": "Contain traps, engine faults, worker crashes, and protocol faults without reporting them as ANVL panic."},
+    {"id": "H07", "requirement": "Execute the same admitted bytes through a genuinely independent second engine on Windows and Ubuntu."},
+    {"id": "H08", "requirement": "Use OS defense in depth and fail closed when required enforcement is unavailable."},
+    {"id": "H09", "requirement": "Use exact versions, minimized features, lock checks, advisories, SBOM, and deterministic records."},
+    {"id": "H10", "requirement": "Preserve a host-collected committed-effect prefix with no hidden rollback or automatic retry."},
+    {"id": "H11", "requirement": "Be implementable and directly testable in the current Windows and Ubuntu environments."},
+    {"id": "H12", "requirement": "Keep physical-host, second-ISA, certification, hard-real-time, and public-release claims out of scope."}
+  ],
+  "candidates": [
+    {
+      "id": "C01",
+      "name": "In-process Wasmtime only",
+      "hard_pass": false,
+      "fails": ["H04", "H06", "H07", "H08"],
+      "tradeoff": "Smallest code and fastest calls, but a runtime crash takes down the host, Store limits miss host allocation, and there is no independent engine."
+    },
+    {
+      "id": "C02",
+      "name": "Wasmtime plus Node/V8 workers",
+      "hard_pass": false,
+      "fails": ["H03", "H04"],
+      "tradeoff": "Uses an already present independent consumer, but V8 lacks the required deterministic fuel model and Node worker heap limits explicitly exclude ArrayBuffers and global OOM. Retain V8 as a third oracle."
+    },
+    {
+      "id": "C03",
+      "name": "Reusable Wasmtime and Wasmi worker pool",
+      "hard_pass": false,
+      "fails": ["H05", "H08"],
+      "tradeoff": "Amortizes startup and compilation, but introduces cross-invocation state cleanup, stale grant/cache concerns, and a much larger recovery state machine before representative cost proves pooling necessary."
+    },
+    {
+      "id": "C04",
+      "name": "Capability-sealed fresh worker with Wasmtime and Wasmi",
+      "hard_pass": true,
+      "fails": [],
+      "tradeoff": "Adds process startup, two engine dependencies, and platform adapters. It gives the clearest authority boundary, fresh-state recovery, independent semantics, whole-process limits, and killable failures with no speculative pooling machinery.",
+      "disposition": "recommend-for-owner-review-pending-production-evidence"
+    },
+    {
+      "id": "C05",
+      "name": "Capability-sealed fresh worker with Wasmtime and Wazero",
+      "hard_pass": false,
+      "fails": ["H03", "H11"],
+      "tradeoff": "Wazero has excellent portability, no CGO, context cancellation, and a small Go dependency surface. The reviewed API has no deterministic instruction fuel and the current environment has no Go toolchain. Revisit when portability evidence warrants it."
+    },
+    {
+      "id": "C06",
+      "name": "Capability-sealed fresh worker with Wasmtime and WAMR",
+      "hard_pass": false,
+      "fails": ["H03", "H09", "H11"],
+      "tradeoff": "Strong embedded relevance, but adds a C/native build and configuration surface, recent security-fix churn, and no demonstrated equivalent deterministic work contract in this preparation. Retain as a later embedded target."
+    },
+    {
+      "id": "C07",
+      "name": "SpaceWasm constrained host",
+      "hard_pass": false,
+      "fails": ["H04", "H05", "H06", "H07", "H08", "H09"],
+      "tradeoff": "Valuable mission-oriented compatibility evidence, but it remains an experimental V8-derived oracle and neither provides this concrete host contract nor flight qualification."
+    },
+    {
+      "id": "C08",
+      "name": "Capability-sealed fresh Wasmtime worker only",
+      "hard_pass": false,
+      "fails": ["H07"],
+      "tradeoff": "Meets the containment shape with fewer dependencies, but cannot satisfy the accepted requirement for a second independently implemented engine."
+    }
+  ],
+  "soft_tradeoffs": [
+    {"axis": "implementation size", "best": ["C01", "C08"], "selected_cost": "C04 adds one interpreter and OS launch adapters."},
+    {"axis": "steady-state throughput", "best": ["C01", "C03"], "selected_cost": "C04 pays cold startup and compilation for each invocation."},
+    {"axis": "fault and authority isolation", "best": ["C04", "C05", "C06"], "selected_cost": "Platform-specific containment must remain tested."},
+    {"axis": "independent semantic diversity", "best": ["C04", "C05", "C06"], "selected_cost": "Differential outcomes require normalization without hiding engine distinctions."},
+    {"axis": "current local feasibility", "best": ["C04"], "selected_cost": "Windows AppContainer behavior still has to pass an executable gate."},
+    {"axis": "embedded portability", "best": ["C05", "C06", "C04"], "selected_cost": "Wasmi is selected now; Wazero and WAMR remain measured reopen paths."}
+  ],
+  "first_principles_candidate": "Treat one execution as a sealed authority capsule rather than a long-lived runtime session: exact admitted bytes, a current external grant, monotone control state, explicit budgets, one fresh worker, host-owned effect evidence, and unconditional teardown. This composes old capability, complete-mediation, supervisor, and self-stabilizing reset ideas without claiming novelty or formal self-stabilization."
+}

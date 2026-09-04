@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-004",
+  "status": "complete",
+  "objective": "After owner approval of the bounded Component contract, implement a separately pinned WIT/Canonical-ABI projection around the same verified-SSA/Core-Wasm semantic emitter, preserving complete supported outcomes, checked scalar inout and actual ordered host effects.",
+  "non_goals": [
+    "No change to ANVL source semantics or the existing restricted /0.1 schemas; no stable/native ABI, broad WASI, async/reentrant/resource-handle interface, generic affine copying, public release or certification.",
+    "The current six-case handwritten wire experiment is preparation, not completion. Unsupported host effects or inout cannot count as semantic coverage.",
+    "M2-005 concrete restricted host/independent second engine and M2-006 physical hardware/ISA claims remain separate; source host-call syntax is not invented here."
+  ],
+  "rules": [
+    "ABI-001",
+    "BACKEND-001",
+    "CPU-001",
+    "ENG-002",
+    "IMP-004",
+    "PORT-001",
+    "PORT-002",
+    "REPRO-001",
+    "RESEARCH-001",
+    "RESEARCH-002",
+    "RESEARCH-003",
+    "SUPPLY-001",
+    "TST-001",
+    "TST-003",
+    "TST-004",
+    "WASM-001"
+  ],
+  "depends_on": [
+    "M2-003"
+  ],
+  "allowed_paths": [
+    "experiments/component-contract-001/**",
+    "experiments/component-projection-001/**",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/results.json",
+    "tasks/M2-004.json",
+    "evidence/agent/M2-004.json",
+    "README.md",
+    "crates/anvl-wasm/**",
+    "crates/anvl-elaborate/**",
+    "crates/anvl-component/**",
+    "spec/decisions/0041-*.md",
+    "spec/schemas/**",
+    "tools/specgen.ps1",
+    "spec/spec-graph.json",
+    "spec/checksums.sha256",
+    "crates/anvl-spec/src/generated.rs",
+    "Cargo.toml",
+    "Cargo.lock",
+    "supply-chain/sbom.spdx.json",
+    "tools/portable-contract.ps1",
+    "tools/component-contract.ps1",
+    "tools/status-check.ps1",
+    "scripts/check.ps1",
+    "experiments/wasm-emitter-001/results.json",
+    "experiments/wasm-validation-001/results.json",
+    "examples/quickstart.executable-manifest.json",
+    "experiments/constant-engine-001/results.json",
+    "experiments/pattern-usefulness-001/results.json",
+    "experiments/m1-closure-001/reconciliation.json",
+    "semantics/independent/fixtures/checked-i8-add.json",
+    "semantics/independent/fixtures/checked-i8-add.expected.json",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "crates/anvl-type/**"
+  ],
+  "acceptance": [
+    "Record primary, historical and adjacent research, serious alternatives, frozen fail-first wire probes and a proposal; obtain genuine owner approval before publishing new Component schema/profile/capability authority.",
+    "Generate deterministic WIT and Component bytes bound to the exact ANVL interface, semantic Core bytes, adapter, tool versions, target/profile, imports/capabilities/resources and provenance; reject stale or incompatible bindings without changing existing restricted artifacts.",
+    "Use one verified-SSA/Core semantic emitter and independently validate both its semantic module and the versioned Component scaffolding under explicit aggregate structural/memory/initialization limits.",
+    "Extend bounded scalar calls and inout lowering on normal and panic paths using TDD. Demonstrate genuine checked-source mutable/inout behavior using already accepted syntax, including nested-call and mutation-before-panic cases.",
+    "Implement real scalar HostCall imports with a separately granted bounded test host and compare non-empty, distinct ordered request/response traces. Label semantic-graph/SSA host fixtures separately from currently unsupported source host syntax.",
+    "Compare values, full supported PanicInfo, ordered host effects and inout observations with primary, SSA and independent Python models. Include valid wrong-code mutations, alias rejection, malformed canonical values, repeated calls, capability denial, resource boundaries and deterministic artifacts.",
+    "Run focused Windows and native Ubuntu/WSL tests with exact pins, measure bounded runtime/memory/compilation behavior, refresh all affected live evidence and supply-chain records, pass aggregate gates, and report remaining unsupported language forms without claiming full-language or production isolation coverage."
+  ],
+  "required_outputs": [
+    "experiments/component-contract-001/proposal.md",
+    "experiments/component-contract-001/research.json",
+    "experiments/component-contract-001/results.json",
+    "experiments/component-projection-001/README.md",
+    "experiments/component-projection-001/check.ps1",
+    "experiments/component-projection-001/results.json",
+    "evidence/agent/M2-004.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "The preparation already has a fail-first typed wire fixture. After approval, each actual compiler, adapter, admission and host behavior requires its own failing regression before implementation; preparation is not a substitute for production TDD."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": [
+      "owner_decision"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+package anvl:component-host-shape-probe@0.1.0;
+
+world probe {
+    import trace: func(value: u8) -> u8;
+    export run: func() -> u8;
+}

@@ -37,15 +37,7 @@ function Read-AnvlPortableMetadata([byte[]]$Bytes, [string]$SchemaName) {
     ConvertFrom-Json -InputObject $json -AsHashtable -Depth 32
 }
 
-function Test-AnvlPortableContract {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Envelope,
-        [Parameter(Mandatory)][Collections.IDictionary]$Inputs,
-        [Parameter(Mandatory)][ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$ExpectedGraphHash,
-        [Parameter(Mandatory)][ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$ExpectedConfigurationHash
-    )
-    $manifest = Read-AnvlPortableMetadata $Envelope 'm2-artifact.schema.json'
+function Test-AnvlPortableBindings($manifest, [Collections.IDictionary]$Inputs, [string]$ExpectedGraphHash, [string]$ExpectedConfigurationHash) {
     if ($manifest.specification_graph_hash -cne $ExpectedGraphHash -or $manifest.semantic_configuration_hash -cne $ExpectedConfigurationHash) {
         throw 'M2 authority does not match caller-pinned authority.'
     }
@@ -57,7 +49,8 @@ function Test-AnvlPortableContract {
     # Check all local tool budgets before hashing or parsing any referenced metadata.
     foreach ($role in $roles) {
         $bytes = $Inputs[$role]
-        if ($bytes -isnot [byte[]] -or $bytes.Length -gt 4194304) { throw "M2 input byte limit/type rejected: $role" }
+        $limit = if ($role -ceq 'producer') { 8388608 } else { 4194304 }
+        if ($bytes -isnot [byte[]] -or $bytes.Length -gt $limit) { throw "M2 input byte limit/type rejected: $role" }
         $total += $bytes.Length
         if ($total -gt 16777216) { throw 'M2 total input byte limit exceeded.' }
     }
@@ -68,6 +61,18 @@ function Test-AnvlPortableContract {
         $hash = 'sha256:' + [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
         if ($hash -cne $binding.sha256) { throw "M2 binding digest mismatch: $role" }
     }
+}
+
+function Test-AnvlPortableContract {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Envelope,
+        [Parameter(Mandatory)][Collections.IDictionary]$Inputs,
+        [Parameter(Mandatory)][ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$ExpectedGraphHash,
+        [Parameter(Mandatory)][ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$ExpectedConfigurationHash
+    )
+    $manifest = Read-AnvlPortableMetadata $Envelope 'm2-artifact.schema.json'
+    Test-AnvlPortableBindings $manifest $Inputs $ExpectedGraphHash $ExpectedConfigurationHash
     $target = Read-AnvlPortableMetadata $Inputs['target'] 'm2-target.schema.json'
     $profile = Read-AnvlPortableMetadata $Inputs['profile'] 'm2-profile.schema.json'
     if ($manifest.target -cne $target.name -or $manifest.profile -cne $profile.name -or

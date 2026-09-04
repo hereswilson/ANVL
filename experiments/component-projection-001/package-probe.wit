@@ -1,0 +1,5 @@
+package anvl:package-probe@0.1.0;
+
+world probe {
+    export run: func(value: u8) -> u8;
+}

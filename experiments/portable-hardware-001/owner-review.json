@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-owner-review/1",
+  "status": "approved",
+  "decision": "0043",
+  "owner": "hereswilson",
+  "date": "2026-09-04",
+  "proposal": "experiments/portable-hardware-001/proposal.md",
+  "proposal_sha256": "sha256:71ffe80f658a3f2eeafed8255984b9c5a210529cc4039b605736a61a6195f2be",
+  "approval": "Ok I approve",
+  "scope": "Approve proposed Decision 0043 exactly as written, including private visibility, the manual standard-runner x86-64/ARM64 matrix, available included Actions minutes, remote artifact transfer, TDD implementation and bounded claim. No paid overage, public visibility, automatic recurring run or excluded claim is approved."
+}

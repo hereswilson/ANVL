@@ -1,0 +1,211 @@
+{
+  "schema": "anvl-restricted-host-research/1",
+  "accessed_on": "2026-09-03",
+  "scope": "Pre-authority research for M2-005. This selects a bounded host experiment; it does not grant execution authority, add a production dependency, or establish production isolation.",
+  "sources": [
+    {
+      "id": "R01",
+      "class": "local_authority",
+      "url": "spec/decisions/0040-portable-backend-architecture.md",
+      "finding": "M2-005 must add a restricted-Core host with exact capability closure, resource enforcement, cancellation, revocation, trap containment, and a second engine. In-process Wasm alone is not a complete security boundary."
+    },
+    {
+      "id": "R02",
+      "class": "local_authority",
+      "url": "spec/decisions/0028-executable-semantic-ops-reference-machine.md",
+      "finding": "Language return, PanicInfo, ResourceAbort, incomplete evaluation, host events, and inout outputs are distinct. Wall-clock cancellation cannot select a semantic result, and live host effects must materialize an ordered transcript."
+    },
+    {
+      "id": "R03",
+      "class": "local_authority",
+      "url": "spec/decisions/0029-immutable-verified-change-capsules.md",
+      "finding": "Metadata can describe requirements but never grant authority. Grants must cover the complete positive capability delta and reject revocation, widening, underdeclaration, or unknown mappings."
+    },
+    {
+      "id": "R04",
+      "class": "local_authority",
+      "url": "spec/decisions/0034-bounded-semantic-transactions.md",
+      "finding": "A trusted host, not an AI model or compiler service, authenticates authority. Grant use rechecks subject, audience, resource, actions, scope, policy, generation, lineage, attenuation, and revocation state."
+    },
+    {
+      "id": "R05",
+      "class": "local_authority",
+      "url": "spec/decisions/0041-bounded-typed-component-projection.md",
+      "finding": "The already approved test capability is anvl:test/trace@0.1.0 echo(u8)->u8, bounded to 128 requests and 16 KiB logical trace. Runtime failures remain distinct from ANVL panic and do not roll back prior effects."
+    },
+    {
+      "id": "R06",
+      "class": "official_runtime_documentation",
+      "url": "https://docs.wasmtime.dev/security.html",
+      "pin": "Accessed 2026-09-03; implementation remains pinned to Wasmtime 48.0.1",
+      "finding": "Core Wasm exposes outside interaction only through imports and enforces typed control and linear-memory isolation. Wasmtime documents defense-in-depth mitigations and continuing Spectre limitations.",
+      "caution": "This supports exact imports and layered containment; it does not make an embedding or same-user process a complete operating-system sandbox."
+    },
+    {
+      "id": "R07",
+      "class": "official_runtime_documentation",
+      "url": "https://docs.wasmtime.dev/examples-deterministic-wasm-execution.html",
+      "pin": "Accessed 2026-09-03",
+      "finding": "Deterministic execution requires deterministic imports, fixed memory/table behavior, and fuel-based interruption. Memory growth may otherwise succeed or fail with host conditions."
+    },
+    {
+      "id": "R08",
+      "class": "versioned_upstream_source",
+      "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v48.0.1/crates/wasmtime/src/runtime/limits.rs",
+      "pin": "Wasmtime v48.0.1",
+      "finding": "ResourceLimiter covers guest instances, memories, and tables but explicitly does not cover all Store or embedder allocation. Whole-worker memory therefore needs an OS limit."
+    },
+    {
+      "id": "R09",
+      "class": "versioned_upstream_source",
+      "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v48.0.1/crates/wasmtime/Cargo.toml",
+      "pin": "Wasmtime v48.0.1",
+      "finding": "Default features include broad facilities not needed by restricted Core. A minimal Rust embedding can select std, runtime, and Cranelift while omitting WASI, Component, cache, async, GC, threads, profiling, and parallel compilation."
+    },
+    {
+      "id": "R10",
+      "class": "official_release",
+      "url": "https://github.com/wasmi-labs/wasmi/releases/tag/v1.1.0",
+      "pin": "Wasmi v1.1.0, latest stable release observed on 2026-09-03; v2 remained beta",
+      "finding": "Wasmi 1.1.0 is a stable independently implemented Rust interpreter and uses wasmparser 0.239, distinct from ANVL's admission parser."
+    },
+    {
+      "id": "R11",
+      "class": "versioned_upstream_source",
+      "url": "https://raw.githubusercontent.com/wasmi-labs/wasmi/v1.1.0/crates/wasmi/src/engine/config.rs",
+      "pin": "Wasmi v1.1.0",
+      "finding": "Wasmi exposes deterministic fuel, explicit feature controls, stack and recursion limits, module limits, and eager translation. Its Lazy mode explicitly must not be used for cross-implementation determinism."
+    },
+    {
+      "id": "R12",
+      "class": "versioned_upstream_source",
+      "url": "https://raw.githubusercontent.com/wasmi-labs/wasmi/v1.1.0/crates/wasmi/Cargo.toml",
+      "pin": "Wasmi v1.1.0",
+      "finding": "Disabling defaults removes WAT parsing. Enabling extra-checks adds defenses against broken translation invariants at an upstream-estimated execution cost of up to 20 percent; the safety-oriented secondary engine should accept that cost."
+    },
+    {
+      "id": "R13",
+      "class": "official_security_advisory",
+      "url": "https://github.com/wasmi-labs/wasmi/security/advisories/GHSA-g4v2-cjqp-rfmq",
+      "pin": "Published 2025-12-08",
+      "finding": "A high-severity linear-memory use-after-free affected versions through 1.0.0 and is patched in 1.0.1 and later. Wasmi 1.1.0 is on the patched side, but the advisory reinforces process isolation and advisory gates."
+    },
+    {
+      "id": "R14",
+      "class": "official_runtime_documentation",
+      "url": "https://pkg.go.dev/github.com/tetratelabs/wazero#RuntimeConfig",
+      "pin": "Wazero v1.11.0 was the latest stable release observed on 2026-09-03",
+      "finding": "Wazero offers compiler and interpreter modes, context cancellation, memory-page limits, no CGO, and a small dependency story across many systems.",
+      "caution": "Its exported configuration reviewed here does not document deterministic instruction fuel, and no Go toolchain is present locally. It remains a strong revisit candidate rather than the first M2-005 engine."
+    },
+    {
+      "id": "R15",
+      "class": "official_runtime_documentation",
+      "url": "https://nodejs.org/api/worker_threads.html",
+      "pin": "Accessed 2026-09-03; local V8 remains a differential oracle",
+      "finding": "Workers can be terminated, but Node states that worker resourceLimits constrain the JavaScript engine rather than external data such as ArrayBuffers and that global OOM can still abort the process.",
+      "caution": "V8 is useful as a third consumer, not the required deterministic-fuel and whole-memory second host engine."
+    },
+    {
+      "id": "R16",
+      "class": "official_release",
+      "url": "https://github.com/bytecodealliance/wasm-micro-runtime/releases/tag/WAMR-2.4.5",
+      "pin": "WAMR 2.4.5, 2026-06-29",
+      "finding": "WAMR has relevant embedded interpreters and broad binary releases. Its current C/native build surface and recent release security fixes add more integration and supply-chain work than Wasmi for this Rust-first slice."
+    },
+    {
+      "id": "R17",
+      "class": "official_platform_documentation",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "pin": "Accessed 2026-09-03",
+      "finding": "Windows Job Objects manage a process tree as a unit, enforce memory and CPU-related limits, account resources, and can terminate the tree when the final kill-on-close handle closes."
+    },
+    {
+      "id": "R18",
+      "class": "official_platform_documentation",
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute",
+      "pin": "Accessed 2026-09-03",
+      "finding": "PROC_THREAD_ATTRIBUTE_JOB_LIST assigns a new process to listed Jobs during creation. This removes the unsafe start-then-assign escape window."
+    },
+    {
+      "id": "R19",
+      "class": "official_platform_documentation",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer",
+      "pin": "Accessed 2026-09-03",
+      "finding": "A process can be created directly in an AppContainer using STARTUPINFOEX security-capability attributes. With no capability SIDs, filesystem, registry, network, credential, process, and window access are default-restricted."
+    },
+    {
+      "id": "R20",
+      "class": "official_platform_documentation",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/createprocessinsandbox",
+      "pin": "Accessed 2026-09-03",
+      "finding": "Windows also exposes a newer composable CreateProcessInSandbox API, but its 0.1 FlatBuffer contract is explicitly experimental.",
+      "caution": "Do not make the stable ANVL contract depend on this experimental API while the established AppContainer and Job APIs suffice."
+    },
+    {
+      "id": "R21",
+      "class": "official_upstream_documentation",
+      "url": "https://github.com/containers/bubblewrap/blob/main/README.md",
+      "pin": "Bubblewrap 0.9.0 is installed in the tested Ubuntu environment",
+      "finding": "Bubblewrap constructs mount, user, PID, IPC, UTS, and network namespaces and applies no-new-privileges, but its maintainers emphasize that arguments define the policy and that it is not a complete ready-made sandbox."
+    },
+    {
+      "id": "R22",
+      "class": "official_platform_documentation",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html",
+      "pin": "systemd 255 is installed in the tested Ubuntu environment",
+      "finding": "Transient user units can apply cgroup-v2 memory, swap, CPU, task, and accounting controls. These complement namespaces because namespace layout alone is not a resource controller."
+    },
+    {
+      "id": "R23",
+      "class": "official_platform_documentation",
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/landlock.html",
+      "pin": "Accessed 2026-09-03",
+      "finding": "Landlock can add unprivileged filesystem and network restrictions that inherit to descendants and only become more restrictive.",
+      "caution": "Available rights vary by enabled ABI and some operations remain outside its scope. Retain it as later defense in depth, not a silent fallback or an M2-005 portability requirement."
+    },
+    {
+      "id": "R24",
+      "class": "historical_primary_research",
+      "url": "http://web.mit.edu/Saltzer/www/publications/protection/",
+      "pin": "Saltzer and Schroeder, The Protection of Information in Computer Systems, 1975",
+      "finding": "Fail-safe defaults, complete mediation, least privilege, separation of privilege, least common mechanism, and economy of mechanism support a default-deny exact-import worker with independently issued grants and few shared mechanisms."
+    },
+    {
+      "id": "R25",
+      "class": "official_verified_system_documentation",
+      "url": "https://www.sel4.systems/Info/Docs/seL4-manual-latest.pdf",
+      "pin": "seL4 manual accessed 2026-09-03",
+      "finding": "A capability derivation tree permits revoking all children of a capability. ANVL should borrow the monotone lineage/revocation idea, not claim seL4 verification or kernel-equivalent enforcement."
+    },
+    {
+      "id": "R26",
+      "class": "historical_primary_research",
+      "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD426.html",
+      "pin": "Dijkstra EWD426, 1974",
+      "finding": "Self-stabilization concerns convergence from arbitrary state to a legitimate state. A fresh, single-invocation worker removes cross-run mutable state and supplies a simple recovery boundary.",
+      "caution": "Process replacement is a practical reset pattern, not proof that the ANVL host is a formally self-stabilizing distributed system."
+    },
+    {
+      "id": "R27",
+      "class": "historical_standard",
+      "url": "https://www.rfc-editor.org/rfc/rfc5531.html",
+      "pin": "RFC 5531, 2009",
+      "finding": "RPC separates application results from transport/server failures and does not make an absent reply proof that no effect occurred. Preserve a host-collected committed-effect prefix and never automatically retry a failed invocation."
+    }
+  ],
+  "synthesis": [
+    "Admission, runtime limits, and operating-system isolation cover different failure modes and must all pass before execution.",
+    "The safest small unit is a capability-sealed, fresh, single-invocation process: no state reuse, no ambient WASI, no artifact paths inside the worker, exact inherited pipes, and a parent that retains kill authority.",
+    "Wasmtime 48.0.1 remains the primary implementation. Wasmi 1.1.0 with eager translation and extra checks is the best locally implementable independent second engine; V8 remains a third differential consumer.",
+    "Revocation needs complete mediation at every host call plus a supervisor kill path. A grant snapshot alone is insufficient once an invocation can outlive a permission change.",
+    "Fuel is an operational bound whose units differ by engine, not a new ANVL semantic outcome. Ordinary completed observations must agree; exhaustion only needs to fail closed in the correct non-language class.",
+    "Windows needs both Job resource control and AppContainer authority isolation. Linux needs cgroup resource control plus a fixed bubblewrap namespace policy. Missing required primitives reject rather than weaken the profile.",
+    "Completed external effects form an ordered prefix. Panic, trap, cancellation, deadline, revocation, crash, or protocol failure neither rolls them back nor authorizes replay."
+  ],
+  "unresolved_before_implementation": [
+    "Repository-owner approval of the new restricted host profile, exact failure taxonomy, execution capability projection, process-isolation policy, initial limits, and dependency pins.",
+    "Measured confirmation that the 256 MiB whole-worker ceiling and deadlines leave adequate headroom for both exact engine configurations on Windows and Ubuntu.",
+    "Executable confirmation that a no-capability Windows AppContainer supports the exact inherited-pipe worker and JIT configuration without adding ambient resource capabilities."
+  ]
+}

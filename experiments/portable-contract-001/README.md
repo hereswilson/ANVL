@@ -47,7 +47,12 @@ their existence, authorization, and rollback suitability are not established.
 ## Bounds and failure behavior
 
 Local checker limits: 64 KiB per metadata record, nesting depth 32, 4 MiB per
-input, 16 MiB total input bytes. Callers must enforce ingress limits before
+ordinary input, 8 MiB for the producer binary, 16 MiB total input bytes. The
+producer-only ceiling was raised in M2-002 after measuring the actual compiler
+(default release 6,344,704 bytes; size-focused trial 4,953,088 bytes). Its new
+boundary controls retain the original 49-case corpus and all other budgets.
+This changes a local tool budget, not the artifact schema or execution profile.
+Callers must enforce ingress limits before
 allocating buffers; these checks do not bound caller allocation. JSON rejects
 BOMs, invalid UTF-8, duplicate decoded member names, unpaired UTF-16 escapes,
 comments, trailing commas, and unknown fields. Hashes bind exact bytes; object
@@ -143,16 +148,15 @@ pwsh -NoProfile -File experiments/portable-contract-001/check.ps1
 Installation references: [Microsoft's Ubuntu instructions](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu)
 and the [7.6.5 release/checksums](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.5).
 
-Next, M2-002 (the tiny emitter slice) must first replace the quickstart CLI's
-hardcoded 64-bit compilation with explicit target-aware configuration. Its
-constant evaluation, graph materialization, and SSA verification currently
-all select 64 bits (`crates/anvl-elaborate/src/bin/anvl.rs`); metadata must not
-relabel those results as wasm32. Use checked SSA as the producer boundary,
-pin encoder/parser versions as Decision 0040 requires, emit only constants,
-returns, and the agreed checked-integer subset, and compare reference/SSA/Wasm
-observations with fail-first cases. Record actual input identities instead of
-the synthetic fixture bytes. Independently validate even the first emitted
-bytes; M2-003 expands feature/import/structure/regression coverage.
+M2-002 has now extracted a shared target-aware pipeline: constant evaluation,
+graph materialization, elaboration and SSA verification receive the explicit
+target width. The old quickstart selects 64 bits; the experimental Wasm producer
+selects 32. Its tiny verified-SSA emitter pins encoder/parser 0.258.0, validates
+output independently, binds actual inputs, and compares complete observations
+against both interpreters. See [the emitter experiment](../wasm-emitter-001/README.md).
+The 49-case metadata corpus remains synthetic and unchanged; actual producer
+integration has separate tests. M2-003 next expands feature/import/structure
+validation, adversarial coverage and minimized regression evidence.
 
 Later slices add separately pinned Component/WIT/Canonical-ABI/WASI adapter
 metadata and validator/runtime identities with actual evidence, restricted-host

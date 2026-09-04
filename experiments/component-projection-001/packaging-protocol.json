@@ -1,0 +1,20 @@
+{
+  "schema": "anvl-bounded-packaging-comparison/1",
+  "status": "preregistered",
+  "scope": "Compare two packaging mechanisms before selecting actual typed adapter construction; neither this scalar wire probe nor CLI success establishes semantic or resource admission.",
+  "candidates": [
+    {"id": "A", "mechanism": "wasm-tools component new with the exact existing semantic Core supplied as --adapt semantic=module"},
+    {"id": "B", "mechanism": "pinned wasm-encoder ComponentBuilder embeds the exact semantic Core as a regular module and a separately generated scalar Canonical ABI adapter"}
+  ],
+  "hard_constraints": [
+    "Preserve the existing semantic Core bytes exactly as an actual nested module",
+    "No duplicate ANVL semantic lowering",
+    "Independent Component and nested Core validation under approved versions/features",
+    "Complete native full observations before claiming interoperability",
+    "No tables, memory growth, unapproved start or capability; aggregate memory <= 2 fixed pages and instantiated modules <= 4"
+  ],
+  "selection": "Prefer the upstream packaging command if it meets all hard constraints. Otherwise use the existing encoder's ordinary-module composition API, retaining explicit scalar-layout tests and independent WIT decoding. Do not rewrite the semantic module merely to satisfy adapter-tool assumptions.",
+  "inputs": "The actual checked-source nested-32-0 semantic Core from check.ps1, plus the committed packaging-only WIT/WAT fixture; no host or semantic correctness claim from this probe.",
+  "limits": {"tool_seconds": 15, "module_bytes": 1048576, "candidate_builds": 2},
+  "next": "Freeze measured candidate result, then implement and test actual typed observations from the same verified SSA, including host panic/short-circuit prefixes and source inout."
+}

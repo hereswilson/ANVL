@@ -1,0 +1,119 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-006",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "result_revision": "working-tree-local-workflow-ready",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Owner-approved M2-006 local implementation; private repository; official and primary sources; Ponytail-minimal design; fail-first controller and exact-subject runtime tests; no agent substitution for external-account or native-hardware evidence"
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-015", "BACKEND-001", "CPU-001", "CPU-003", "ENG-002", "IMP-004",
+      "PORT-001", "PORT-002", "REPRO-001", "RESEARCH-001", "RESEARCH-002",
+      "RESEARCH-003", "SUPPLY-001", "TST-001", "TST-003", "TST-004",
+      "TST-005", "TST-006", "WASM-001"
+    ],
+    "context_hash": "sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a"
+  },
+  "changes": {
+    "files": [
+      "experiments/portable-hardware-001/**",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "crates/anvl-spec/src/generated.rs",
+      "conformance/**",
+      "experiments/constant-engine-001/results.json",
+      "experiments/m1-closure-001/reconciliation.json",
+      "experiments/pattern-usefulness-001/results.json",
+      "experiments/component-projection-001/results.json",
+      "experiments/wasm-emitter-001/results.json",
+      "spec/spec-graph.json",
+      "spec/checksums.sha256",
+      ".github/workflows/m2-portability.yml",
+      "tools/portable-hardware.ps1",
+      "crates/anvl-host/src/lib.rs",
+      "crates/anvl-host/src/engines.rs",
+      "crates/anvl-host/src/bin/anvl-portability-runner.rs",
+      "crates/anvl-host/tests/portable_core.rs",
+      "spec/decisions/0043-native-second-isa-portability.md",
+      "tasks/M2-006.json",
+      "evidence/agent/M2-006.json",
+      "scripts/check.ps1",
+      "README.md"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/portable-hardware-001/owner-review.json"
+    }
+  ],
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:db51b8152ca3cedd4fdca6c8d167de7a5e3100d2ee863cb1869a5fa8acb2d15b"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:681b5d925a1fde7c7cb1099906e4c2d11da99b94554ecd95fbdbe2c3d4a6f381"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:a6d0209a2cd0f21dffbaa0a45124b53516ac1e00aea839be0230f7d7c94d6fa8"
+    },
+    {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "portable_core"],
+      "exit_code": 1,
+      "output_hash": "sha256:a6d0209a2cd0f21dffbaa0a45124b53516ac1e00aea839be0230f7d7c94d6fa8"
+    },
+    {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "portable_core"],
+      "exit_code": 0,
+      "output_hash": "sha256:d429d279506fd8a06eb142450327c315da451d0abb859249c696e8a6111e515e"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:bc4e64ea1ab4aa00960b978f137dcd3231839aba0e14a7a6d6613b85a1fd1815"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "exit_code": 1,
+      "output_hash": "sha256:a6d0209a2cd0f21dffbaa0a45124b53516ac1e00aea839be0230f7d7c94d6fa8",
+      "expected_failure": "The implementation checker rejected the absent controller before implementation; the focused Rust test separately rejected the absent exact-subject dual-engine seam."
+    },
+    "green": {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/portable-hardware-001/implementation-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:bc4e64ea1ab4aa00960b978f137dcd3231839aba0e14a7a6d6613b85a1fd1815"
+    }
+  },
+  "results": {
+    "tests_passed": 17,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Decision 0043 and the local implementation are complete, but no remote repository, Actions run, external-account evidence, ARM64 execution, or portability promotion has occurred.",
+    "The current computer and Rust host are x86-64; QEMU or cross-compilation on it cannot satisfy the native external-hardware class.",
+    "GitHub's hosted ARM64 machine is virtualized and unsuitable for bare-metal or stable cross-machine performance claims.",
+    "Private GitHub repositories below Enterprise Cloud cannot use GitHub artifact attestations; the proposed fallback is exact run identity plus committed hash-bound normalized evidence.",
+    "The exact M2-005 Linux containment profile may be unavailable on a hosted runner and must fail its ARM containment subclaim closed if so."
+  ],
+  "review": {
+    "reviewer": "hereswilson",
+    "status": "Decision 0043 approved; local TDD implementation passes; private repository and external ARM evidence pending"
+  }
+}

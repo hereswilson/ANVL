@@ -1,4 +1,4 @@
-param([switch]$PrintSbom)
+param([switch]$PrintSbom, [switch]$UpdateSbom)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
@@ -104,6 +104,9 @@ if ($PrintSbom) {
 }
 
 $sbomPath = Join-Path $repoRoot "supply-chain/sbom.spdx.json"
+if ($UpdateSbom) {
+    [IO.File]::WriteAllText($sbomPath, $generated + "`n", [Text.UTF8Encoding]::new($false))
+}
 if (-not (Test-Path -LiteralPath $sbomPath -PathType Leaf)) {
     throw "Missing deterministic SPDX SBOM."
 }

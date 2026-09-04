@@ -1,0 +1,65 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-m2-component-target/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "architecture": {
+      "const": "wasm32"
+    },
+    "atomic_widths": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "calling_convention": {
+      "const": "anvl-component-adapter/0.1"
+    },
+    "core_version": {
+      "const": "1.0"
+    },
+    "endianness": {
+      "const": "little"
+    },
+    "environment": {
+      "const": "freestanding"
+    },
+    "name": {
+      "const": "wasm32-component-sync-experimental"
+    },
+    "object_format": {
+      "const": "wasm-component"
+    },
+    "operating_system": {
+      "const": "none"
+    },
+    "optional_features": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "pointer_width": {
+      "const": 32
+    },
+    "portability_tier": {
+      "const": "experimental"
+    },
+    "schema": {
+      "const": "anvl-m2-component-target/0.1"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "architecture",
+    "pointer_width",
+    "endianness",
+    "operating_system",
+    "environment",
+    "object_format",
+    "core_version",
+    "optional_features",
+    "atomic_widths",
+    "calling_convention",
+    "portability_tier"
+  ],
+  "title": "anvl-m2-component-target",
+  "type": "object"
+}

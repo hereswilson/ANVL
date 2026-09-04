@@ -1,0 +1,24 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-002",
+  "status": "complete",
+  "objective": "Implement a target-aware checked-source pipeline and the smallest independently validated deterministic Core Wasm emitter from verified SSA, preserving checked arithmetic and complete value/PanicInfo observations through a compiler-private experimental observation encoding.",
+  "non_goals": ["No stable ABI, Component/WIT adapter, general functions/calls, linear memory, loops, host imports/capabilities, production runtime, release publication, native backend, or public portability/performance claim.", "No duplicate source semantics, evaluator-based constant-output compiler, new ownership rules, or weakening of RELEASE-001."],
+  "rules": ["ABI-001", "BACKEND-001", "CPU-001", "ENG-001", "ENG-002", "ENG-003", "PORT-001", "PORT-002", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003", "TST-004", "WASM-001"],
+  "depends_on": ["M2-001"],
+  "allowed_paths": ["Cargo.toml", "Cargo.lock", "crates/anvl-elaborate/**", "crates/anvl-wasm/**", "examples/m2-arithmetic.anvl", "examples/quickstart.executable-manifest.json", "experiments/wasm-emitter-001/**", "experiments/portable-contract-001/README.md", "tools/portable-contract.ps1", "scripts/check.ps1", "tools/status-check.ps1", "README.md", "tasks/M2-002.json", "evidence/agent/M2-002.json", "supply-chain/sbom.spdx.json", "experiments/source-lowering-001/results.json", "experiments/constant-engine-001/results.json", "experiments/pattern-usefulness-001/results.json"],
+  "acceptance": [
+    "Record fail-first target-width and emitter tests before their implementation; preserve both interpreters as independent oracles.",
+    "Only VerifiedProgram is accepted; target, types, operations, effects, graph shape, values, blocks, output bytes and Core-1.0 restrictions are checked before exposing a usable artifact.",
+    "One no-argument u8/bool function with constants, local copies, branches, returns and checked u8 arithmetic compiles; unsupported calls, cycles, memory and host effects fail closed.",
+    "Pinned wasm-encoder and wasmparser 0.258.0 use minimal features and checksum-locked dependencies; output is independently validated and contains no ambient imports or memory.",
+    "Compare three bounded control/result approaches and preserve full PanicInfo through an explicitly compiler-private versioned encoding; malformed observations are never accepted as semantic outcomes.",
+    "Bind actual source, semantic graph, SSA, interface, target/profile, compiler configuration/identity, lock, debug and provenance inputs; no fixture placeholders become production claims.",
+    "Frozen edge cases, exhaustive u8 operator controls, metamorphic replay, unsupported-feature rejection, and Windows/Ubuntu Wasmtime comparisons pass; emitted bytes are reproducible for equivalent inputs.",
+    "Focused and full Windows repository gates pass; supply-chain metadata, status and evidence are updated without rewriting historical scored artifacts."
+  ],
+  "required_outputs": ["crates/anvl-wasm/src/lib.rs", "crates/anvl-wasm/tests/emitter.rs", "crates/anvl-elaborate/src/pipeline.rs", "crates/anvl-elaborate/tests/target.rs", "experiments/wasm-emitter-001/README.md", "experiments/wasm-emitter-001/check.ps1", "experiments/wasm-emitter-001/results.json", "evidence/agent/M2-002.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "Target selection and code generation change compiler behavior; record red tests, implement minimal verified lowering, and compare independent execution and seeded negative controls before completion."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

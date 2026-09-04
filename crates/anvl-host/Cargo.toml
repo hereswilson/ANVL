@@ -1,0 +1,19 @@
+[package]
+name = "anvl-host"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+anvl-wasm = { path = "../anvl-wasm" }
+base64 = "0.22.1"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.151"
+sha2 = "0.11.0"
+wasmi = { version = "1.1.0", default-features = false, features = ["std", "prefer-btree-collections", "extra-checks"] }
+wasmtime = { version = "48.0.1", default-features = false, features = ["std", "runtime", "cranelift"] }
+
+[dev-dependencies]
+wasm-encoder = { version = "0.258.0", default-features = false, features = ["std"] }

@@ -1,0 +1,1112 @@
+{
+  "schema": "anvl-component-projection-results/1",
+  "task_id": "M2-004",
+  "status": "validated",
+  "authority": "spec/decisions/0041-bounded-typed-component-projection.md",
+  "scope": "Completed bounded M2-004 slice: actual deterministic typed Components around the unchanged shared Core lowering, complete self-contained WIT, native full observations, independent nested-byte/type/feature/resource admission, and deterministic 17-role artifacts whose metadata, admission, WIT equivalence and execution authority remain separate.",
+  "contract_tests": {
+    "unique_cases": 107,
+    "platforms": [
+      "Windows PowerShell",
+      "native Ubuntu/WSL PowerShell"
+    ],
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "experiments/component-projection-001/test-contract.ps1"
+    ],
+    "red": {
+      "exit_code": 1,
+      "output_hash": "sha256:2ef824bb2a37f536ce7099f340631e8dbff7c4124f2615f2269c0f1daf3c6ed0",
+      "expected_failure": "The new Component contract entry point is absent before implementation."
+    },
+    "windows_green": {
+      "exit_code": 0,
+      "output_hash": "sha256:5fce65abaf830fc168884501078485d885cfec6fd67e2e787c9c83645ff22e52"
+    },
+    "linux_green": {
+      "exit_code": 0,
+      "output_hash": "sha256:5fce65abaf830fc168884501078485d885cfec6fd67e2e787c9c83645ff22e52",
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/component-projection-001/test-contract.ps1"
+      ]
+    },
+    "input_hashes": {
+      "spec/spec-graph.json": "sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a",
+      "tools/portable-contract.ps1": "sha256:4d674c6e8f30f2655c3a000d8c9194156982df171b6bf1a77be8f1a46a691a85",
+      "tools/component-contract.ps1": "sha256:8b7245a1656f430a9753fd817315c91b6d2e7587a81a00b4d6ddf5194587fbc4",
+      "experiments/component-projection-001/test-contract.ps1": "sha256:d2dd3c88d9689f99722fae1f75b13c9f5ca253f799bf2c0ae8e225e2c65306af"
+    }
+  },
+  "authority_maintenance": {
+    "old_graph_hash": "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b",
+    "new_graph_hash": "sha256:5c6ecf712c8b16f3ff5e755abc2a71b5c6b4ac80de4c4dd466fd961f353343c7",
+    "unchanged": [
+      "All three old restricted /0.1 schemas",
+      "Rule set and semantic configuration",
+      "Historical scored M1 inputs/results and immutable closure evidence",
+      "Core emitter source and example payload bytes"
+    ],
+    "live_pointer_refreshes": [
+      "experiments/constant-engine-001/results.json: implementation_validation.authority.specification_graph_hash",
+      "experiments/pattern-usefulness-001/results.json: implementation_validation.authority.specification_graph_hash",
+      "experiments/m1-closure-001/reconciliation.json: authority.specification_graph_hash",
+      "semantics/independent/fixtures/checked-i8-add.json and checked-i8-add.expected.json: authority.specification_graph_hash only; case inputs and expected arithmetic results unchanged; tools/oracle-check.ps1 passed 4 cases/10 checks"
+    ],
+    "aggregate_stale_pointer_detection": {
+      "exit_code": 1,
+      "output_hash": "sha256:545a42be36a28f34bba62f957a587407b5b0938820fe2b2e38e8d419f63a9ac0"
+    },
+    "oracle_stale_pointer_detection": {
+      "exit_code": 1,
+      "output_hash": "sha256:60869cdafd2565c11badbae7cab31e0b526636c14c5c2bb7d91d8d1a39353aec"
+    },
+    "conformance_stale_pointer_detection": {
+      "exit_code": 1,
+      "output_hash": "sha256:116dbcd5e0fd3bcea1483b25020007ba9632c4e6f60c4a1c6239422dddd27c01"
+    },
+    "conformance_maintenance": "Refresh only authority.specification_graph_hash in conformance/cases/index.json and conformance/implementations/stage0.json, then their two live artifact_hashes in each constant/pattern implementation_validation. The 158 claims and 111 cases are unchanged; historical scores, case inputs and answers are not rebound or rescored.",
+    "focused_replays": [
+      "experiments/wasm-emitter-001/results.json: maintenance_replays M2-004-metadata-contract",
+      "experiments/wasm-validation-001/results.json: maintenance_replays M2-004-metadata-contract"
+    ]
+  },
+  "aggregate_validation": {
+    "status": "passed",
+    "scope": "Final Windows and native Ubuntu M2-004 gates passed, downstream M2-002/M2-003 executions were replayed, the live quickstart dependency-lock pointer was repaired, and the full repository aggregate passed.",
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 0,
+    "output_hash": "sha256:7d5030514fec51438b8fa561a2a07bf26761fcad50a6f6ebf7a4b09ba8b701e1",
+    "elapsed_seconds": 138.347,
+    "initial_stale_live_manifest_detection": {
+      "exit_code": 1,
+      "output_hash": "sha256:2fb1efabc2993d8ddf9e5e4b469b5d65fc810c740fd6248d3329fdea9cea99df",
+      "correction": "Refreshed only examples/quickstart.executable-manifest.json dependency_lock_hash from the pre-Component Cargo.lock to the current exact Cargo.lock; target, profile, semantic configuration and allocation policy were unchanged."
+    }
+  },
+  "remaining": [
+    "M2-006 physical hardware/second-ISA evidence remains separate; M2-005's second Core engine does not imply a second Component engine"
+  ],
+  "source_core_validation": {
+    "status": "validated-partial",
+    "independent_cases": 1036,
+    "wasm32_cases": 518,
+    "distinct_source_programs": 7,
+    "v8_executions": 1036,
+    "source_and_core_rust_tests": 22,
+    "new_rust_tests": 14,
+    "corpus_sha256": "fbf2acad1a5983b73fcb64d21a139f340c38b6c69c31193bca71ce58140269e5",
+    "source_tdd": {
+      "red": {
+        "exit_code": 101,
+        "output_hash": "sha256:4bc82b8bcb608bd69ff90e740869abc054b1f36f7d3065f45fe82694f575d4e7",
+        "expected_failure": "Six of seven new source behavior tests reject unsupported statements/signatures; alias-negative test already passes."
+      },
+      "initial_green": {
+        "exit_code": 0,
+        "output_hash": "sha256:73bf731c2832c92566c7f5f45d5dc172a2b5d497dc29c9aec867ed9a0080329e"
+      },
+      "read_argument_regression": {
+        "exit_code": 101,
+        "output_hash": "sha256:c6069d0315afe0898d548c4e6a8e29113ba8ec1852da3e49b14a93c2ff641dfd"
+      },
+      "corrected_complete_elaboration_green": {
+        "exit_code": 0,
+        "output_hash": "sha256:47dd39b8a4d3293d7a1e8dc886900db4b148f3395437787023fbf64a8e2409a7"
+      }
+    },
+    "core_tdd": {
+      "red": {
+        "exit_code": 101,
+        "output_hash": "sha256:caf13c86a873167983428a8b51f5e57574c25ff893b55dd0a07aa2cf33ce6d20",
+        "expected_failure": "New mode's temporary explicit unsupported stub rejects source calls/inout before shared implementation."
+      },
+      "initial_green": {
+        "exit_code": 0,
+        "output_hash": "sha256:3b6c4f6ab3fe1dfacda257ad200c996dd5c7adad82cc7816a0d8cdead9e69e73"
+      }
+    },
+    "windows": {
+      "exit_code": 0,
+      "output_hash": "sha256:7b6896354f9d938a2f9e075943d342c7e09dd5464b698592414d834a00b623a9",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/component-projection-001/check.ps1"
+      ],
+      "engine": "Native Wasmtime 48.0.1 and Node 22.20.0 / V8 12.4.254.21-node.33"
+    },
+    "ubuntu_wsl": {
+      "exit_code": 0,
+      "output_hash": "sha256:a2af63fc456b8ff6269d91f79426e68d168d57cbb40568ceb8849de1f43d93ef",
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+      ],
+      "native": "Native Rust compiler/tests, independent Python model and Wasmtime 48.0.1",
+      "engine_execution": true
+    },
+    "controls": {
+      "independent_panic_copyback_mutant_cases": 2,
+      "valid_wrong_store_artifacts": 3,
+      "wrong_store_detections_across_orders": 6,
+      "repeated_call_orderings": 2,
+      "poisoned_return_slots": true,
+      "invalid_scalar_arguments_trap": true,
+      "old_restricted_mode_rejects_new_modules": true,
+      "recursive_call_graph_rejected": true
+    },
+    "type_regressions": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:362b34baa6d038194ac25ad4ddf7de940e0fd47dc6294e42baf5ea1b02834a92"
+    },
+    "freshness_red": {
+      "exit_code": 1,
+      "output_hash": "sha256:39967c5253c658abe918f74f77d7be970d0eb12ba5eb992d3e4f0dfb9478b0da"
+    },
+    "input_hashes": {
+      "Cargo.lock": "sha256:203907c2df3a5182804f9be0d7b020fddccaeb2cb8b935b04396b8f33a3295a8",
+      "Cargo.toml": "sha256:000fbf88c05f5deb6180c808e44262844d66a0852f12e768dd3063e4b044e8c8",
+      "crates/anvl-elaborate/src/lib.rs": "sha256:e1232b1537851978b29fc7894db8fd1d17d79fffd2831bdfb4e1f5673cf25676",
+      "crates/anvl-elaborate/src/pipeline.rs": "sha256:b565f8325ce33499738fa15892a5d159c1b0c18b88a67d26e3de69f54c8ad9d4",
+      "crates/anvl-elaborate/tests/inout.rs": "sha256:903eb5a26bc9a4ee31cb2bca4bf17a8ce47a4ad0236750167a8d72bb505f5bbe",
+      "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:359652bee9eccfc8ace002477039b13b50633facede26c7c36133f05be5f908a",
+      "crates/anvl-type/src/lib.rs": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+      "crates/anvl-wasm/Cargo.toml": "sha256:e0a2532a2d0a66f166c6a2f1e6dcf25632c4e0ead749b13d2d88efbdce288911",
+      "crates/anvl-wasm/src/component.rs": "sha256:3dfe6c4330192956ba779704460e5ab13333a689e1d5ee52bd1f23c7d71582c0",
+      "crates/anvl-wasm/src/component_admission.rs": "sha256:ab49e5106559ef757408cd84bbe4d24ceb321f6964b78cd6c3d9087de651ae9a",
+      "crates/anvl-wasm/src/component_core.rs": "sha256:c1f59daadf28b0e335014b256059ce53dfd43b237b81aea16b8b68a8756f6118",
+      "crates/anvl-wasm/src/lib.rs": "sha256:accf9ad3aeeb0c8d5b60ed2e6290230f3ae366c0a19a2cbdda54c0cfe047ec61",
+      "crates/anvl-wasm/src/main.rs": "sha256:3bbd2c052ecf20ce5dbce92bf7ad8be422e7b3ebb0079e80d1aafc2ddb9df636",
+      "crates/anvl-wasm/tests/common/mod.rs": "sha256:c02db186b08c82af30c6ba7faf3841c79e1bf5fcf19712fa52cbf481fda3471c",
+      "crates/anvl-wasm/tests/component.rs": "sha256:bf2fda34a92725a5d10261fe8ec5474946e9a0fbce719018a1e53f19c603b7d9",
+      "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+      "crates/anvl-wasm/tests/component_host.rs": "sha256:7e4647d9cd00a738ae55c0884640a337179ff697a3f99fa094c296b51391b4c8",
+      "crates/anvl-wasm/tests/component_source.rs": "sha256:21834d3a768706130cb65e2d461ae20ad7eacc784445daf61d98be4864dbbcc5",
+      "crates/anvl-wasm/tests/support/component_mutants.rs": "sha256:97c427f2ee198e03efb89f17248d1ea68d4654be464d11eb2947e0e85b8f8961",
+      "experiments/component-projection-001/README.md": "sha256:5173b96d92b4a87176c187d3799333531dd805c0cd000511871670bf0862fa6b",
+      "experiments/component-projection-001/check-host.py": "sha256:ce829354bc2227f8cf54d8387749e165b2cb07c7dba3a873d4d7c4585df60747",
+      "experiments/component-projection-001/check-source.py": "sha256:a5c4ac8f7a3db759edc015f2a5aeb03ed16a20bf908142a903c9c18a76a54633",
+      "experiments/component-projection-001/check-wit.py": "sha256:5b62c9582391bf7dc9a51cbdd78ff388db1b4e2e07f8b99be6155a55147ee59d",
+      "experiments/component-projection-001/check-artifact.py": "sha256:449de3aaa29867de39bd45c5df7f319915eb6b0b7f98d029485564d990966ec6",
+      "experiments/component-projection-001/check.ps1": "sha256:2861fd85f54b1031d47177e8dfa0e282f0985f16c528044a7ba503951bf63b82",
+      "experiments/component-projection-001/component_runtime.py": "sha256:f1824b9bebd0cd155db241f0581f6db5090091acdddad1b00461f8021f5e504d",
+      "experiments/component-projection-001/execute-component.py": "sha256:a824adb15abb37aed96d6f5fd9b65ee67ac058cb9463da30999d6dfee407b126",
+      "experiments/component-projection-001/execute-core.cjs": "sha256:0aa66982b03ec0a73c8c0b7a72246d352024db53333466c74c62335ef4bd394f",
+      "experiments/component-projection-001/execute-native.py": "sha256:363ac7d72a42b1c420ff5eb43cf3670536aac4419fb64be5c7ae35f63419e967",
+      "experiments/component-projection-001/host-research.md": "sha256:1e9b3028125aa2f680f4768e4d8b3098c08cf9ae42e46603f7ee05f7abfd151a",
+      "experiments/component-projection-001/host-tools.json": "sha256:ea6f1ff3d76f9ffbf3fe61332451c03084020c79514ddd392458435c41f8e846",
+      "experiments/component-projection-001/implementation.md": "sha256:c6c910455576ca85b7ff242c729d526522cb055487f9149d314458f9655eb213",
+      "experiments/component-projection-001/native_runtime.py": "sha256:83c3a9287315f5ed4d5a37f71f1a86436b3423ffc0f9398ceab0e0dc872b5680",
+      "experiments/component-projection-001/package-probe.py": "sha256:6a2cfaf6fb1211f3d41b577949bd223cd1376f2653e3982947648c1a43ee1be4",
+      "experiments/component-projection-001/package-probe.wat": "sha256:ba28f6e14d4b5aabe2f6d228229bf95b36c706dd323a1d0ff421167d56e1b1ce",
+      "experiments/component-projection-001/package-probe.wit": "sha256:5365ecabb2085d25c22935a0870f650bea3550c179a71fa3a523b40cc64aaacf",
+      "experiments/component-projection-001/packaging-protocol.json": "sha256:e344014e813644bd45f6426901260d2da1e3bb437af53e5cea9eb742aed56609",
+      "experiments/component-projection-001/prepare-host.ps1": "sha256:63d9d34b8b06f90ce4f79639a1ae88563329c4b6d5c75fe2f02f5c7975c8b604",
+      "experiments/component-projection-001/prepare-wit.ps1": "sha256:8eecdaba8f861be3fb3914b33e91feb6f628bf0d4a1f3e5c4f4d3e36f46be98a",
+      "experiments/component-projection-001/test-artifact.ps1": "sha256:a5bdb3f0e95e453e011b94c80daa4252222d9e1cc687aadb07ce5791cb4f363a",
+      "experiments/component-projection-001/test-component.py": "sha256:25b1886e5e7b064480ff3002d3f3691a2f955836bf21cc46306b9df954d5579b",
+      "experiments/component-projection-001/test-contract.ps1": "sha256:d2dd3c88d9689f99722fae1f75b13c9f5ca253f799bf2c0ae8e225e2c65306af",
+      "experiments/component-projection-001/test-host.py": "sha256:8e5e17a1c963bf7f9f85d509ed7076c6be2b50db0d4972485beb4894e5413540",
+      "experiments/component-projection-001/test-native.py": "sha256:c98a12cd1182e4e39458a3b12a29b08708ec64e16bae40f298f582a3127e01e6",
+      "experiments/component-projection-001/trace_host.py": "sha256:209323cae2ef1d8f715264afb3e6baf4a13e79a15f0d5fbc7aaed79bc2cbdbbb",
+      "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+      "spec/decisions/0041-bounded-typed-component-projection.md": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b",
+      "supply-chain/sbom.spdx.json": "sha256:70e531bac90fd594da28482b5b2842bfe3e1cd3e28b2e346d51b443189cb8245"
+    },
+    "limits": [
+      "Compiler-private Core is not a typed Component or an execution permit.",
+      "Only u8/bool read/inout, bounded nonrecursive calls, one fixed 64KiB memory; source host-call syntax and general source forms are still unsupported; actual SSA host coverage is separately recorded below.",
+      "Seven source programs expanded across arguments and target widths; not 1036 unique source programs or formal equivalence.",
+      "This source/Core subsection alone makes no resource/performance superiority, sandbox, public release, certification or M2-004 completion claim; completion evidence is aggregated below."
+    ],
+    "trial_corrections": [
+      "Initial harness assertion used a nonexistent VerifiedProgram equality; replaced with deterministic debug snapshot comparison before the genuine behavior-red run.",
+      "Read arguments initially received copyback places; existing CLI regression caught InvalidCall and was fixed without weakening graph validation.",
+      "Test-only independent-model argument encoding initially used observation objects; corrected to input type/value objects, leaving model execution unchanged.",
+      "Rust type inference, borrow lifetime, parser-offset conversion and Clippy issues were corrected; these were build corrections, not behavioral red evidence.",
+      "Recursive panic-declared source was rejected earlier by existing SSA verification; the backend cycle test uses an accepted no-panic recursive function and verifies the new emitter rejection."
+    ],
+    "maintenance_replays": [
+      {
+        "reason": "Final review replaced a generic panic effect row with each checked definition's exact declared effects and enforced the tested V8 version. Execution rules and semantic Core bytes are unchanged.",
+        "prior_corpus_sha256": "cd1457468a5ff563e311e729034fb4ee8b06011177678309024b89ad4ee016e5",
+        "prior_windows": "sha256:72a057e7756d90369fc2b98cd0307e32c10b523c59e70ccc3352362370195bdf",
+        "prior_ubuntu": "sha256:59578571203f39381cc3c4f9c6871f54394c071a2e9a9d172e7c740d4276c6fd"
+      },
+      {
+        "reason": "Approved real HostCall extension reuses the shared emitter and common input-only bridge. Replayed source corpus stays byte-identical; native Wasmtime now executes it on Windows and Ubuntu.",
+        "prior_windows": {
+          "exit_code": 0,
+          "output_hash": "sha256:4bde8f7507918164d68ac4c492c174c7bcb6d1d69005457746e06b042253e102",
+          "argv": [
+            "pwsh",
+            "-NoProfile",
+            "-File",
+            "experiments/component-projection-001/check.ps1"
+          ],
+          "engine": "Node 22.20.0 / V8 12.4.254.21-node.33"
+        },
+        "prior_ubuntu": {
+          "exit_code": 0,
+          "output_hash": "sha256:4496ea158ba63a35a557587d93223d9e693af942acd8d10bfb540c92411ca2bc",
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "bash",
+            "-lc",
+            "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -SourceOnly"
+          ],
+          "native": "Rust compiler/tests and Python independent model; identical corpus including emitted bytes",
+          "engine_execution": false,
+          "initial_offline_cache_failure": "sha256:b77b2c76709762eeeecc7be7bfe0f20b90c31f65c7a3a6da1211a55c6f020d10",
+          "recovery": "cargo fetch --locked populated only existing lockfile dependencies; offline replay then passed."
+        }
+      },
+      {
+        "reason": "Added typed projection fields and separate Canonical-argument corpus; verified all 1036 previous source/Core objects remain exactly equal after removing the new component field. Both native full gates and Windows V8 replayed.",
+        "prior_corpus_sha256": "dfdf84492b56760c271066dc4ae82e195cb106e569c1a0dcc955d8f497329869",
+        "prior_windows": {
+          "exit_code": 0,
+          "output_hash": "sha256:42135fa454d33cf70fa83ee43de5e9d5c2d3313c71101561644163c858aa12c0",
+          "argv": [
+            "pwsh",
+            "-NoProfile",
+            "-File",
+            "experiments/component-projection-001/check.ps1"
+          ],
+          "engine": "Native Wasmtime 48.0.1 and Node 22.20.0 / V8 12.4.254.21-node.33"
+        },
+        "prior_ubuntu": {
+          "exit_code": 0,
+          "output_hash": "sha256:bf7e416991bd63b1ce2ad292cd16fff27336def7f5d67a80ba358229519ef802",
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "bash",
+            "-lc",
+            "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/component-projection-001/check.ps1 -NativeOnly"
+          ],
+          "native": "Native Rust compiler/tests, independent Python model and Wasmtime 48.0.1",
+          "engine_execution": true
+        },
+        "prior_input_hashes": {
+          "crates/anvl-type/src/lib.rs": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+          "crates/anvl-elaborate/src/lib.rs": "sha256:e1232b1537851978b29fc7894db8fd1d17d79fffd2831bdfb4e1f5673cf25676",
+          "crates/anvl-elaborate/src/pipeline.rs": "sha256:b565f8325ce33499738fa15892a5d159c1b0c18b88a67d26e3de69f54c8ad9d4",
+          "crates/anvl-elaborate/tests/inout.rs": "sha256:903eb5a26bc9a4ee31cb2bca4bf17a8ce47a4ad0236750167a8d72bb505f5bbe",
+          "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:359652bee9eccfc8ace002477039b13b50633facede26c7c36133f05be5f908a",
+          "crates/anvl-wasm/src/lib.rs": "sha256:abe5718c5b9cd30e8b7b5e791309f6abf1b07954864cbb9c1d1811d72c651cef",
+          "crates/anvl-wasm/src/component_core.rs": "sha256:331881c3e1535f9c4641afa17b8f2a08a327fabce2f23822b199e5fc6fc69db7",
+          "crates/anvl-wasm/tests/component_source.rs": "sha256:386ccab39fb6c2a51a6482e2a6bb64dfb85e3b6c4c44172f7a5fa61780728bc0",
+          "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+          "crates/anvl-wasm/tests/common/mod.rs": "sha256:d5683961441af212526ec06546f6ed52c35c4dcf0d38d78206a7e922a6cd9edc",
+          "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+          "experiments/component-projection-001/check.ps1": "sha256:21e40988e0cf454e2bc194ef1aeb32f9afa4c99b4c8ebc386c3b905676a58242",
+          "experiments/component-projection-001/check-source.py": "sha256:d41fc3aca27644c9efb861fd75a7a2174fef6b7128c49b54fd4b68cce5955859",
+          "experiments/component-projection-001/execute-core.cjs": "sha256:0aa66982b03ec0a73c8c0b7a72246d352024db53333466c74c62335ef4bd394f",
+          "experiments/component-projection-001/implementation.md": "sha256:99766afe01d278e89bd63c690e98944775f5ba3c59dedd1d36ab1483df61cc0f",
+          "Cargo.lock": "sha256:87c20d021226e904beedb991018d3937c7ff18299901aeee4fd58e147d9d222c",
+          "Cargo.toml": "sha256:3e12a0961e1cb5c1a1b97a8150b41271af4d62a42bd95c678e3d4de2041c2771",
+          "spec/decisions/0041-bounded-typed-component-projection.md": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b"
+        }
+      }
+    ],
+    "live_type_hash_maintenance": {
+      "files": [
+        "experiments/constant-engine-001/results.json: implementation_validation.artifact_hashes.library",
+        "experiments/pattern-usefulness-001/results.json: implementation_validation.artifact_hashes.type_library"
+      ],
+      "reason": "Refresh only the current type-library input after adding the compiler-private checked assignment-target fact and passing all type regressions. Their engines, frozen sources/cases/measurements and scores remain unchanged.",
+      "type_library": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+      "regression_output": "sha256:362b34baa6d038194ac25ad4ddf7de940e0fd47dc6294e42baf5ea1b02834a92"
+    }
+  },
+  "aggregate_history": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:91e1f50cca67a4ebf582ff7b3da9d4ffdd29233f4510869dfab6d2bd6f812125",
+      "scope": "Historical metadata-slice aggregate run, predating source/Core changes; a fresh aggregate run is required below."
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0b25448c2a99f8737b91909c96872863f26a3fcd0dc18fb2b5f39a6be5e08540",
+      "scope": "Source/Core implementation before final test-input effect-row refinement."
+    },
+    {
+      "status": "passed",
+      "exit_code": 0,
+      "output_hash": "sha256:59f28cad427ca2b52f2e45f2637c0dab50e02e25ed6427272c92f738f21d02e5",
+      "scope": "Final metadata and checked-source/shared-Core slices with exact independent input facts; all repository gates passed. This does not complete M2-004 or M2-005.",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ]
+    },
+    {
+      "status": "passed",
+      "exit_code": 0,
+      "output_hash": "sha256:df0598ac168ddb7824c700a411d4b5fe8d54588db6fe2fd5d64049417cd70b6f",
+      "scope": "Full repository gate after actual HostCall/native Core prerequisite and current evidence maintenance. Does not complete M2-004 or M2-005.",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ]
+    }
+  ],
+  "host_validation": {
+    "status": "validated-Core-prerequisite",
+    "independent_cases": 1028,
+    "native_cases": 1032,
+    "source_cases": 1036,
+    "wasm32_host_cases": 514,
+    "corpus_sha256": "db275b16614de6a635c61377fe92bb6f2005d30b69e961d160f9dffb5c62ebd1",
+    "fixture_kind": "Actual semantic-graph -> verified SSA, explicitly not source host-call syntax",
+    "tests": {
+      "rust": 4,
+      "host_policy": 7,
+      "native_boundary": 6
+    },
+    "tdd": [
+      {
+        "kind": "HostCall lowering",
+        "exit_code": 101,
+        "output_hash": "sha256:f8007dd1dd43c50d32fe0b5d2d2ac6649d6d50ceda66135bccc9492bd285f14f",
+        "expected_failure": "Approved real HostCall rejected as unsupported effect before implementation."
+      },
+      {
+        "kind": "HostCall initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:c7509094aef05c48f45aca8df34eb8d1c6ef1a70c989b35f27baa125d7d08ff6"
+      },
+      {
+        "kind": "Host policy red",
+        "exit_code": 1,
+        "output_hash": "sha256:60c4c5644ad4096198859037874002d9d62fa72382efdf7290ba350c1932fd63",
+        "expected_failure": "Test host module absent before implementation."
+      },
+      {
+        "kind": "Host policy initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:83166b089fbcb82fac63f22522fa6ae99bb5e46368cd35d756277fd463dd6346"
+      },
+      {
+        "kind": "Native boundary red",
+        "exit_code": 1,
+        "output_hash": "sha256:8984586db8e9a01e62217cb67fc9dedebdd3566d0602f71b257ebb5e0ce219e6",
+        "expected_failure": "Native runner module absent before implementation."
+      },
+      {
+        "kind": "Native boundary initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:e9dbc1a31936475165af55356b566005547a03914ab93e4739e4aa9949799201"
+      },
+      {
+        "kind": "Complete codec red",
+        "exit_code": 101,
+        "output_hash": "sha256:782b0cb78def804ca3cce4db9dce89bba8121e993346e0a6b1ae6009954d9607",
+        "expected_failure": "Old no-trace codec accepted a host-capable artifact; fixed to require explicit collected trace."
+      }
+    ],
+    "runs": {
+      "windows": {
+        "exit_code": 0,
+        "output_hash": "sha256:7b6896354f9d938a2f9e075943d342c7e09dd5464b698592414d834a00b623a9",
+        "retained_corpus_directory": "target/m2-component-source-df84972612bd4fa2a3122575777da444",
+        "completed_full_observations": 2062,
+        "host_request_rejections": 2,
+        "host_omission_mutations_detected": 4,
+        "store_mutations_detected": 6,
+        "invalid_abi_store_mutants": 4,
+        "injected_host_boundary_failures": 10,
+        "distinct_semantic_modules": 11,
+        "fixed_guest_bytes_per_module": 65536,
+        "compile_and_instantiate_ms": {
+          "median": 1.8545,
+          "max": 5.3744
+        },
+        "invoke_with_timer_us": {
+          "median": 287.4,
+          "max": 2472.5
+        },
+        "fuel_used": {
+          "median": 179,
+          "max": 1617
+        }
+      },
+      "ubuntu": {
+        "exit_code": 0,
+        "output_hash": "sha256:a2af63fc456b8ff6269d91f79426e68d168d57cbb40568ceb8849de1f43d93ef",
+        "retained_corpus_directory": "target/m2-component-source-c6c9db3bd1ad4c32948f1b1ec50ab111",
+        "completed_full_observations": 2062,
+        "host_request_rejections": 2,
+        "host_omission_mutations_detected": 4,
+        "store_mutations_detected": 6,
+        "invalid_abi_store_mutants": 4,
+        "injected_host_boundary_failures": 10,
+        "distinct_semantic_modules": 11,
+        "fixed_guest_bytes_per_module": 65536,
+        "compile_and_instantiate_ms": {
+          "median": 2.074029,
+          "max": 40.324695
+        },
+        "invoke_with_timer_us": {
+          "median": 208.93,
+          "max": 1750.775
+        },
+        "fuel_used": {
+          "median": 179,
+          "max": 1617
+        }
+      }
+    },
+    "controls": {
+      "independent_panic_copyback_mutant_cases": 2,
+      "valid_omitted_host_call_artifacts": 2,
+      "host_omission_preserves_all_other_observations": true,
+      "request_limit": 128,
+      "logical_trace_bytes": 16384,
+      "trace_storage": "preallocated fixed-width byte records",
+      "full_observation_fields": [
+        "value",
+        "panic definition",
+        "panic node owner",
+        "panic structural ordinal",
+        "panic payload",
+        "ordered inout updates",
+        "ordered host requests and responses"
+      ],
+      "source_and_host_corpus_deterministic_across_platforms": true,
+      "actual_skipped_branch_and_panic_argument_calls": true
+    },
+    "input_hashes": {
+      "Cargo.lock": "sha256:203907c2df3a5182804f9be0d7b020fddccaeb2cb8b935b04396b8f33a3295a8",
+      "Cargo.toml": "sha256:000fbf88c05f5deb6180c808e44262844d66a0852f12e768dd3063e4b044e8c8",
+      "crates/anvl-elaborate/src/lib.rs": "sha256:e1232b1537851978b29fc7894db8fd1d17d79fffd2831bdfb4e1f5673cf25676",
+      "crates/anvl-elaborate/src/pipeline.rs": "sha256:b565f8325ce33499738fa15892a5d159c1b0c18b88a67d26e3de69f54c8ad9d4",
+      "crates/anvl-elaborate/tests/inout.rs": "sha256:903eb5a26bc9a4ee31cb2bca4bf17a8ce47a4ad0236750167a8d72bb505f5bbe",
+      "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:359652bee9eccfc8ace002477039b13b50633facede26c7c36133f05be5f908a",
+      "crates/anvl-type/src/lib.rs": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+      "crates/anvl-wasm/Cargo.toml": "sha256:e0a2532a2d0a66f166c6a2f1e6dcf25632c4e0ead749b13d2d88efbdce288911",
+      "crates/anvl-wasm/src/component.rs": "sha256:3dfe6c4330192956ba779704460e5ab13333a689e1d5ee52bd1f23c7d71582c0",
+      "crates/anvl-wasm/src/component_admission.rs": "sha256:ab49e5106559ef757408cd84bbe4d24ceb321f6964b78cd6c3d9087de651ae9a",
+      "crates/anvl-wasm/src/component_core.rs": "sha256:c1f59daadf28b0e335014b256059ce53dfd43b237b81aea16b8b68a8756f6118",
+      "crates/anvl-wasm/src/lib.rs": "sha256:accf9ad3aeeb0c8d5b60ed2e6290230f3ae366c0a19a2cbdda54c0cfe047ec61",
+      "crates/anvl-wasm/src/main.rs": "sha256:3bbd2c052ecf20ce5dbce92bf7ad8be422e7b3ebb0079e80d1aafc2ddb9df636",
+      "crates/anvl-wasm/tests/common/mod.rs": "sha256:c02db186b08c82af30c6ba7faf3841c79e1bf5fcf19712fa52cbf481fda3471c",
+      "crates/anvl-wasm/tests/component.rs": "sha256:bf2fda34a92725a5d10261fe8ec5474946e9a0fbce719018a1e53f19c603b7d9",
+      "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+      "crates/anvl-wasm/tests/component_host.rs": "sha256:7e4647d9cd00a738ae55c0884640a337179ff697a3f99fa094c296b51391b4c8",
+      "crates/anvl-wasm/tests/component_source.rs": "sha256:21834d3a768706130cb65e2d461ae20ad7eacc784445daf61d98be4864dbbcc5",
+      "crates/anvl-wasm/tests/support/component_mutants.rs": "sha256:97c427f2ee198e03efb89f17248d1ea68d4654be464d11eb2947e0e85b8f8961",
+      "experiments/component-projection-001/README.md": "sha256:5173b96d92b4a87176c187d3799333531dd805c0cd000511871670bf0862fa6b",
+      "experiments/component-projection-001/check-host.py": "sha256:ce829354bc2227f8cf54d8387749e165b2cb07c7dba3a873d4d7c4585df60747",
+      "experiments/component-projection-001/check-source.py": "sha256:a5c4ac8f7a3db759edc015f2a5aeb03ed16a20bf908142a903c9c18a76a54633",
+      "experiments/component-projection-001/check-wit.py": "sha256:5b62c9582391bf7dc9a51cbdd78ff388db1b4e2e07f8b99be6155a55147ee59d",
+      "experiments/component-projection-001/check-artifact.py": "sha256:449de3aaa29867de39bd45c5df7f319915eb6b0b7f98d029485564d990966ec6",
+      "experiments/component-projection-001/check.ps1": "sha256:2861fd85f54b1031d47177e8dfa0e282f0985f16c528044a7ba503951bf63b82",
+      "experiments/component-projection-001/component_runtime.py": "sha256:f1824b9bebd0cd155db241f0581f6db5090091acdddad1b00461f8021f5e504d",
+      "experiments/component-projection-001/execute-component.py": "sha256:a824adb15abb37aed96d6f5fd9b65ee67ac058cb9463da30999d6dfee407b126",
+      "experiments/component-projection-001/execute-core.cjs": "sha256:0aa66982b03ec0a73c8c0b7a72246d352024db53333466c74c62335ef4bd394f",
+      "experiments/component-projection-001/execute-native.py": "sha256:363ac7d72a42b1c420ff5eb43cf3670536aac4419fb64be5c7ae35f63419e967",
+      "experiments/component-projection-001/host-research.md": "sha256:1e9b3028125aa2f680f4768e4d8b3098c08cf9ae42e46603f7ee05f7abfd151a",
+      "experiments/component-projection-001/host-tools.json": "sha256:ea6f1ff3d76f9ffbf3fe61332451c03084020c79514ddd392458435c41f8e846",
+      "experiments/component-projection-001/implementation.md": "sha256:c6c910455576ca85b7ff242c729d526522cb055487f9149d314458f9655eb213",
+      "experiments/component-projection-001/native_runtime.py": "sha256:83c3a9287315f5ed4d5a37f71f1a86436b3423ffc0f9398ceab0e0dc872b5680",
+      "experiments/component-projection-001/package-probe.py": "sha256:6a2cfaf6fb1211f3d41b577949bd223cd1376f2653e3982947648c1a43ee1be4",
+      "experiments/component-projection-001/package-probe.wat": "sha256:ba28f6e14d4b5aabe2f6d228229bf95b36c706dd323a1d0ff421167d56e1b1ce",
+      "experiments/component-projection-001/package-probe.wit": "sha256:5365ecabb2085d25c22935a0870f650bea3550c179a71fa3a523b40cc64aaacf",
+      "experiments/component-projection-001/packaging-protocol.json": "sha256:e344014e813644bd45f6426901260d2da1e3bb437af53e5cea9eb742aed56609",
+      "experiments/component-projection-001/prepare-host.ps1": "sha256:63d9d34b8b06f90ce4f79639a1ae88563329c4b6d5c75fe2f02f5c7975c8b604",
+      "experiments/component-projection-001/prepare-wit.ps1": "sha256:8eecdaba8f861be3fb3914b33e91feb6f628bf0d4a1f3e5c4f4d3e36f46be98a",
+      "experiments/component-projection-001/test-artifact.ps1": "sha256:a5bdb3f0e95e453e011b94c80daa4252222d9e1cc687aadb07ce5791cb4f363a",
+      "experiments/component-projection-001/test-component.py": "sha256:25b1886e5e7b064480ff3002d3f3691a2f955836bf21cc46306b9df954d5579b",
+      "experiments/component-projection-001/test-contract.ps1": "sha256:d2dd3c88d9689f99722fae1f75b13c9f5ca253f799bf2c0ae8e225e2c65306af",
+      "experiments/component-projection-001/test-host.py": "sha256:8e5e17a1c963bf7f9f85d509ed7076c6be2b50db0d4972485beb4894e5413540",
+      "experiments/component-projection-001/test-native.py": "sha256:c98a12cd1182e4e39458a3b12a29b08708ec64e16bae40f298f582a3127e01e6",
+      "experiments/component-projection-001/trace_host.py": "sha256:209323cae2ef1d8f715264afb3e6baf4a13e79a15f0d5fbc7aaed79bc2cbdbbb",
+      "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+      "spec/decisions/0041-bounded-typed-component-projection.md": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b",
+      "supply-chain/sbom.spdx.json": "sha256:70e531bac90fd594da28482b5b2842bfe3e1cd3e28b2e346d51b443189cb8245"
+    },
+    "tool_pins": "experiments/component-projection-001/host-tools.json",
+    "research": "experiments/component-projection-001/host-research.md",
+    "trial_corrections": [
+      "Initial un-escalated shell did not expose Python; reran using the existing native development environment before recording the genuine missing-module red.",
+      "A test-only parser offset needed usize conversion; its compile error is not behavioral TDD evidence.",
+      "A valid wrong-store mutant produced an invalid ABI scalar. The experiment now records that rejection separately from wrong values and ANVL panics."
+    ],
+    "limits": [
+      "Core prerequisite metrics here; actual typed projection and nested artifact admission are reported separately below.",
+      "Primary, SSA and independent execution rules are unchanged; no source HostCall intrinsic introduced.",
+      "Pinned official Python wrapper 48.0.0 plus native C API 48.0.1 is an explicitly tested pair, not a general compatibility promise.",
+      "Guest memory and logical trace caps are not total process RSS; serial timer/epoch enforcement is not hard real time or OS containment.",
+      "No independently implemented second Component engine, physical hardware/ISA portability or certification claim. M2-005 now supplies bounded restricted-Core isolation; RELEASE-001 remains required."
+    ],
+    "maintenance_replays": [
+      {
+        "reason": "Actual host fixtures now contain skipped branch and panic-argument HostCalls; only completed prefixes execute. Added typed fields/mutations and replayed Core/native full gates.",
+        "prior_corpus_sha256": "7ea919f97aa6220d0db94cb2a8aa624a9185c11d9f9ac92c75118d2608d0efe1",
+        "prior_runs": {
+          "windows": {
+            "exit_code": 0,
+            "output_hash": "sha256:42135fa454d33cf70fa83ee43de5e9d5c2d3313c71101561644163c858aa12c0",
+            "retained_corpus_directory": "target/m2-component-source-876a5c4752e44fc1ba285e9ac40d212b",
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "host_omission_mutations_detected": 4,
+            "store_mutations_detected": 6,
+            "invalid_abi_store_mutants": 4,
+            "injected_host_boundary_failures": 10,
+            "distinct_semantic_modules": 11,
+            "fixed_guest_bytes_per_module": 65536,
+            "compile_and_instantiate_ms": {
+              "median": 1.9411,
+              "max": 3.9477
+            },
+            "invoke_with_timer_us": {
+              "median": 277.15,
+              "max": 2135.8
+            },
+            "fuel_used": {
+              "median": 127,
+              "max": 1574
+            }
+          },
+          "ubuntu": {
+            "exit_code": 0,
+            "output_hash": "sha256:bf7e416991bd63b1ce2ad292cd16fff27336def7f5d67a80ba358229519ef802",
+            "retained_corpus_directory": "target/m2-component-source-483e7c5c90d74472b84a851ab3d1f3a7",
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "host_omission_mutations_detected": 4,
+            "store_mutations_detected": 6,
+            "invalid_abi_store_mutants": 4,
+            "injected_host_boundary_failures": 10,
+            "distinct_semantic_modules": 11,
+            "fixed_guest_bytes_per_module": 65536,
+            "compile_and_instantiate_ms": {
+              "median": 2.45456,
+              "max": 42.526638
+            },
+            "invoke_with_timer_us": {
+              "median": 243.206,
+              "max": 2973.311
+            },
+            "fuel_used": {
+              "median": 127,
+              "max": 1574
+            }
+          }
+        },
+        "prior_input_hashes": {
+          "Cargo.lock": "sha256:87c20d021226e904beedb991018d3937c7ff18299901aeee4fd58e147d9d222c",
+          "Cargo.toml": "sha256:3e12a0961e1cb5c1a1b97a8150b41271af4d62a42bd95c678e3d4de2041c2771",
+          "crates/anvl-elaborate/src/lib.rs": "sha256:e1232b1537851978b29fc7894db8fd1d17d79fffd2831bdfb4e1f5673cf25676",
+          "crates/anvl-elaborate/src/pipeline.rs": "sha256:b565f8325ce33499738fa15892a5d159c1b0c18b88a67d26e3de69f54c8ad9d4",
+          "crates/anvl-elaborate/tests/inout.rs": "sha256:903eb5a26bc9a4ee31cb2bca4bf17a8ce47a4ad0236750167a8d72bb505f5bbe",
+          "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:359652bee9eccfc8ace002477039b13b50633facede26c7c36133f05be5f908a",
+          "crates/anvl-type/src/lib.rs": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+          "crates/anvl-wasm/src/component_core.rs": "sha256:331881c3e1535f9c4641afa17b8f2a08a327fabce2f23822b199e5fc6fc69db7",
+          "crates/anvl-wasm/src/lib.rs": "sha256:abe5718c5b9cd30e8b7b5e791309f6abf1b07954864cbb9c1d1811d72c651cef",
+          "crates/anvl-wasm/tests/common/mod.rs": "sha256:d5683961441af212526ec06546f6ed52c35c4dcf0d38d78206a7e922a6cd9edc",
+          "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+          "crates/anvl-wasm/tests/component_host.rs": "sha256:8cf7cd1574408bfc35553556c64f64f9a267c5dd3e474926614022826660c011",
+          "crates/anvl-wasm/tests/component_source.rs": "sha256:386ccab39fb6c2a51a6482e2a6bb64dfb85e3b6c4c44172f7a5fa61780728bc0",
+          "experiments/component-projection-001/README.md": "sha256:cba663969c7a937e0098f7b2034b3dd5d2542cab1763659a495fd391acbda8e6",
+          "experiments/component-projection-001/check-host.py": "sha256:ce829354bc2227f8cf54d8387749e165b2cb07c7dba3a873d4d7c4585df60747",
+          "experiments/component-projection-001/check-source.py": "sha256:d41fc3aca27644c9efb861fd75a7a2174fef6b7128c49b54fd4b68cce5955859",
+          "experiments/component-projection-001/check.ps1": "sha256:21e40988e0cf454e2bc194ef1aeb32f9afa4c99b4c8ebc386c3b905676a58242",
+          "experiments/component-projection-001/execute-core.cjs": "sha256:0aa66982b03ec0a73c8c0b7a72246d352024db53333466c74c62335ef4bd394f",
+          "experiments/component-projection-001/execute-native.py": "sha256:363ac7d72a42b1c420ff5eb43cf3670536aac4419fb64be5c7ae35f63419e967",
+          "experiments/component-projection-001/host-research.md": "sha256:1e9b3028125aa2f680f4768e4d8b3098c08cf9ae42e46603f7ee05f7abfd151a",
+          "experiments/component-projection-001/host-tools.json": "sha256:98d9b37a1fa76894b4f8ad3fd6450f593e5ec954378b70748d3bed91fb9c2090",
+          "experiments/component-projection-001/implementation.md": "sha256:99766afe01d278e89bd63c690e98944775f5ba3c59dedd1d36ab1483df61cc0f",
+          "experiments/component-projection-001/native_runtime.py": "sha256:f8ab3104eb8c5351454bea2db2c20c9a0c1cb5c94b9ea1aeb0522bac1316cad0",
+          "experiments/component-projection-001/prepare-host.ps1": "sha256:63d9d34b8b06f90ce4f79639a1ae88563329c4b6d5c75fe2f02f5c7975c8b604",
+          "experiments/component-projection-001/test-contract.ps1": "sha256:d2dd3c88d9689f99722fae1f75b13c9f5ca253f799bf2c0ae8e225e2c65306af",
+          "experiments/component-projection-001/test-host.py": "sha256:8e5e17a1c963bf7f9f85d509ed7076c6be2b50db0d4972485beb4894e5413540",
+          "experiments/component-projection-001/test-native.py": "sha256:c98a12cd1182e4e39458a3b12a29b08708ec64e16bae40f298f582a3127e01e6",
+          "experiments/component-projection-001/trace_host.py": "sha256:209323cae2ef1d8f715264afb3e6baf4a13e79a15f0d5fbc7aaed79bc2cbdbbb",
+          "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+          "spec/decisions/0041-bounded-typed-component-projection.md": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b"
+        }
+      },
+      {
+        "reason": "Private module-order formatting only; same corpus, both native gates replayed.",
+        "prior_runs": {
+          "windows": {
+            "exit_code": 0,
+            "output_hash": "sha256:47c61da2dc43b2dd4714e7fbce16265a04cf0f9459632fe217f2957bca47b6d5",
+            "retained_corpus_directory": "target/m2-component-source-a83ee7259c2841238c4388dc022bfe92",
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "host_omission_mutations_detected": 4,
+            "store_mutations_detected": 6,
+            "invalid_abi_store_mutants": 4,
+            "injected_host_boundary_failures": 10,
+            "distinct_semantic_modules": 11,
+            "fixed_guest_bytes_per_module": 65536,
+            "compile_and_instantiate_ms": {
+              "median": 1.366,
+              "max": 3.6193
+            },
+            "invoke_with_timer_us": {
+              "median": 187.45,
+              "max": 2317.1
+            },
+            "fuel_used": {
+              "median": 179,
+              "max": 1617
+            }
+          },
+          "ubuntu": {
+            "exit_code": 0,
+            "output_hash": "sha256:292cd95b42e8b5b4e6f29e0ea4edf7a25f6ded253c5ad9973fe043c0261d0ad7",
+            "retained_corpus_directory": "target/m2-component-source-83d7225dd6a94a61a0a9fd71d546887a",
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "host_omission_mutations_detected": 4,
+            "store_mutations_detected": 6,
+            "invalid_abi_store_mutants": 4,
+            "injected_host_boundary_failures": 10,
+            "distinct_semantic_modules": 11,
+            "fixed_guest_bytes_per_module": 65536,
+            "compile_and_instantiate_ms": {
+              "median": 2.270367,
+              "max": 38.003296
+            },
+            "invoke_with_timer_us": {
+              "median": 246.98,
+              "max": 1692.559
+            },
+            "fuel_used": {
+              "median": 179,
+              "max": 1617
+            }
+          }
+        }
+      }
+    ]
+  },
+  "typed_validation": {
+    "status": "validated-component-admission-and-artifact",
+    "input_hashes": {
+      "Cargo.lock": "sha256:203907c2df3a5182804f9be0d7b020fddccaeb2cb8b935b04396b8f33a3295a8",
+      "Cargo.toml": "sha256:000fbf88c05f5deb6180c808e44262844d66a0852f12e768dd3063e4b044e8c8",
+      "crates/anvl-elaborate/src/lib.rs": "sha256:e1232b1537851978b29fc7894db8fd1d17d79fffd2831bdfb4e1f5673cf25676",
+      "crates/anvl-elaborate/src/pipeline.rs": "sha256:b565f8325ce33499738fa15892a5d159c1b0c18b88a67d26e3de69f54c8ad9d4",
+      "crates/anvl-elaborate/tests/inout.rs": "sha256:903eb5a26bc9a4ee31cb2bca4bf17a8ce47a4ad0236750167a8d72bb505f5bbe",
+      "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:359652bee9eccfc8ace002477039b13b50633facede26c7c36133f05be5f908a",
+      "crates/anvl-type/src/lib.rs": "sha256:80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+      "crates/anvl-wasm/Cargo.toml": "sha256:e0a2532a2d0a66f166c6a2f1e6dcf25632c4e0ead749b13d2d88efbdce288911",
+      "crates/anvl-wasm/src/component.rs": "sha256:3dfe6c4330192956ba779704460e5ab13333a689e1d5ee52bd1f23c7d71582c0",
+      "crates/anvl-wasm/src/component_admission.rs": "sha256:ab49e5106559ef757408cd84bbe4d24ceb321f6964b78cd6c3d9087de651ae9a",
+      "crates/anvl-wasm/src/component_core.rs": "sha256:c1f59daadf28b0e335014b256059ce53dfd43b237b81aea16b8b68a8756f6118",
+      "crates/anvl-wasm/src/lib.rs": "sha256:accf9ad3aeeb0c8d5b60ed2e6290230f3ae366c0a19a2cbdda54c0cfe047ec61",
+      "crates/anvl-wasm/src/main.rs": "sha256:3bbd2c052ecf20ce5dbce92bf7ad8be422e7b3ebb0079e80d1aafc2ddb9df636",
+      "crates/anvl-wasm/tests/common/mod.rs": "sha256:c02db186b08c82af30c6ba7faf3841c79e1bf5fcf19712fa52cbf481fda3471c",
+      "crates/anvl-wasm/tests/component.rs": "sha256:bf2fda34a92725a5d10261fe8ec5474946e9a0fbce719018a1e53f19c603b7d9",
+      "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+      "crates/anvl-wasm/tests/component_host.rs": "sha256:7e4647d9cd00a738ae55c0884640a337179ff697a3f99fa094c296b51391b4c8",
+      "crates/anvl-wasm/tests/component_source.rs": "sha256:21834d3a768706130cb65e2d461ae20ad7eacc784445daf61d98be4864dbbcc5",
+      "crates/anvl-wasm/tests/support/component_mutants.rs": "sha256:97c427f2ee198e03efb89f17248d1ea68d4654be464d11eb2947e0e85b8f8961",
+      "experiments/component-projection-001/README.md": "sha256:5173b96d92b4a87176c187d3799333531dd805c0cd000511871670bf0862fa6b",
+      "experiments/component-projection-001/check-host.py": "sha256:ce829354bc2227f8cf54d8387749e165b2cb07c7dba3a873d4d7c4585df60747",
+      "experiments/component-projection-001/check-source.py": "sha256:a5c4ac8f7a3db759edc015f2a5aeb03ed16a20bf908142a903c9c18a76a54633",
+      "experiments/component-projection-001/check-wit.py": "sha256:5b62c9582391bf7dc9a51cbdd78ff388db1b4e2e07f8b99be6155a55147ee59d",
+      "experiments/component-projection-001/check-artifact.py": "sha256:449de3aaa29867de39bd45c5df7f319915eb6b0b7f98d029485564d990966ec6",
+      "experiments/component-projection-001/check.ps1": "sha256:2861fd85f54b1031d47177e8dfa0e282f0985f16c528044a7ba503951bf63b82",
+      "experiments/component-projection-001/component_runtime.py": "sha256:f1824b9bebd0cd155db241f0581f6db5090091acdddad1b00461f8021f5e504d",
+      "experiments/component-projection-001/execute-component.py": "sha256:a824adb15abb37aed96d6f5fd9b65ee67ac058cb9463da30999d6dfee407b126",
+      "experiments/component-projection-001/execute-core.cjs": "sha256:0aa66982b03ec0a73c8c0b7a72246d352024db53333466c74c62335ef4bd394f",
+      "experiments/component-projection-001/execute-native.py": "sha256:363ac7d72a42b1c420ff5eb43cf3670536aac4419fb64be5c7ae35f63419e967",
+      "experiments/component-projection-001/host-research.md": "sha256:1e9b3028125aa2f680f4768e4d8b3098c08cf9ae42e46603f7ee05f7abfd151a",
+      "experiments/component-projection-001/host-tools.json": "sha256:ea6f1ff3d76f9ffbf3fe61332451c03084020c79514ddd392458435c41f8e846",
+      "experiments/component-projection-001/implementation.md": "sha256:c6c910455576ca85b7ff242c729d526522cb055487f9149d314458f9655eb213",
+      "experiments/component-projection-001/native_runtime.py": "sha256:83c3a9287315f5ed4d5a37f71f1a86436b3423ffc0f9398ceab0e0dc872b5680",
+      "experiments/component-projection-001/package-probe.py": "sha256:6a2cfaf6fb1211f3d41b577949bd223cd1376f2653e3982947648c1a43ee1be4",
+      "experiments/component-projection-001/package-probe.wat": "sha256:ba28f6e14d4b5aabe2f6d228229bf95b36c706dd323a1d0ff421167d56e1b1ce",
+      "experiments/component-projection-001/package-probe.wit": "sha256:5365ecabb2085d25c22935a0870f650bea3550c179a71fa3a523b40cc64aaacf",
+      "experiments/component-projection-001/packaging-protocol.json": "sha256:e344014e813644bd45f6426901260d2da1e3bb437af53e5cea9eb742aed56609",
+      "experiments/component-projection-001/prepare-host.ps1": "sha256:63d9d34b8b06f90ce4f79639a1ae88563329c4b6d5c75fe2f02f5c7975c8b604",
+      "experiments/component-projection-001/prepare-wit.ps1": "sha256:8eecdaba8f861be3fb3914b33e91feb6f628bf0d4a1f3e5c4f4d3e36f46be98a",
+      "experiments/component-projection-001/test-artifact.ps1": "sha256:a5bdb3f0e95e453e011b94c80daa4252222d9e1cc687aadb07ce5791cb4f363a",
+      "experiments/component-projection-001/test-component.py": "sha256:25b1886e5e7b064480ff3002d3f3691a2f955836bf21cc46306b9df954d5579b",
+      "experiments/component-projection-001/test-contract.ps1": "sha256:d2dd3c88d9689f99722fae1f75b13c9f5ca253f799bf2c0ae8e225e2c65306af",
+      "experiments/component-projection-001/test-host.py": "sha256:8e5e17a1c963bf7f9f85d509ed7076c6be2b50db0d4972485beb4894e5413540",
+      "experiments/component-projection-001/test-native.py": "sha256:c98a12cd1182e4e39458a3b12a29b08708ec64e16bae40f298f582a3127e01e6",
+      "experiments/component-projection-001/trace_host.py": "sha256:209323cae2ef1d8f715264afb3e6baf4a13e79a15f0d5fbc7aaed79bc2cbdbbb",
+      "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+      "spec/decisions/0041-bounded-typed-component-projection.md": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b",
+      "supply-chain/sbom.spdx.json": "sha256:70e531bac90fd594da28482b5b2842bfe3e1cd3e28b2e346d51b443189cb8245"
+    },
+    "independent_boundary_cases": 12,
+    "wasm32_boundary_cases": 6,
+    "boundary_native_invocations_per_platform": 12,
+    "corpus_hashes": {
+      "source": "fbf2acad1a5983b73fcb64d21a139f340c38b6c69c31193bca71ce58140269e5",
+      "host": "db275b16614de6a635c61377fe92bb6f2005d30b69e961d160f9dffb5c62ebd1",
+      "boundary": "6f009c6f9ef8a58f0dac6046057e4fc90f514116645db3047a3921fe9608553c"
+    },
+    "admission": {
+      "compiler_generated_components_per_platform": 1038,
+      "rust_tests": 4,
+      "structural_mutations_detected": 16,
+      "all_nested_modules_validated": true,
+      "resources_recomputed_not_trusted": true,
+      "arbitrary_start_functions": 0
+    },
+    "artifacts": {
+      "roles": 17,
+      "valid_builds_per_platform": 2,
+      "mutations_detected_per_platform": 4,
+      "metadata_authorizes_execution": false,
+      "admission_authorizes_execution": false,
+      "wit_check_authorizes_execution": false,
+      "sample_payload_bytes": 1293,
+      "windows_producer_bytes": 7389184,
+      "ubuntu_producer_bytes": 7153504
+    },
+    "deterministic_across_native_platforms": true,
+    "packaging": {
+      "protocol": "experiments/component-projection-001/packaging-protocol.json",
+      "protocol_sha256": "e344014e813644bd45f6426901260d2da1e3bb437af53e5cea9eb742aed56609",
+      "selected": "B: ordinary Core modules using pinned ComponentBuilder and standard export sections",
+      "candidate_a": {
+        "attempts": 2,
+        "exit_codes": [
+          1,
+          1
+        ],
+        "reason": "Adapter reducer rejects locally-defined memories in the exact semantic Core",
+        "semantic_core_sha256": "b8945aeefb46fa0c1eca9cd9df67ee73124e23b7a27d620d60dbaad9257c5252",
+        "retained_directory": "target/m2-packaging-probe-ku3r2efh"
+      },
+      "supplemental_link": {
+        "exit_code": 1,
+        "reason": "Ordinary component link expects dynamic-linking metadata; semantic memory export rejected"
+      },
+      "safety": "No guest execution claim from packaging-only probes; actual typed semantic execution is separate."
+    },
+    "research": {
+      "notes": "experiments/component-projection-001/implementation.md",
+      "canonical_abi_sha256": "ac16804c881cf7a29d23d37ff1dc599e2a2a254caab254c89d0f54f3c57fe2a2",
+      "pinned_adapter_reducer_sha256": "9345f302792e637a88bfe38298a417afa3fae7ec43969e39c6795216a1f751ac",
+      "pinned_cli_source_sha256": "eb4fe1031281700ee5da5c29f39011626b8975bce22bb37e69ba0c67ea97308d"
+    },
+    "tdd": [
+      {
+        "kind": "Actual typed compiler red",
+        "exit_code": 101,
+        "output_hash": "sha256:d161887cdc09ccf0088bbb8b1eb077975a2b22938bc9af2f747e26b10e178d58",
+        "expected_failure": "Explicit unsupported typed producer stub before implementation"
+      },
+      {
+        "kind": "Native typed host red",
+        "exit_code": 1,
+        "output_hash": "sha256:a35ec886ff616fd95930b909ff60ac87734407cdcef34325ffc333c0e4379dc3",
+        "expected_failure": "Typed native runner absent"
+      },
+      {
+        "kind": "Executed invalid-inout red",
+        "exit_code": 1,
+        "output_hash": "sha256:9f90553053e3d35553d01dd16774cc86016add4150e209e149d933aa2acb542e",
+        "expected_failure": "Negative u8, 256 and bool 2 silently narrowed at actual normal-return stores"
+      },
+      {
+        "kind": "Invalid-inout initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:fa97c80fc3eb7334a7712f41052656d9ec705f0053004a58704211e91a7526ad"
+      },
+      {
+        "kind": "Complete WIT red",
+        "exit_code": 1,
+        "output_hash": "sha256:000622daa91f225120db312639190b33af2117a00892cdda89b569767d595375",
+        "expected_failure": "Generated host WIT references a missing dependency package"
+      },
+      {
+        "kind": "Complete WIT initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:75e84867f0c213a6dedfe2fbb224a378d8a6709b70674d9c10ce641e8d4c7a55"
+      },
+      {
+        "kind": "Failed-instance policy red",
+        "exit_code": 1,
+        "output_hash": "sha256:f7507afcaa94e113698d0e16cbc62ae27bfb1e213ff7ab47b258dc3fe97c3132",
+        "expected_failure": "Second call reaches engine and fails cannot-enter instead of pre-entry host policy rejection"
+      },
+      {
+        "kind": "Failed-instance initial green",
+        "exit_code": 0,
+        "output_hash": "sha256:2ea5d6531bdc2cd7e32723c2bdb3f16e75e6a51a076f87a91cede9b1b5eb5706"
+      },
+      {
+        "kind": "Independent Component admission API red",
+        "exit_code": 101,
+        "output_hash": "sha256:90c48354a64aa5c18389b4b52a97959780cf52a0c23385ada705492b60fc7444",
+        "expected_failure": "The independently callable Component admission API is absent before implementation."
+      },
+      {
+        "kind": "Recomputed Component resources API red",
+        "exit_code": 101,
+        "output_hash": "sha256:30a32f58f076ee10dd69fbc107575ccae38dba31903d89041b7a72b21506d689",
+        "expected_failure": "The typed artifact exposes no independently recomputed resource facts before implementation."
+      },
+      {
+        "kind": "Deep aggregate primitive admission red",
+        "exit_code": 1,
+        "expected_failure": "A disallowed string nested through a Component record was not rejected at the type-admission layer."
+      },
+      {
+        "kind": "Actual 17-role producer CLI red",
+        "exit_code": 1,
+        "expected_failure": "The existing producer has no component command before implementation."
+      },
+      {
+        "kind": "Native Ubuntu producer-size boundary",
+        "exit_code": 1,
+        "expected_failure": "The correct unstripped native producer exceeds the unchanged 8 MiB producer-role cap; release symbol stripping reduces it to 7153504 bytes without weakening the cap."
+      }
+    ],
+    "runs": {
+      "windows": {
+        "exit_code": 0,
+        "output_hash": "sha256:c52b68804abcfe805016df2a719a993189297db4a7601a2148f62431d300e306",
+        "retained_corpus_directory": "target/m2-component-source-5222c96ff3484178a585b2df695640c1",
+        "native_rust_python_wasm_tools_wasmtime": true,
+        "completed_full_observations": 2062,
+        "host_request_rejections": 2,
+        "distinct_component_wit_pairs": 17,
+        "valid_wit_mismatches_detected": 68,
+        "typed_mutations_detected": {
+          "runtime_invalid_abi": 6,
+          "observation_invalid_abi": 4,
+          "complete_but_wrong": 10
+        },
+        "malformed_core_inout_mutants": 3,
+        "actual_artifact_builds": 2,
+        "artifact_mutations_detected": 4,
+        "packed_outcome_used_for_comparison": false,
+        "component_bytes": {
+          "min": 767,
+          "median": 1436,
+          "max": 4588
+        },
+        "adapter_bytes": {
+          "min": 216,
+          "median": 400,
+          "max": 800
+        },
+        "guest_memory_pages": [1],
+        "fuel_used": {
+          "median": 236,
+          "max": 1644
+        },
+        "compile_and_instantiate_ms": {
+          "median": 2.85065,
+          "max": 6.7803
+        },
+        "invoke_with_timer_us": {
+          "median": 282.75,
+          "max": 2409.2
+        }
+      },
+      "ubuntu": {
+        "exit_code": 0,
+        "output_hash": "sha256:e9ca13b7c25128a5dbd38c4b558af55c3c4449c71a332170b389cbccccc5c3e4",
+        "retained_corpus_directory": "target/m2-component-source-73a20bfbc21f4a2ba18dc6ee743bdfbe",
+        "native_rust_python_wasm_tools_wasmtime": true,
+        "completed_full_observations": 2062,
+        "host_request_rejections": 2,
+        "distinct_component_wit_pairs": 17,
+        "valid_wit_mismatches_detected": 68,
+        "typed_mutations_detected": {
+          "runtime_invalid_abi": 6,
+          "observation_invalid_abi": 4,
+          "complete_but_wrong": 10
+        },
+        "malformed_core_inout_mutants": 3,
+        "actual_artifact_builds": 2,
+        "artifact_mutations_detected": 4,
+        "packed_outcome_used_for_comparison": false,
+        "component_bytes": {
+          "min": 767,
+          "median": 1436,
+          "max": 4588
+        },
+        "adapter_bytes": {
+          "min": 216,
+          "median": 400,
+          "max": 800
+        },
+        "guest_memory_pages": [1],
+        "fuel_used": {
+          "median": 236,
+          "max": 1644
+        },
+        "compile_and_instantiate_ms": {
+          "median": 3.533505,
+          "max": 43.571182
+        },
+        "invoke_with_timer_us": {
+          "median": 304.75699999999995,
+          "max": 2101.396
+        }
+      }
+    },
+    "supply_chain": {
+      "lock_sha256": "09cb25aa2a25cc151ad5fb607a4d27b8039543cd17fa0b26e1bdbdd90fa8129d",
+      "external_cargo_packages": 31,
+      "added": "semver 1.0.28 through pinned wasmparser component-model feature",
+      "native_tools": "experiments/component-projection-001/host-tools.json",
+      "inventory_verified": true
+    },
+    "corrections": [
+      "Discarded first invalid-inout test draft: it altered an untaken early-panic store. Inspected actual Core instructions, targeted executed normal-return stores, repeated genuine red before fix.",
+      "Pinned wasm-tools component wit uses omitted INPUT for stdin; literal '-' was treated as a filename despite help text.",
+      "Ubuntu offline cache lacked exact locked semver 1.0.28; cargo fetch --locked populated it, then fully native offline gate passed.",
+      "Test-helper needless_range_loop lint corrected; Cargo SBOM restored to generator's exact compact serialization.",
+      "The first closure aggregate caught the live quickstart manifest's stale dependency-lock hash. Only that exact live pointer was refreshed; the focused allocation-assurance check and then the full aggregate passed."
+    ],
+    "limits": [
+      "The approved bounded scalar Component projection is admitted, but broader Component types/features remain deliberately closed.",
+      "One shared fixed 65536-byte guest memory; timing includes Python/native calls and per-call timer. M2-005 separately validates restricted-Core process containment; this Component runner has no second-engine or performance-superiority claim.",
+      "Foreign scalar rejection is before native conversion; malformed runtime calls poison the instance. Language panic results remain complete ordinary typed results, with prior effects and updates preserved.",
+      "The independent oracle execution rules are unchanged. Host fixtures are actual semantic graph/SSA, not new source syntax.",
+      "M2-005 is complete at its bounded restricted-Core scope; RELEASE-001 and M2-006 exclusions remain unchanged. Artifact metadata, structural admission and WIT equivalence do not authorize execution."
+    ],
+    "maintenance_replays": [
+      {
+        "reason": "Formatter-required ordering of private module declarations; no semantic changes. Replayed both native gates and retained identical corpus bytes.",
+        "prior_runs": {
+          "windows": {
+            "exit_code": 0,
+            "output_hash": "sha256:47c61da2dc43b2dd4714e7fbce16265a04cf0f9459632fe217f2957bca47b6d5",
+            "retained_corpus_directory": "target/m2-component-source-a83ee7259c2841238c4388dc022bfe92",
+            "native_rust_python_wasm_tools_wasmtime": true,
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "distinct_component_wit_pairs": 17,
+            "valid_wit_mismatches_detected": 68,
+            "typed_mutations_detected": {
+              "runtime_invalid_abi": 6,
+              "observation_invalid_abi": 4,
+              "complete_but_wrong": 10
+            },
+            "malformed_core_inout_mutants": 3,
+            "packed_outcome_used_for_comparison": false,
+            "fuel_used": {
+              "median": 236,
+              "max": 1644
+            },
+            "compile_and_instantiate_ms": {
+              "median": 2.54735,
+              "max": 4.8706
+            },
+            "invoke_with_timer_us": {
+              "median": 255.2,
+              "max": 1656.3
+            }
+          },
+          "ubuntu": {
+            "exit_code": 0,
+            "output_hash": "sha256:292cd95b42e8b5b4e6f29e0ea4edf7a25f6ded253c5ad9973fe043c0261d0ad7",
+            "retained_corpus_directory": "target/m2-component-source-83d7225dd6a94a61a0a9fd71d546887a",
+            "native_rust_python_wasm_tools_wasmtime": true,
+            "completed_full_observations": 2062,
+            "host_request_rejections": 2,
+            "distinct_component_wit_pairs": 17,
+            "valid_wit_mismatches_detected": 68,
+            "typed_mutations_detected": {
+              "runtime_invalid_abi": 6,
+              "observation_invalid_abi": 4,
+              "complete_but_wrong": 10
+            },
+            "malformed_core_inout_mutants": 3,
+            "packed_outcome_used_for_comparison": false,
+            "fuel_used": {
+              "median": 236,
+              "max": 1644
+            },
+            "compile_and_instantiate_ms": {
+              "median": 2.966912,
+              "max": 43.320409
+            },
+            "invoke_with_timer_us": {
+              "median": 269.6285,
+              "max": 2818.428
+            }
+          }
+        },
+        "prior_library": "sha256:ab44e04addc68e2d910728e4f6e20dcec48b68b7945adfadb1dd30c40175b6ce"
+      }
+    ]
+  },
+  "post_m2_005_maintenance": {
+    "reason": "Decision 0042 added only the separately gated restricted-admission module and the two pinned host engines. The complete M2-004 source/Core, host, typed Component, admission, artifact and V8 validations were replayed before refreshing their live input hashes.",
+    "windows": {
+      "exit_code": 0,
+      "output_hash": "sha256:bcb441bc6f0a5e358cf09f7ff4a401df4c52be4526865a101569570a7d51212f"
+    },
+    "ubuntu": {
+      "exit_code": 0,
+      "output_hash": "sha256:39a771b0b35ad468ed7950b5bcb7ae74228f522a1febfec7aac1bf003ae77a6e",
+      "node": "v22.20.0"
+    },
+    "unchanged_counts": {
+      "source_cases": 1036,
+      "host_cases": 1028,
+      "completed_full_observations_per_native_slice": 2062,
+      "distinct_component_wit_pairs": 17,
+      "valid_wit_mismatches_detected": 68
+    }
+  }
+}

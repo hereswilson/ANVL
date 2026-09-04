@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-component-contract-research/1",
+  "accessed_on": "2026-09-03",
+  "scope": "Bounded follow-up to accepted Decision 0040; no rescore of the whole backend architecture and no production dependency added.",
+  "sources": [
+    {
+      "id": "C01", "class": "local_authority",
+      "url": "spec/decisions/0040-portable-backend-architecture.md",
+      "finding": "One verified-SSA/Core semantic emitter, independent projections, exact pins and resource/capability closure; Component integration cannot silently expand the restricted profile."
+    },
+    {
+      "id": "C02", "class": "local_authority",
+      "url": "spec/decisions/0025-bounded-second-class-access.md",
+      "finding": "ANVL access remains source-level exclusive/shared access for the complete call; wire copies cannot legalize aliasing, change generic read into snapshots, or discard mutation before a language panic."
+    },
+    {
+      "id": "C03", "class": "official_documentation",
+      "url": "https://component-model.bytecodealliance.org/design/wit.html",
+      "pin": "Accessed 2026-09-03; executable syntax checked with wasm-tools 1.258.0",
+      "finding": "WIT supplies scalar, record, result, enum and resource contracts, not ANVL behavior. Resources use own/borrow handles rather than a general inout reference. Names require an explicit projection from ANVL identifiers.",
+      "caution": "The current reference also describes features outside the proposed synchronous subset."
+    },
+    {
+      "id": "C04", "class": "upstream_design_and_executable_pseudocode",
+      "url": "https://github.com/WebAssembly/component-model/blob/7c676115e93cd7d54c1732d95c54c6a3de7c5ae0/design/mvp/CanonicalABI.md",
+      "pin": "2026-08-31 commit 7c676115e93cd7d54c1732d95c54c6a3de7c5ae0; UTF-8 content sha256:ac16804c881cf7a29d23d37ff1dc599e2a2a254caab254c89d0f54f3c57fe2a2",
+      "finding": "The synchronous ABI flattens at most 16 parameters and one result; compound results require a memory option. Lifting checks pointers and discriminants. Post-return and allocation have restricted call contexts.",
+      "caution": "This evolving design is not a claim of a ratified frozen standard or formal proof. The revision postdates the pinned tools; only the tested synchronous overlap is in scope, not concurrency, threads or future proposals."
+    },
+    {
+      "id": "C05", "class": "upstream_implementation",
+      "url": "https://github.com/bytecodealliance/wasm-tools/blob/v1.258.0/crates/wit-component/src/encoding.rs",
+      "pin": "v1.258.0; UTF-8 content sha256:ce63b62b6540b96a0f8b8d06c1757e19c8cafeecc49aa468c3301f1ddd09474a",
+      "finding": "ComponentEncoder consumes Core bytes plus interface metadata and can validate encoded output. The pinned CLI can derive an ABI template from WIT. The inspected scalar-import template adds an initializer fixup module with a start function.",
+      "caution": "Generated templates are not bounded ANVL profiles: the dummy memory has no maximum. Validation and adapter authorization remain separate responsibilities. The exploratory host-shape inspection was after the six-case preregistration and is not a host execution test."
+    },
+    {
+      "id": "C06", "class": "upstream_implementation",
+      "url": "https://github.com/bytecodealliance/wasmtime/blob/v48.0.1/crates/wasmtime/src/runtime/component/func/typed.rs",
+      "pin": "v48.0.1; UTF-8 content sha256:9b620b74d7619af7a6803554d52c2adb925c0d812067135625675e21621a0b59",
+      "finding": "The pinned TypedFunc call automatically invokes post-return. The older explicit post_return method is deprecated and has no effect. Invalid canonical values, pointer errors and forbidden re-entry can fail calls.",
+      "caution": "Moving online API documentation was 49.0.0-dev, so the versioned source was checked instead. This is runtime implementation evidence, not another independent semantic model."
+    },
+    {
+      "id": "C07", "class": "official_documentation",
+      "url": "https://docs.wasmtime.dev/security.html",
+      "pin": "Accessed 2026-09-03",
+      "finding": "Imports mediate external interaction and engines provide memory/control isolation plus mitigations. Embedding choices, host APIs and defense in depth remain relevant.",
+      "caution": "A declared guest linear-memory bound is not a native engine RSS cap or complete process sandbox. This experiment grants no production containment claim."
+    },
+    {
+      "id": "C08", "class": "official_language_reference",
+      "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/declarations/#In-Out-Parameters",
+      "pin": "Accessed 2026-09-03; primary swiftlang/swift-book Declarations.md also inspected",
+      "finding": "Swift documents copy-in/copy-out and its call-by-reference optimization under exclusivity. This is a useful value-result precedent for a narrow synchronous wire boundary.",
+      "caution": "ANVL's accepted access and panic rules, not Swift's rules, decide legality and observable updates. This does not establish generic affine or reentrant interop safety."
+    },
+    {
+      "id": "C09", "class": "historical_standard",
+      "url": "https://www.rfc-editor.org/rfc/rfc5531.html#section-4",
+      "pin": "RFC 5531, May 2009, sections 4-5, updating RFC 1831; accessed 2026-09-03",
+      "finding": "RPC distinguishes explicit arguments/results from hidden shared state and transport/server failure from ordinary call results; a missing reply does not establish that no effect occurred.",
+      "caution": "This Component experiment is local and synchronous, not an RPC implementation. Do not import distributed exactly-once, retry or rollback claims."
+    }
+  ],
+  "historical_and_adjacent_review": [
+    {
+      "mechanism": "Value-result parameter passing",
+      "original_problem": "Communicate mutable results across calling conventions without exposing arbitrary aliases.",
+      "limitation": "Copying, conflicting aliases, callbacks and exceptional exits can change observations.",
+      "changed_condition": "ANVL already checks access and has explicit SSA normal/panic inout outputs; WIT supplies typed records.",
+      "candidate": "Use explicit updated primitive values on both result arms, retaining ANVL access obligations.",
+      "conflict": "Never reinterpret ANVL read/inout or copy affine objects; no re-entry or retained access in the first projection.",
+      "owner_and_gate": "hereswilson, proposed Decision 0041 before M2-004 production work",
+      "falsifier": "Any normal/panic copyback, alias-rejection, ordered host-effect or independent-oracle mismatch blocks promotion.",
+      "reopen": "A required type, callback or measured copy cost cannot fit the bounded contract."
+    },
+    {
+      "mechanism": "IDL and explicit failure domains from RPC",
+      "original_problem": "Cross address-space calls without assuming shared globals or reliable completion.",
+      "limitation": "Hidden effects, retries, uncertain failure and authority cannot be solved by an IDL alone.",
+      "changed_condition": "Local typed Component boundaries avoid network transport but still separate language results from engine/host failures.",
+      "candidate": "Keep typed ANVL outcome plus inout separate from host trace and engine failure; no automatic retry.",
+      "conflict": "ANVL does not promise rollback of external effects on panic or trap.",
+      "owner_and_gate": "hereswilson, M2-004 contract and M2-005 concrete host",
+      "falsifier": "A trap is reported as a language panic or completed host effects are hidden/replayed.",
+      "reopen": "Remote or asynchronous integration is requested; it requires another explicit contract."
+    }
+  ],
+  "assessment": [
+    {"candidate": "A", "disposition": "reject-as-public-projection", "reason": "A trap alone does not deliver a typed full PanicInfo or updated inout outputs. Useful only for actual engine failures."},
+    {"candidate": "B", "disposition": "retain-as-private-baseline-not-public-projection", "reason": "Compact and already tested, but the current packed result plus sidecar requires ANVL-specific decoding and has no inout contract. Do not freeze it as a universal ABI."},
+    {"candidate": "C", "disposition": "recommend-for-owner-review", "reason": "Typed result and explicit updated values meet the bounded wire requirements; the fixture passes on both tested runtime platforms. Actual compiler and host equivalence remains unimplemented."},
+    {"candidate": "D", "disposition": "defer-not-disproven", "reason": "Handles may be appropriate for future long-lived objects, but introduce handle lifetimes, disposal, access and revocation obligations for this tiny scalar boundary. No performance comparison was run."}
+  ],
+  "first_principles_candidate": "C composes the already verified SSA outcome/inout observation into a content-bound, replaceable typed adapter, keeping the independently checked semantic module and externally issued host authority separate. This is a project-specific synthesis, not a novelty claim.",
+  "remaining_evidence": ["actual generated ANVL Component bytes", "checked-source mutable/inout lowering", "real host import/event/capability tests", "independent semantic differential corpus", "profile/envelope adversarial checks", "representative time/memory observations and exact whole-closure bounds"]
+}

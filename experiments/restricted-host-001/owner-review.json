@@ -1,0 +1,11 @@
+{
+  "schema": "anvl-owner-review/1",
+  "status": "approved",
+  "decision": "0042",
+  "owner": "hereswilson",
+  "date": "2026-09-03",
+  "proposal": "experiments/restricted-host-001/proposal.md",
+  "proposal_sha256": "sha256:dfa71bb55bad20d09aaddc3f7d303cbdf8a179a25faf8b74d8a29d2eae4d2e69",
+  "approval": "I approve",
+  "scope": "Approve proposed Decision 0042 exactly as written, including M2-005's experimental schemas, exact engine pins, fresh workers, local containment tests, initial limits, and fail-closed stopping rules. This does not approve completion or any excluded claim."
+}

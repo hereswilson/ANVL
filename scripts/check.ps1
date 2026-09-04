@@ -328,6 +328,51 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/component-projection-001/test-contract.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/component-projection-001/check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/wasm-emitter-001/test-evidence-mode.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/wasm-validation-001/check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/component-contract-001/check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/restricted-host-001/check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/restricted-host-001/implementation-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/portable-hardware-001/check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "experiments/portable-hardware-001/implementation-check.ps1") -RecordedEvidenceOnly
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "tools/status-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

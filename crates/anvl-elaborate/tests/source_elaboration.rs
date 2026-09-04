@@ -261,7 +261,7 @@ fn source_elaboration_assurance_runtime_and_checked_ssa_agree() {
 #[test]
 fn source_elaboration_assurance_excluded_forms_and_limits_fail_closed() {
     let excluded = [
-        "module task; fn main() -> u8 !{} { var x = 1_u8; x }",
+        "module task; fn main() -> u8 !{} { let (x, y,) = (1_u8, 2_u8,); x }",
         "module task; fn main() -> u8 !{} { return 1_u8; }",
         "module task; fn main() -> u8 !{panic} { 1 << 1 }",
         "module task; fn main() -> bool !{} { true && false }",

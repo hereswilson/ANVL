@@ -1,0 +1,61 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "M2-005",
+  "status": "complete",
+  "objective": "Implement the owner-approved capability-sealed restricted Core-Wasm host with independent admission, exact grants and revocation, two independently implemented engines, fresh workers, native Windows and Ubuntu containment, bounded resources, stable failure classes, and replayable security/supply-chain evidence.",
+  "non_goals": [
+    "No new ANVL source semantics, source host-call syntax, broad WASI, ambient file/network/environment authority, public service, package ecosystem, or stable general-purpose host ABI.",
+    "No production-security certification, proof against every kernel or runtime defect, hard-real-time guarantee, performance-superiority claim, or public-release authorization.",
+    "M2-006 physical hardware and second-ISA portability, a second Component engine, RELEASE-001 independent review, and any broader capability or raised limit remain separately gated."
+  ],
+  "rules": [
+    "BACKEND-001", "CPU-001", "ENG-002", "IMP-004", "PORT-001", "PORT-002",
+    "REPRO-001", "RESEARCH-001", "RESEARCH-002", "RESEARCH-003", "SUPPLY-001",
+    "TST-001", "TST-003", "TST-004", "WASM-001"
+  ],
+  "depends_on": ["M2-004"],
+  "allowed_paths": [
+    "crates/anvl-host/**", "crates/anvl-wasm/**", "experiments/restricted-host-001/**",
+    "spec/decisions/0042-*.md", "spec/schemas/**", "tools/specgen.ps1", "tools/bindgen.ps1",
+    "spec/spec-graph.json", "spec/checksums.sha256", "crates/anvl-spec/src/generated.rs",
+    "Cargo.toml", "Cargo.lock", "supply-chain/sbom.spdx.json", "tools/supply-chain-check.ps1",
+    "tools/build-restricted-host.ps1", "tools/schema-check.ps1", "tools/status-check.ps1",
+    "scripts/check.ps1", "README.md", "tasks/M2-005.json", "evidence/agent/M2-005.json",
+    "experiments/design-coverage-001/**", "experiments/component-projection-001/results.json",
+    "conformance/cases/index.json", "conformance/implementations/stage0.json",
+    "examples/quickstart.executable-manifest.json", "experiments/constant-engine-001/results.json",
+    "experiments/pattern-usefulness-001/results.json", "experiments/m1-closure-001/reconciliation.json",
+    "semantics/independent/fixtures/**"
+  ],
+  "acceptance": [
+    "Bind genuine owner approval of Decision 0042 to the frozen research, candidate comparison, preregistration, proposal, limits, stopping rules, and rollback plan before changing the public host contract.",
+    "Admit only bounded Wasm1 modules with the exact compiler-private memory, one approved trace import, exact exports, and aggregate module/function/local/operator/control/operand limits before either engine runs.",
+    "Run each invocation in a fresh worker under a zero-capability AppContainer plus creation-time Job/handle allowlist on Windows and bubblewrap plus systemd/cgroup-v2 controls on Ubuntu; missing enforcement must fail closed.",
+    "Validate exact module-bound grants, time, scope, action, lineage and monotone revocation before worker creation and immediately before each effect; preserve only the acknowledged ordered effect prefix across cancellation and failure.",
+    "Execute Wasmtime 48.0.1 and eager Wasmi 1.1.0 with explicit matching features and limits; distinguish all approved language, authority, cancellation, deadline, fuel, trap, resource, crash and protocol outcomes.",
+    "Pass fail-first focused tests, the exact maximum profile, a 1,028-case compiler corpus, a 48-case two-platform campaign, hostile isolation/protocol/resource probes, public-schema validation, mutation controls and stale-evidence checks without raising a preregistered limit.",
+    "Produce checksum-locked static builds, a complete deterministic SPDX lockfile SBOM, pinned RustSec audit with no findings, dependency-closure evidence, current prior-milestone bindings, and an explicit bounded claim."
+  ],
+  "required_outputs": [
+    "spec/decisions/0042-capability-sealed-restricted-host.md",
+    "experiments/restricted-host-001/implementation-results.json",
+    "experiments/restricted-host-001/implementation-check.ps1",
+    "crates/anvl-host/",
+    "tools/build-restricted-host.ps1",
+    "evidence/agent/M2-005.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Decision 0042 preregistered fail-first protocol, authority, engine, resource, containment and mutation cases. Production behavior was added only after focused regressions exposed the absent or incorrect behavior."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": ["owner_decision"]
+  }
+}

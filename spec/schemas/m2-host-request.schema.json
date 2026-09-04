@@ -1,0 +1,162 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-host-request/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arguments": {
+      "items": {
+        "maximum": 9223372036854775807,
+        "minimum": -9223372036854775808,
+        "type": "integer"
+      },
+      "maxItems": 128,
+      "type": "array"
+    },
+    "engine": {
+      "enum": [
+        "wasmtime",
+        "wasmi"
+      ]
+    },
+    "grant": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "echo"
+        },
+        "audience": {
+          "const": "anvl-host-worker/0.1"
+        },
+        "generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._:-]+$",
+          "type": "string"
+        },
+        "issuer": {
+          "const": "anvl-trusted-local-supervisor/0.1"
+        },
+        "lineage": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._:-]+$",
+          "type": "string"
+        },
+        "not_after": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_before": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "policy": {
+          "const": "anvl-complete-mediation-no-retry/0.1"
+        },
+        "resource": {
+          "const": "anvl:test/trace@0.1.0"
+        },
+        "schema": {
+          "const": "anvl-capability-grant/0.1"
+        },
+        "scope": {
+          "const": "canonical-u8-identity"
+        },
+        "subject_sha256": {
+          "maxLength": 71,
+          "minLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "issuer",
+        "subject_sha256",
+        "audience",
+        "resource",
+        "action",
+        "scope",
+        "policy",
+        "not_before",
+        "not_after",
+        "lineage",
+        "generation"
+      ],
+      "type": "object"
+    },
+    "inout_count": {
+      "maximum": 128,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "inout_offset": {
+      "maximum": 65536,
+      "minimum": 0,
+      "multipleOf": 8,
+      "type": "integer"
+    },
+    "invocation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "module_base64": {
+      "maxLength": 1398104,
+      "minLength": 4,
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+      "type": "string"
+    },
+    "now": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "revocations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "lineage": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "type": "string"
+          },
+          "through_generation": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lineage",
+          "through_generation"
+        ],
+        "type": "object"
+      },
+      "maxItems": 128,
+      "type": "array"
+    },
+    "schema": {
+      "const": "anvl-host-request/0.1"
+    }
+  },
+  "required": [
+    "schema",
+    "invocation_id",
+    "engine",
+    "module_base64",
+    "arguments",
+    "inout_offset",
+    "inout_count",
+    "now",
+    "grant",
+    "revocations"
+  ],
+  "title": "anvl-host-request",
+  "type": "object"
+}

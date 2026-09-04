@@ -2,7 +2,7 @@
 
 pub const SPECIFICATION_VERSION: &str = "0.4.1";
 pub const SPECIFICATION_GRAPH_HASH: &str =
-    "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b";
+    "sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a";
 pub const RULE_SET_HASH: &str =
     "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314";
 pub const SEMANTIC_CONFIGURATION_HASH: &str =
@@ -6617,10 +6617,76 @@ pub const SCHEMAS: &[SchemaBinding] = &[
         json: include_str!("../../../spec/schemas/m2-artifact.schema.json"),
     },
     SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-component-adapter/0.1",
+        path: "spec/schemas/m2-component-adapter.schema.json",
+        sha256: "sha256:0d2bf5bf2e756cdde139ff385afa01eec6f1c58c9ab5c5646b35ecb4762ea6b3",
+        json: include_str!("../../../spec/schemas/m2-component-adapter.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-component-artifact/0.1",
+        path: "spec/schemas/m2-component-artifact.schema.json",
+        sha256: "sha256:86c6643dbdc3d9f2d657d103fb63437dc591bcae7ea4ec042708ff539c85c75d",
+        json: include_str!("../../../spec/schemas/m2-component-artifact.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-component-profile/0.1",
+        path: "spec/schemas/m2-component-profile.schema.json",
+        sha256: "sha256:e9b73efca92e3079d9268965c4e5203cd6a72f328f96912dde315c5907e8cf90",
+        json: include_str!("../../../spec/schemas/m2-component-profile.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-m2-component-target/0.1",
+        path: "spec/schemas/m2-component-target.schema.json",
+        sha256: "sha256:8f599b3757a74faf451e8cb595ccd547c45800a6b71dcb61d826c84b2d01726c",
+        json: include_str!("../../../spec/schemas/m2-component-target.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-host-control/0.1",
+        path: "spec/schemas/m2-host-control.schema.json",
+        sha256: "sha256:1f6fc3417dbed9381fd247d35b41c14489903051662f54982f41aeb3e67c6f0d",
+        json: include_str!("../../../spec/schemas/m2-host-control.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-host-preflight/0.1",
+        path: "spec/schemas/m2-host-preflight.schema.json",
+        sha256: "sha256:31ba1981f8ad78e009de71958205bccb90d0e8e3315465b941ae8f5462f17b59",
+        json: include_str!("../../../spec/schemas/m2-host-preflight.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-host-request/0.1",
+        path: "spec/schemas/m2-host-request.schema.json",
+        sha256: "sha256:acffd76ec86ad04299f3331172b81dce08cd6af712c0a03b5c86e6350414adb1",
+        json: include_str!("../../../spec/schemas/m2-host-request.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-restricted-host-result/0.1",
+        path: "spec/schemas/m2-host-result.schema.json",
+        sha256: "sha256:0fc1d74245ac86c3d14d89c7ed232fc24cb13d5041c6012375f1d1ee7468a982",
+        json: include_str!("../../../spec/schemas/m2-host-result.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-host-worker/0.1",
+        path: "spec/schemas/m2-host-worker.schema.json",
+        sha256: "sha256:f2445eb257072dd19483b023f398c043560b6468f4320f73219865efa9754752",
+        json: include_str!("../../../spec/schemas/m2-host-worker.schema.json"),
+    },
+    SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-m2-profile/0.1",
         path: "spec/schemas/m2-profile.schema.json",
         sha256: "sha256:da53efd09be5b32d05061813b239160df6e2b72f6f230e674193224a5cf2437c",
         json: include_str!("../../../spec/schemas/m2-profile.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-capability-grant/0.1",
+        path: "spec/schemas/m2-restricted-capability-grant.schema.json",
+        sha256: "sha256:0240f323896307a2bf93537e424c6acb4520cbaf2f47ffad31745d6b482d7d0c",
+        json: include_str!("../../../spec/schemas/m2-restricted-capability-grant.schema.json"),
+    },
+    SchemaBinding {
+        id: "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1",
+        path: "spec/schemas/m2-restricted-host-profile.schema.json",
+        sha256: "sha256:dd6cd7096340f0c7b5631ec9f1269b8d5dfd1dc4b4ba42ed178e604a022d2ace",
+        json: include_str!("../../../spec/schemas/m2-restricted-host-profile.schema.json"),
     },
     SchemaBinding {
         id: "https://anvl.dev/schemas/anvl-m2-target/0.1",

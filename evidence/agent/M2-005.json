@@ -1,0 +1,108 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-005",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "result_revision": "working-tree-complete",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decision 0042; frozen preregistration; TDD; official, primary, upstream and historical research; exact owner gate; Ponytail reuse/minimal dependencies; fail-closed native containment and bounded evidence"
+  },
+  "inputs": {
+    "spec_rules": [
+      "BACKEND-001", "CPU-001", "ENG-002", "IMP-004", "PORT-001", "PORT-002",
+      "REPRO-001", "RESEARCH-001", "RESEARCH-002", "RESEARCH-003", "SUPPLY-001",
+      "TST-001", "TST-003", "TST-004", "WASM-001"
+    ],
+    "context_hash": "sha256:66ee32f67aeb14988a6285b78a45fbb41295e43b6aeba09f33d79f96f89c303a"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-host/**", "crates/anvl-wasm/src/restricted_admission.rs",
+      "experiments/restricted-host-001/**", "spec/decisions/0042-capability-sealed-restricted-host.md",
+      "spec/schemas/m2-*.schema.json", "tools/specgen.ps1", "tools/build-restricted-host.ps1",
+      "tools/supply-chain-check.ps1", "supply-chain/sbom.spdx.json", "Cargo.toml", "Cargo.lock",
+      "tools/status-check.ps1", "scripts/check.ps1", "README.md", "tasks/M2-005.json",
+      "evidence/agent/M2-005.json", "experiments/design-coverage-001/**",
+      "experiments/component-projection-001/results.json", "conformance/**"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "contract", "--test", "worker_protocol"],
+      "exit_code": 0,
+      "output_hash": "sha256:2fda450b403610c8ce0d9965f0777d179f36418f8e9e2ba866a48038c70183af"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/restricted-host-001/run-implementation.ps1", "-SkipBuild"],
+      "exit_code": 0,
+      "output_hash": "sha256:ea5fb4ace1de9b72309ad6e1b651dc81f3e00eceff44da2d9d3d99d7230d9c6e"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/restricted-host-001/implementation-check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:84430fb85c105708cef23e423102dddad46e30e73d632c382a14f51cf0d19e70"
+    },
+    {
+      "argv": ["cargo-audit", "audit", "--no-fetch", "--db", "target/m2-advisory-db", "--file", "Cargo.lock", "--json"],
+      "exit_code": 0,
+      "output_hash": "sha256:6b8853ae43032efcbf35901425f6070ce1d8132ad7c82ea192aeac9ade128d14"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/component-projection-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:bcb441bc6f0a5e358cf09f7ff4a401df4c52be4526865a101569570a7d51212f"
+    },
+    {
+      "argv": ["wsl.exe", "-d", "Ubuntu", "--exec", "pwsh", "-NoProfile", "-File", "experiments/component-projection-001/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:39a771b0b35ad468ed7950b5bcb7ae74228f522a1febfec7aac1bf003ae77a6e"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:3b2e9bbea15c33cd2bd208f19dd2847be02ef7621edac6f8e9955307104c2a13"
+    }
+  ],
+  "results": {
+    "tests_passed": 1092,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Only the exact experimental trace echo capability and restricted Core-Wasm profile are authorized; source host-call syntax and broad WASI remain absent.",
+    "The second implementation is a Core engine, not an independently implemented Component engine.",
+    "Windows and Ubuntu x86-64 local containment evidence does not establish physical second-ISA portability; M2-006 remains required.",
+    "Local bounded tests and mutation controls are not production-security certification, hard-real-time proof, performance superiority or public-release approval.",
+    "RustSec reports known published advisories at one pinned database commit; it cannot prove the absence of unknown vulnerabilities.",
+    "RELEASE-001 independent external review remains deferred to the pre-public-release gate."
+  ],
+  "review": {
+    "reviewer": "repository-owner-and-agent-gates",
+    "status": "Decision 0042 approved; bounded M2-005 implementation, live campaign, prior-milestone replay and recorded mutation gates passed"
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "worker_protocol"],
+      "exit_code": 101,
+      "output_hash": "sha256:257a6d4a0d61b83d5483b384e79f285f39b7b7d269b555980cca5d73849d8cfc",
+      "expected_failure": "The new bounded-frame regression correctly failed because the worker emits a fixed setup diagnostic rather than completely empty stderr; the assertion was corrected to preserve the intended no-protocol-output and no-input-echo contract. Earlier fail-first regressions also exposed sequence and Wasm-feature defects."
+    },
+    "green": {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "worker_protocol"],
+      "exit_code": 0,
+      "output_hash": "sha256:413c978d72fdf621689c31e8363e75b18e488d256345e1db4e03652bf19a6156"
+    }
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/restricted-host-001/owner-review.json"
+    }
+  ]
+}

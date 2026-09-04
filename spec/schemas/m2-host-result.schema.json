@@ -1,0 +1,156 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-restricted-host-result/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "enum": [
+        "success",
+        "language_panic",
+        "capability_denied",
+        "capability_revoked",
+        "cancelled",
+        "deadline_exceeded",
+        "fuel_exhausted",
+        "guest_trap",
+        "resource_exhausted",
+        "worker_crash",
+        "protocol_violation"
+      ]
+    },
+    "effect_prefix": {
+      "items": {
+        "maximum": 255,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 128,
+      "type": "array"
+    },
+    "engine": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "wasmtime",
+            "wasmi"
+          ]
+        }
+      ]
+    },
+    "execution": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "encoded": {
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "type": "integer"
+            },
+            "fuel_consumed": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inout": {
+              "items": {
+                "maximum": 9223372036854775807,
+                "minimum": -9223372036854775808,
+                "type": "integer"
+              },
+              "maxItems": 128,
+              "type": "array"
+            },
+            "trace": {
+              "items": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 128,
+              "type": "array"
+            }
+          },
+          "required": [
+            "encoded",
+            "inout",
+            "trace",
+            "fuel_consumed"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "invocation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "operational": {
+      "additionalProperties": false,
+      "properties": {
+        "contained": {
+          "type": "boolean"
+        },
+        "cpu_ns": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ]
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "peak_worker_memory_bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "ubuntu"
+          ]
+        }
+      },
+      "required": [
+        "platform",
+        "contained",
+        "elapsed_ms",
+        "peak_worker_memory_bytes",
+        "cpu_ns"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-restricted-host-result/0.1"
+    },
+    "worker_started": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "invocation_id",
+    "class",
+    "engine",
+    "worker_started",
+    "effect_prefix",
+    "execution",
+    "operational"
+  ],
+  "title": "anvl-restricted-host-result",
+  "type": "object"
+}

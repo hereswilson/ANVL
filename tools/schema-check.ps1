@@ -25,6 +25,13 @@ $repairFixture = [ordered]@{
     })
     required_validations = @(); receipts = @(); rank = 0
 }
+$hostGrantFixture = [ordered]@{
+    schema = "anvl-capability-grant/0.1"; id = "grant-test"; issuer = "anvl-trusted-local-supervisor/0.1"
+    subject_sha256 = $hash; audience = "anvl-host-worker/0.1"; resource = "anvl:test/trace@0.1.0"
+    action = "echo"; scope = "canonical-u8-identity"; policy = "anvl-complete-mediation-no-retry/0.1"
+    not_before = 10; not_after = 20; lineage = "lineage-test"; generation = 1
+}
+$hostExecutionFixture = [ordered]@{ encoded = 42; inout = @(42); trace = @(42); fuel_consumed = 12 }
 
 $cases = [ordered]@{
     "task" = [ordered]@{
@@ -112,6 +119,73 @@ $cases = [ordered]@{
         }
         invalid_property = "human_gate"
         invalid_value = "optional"
+    }
+    "m2-restricted-capability-grant" = [ordered]@{
+        value = $hostGrantFixture
+        invalid_property = "action"
+        invalid_value = "read"
+    }
+    "m2-restricted-host-profile" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-restricted-host-profile/0.1"; name = "trace-echo-fresh-worker"
+            edition = "core0-2026"; projection = "restricted-host"
+            capabilities = @("anvl:test/trace@0.1.0"); imports = @("anvl:test/trace@0.1.0#echo"); optional_features = @()
+            engines = [ordered]@{
+                primary = [ordered]@{ name = "wasmtime"; version = "48.0.1" }
+                independent = [ordered]@{ name = "wasmi"; version = "1.1.0"; extra_checks = $true }
+            }
+            limits = [ordered]@{
+                module_bytes = 1048576; functions = 256; total_locals = 4096; operators_per_function = 100000
+                control_depth = 64; operand_stack = 4096; guest_memory_pages = 0; compiler_private_transport_memory_pages = 1
+                tables = 0; instances = 1; fuel = 1000000; host_requests = 128; host_trace_bytes = 16384
+                setup_deadline_ms = 5000; running_deadline_ms = 1000; worker_committed_memory_bytes = 268435456
+                cpu_logical_cores = 1; active_worker_processes = 1; child_processes = 0
+                protocol_input_bytes = 2097152; protocol_output_bytes = 65536
+            }
+            containment = [ordered]@{
+                windows = @("no-capability-appcontainer", "creation-time-job")
+                ubuntu = @("bubblewrap-namespaces", "systemd-user-cgroup-v2")
+                missing_mechanism = "fail_closed"
+            }
+            worker_lifecycle = "fresh-per-invocation"; retry = "never"; wasi = $null
+        }
+        invalid_property = "worker_lifecycle"
+        invalid_value = "pooled"
+    }
+    "m2-host-request" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-host-request/0.1"; invocation_id = "schema-test"; engine = "wasmtime"; module_base64 = "AGFzbQ=="
+            arguments = @(42); inout_offset = 0; inout_count = 1; now = 15; grant = $hostGrantFixture; revocations = @()
+        }
+        invalid_property = "engine"
+        invalid_value = "default"
+    }
+    "m2-host-control" = [ordered]@{
+        value = [ordered]@{ schema = "anvl-host-control/0.1"; invocation_id = "schema-test"; kind = "continue"; sequence = 1 }
+        invalid_property = "kind"
+        invalid_value = "retry"
+    }
+    "m2-host-worker" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-host-worker/0.1"; invocation_id = "schema-test"; kind = "final"; sequence = 2; pid = 42
+            value = $null; class = "success"; execution = $hostExecutionFixture
+        }
+        invalid_property = "kind"
+        invalid_value = "log"
+    }
+    "m2-host-preflight" = [ordered]@{
+        value = [ordered]@{ schema = "anvl-host-preflight/0.1"; invocation_id = "schema-test"; class = "accepted" }
+        invalid_property = "class"
+        invalid_value = "maybe"
+    }
+    "m2-host-result" = [ordered]@{
+        value = [ordered]@{
+            schema = "anvl-restricted-host-result/0.1"; invocation_id = "schema-test"; class = "success"; engine = "wasmtime"
+            worker_started = $true; effect_prefix = @(42); execution = $hostExecutionFixture
+            operational = [ordered]@{ platform = "windows"; contained = $true; elapsed_ms = 12; peak_worker_memory_bytes = 1048576; cpu_ns = $null }
+        }
+        invalid_property = "class"
+        invalid_value = "unknown"
     }
     "design-review-ledger" = [ordered]@{
         value = [ordered]@{

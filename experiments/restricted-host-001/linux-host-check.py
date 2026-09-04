@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Run one ANVL worker inside the approved Ubuntu containment boundary."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import select
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+MAX_OUTPUT = 64 * 1024
+SETUP_SECONDS = 5.0
+RUN_SECONDS = 1.0
+
+
+def emit_report(
+    report: dict[str, object], invocation_id: str, engine: str | None,
+    execution: object, public: bool,
+) -> None:
+    if public:
+        report = {
+            "schema": "anvl-restricted-host-result/0.1",
+            "invocation_id": invocation_id,
+            "class": report["final_class"],
+            "engine": engine,
+            "worker_started": report["worker_started"],
+            "effect_prefix": report["effect_prefix"],
+            "execution": execution,
+            "operational": {
+                "platform": "ubuntu",
+                "contained": bool(report["namespaces"] and report["cgroup"]),
+                "elapsed_ms": report["elapsed_ms"],
+                "peak_worker_memory_bytes": report["peak_cgroup_memory_bytes"],
+                "cpu_ns": report["cpu_ns"],
+            },
+        }
+    print(json.dumps(report, separators=(",", ":"), sort_keys=True))
+
+
+def read_line(process: subprocess.Popen[str], deadline: float) -> str:
+    remaining = deadline - time.monotonic()
+    if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+        raise TimeoutError("contained worker deadline exceeded")
+    line = process.stdout.readline()  # type: ignore[union-attr]
+    if not line:
+        raise RuntimeError("contained worker closed before final")
+    return line
+
+
+def properties(unit: str) -> dict[str, str]:
+    result = subprocess.run(
+        [
+            "systemctl",
+            "--user",
+            "show",
+            unit,
+            "-p",
+            "Result",
+            "-p",
+            "ExecMainStatus",
+            "-p",
+            "MemoryPeak",
+            "-p",
+            "MemoryCurrent",
+            "-p",
+            "CPUUsageNSec",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("worker")
+    parser.add_argument("--expected", default="success")
+    parser.add_argument("--bwrap", default="bwrap")
+    parser.add_argument("--probe", action="store_true")
+    parser.add_argument("--public-result", action="store_true")
+    parser.add_argument("--withhold-after-effect", action="store_true")
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--revoke-after-effect", action="store_true")
+    controls.add_argument("--cancel-after-effect", action="store_true")
+    args = parser.parse_args()
+
+    worker = os.path.realpath(args.worker)
+    if not os.path.isfile(worker) or not os.access(worker, os.X_OK):
+        raise SystemExit("static worker is absent or not executable")
+    if not shutil.which(args.bwrap) or not shutil.which("systemd-run"):
+        raise SystemExit("required containment primitive is absent")
+
+    request_line = sys.stdin.readline()
+    if not request_line.endswith("\n") or len(request_line.encode()) > 2 * 1024 * 1024:
+        raise SystemExit("exactly one bounded newline-terminated request is required")
+    request = json.loads(request_line)
+    invocation_id = request["invocation_id"]
+    engine = request.get("engine")
+    probe_mode = request.get("mode") if args.probe else None
+    if not args.probe:
+        admission = subprocess.run(
+            [worker, "--preflight"], input=request_line, capture_output=True, text=True,
+            timeout=SETUP_SECONDS, env={},
+        )
+        lines = admission.stdout.splitlines()
+        if len(lines) != 1:
+            raise SystemExit("preflight did not emit exactly one bounded record")
+        record = json.loads(lines[0])
+        if set(record) != {"schema", "invocation_id", "class"} or record["schema"] != "anvl-host-preflight/0.1" or record["invocation_id"] != invocation_id:
+            raise SystemExit("invalid preflight record")
+        if record["class"] != "accepted":
+            if record["class"] != args.expected or admission.returncode == 0:
+                raise SystemExit(f"unexpected preflight rejection: {record['class']}")
+            report = {
+                "schema": "anvl-linux-contained-run/1", "namespaces": False, "cgroup": False,
+                "worker_started": False, "exit_code": admission.returncode,
+                "peak_cgroup_memory_bytes": 0, "cpu_ns": 0, "elapsed_ms": 0,
+                "final_class": record["class"], "effect_prefix": [], "sandbox_probe": False,
+            }
+            emit_report(report, invocation_id, engine, None, args.public_result)
+            return 0
+        if admission.returncode != 0:
+            raise SystemExit("accepted preflight returned failure")
+    unit = f"anvl-m2-{os.getpid()}-{uuid.uuid4().hex[:8]}.service"
+    command = [
+        "systemd-run",
+        "--user",
+        f"--unit={unit.removesuffix('.service')}",
+        "--quiet",
+        "--pipe",
+        "--wait",
+        "-p",
+        "MemoryAccounting=yes",
+        "-p",
+        "MemoryMax=268435456",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "CPUAccounting=yes",
+        "-p",
+        "CPUQuota=100%",
+        "-p",
+        # bubblewrap's PID-namespace reaper, the worker, and its bounded control
+        # reader consume the complete task budget; the guest cannot add one.
+        f"TasksMax={2 if args.probe else 3}",
+        "-p",
+        "RuntimeMaxSec=5s",
+        "-p",
+        "NoNewPrivileges=yes",
+        "--",
+        args.bwrap,
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-all",
+        "--unshare-user",
+        "--as-pid-1",
+        "--disable-userns",
+        "--assert-userns-disabled",
+        "--clearenv",
+        "--ro-bind",
+        worker,
+        "/worker",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--tmpfs",
+        "/tmp",
+        "--chdir",
+        "/tmp",
+        "/worker",
+        "--sealed-worker",
+    ]
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+    )
+    started = time.monotonic()
+    output_bytes = 0
+    records: list[dict[str, object]] = []
+    peak_memory = 0
+    cpu_ns = 0
+    worker_pid: int | None = None
+    effects = 0
+    try:
+        process.stdin.write(request_line)  # type: ignore[union-attr]
+        process.stdin.flush()  # type: ignore[union-attr]
+        line = read_line(process, started + SETUP_SECONDS)
+        while True:
+            output_bytes += len(line.encode())
+            if output_bytes > MAX_OUTPUT:
+                raise RuntimeError("resource_exhausted: output")
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise RuntimeError("protocol_violation: malformed json") from error
+            if set(record) != {
+                "schema", "invocation_id", "kind", "sequence", "pid",
+                "value", "class", "execution",
+            }:
+                raise RuntimeError("protocol_violation: record shape")
+            if record["schema"] != "anvl-host-worker/0.1" or record["invocation_id"] != invocation_id:
+                raise RuntimeError("protocol_violation: record identity")
+            records.append(record)
+            if record["kind"] != "final":
+                active = properties(unit)
+                for key in ("MemoryPeak", "MemoryCurrent"):
+                    if active.get(key, "").isdigit():
+                        peak_memory = max(peak_memory, int(active[key]))
+                if active.get("CPUUsageNSec", "").isdigit():
+                    cpu_ns = max(cpu_ns, int(active["CPUUsageNSec"]))
+            if len(records) == 1:
+                if record["kind"] != "ready" or record["sequence"] != 0 or record["value"] is not None or record["class"] is not None or record["execution"] is not None or not isinstance(record["pid"], int) or record["pid"] <= 0:
+                    raise RuntimeError("protocol_violation: ready record")
+                worker_pid = record["pid"]
+                if args.probe:
+                    probe_control = {"schema": "anvl-host-control/0.1", "invocation_id": invocation_id, "kind": "continue", "sequence": 0}
+                    process.stdin.write(json.dumps(probe_control, separators=(",", ":")) + "\n")  # type: ignore[union-attr]
+                    process.stdin.flush()  # type: ignore[union-attr]
+            elif record["pid"] != worker_pid:
+                raise RuntimeError("protocol_violation: worker identity changed")
+            if record["kind"] == "final":
+                if record["sequence"] != effects + 1 or record["value"] is not None:
+                    raise RuntimeError("protocol_violation: final sequence")
+                break
+            if record["kind"] == "effect":
+                effects += 1
+                if record["sequence"] != effects or not isinstance(record["value"], int) or not 0 <= record["value"] <= 255 or record["class"] is not None or record["execution"] is not None:
+                    raise RuntimeError("protocol_violation: effect record")
+                control = {
+                    "schema": "anvl-host-control/0.1",
+                    "invocation_id": invocation_id,
+                    "kind": "revoke" if args.revoke_after_effect else "cancel" if args.cancel_after_effect else "continue",
+                    "sequence": record["sequence"],
+                }
+                if not args.withhold_after_effect:
+                    process.stdin.write(json.dumps(control, separators=(",", ":")) + "\n")  # type: ignore[union-attr]
+                    process.stdin.flush()  # type: ignore[union-attr]
+            elif record["kind"] != "ready":
+                raise RuntimeError("protocol_violation: unknown record kind")
+            line = read_line(process, time.monotonic() + RUN_SECONDS)
+        process.stdin.close()  # type: ignore[union-attr]
+        try:
+            exit_code = process.wait(timeout=RUN_SECONDS)
+        except subprocess.TimeoutExpired as error:
+            raise TimeoutError("contained worker did not terminate") from error
+        if process.stdout.read(1):  # type: ignore[union-attr]
+            raise RuntimeError("protocol_violation: output after final")
+        final = records[-1]
+        if final["class"] != args.expected:
+            raise RuntimeError(f"expected {args.expected}, received {final['class']}")
+        if args.expected == "success":
+            execution = final["execution"]
+            expected_observation = (0, [], []) if args.probe else (42, [42], [42])
+            if not isinstance(execution, dict) or (execution.get("encoded"), execution.get("inout"), execution.get("trace")) != expected_observation:
+                raise RuntimeError("contained execution observation mismatch")
+        accounting = properties(unit)
+        if accounting.get("MemoryPeak", "").isdigit():
+            peak_memory = max(peak_memory, int(accounting["MemoryPeak"]))
+        if accounting.get("CPUUsageNSec", "").isdigit():
+            cpu_ns = max(cpu_ns, int(accounting["CPUUsageNSec"]))
+        if args.expected == "success" and (exit_code != 0 or accounting.get("Result") != "success"):
+            raise RuntimeError("successful worker did not have a successful cgroup result")
+        report = {
+            "schema": "anvl-linux-contained-run/1",
+            "namespaces": True,
+            "cgroup": True,
+            "worker_started": True,
+            "exit_code": exit_code,
+            "peak_cgroup_memory_bytes": peak_memory,
+            "cpu_ns": cpu_ns,
+            "elapsed_ms": round((time.monotonic() - started) * 1000),
+            "final_class": final["class"],
+            "effect_prefix": [record["value"] for record in records if record["kind"] == "effect"],
+            "sandbox_probe": args.probe,
+        }
+        emit_report(report, invocation_id, engine, final["execution"], args.public_result)
+        return 0
+    except TimeoutError:
+        subprocess.run(
+            ["systemctl", "--user", "kill", "--kill-whom=all", "--signal=KILL", unit],
+            capture_output=True,
+        )
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        if args.expected != "deadline_exceeded":
+            raise
+        report = {
+            "schema": "anvl-linux-contained-run/1",
+            "namespaces": True,
+            "cgroup": True,
+            "worker_started": True,
+            "exit_code": process.returncode,
+            "peak_cgroup_memory_bytes": peak_memory,
+            "cpu_ns": cpu_ns,
+            "elapsed_ms": round((time.monotonic() - started) * 1000),
+            "final_class": "deadline_exceeded",
+            "effect_prefix": [record["value"] for record in records if record["kind"] == "effect"],
+            "sandbox_probe": args.probe,
+        }
+        emit_report(report, invocation_id, engine, None, args.public_result)
+        return 0
+    except RuntimeError as error:
+        accounting = properties(unit)
+        for _ in range(20):
+            for key in ("MemoryPeak", "MemoryCurrent"):
+                if accounting.get(key, "").isdigit():
+                    peak_memory = max(peak_memory, int(accounting[key]))
+            if probe_mode != "memory" or accounting.get("Result") == "oom-kill" or peak_memory >= 128 * 1024 * 1024:
+                break
+            time.sleep(0.01)
+            accounting = properties(unit)
+        subprocess.run(
+            ["systemctl", "--user", "kill", "--kill-whom=all", "--signal=KILL", unit],
+            capture_output=True,
+        )
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        detected = None
+        if "resource_exhausted: output" in str(error):
+            detected = "resource_exhausted"
+        elif "protocol_violation" in str(error) or probe_mode in {"duplicate", "truncated"}:
+            detected = "protocol_violation"
+        elif probe_mode == "memory" and (accounting.get("Result") == "oom-kill" or peak_memory >= 128 * 1024 * 1024):
+            detected = "resource_exhausted"
+        elif probe_mode in {"crash", "nonzero"}:
+            detected = "worker_crash"
+        if detected == args.expected:
+            report = {
+                "schema": "anvl-linux-contained-run/1", "namespaces": True, "cgroup": True,
+                "worker_started": True,
+                "exit_code": process.returncode, "peak_cgroup_memory_bytes": peak_memory, "cpu_ns": cpu_ns,
+                "elapsed_ms": round((time.monotonic() - started) * 1000), "final_class": detected,
+                "effect_prefix": [record["value"] for record in records if record["kind"] == "effect"],
+                "sandbox_probe": True,
+            }
+            emit_report(report, invocation_id, engine, None, args.public_result)
+            return 0
+        print(f"supervisor classification diagnostic: mode={probe_mode} peak={peak_memory} accounting={accounting}", file=sys.stderr)
+        raise
+    except BaseException:
+        subprocess.run(
+            ["systemctl", "--user", "kill", "--kill-whom=all", "--signal=KILL", unit],
+            capture_output=True,
+        )
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        if process.stderr is not None:
+            diagnostic = process.stderr.read(4096)
+            if diagnostic:
+                print(diagnostic, file=sys.stderr, end="")
+        raise
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        subprocess.run(["systemctl", "--user", "reset-failed", unit], capture_output=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

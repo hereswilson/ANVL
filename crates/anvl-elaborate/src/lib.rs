@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+mod pipeline;
+pub use pipeline::{Compilation, compile_source};
+
 use std::collections::BTreeMap;
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
@@ -159,16 +162,27 @@ pub fn elaborate_checked_module(
             1,
         )?;
         total_nodes += lowerer.ordinal as usize;
+        let CanonicalType::Function {
+            parameters: typed_parameters,
+            ..
+        } = checked
+            .declaration(symbol.id())
+            .and_then(|declaration| declaration.ty())
+            .ok_or(ElaborationError::MissingFact("function_type"))?
+        else {
+            return Err(ElaborationError::Unsupported("function_type"));
+        };
         let parameters = parameters(&node)
             .into_iter()
-            .map(|parameter| {
+            .enumerate()
+            .map(|(ordinal, parameter)| {
                 let descriptor = checked
                     .lowering_facts()
                     .binder(&source_expression_id(input.module_path, &parameter))
                     .ok_or(ElaborationError::MissingFact("parameter_binder"))?;
                 Ok(Parameter::new(
                     binder(descriptor, semantic)?,
-                    RuntimeParameterMode::Read,
+                    runtime_parameter_mode(typed_parameters[ordinal].mode)?,
                 ))
             })
             .collect::<Result<Vec<_>, ElaborationError>>()?;
@@ -211,9 +225,9 @@ fn preflight_function(
         return Err(ElaborationError::Unsupported("function_type"));
     };
     if types.len() != parameters(node).len()
-        || types
-            .iter()
-            .any(|parameter| parameter.mode != ParameterMode::Read || !scalar(&parameter.ty))
+        || types.iter().any(|parameter| {
+            runtime_parameter_mode(parameter.mode).is_err() || !scalar(&parameter.ty)
+        })
         || !scalar(result)
         || effects.iter().any(|effect| *effect != Effect::Panic)
     {
@@ -288,7 +302,49 @@ impl Lowerer<'_> {
                     .children()
                     .next()
                     .ok_or(ElaborationError::InvalidInput)?;
-                if syntax_kind(&binding_node) != Some(SyntaxKind::LetStatement) {
+                if syntax_kind(&binding_node) == Some(SyntaxKind::ExpressionStatement) {
+                    let value = self.lower_expression(
+                        &child(&binding_node, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    bindings.push((None, value));
+                    continue;
+                }
+                if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
+                    let descriptor = self
+                        .checked
+                        .lowering_facts()
+                        .assignment_target(&source_expression_id(self.module_path, &binding_node))
+                        .ok_or(ElaborationError::Unsupported("assignment_place"))?;
+                    let target = binder(descriptor, self.semantic)?;
+                    if target.owner() != &self.owner {
+                        return Err(ElaborationError::InvalidInput);
+                    }
+                    let value = self.lower_expression(
+                        &child(&binding_node, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    if !scalar(&value.ty) {
+                        return Err(ElaborationError::Unsupported("assignment_type"));
+                    }
+                    let assignment = self.emit(
+                        CanonicalType::Primitive(PrimitiveType::Unit),
+                        value.effects,
+                        AccessTransition::Assign,
+                        SemanticOp::LocalWrite {
+                            binder: target,
+                            value: value.index,
+                        },
+                    )?;
+                    bindings.push((None, assignment));
+                    continue;
+                }
+                if !matches!(
+                    syntax_kind(&binding_node),
+                    Some(SyntaxKind::LetStatement | SyntaxKind::VarStatement)
+                ) {
                     return Err(ElaborationError::Unsupported("statement"));
                 }
                 let pattern = child(&binding_node, SyntaxKind::Pattern)
@@ -310,7 +366,7 @@ impl Lowerer<'_> {
                 if binder.owner() != &self.owner {
                     return Err(ElaborationError::InvalidInput);
                 }
-                bindings.push((binder, initializer));
+                bindings.push((Some(binder), initializer));
             } else if syntax_kind(&node) == Some(SyntaxKind::Expression) {
                 if tail.is_some() {
                     return Err(ElaborationError::Unsupported("block_item"));
@@ -327,17 +383,25 @@ impl Lowerer<'_> {
         for (binder, initializer) in bindings.into_iter().rev() {
             let effects = merge_effects(&initializer.effects, &body.effects);
             let ty = body.ty.clone();
-            body = self.emit(
-                ty.clone(),
-                effects.clone(),
-                AccessTransition::Initialize,
-                SemanticOp::Let {
-                    binder,
-                    initializer: initializer.index,
-                    body: body.index,
-                    affine: false,
-                },
-            )?;
+            let (access, operation) = match binder {
+                Some(binder) => (
+                    AccessTransition::Initialize,
+                    SemanticOp::Let {
+                        binder,
+                        initializer: initializer.index,
+                        body: body.index,
+                        affine: false,
+                    },
+                ),
+                None => (
+                    AccessTransition::None,
+                    SemanticOp::Block {
+                        statements: Box::new([initializer.index]),
+                        tail: Some(body.index),
+                    },
+                ),
+            };
+            body = self.emit(ty, effects, access, operation)?;
         }
         Ok(body)
     }
@@ -453,12 +517,36 @@ impl Lowerer<'_> {
                 if self.semantic.subject(target).is_none() {
                     return Err(ElaborationError::MissingFact("call_target"));
                 }
-                let arguments = arguments(suffix)
+                let CanonicalType::Function { parameters, .. } = self
+                    .checked
+                    .declaration(target)
+                    .and_then(|declaration| declaration.ty())
+                    .ok_or(ElaborationError::MissingFact("call_signature"))?
+                else {
+                    return Err(ElaborationError::Unsupported("call_signature"));
+                };
+                let argument_nodes = arguments(suffix);
+                if argument_nodes.len() != parameters.len() {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                let arguments = argument_nodes
                     .into_iter()
-                    .map(|argument| {
-                        self.lower_expression(&argument, depth + 1).map(|value| {
-                            CallArgument::new(value.index, RuntimeParameterMode::Read, None)
-                        })
+                    .zip(parameters)
+                    .map(|(argument, parameter)| {
+                        let mode = runtime_parameter_mode(parameter.mode)?;
+                        let value = self.lower_expression(&argument, depth + 1)?;
+                        // Read arguments carry values, not copyback places. The
+                        // checked source has already enforced whole-call access.
+                        let place = if mode == RuntimeParameterMode::Inout {
+                            Some(binder(
+                                self.root_read(&argument)
+                                    .ok_or(ElaborationError::Unsupported("inout_place"))?,
+                                self.semantic,
+                            )?)
+                        } else {
+                            None
+                        };
+                        Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 self.emit_checked(
@@ -560,6 +648,27 @@ impl Lowerer<'_> {
             return Err(ElaborationError::Unsupported("expression_shape"));
         }
         self.lower_expression(&children[0], depth + 1)
+    }
+
+    fn root_read(&self, node: &SyntaxNode) -> Option<&CheckedBinderDescriptor> {
+        // Only transparent expression wrappers ending in one checked root read.
+        // Ordinary lowering already rejects unsupported operators and projections.
+        let mut current = node.clone();
+        loop {
+            if syntax_kind(&current) == Some(SyntaxKind::PathPrimary) {
+                return self
+                    .checked
+                    .lowering_facts()
+                    .local_read(&source_expression_id(self.module_path, &current));
+            }
+            let mut children = current.children();
+            let next = children.next()?;
+            if children.next().is_some() {
+                return None;
+            }
+            drop(children);
+            current = next;
+        }
     }
 
     fn emit_checked(
@@ -717,6 +826,14 @@ fn scalar(ty: &CanonicalType) -> bool {
         ty,
         CanonicalType::Primitive(PrimitiveType::U8 | PrimitiveType::Bool)
     )
+}
+
+fn runtime_parameter_mode(mode: ParameterMode) -> Result<RuntimeParameterMode, ElaborationError> {
+    match mode {
+        ParameterMode::Read => Ok(RuntimeParameterMode::Read),
+        ParameterMode::Write => Ok(RuntimeParameterMode::Inout),
+        _ => Err(ElaborationError::Unsupported("parameter_mode")),
+    }
 }
 
 fn merge_effects(left: &[Effect], right: &[Effect]) -> Box<[Effect]> {

@@ -1,0 +1,45 @@
+{
+  "schema": "anvl-component-contract-results/1",
+  "status": "owner-review-ready-not-M2-004-complete",
+  "date": "2026-09-03",
+  "preregistration_hash": "sha256:4db9d73036871a72d3895bec8c585c1bc16b299543cb4e540d7e7adc0b8fb2b5",
+  "input_hashes": {
+    "check.ps1": "sha256:213f65c111534c8427108308b4ec1d0e016c5e7d9b0e9783fe09aa78c4808d14",
+    "probe.wit": "sha256:7eb4c8424d4360a55656c93fab845e463640a0ef6aa79370ec7c59ade6dd4bb6",
+    "probe.wat": "sha256:1029763130ae863e9c3ecacf13e3d3b69c600a42952c0aff0685658cf0ff0cbe",
+    "host-shape.wit": "sha256:0122210a97e10eec2ed97338c5853c864382b29f5f625ee60d0d4c98836ac975",
+    "research.json": "sha256:a5fe9d199adfde56dc9bb5e065ea8352bed7c5d9466df5a3ab0a79c5ea4cd501",
+    "proposal.md": "sha256:deac5724d83b711cd08546bad84f92318524f0f40f0b04b97597594299254865"
+  },
+  "tools": {
+    "wasm_tools": {"version": "1.258.0", "sha256": "c04da4981b66aa92f56d71a5f033f86265273b42f27724fb5a3c3638306fe991"},
+    "wasmtime_windows": {"version": "48.0.1", "sha256": "330d446f804341e3c3614c871b928ddb2813a37c37f78039ad10de87c16138c4"},
+    "wasmtime_linux": {"version": "48.0.1", "sha256": "5a61e28214e31c2a52154103407bae5265a36732b3af502609e5ffe19f249463"}
+  },
+  "development": {
+    "strategy": "tdd",
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/component-contract-001/check.ps1"],
+    "red": {"exit_code": 1, "output_hash": "sha256:e484e6950e47f6d3251cb2d645393af03e59cea0464ec568279a4b72ceb0c11f", "expected_failure": "Mode 0 typed mismatch: {outcome: ok(0), updated: 0}"},
+    "green": {"exit_code": 0, "output_hash": "sha256:cf9ef274d8cdd1fda7e82e42f34f8773a845885632e1cc84078bc10613704077"}
+  },
+  "freshness_gate": {
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/component-contract-001/check.ps1", "-RecordedEvidenceOnly"],
+    "red": {"exit_code": 1, "output_hash": "sha256:ba6c68372ff3ffb07cbe2c2e1eb76302e5bf2699a48a9f1d80a9c02b225329d0", "expected_failure": "Incomplete Component preparation input closure."},
+    "green": {"exit_code": 0, "output_hash": "sha256:c2e5a03dd90340a14dd4042079abfb6ca26d66708e612c9dc6933999e3d62f97"},
+    "negative_controls": ["stale input", "missing proposal binding", "incomplete platform trial", "false production completion"],
+    "aggregate_integration": "scripts/check.ps1"
+  },
+  "executions": [
+    {"platform": "Windows x86_64", "cases_passed": 6, "exit_code": 0, "output_hash": "sha256:cf9ef274d8cdd1fda7e82e42f34f8773a845885632e1cc84078bc10613704077"},
+    {"platform": "native Ubuntu/WSL x86_64 Wasmtime; Windows artifact producer", "cases_passed": 6, "exit_code": 0, "output_hash": "sha256:c982646d62e196d2ddc9aef68ef2451436bd38d589a0f220614f2a48e6c53e85"}
+  ],
+  "artifact": {"sha256": "c4778d2d0371d1820fccef36db326f9a7a7dde4f76be0d29a5ec1f2cdd5cc336", "component_bytes": 2220, "embedded_core_bytes": 861, "deterministic_rebuild": true, "declared_adapter_pages": 1, "record_bytes": 88},
+  "supplemental_exploration": {"input": "host-shape.wit", "performed_after_preregistered_probe": true, "executed": false, "finding": "The scalar import lowers directly without tables. The generated dummy has unbounded zero-initial memory and an initializer fixup module with a start function; never admit it as a bounded production artifact."},
+  "aggregate_gate": {
+    "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+    "exit_code": 0,
+    "output_hash": "sha256:fda6288f9f37de949af60782d2afd6775c5e8752c5bf8820f590fdb3916b4f59",
+    "scope": "Full repository gate passed after the final checker/CI/task/proposal changes and before appending this result. Existing M2-002/M2-003 evidence closures and all generated semantic authority remain current."
+  },
+  "claim_limits": ["six handwritten wire cases, not compiler correctness", "no actual host capability execution", "no source inout equivalence", "no second engine or physical ISA", "declared guest memory is not measured/enforced total process memory", "no production schema, profile, source semantic, or dependency change", "owner approval and all production M2-004 gates remain outstanding"]
+}

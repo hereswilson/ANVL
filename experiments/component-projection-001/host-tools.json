@@ -1,0 +1,37 @@
+{
+  "schema": "anvl-experiment-tool-pins/1",
+  "scope": "M2-004 native Core/Component host and independent WIT experiment; separate from Cargo dependency SBOM",
+  "wit_tool_linux": {
+    "version": "1.258.0",
+    "url": "https://github.com/bytecodealliance/wasm-tools/releases/download/v1.258.0/wasm-tools-1.258.0-x86_64-linux.tar.gz",
+    "official_release_archive_sha256": "b52d14eb74a4852cc249369bd4480c2b2fdd876145f41db51ff52269ded240ce",
+    "binary_sha256": "282e0014d38daf233cb10fb92815813b339e2b7f8b4734f6698f0176c7d99424",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "preparation": "prepare-wit.ps1; official GitHub release-asset digest checked before extraction, binary digest checked before execution"
+  },
+  "python_wrapper": {
+    "version": "48.0.0",
+    "source_revision": "2ed8d1004d954c86cd722f065eacf595de2a0aa4",
+    "url": "https://files.pythonhosted.org/packages/42/1f/03a286dc84d83cc3274d5599543558442ba9332b676e6408ee9e1c171199/wasmtime-48.0.0.tar.gz",
+    "sha256": "dba27d59209fac703e7d5753af78c2af2c1cd1ed735f520ec76dc31c60a05815",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "source_modified": false,
+    "mandatory_python_dependencies": []
+  },
+  "native_engine": {
+    "version": "48.0.1",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "windows": {
+      "url": "https://github.com/bytecodealliance/wasmtime/releases/download/v48.0.1/wasmtime-v48.0.1-x86_64-windows-c-api.zip",
+      "archive_sha256": "40bd84d36dfaa1e0a9658fbb16377952a116469cc2ebe61c1ca6e4ad07104989",
+      "library_sha256": "2faa3185203371cf277add09915ca489a269d5c26d06dab74b70ad8c7f0e0300"
+    },
+    "linux": {
+      "url": "https://github.com/bytecodealliance/wasmtime/releases/download/v48.0.1/wasmtime-v48.0.1-x86_64-linux-c-api.tar.xz",
+      "archive_sha256": "67683d04b416a8b91f0e607e7b4c22bd32f18f947c10b5372eb8c277ae3b883a",
+      "library_sha256": "145b20e05f9fd4f2f9f05e1769a8df0857e3bac18b34f2ad58f8da4a248115c9"
+    }
+  },
+  "verification": "Official distribution hashes plus full wrapper source comparison and exact native library hash before import; engine/wrapper API compatibility measured by native tests, not assumed.",
+  "limits": "No global installation, WASI, new compiler dependency, independent-engine or certification claim. Full upstream engine transitive inventory is not reproduced in the Cargo SBOM."
+}

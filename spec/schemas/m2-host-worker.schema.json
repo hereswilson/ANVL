@@ -1,0 +1,120 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-host-worker/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "success",
+            "language_panic",
+            "capability_denied",
+            "capability_revoked",
+            "cancelled",
+            "deadline_exceeded",
+            "fuel_exhausted",
+            "guest_trap",
+            "resource_exhausted",
+            "worker_crash",
+            "protocol_violation"
+          ]
+        }
+      ]
+    },
+    "execution": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "encoded": {
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "type": "integer"
+            },
+            "fuel_consumed": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "inout": {
+              "items": {
+                "maximum": 9223372036854775807,
+                "minimum": -9223372036854775808,
+                "type": "integer"
+              },
+              "maxItems": 128,
+              "type": "array"
+            },
+            "trace": {
+              "items": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 128,
+              "type": "array"
+            }
+          },
+          "required": [
+            "encoded",
+            "inout",
+            "trace",
+            "fuel_consumed"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "invocation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "ready",
+        "effect",
+        "final"
+      ]
+    },
+    "pid": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "anvl-host-worker/0.1"
+    },
+    "sequence": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "value": {
+      "maximum": 255,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "invocation_id",
+    "kind",
+    "sequence",
+    "pid",
+    "value",
+    "class",
+    "execution"
+  ],
+  "title": "anvl-host-worker",
+  "type": "object"
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "anvl-restricted-host-implementation-results/1",
+  "task_id": "M2-005",
+  "status": "validated-bounded-M2-005",
+  "date": "2026-09-03",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "authority": {
+    "decision": "0042",
+    "owner_approved": true,
+    "decision_sha256": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
+    "proposal_sha256": "sha256:dfa71bb55bad20d09aaddc3f7d303cbdf8a179a25faf8b74d8a29d2eae4d2e69"
+  },
+  "input_hashes": {
+    "Cargo.lock": "sha256:203907c2df3a5182804f9be0d7b020fddccaeb2cb8b935b04396b8f33a3295a8",
+    "Cargo.toml": "sha256:000fbf88c05f5deb6180c808e44262844d66a0852f12e768dd3063e4b044e8c8",
+    "supply-chain/sbom.spdx.json": "sha256:70e531bac90fd594da28482b5b2842bfe3e1cd3e28b2e346d51b443189cb8245",
+    "crates/anvl-host/Cargo.toml": "sha256:9fa1b609bbe7d79b926747db6b6483090356084e189e56676bd3291d91143b87",
+    "crates/anvl-host/src/lib.rs": "sha256:e3d32994e4c1008f8eccaff67a115c8722e022cae16943f76e73d64be492432c",
+    "crates/anvl-host/src/main.rs": "sha256:082ab7b5c6eab3c255d6de9934d3470972d9ae130a66f9e44e476313dcee5d15",
+    "crates/anvl-host/src/engines.rs": "sha256:4748c9759a8df7572724f361a3d73ff48bc08b0985692bc3ea2f4a4c286b4431",
+    "crates/anvl-host/tests/contract.rs": "sha256:9c0743515a6a8c3171a815cdf63abb7f5764c2beb7c35abef23e812719c41f4a",
+    "crates/anvl-host/tests/worker_protocol.rs": "sha256:88f73dec2fe9fabbc0caaa8e47cea8380452ec8e6d0148eb3b36af085c608cc8",
+    "crates/anvl-wasm/src/lib.rs": "sha256:accf9ad3aeeb0c8d5b60ed2e6290230f3ae366c0a19a2cbdda54c0cfe047ec61",
+    "crates/anvl-wasm/src/restricted_admission.rs": "sha256:ea823573f21960180f9007ac96342296e18f569bbccf6da1e71be57fea8f7a6e",
+    "experiments/restricted-host-001/WindowsSealedLauncher.cs": "sha256:b325d88b78223d95fbe32bc669f43f50428341e872ec150a17f4731ce5bd985d",
+    "experiments/restricted-host-001/windows-host-check.ps1": "sha256:328813dd20baf960631270b27fdd1b1605f52f6c7245fcaff98a4aed202352ed",
+    "experiments/restricted-host-001/linux-host-check.py": "sha256:07fe6c461089b152265e9722fb0985fccd0de1a47bfaf6d8a2090405670dfdd8",
+    "experiments/restricted-host-001/run-implementation.ps1": "sha256:a8adb6c5326d98ba421494648eea751a81195613aa01fcf7bc2d18eaf37f694a",
+    "tools/build-restricted-host.ps1": "sha256:8f479a9c341d0e5f0793bc1de839483bcc8d6bcde922785730b98aa9bee66173",
+    "spec/decisions/0042-capability-sealed-restricted-host.md": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
+    "spec/schemas/m2-restricted-capability-grant.schema.json": "sha256:0240f323896307a2bf93537e424c6acb4520cbaf2f47ffad31745d6b482d7d0c",
+    "spec/schemas/m2-restricted-host-profile.schema.json": "sha256:dd6cd7096340f0c7b5631ec9f1269b8d5dfd1dc4b4ba42ed178e604a022d2ace",
+    "spec/schemas/m2-host-request.schema.json": "sha256:acffd76ec86ad04299f3331172b81dce08cd6af712c0a03b5c86e6350414adb1",
+    "spec/schemas/m2-host-control.schema.json": "sha256:1f6fc3417dbed9381fd247d35b41c14489903051662f54982f41aeb3e67c6f0d",
+    "spec/schemas/m2-host-worker.schema.json": "sha256:f2445eb257072dd19483b023f398c043560b6468f4320f73219865efa9754752",
+    "spec/schemas/m2-host-preflight.schema.json": "sha256:31ba1981f8ad78e009de71958205bccb90d0e8e3315465b941ae8f5462f17b59",
+    "spec/schemas/m2-host-result.schema.json": "sha256:0fc1d74245ac86c3d14d89c7ed232fc24cb13d5041c6012375f1d1ee7468a982"
+  },
+  "live_campaign": {
+    "schema": "anvl-restricted-host-live-results/1",
+    "argv": ["pwsh", "-NoProfile", "-File", "experiments/restricted-host-001/run-implementation.ps1", "-SkipBuild"],
+    "output_sha256": "sha256:ea5fb4ace1de9b72309ad6e1b651dc81f3e00eceff44da2d9d3d99d7230d9c6e",
+    "record_count": 48,
+    "public_schema_validated": true,
+    "missing_containment_failed_closed": true,
+    "platforms": ["windows", "ubuntu"],
+    "engines": ["wasmtime-48.0.1", "wasmi-1.1.0"],
+    "class_counts": {
+      "cancelled": 2,
+      "capability_denied": 2,
+      "capability_revoked": 4,
+      "deadline_exceeded": 4,
+      "fuel_exhausted": 4,
+      "guest_trap": 4,
+      "language_panic": 4,
+      "protocol_violation": 6,
+      "resource_exhausted": 4,
+      "success": 10,
+      "worker_crash": 4
+    },
+    "maximum_profile": [
+      {"platform": "windows", "engine": "wasmtime", "class": "success", "elapsed_ms": 70, "peak_worker_memory_bytes": 7409664, "cpu_ns": null},
+      {"platform": "windows", "engine": "wasmi", "class": "success", "elapsed_ms": 35, "peak_worker_memory_bytes": 7467008, "cpu_ns": null},
+      {"platform": "ubuntu", "engine": "wasmtime", "class": "success", "elapsed_ms": 208, "peak_worker_memory_bytes": 15532032, "cpu_ns": 60372000},
+      {"platform": "ubuntu", "engine": "wasmi", "class": "success", "elapsed_ms": 134, "peak_worker_memory_bytes": 9240576, "cpu_ns": 19320000}
+    ]
+  },
+  "tests": {
+    "contract_cases": 9,
+    "worker_protocol_cases": 7,
+    "compiler_corpus_cases": 1028,
+    "completed_engine_observations": 1026,
+    "exhaustion_outcomes": 2,
+    "maximum_profile_dimensions": {"module_bytes": 1048576, "functions": 256, "aggregate_locals": 4096, "entry_operators": 100000},
+    "tdd_regressions": [
+      "grant and request identity validation failed before runtime validation was added",
+      "terminal revoke/cancel accepted stale or future effect sequences before monotone checks",
+      "cancellation during guest computation initially used a future sequence",
+      "float-to-int bad conversion exposed a Wasm1 admission/runtime feature mismatch",
+      "duplicate final and truncated output probes preceded supervisor hardening",
+      "oversized and truncated initial-frame coverage preceded its exact diagnostic assertion"
+    ]
+  },
+  "security_controls": {
+    "authority": "exact module-bound non-ambient grant, checked before worker creation and rechecked in the sealed worker",
+    "windows": "zero-capability AppContainer plus creation-time Job and handle allowlist; one process, 256 MiB, hard CPU cap, kill-on-close",
+    "ubuntu": "bubblewrap all-namespace isolation inside a transient user systemd cgroup; read-only worker only, empty environment, 256 MiB, no swap, bounded tasks/CPU/time/output",
+    "protocol": "one ready, monotone acknowledged effects, one final; bounded initial/control input and combined output; malformed, stale, duplicate and unknown records fail closed",
+    "mutation_controls_detected": 26
+  },
+  "supply_chain": {
+    "cargo_audit_version": "0.22.2",
+    "rustsec_database_commit": "5a0ebedfe8bdd2e295b171f4162f8c977bcad9a5",
+    "rustsec_database_updated": "2026-09-02T11:13:32+02:00",
+    "advisory_count": 1239,
+    "locked_dependencies": 144,
+    "sbom_external_packages": 130,
+    "host_closure_unique_nodes": 116,
+    "host_closure_sha256": "sha256:8c6bdc5cdaa474e5bfb18367c32d94a2572e402aaffcc0736b64ab61c1b1d49e",
+    "vulnerabilities_found": false,
+    "vulnerability_count": 0,
+    "warning_count": 0
+  },
+  "static_builds": {
+    "windows": {
+      "target": "x86_64-pc-windows-msvc",
+      "bytes": 13923840,
+      "sha256": "sha256:3585536d92854a2140f293b65341afa7d3c74946770c5fd7127e21791c0c6efe",
+      "linkage": "static-crt-no-vcruntime",
+      "dynamic_system_libraries": ["kernel32.dll", "api-ms-win-core-synch-l1-2-0.dll", "bcryptprimitives.dll", "ntdll.dll"]
+    },
+    "ubuntu": {
+      "target": "x86_64-unknown-linux-gnu",
+      "bytes": 15116752,
+      "sha256": "sha256:726ed22c4fd69530a227b3ebcfeb4afb99a3ac2da62aba177e3ca450cd8a662f",
+      "linkage": "static-pie"
+    }
+  },
+  "claim": "M2-005 is complete at the approved bounded restricted-host scope: two independent Core-Wasm engines run behind native Windows and Ubuntu isolation with exact capability, protocol, resource, failure, public-result and supply-chain controls. This is not production certification, full-language host syntax, broad WASI, Component-engine diversity or physical second-ISA evidence."
+}

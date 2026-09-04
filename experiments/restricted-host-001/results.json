@@ -1,0 +1,31 @@
+{
+  "schema": "anvl-restricted-host-preparation-results/1",
+  "status": "owner-approved-ready-for-implementation-not-M2-005-complete",
+  "date": "2026-09-03",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "implementation_started": false,
+  "owner_decision": "approved",
+  "selected_candidate": "C04",
+  "proposal_sha256": "sha256:dfa71bb55bad20d09aaddc3f7d303cbdf8a179a25faf8b74d8a29d2eae4d2e69",
+  "protocol_sha256": "sha256:90b89bcf7ca8a5dc0bf68dcdae61c650b6ab2c28b8f493230f8a05ab98b2550d",
+  "input_hashes": {
+    "check.ps1": "sha256:be7cb08ec26198e70358d0520ab1ee36a3e15a82b70b1e529e8c824637416b3f",
+    "research.json": "sha256:4adba2e8541ae5870cfa8bd633a936779ffd8cfed4251aae2b67c4b4fe30a774",
+    "candidates.json": "sha256:97d1a405038718d8e3176742554ed7ac78e12e639b2774b22c0563b85c2b1e17",
+    "preregistration.json": "sha256:90b89bcf7ca8a5dc0bf68dcdae61c650b6ab2c28b8f493230f8a05ab98b2550d",
+    "probe-results.json": "sha256:d6e3790e911d71ad3f020dd01040e70c9e95ad1099ff54bd4e68f84ba333135a",
+    "proposal.md": "sha256:dfa71bb55bad20d09aaddc3f7d303cbdf8a179a25faf8b74d8a29d2eae4d2e69",
+    "owner-review.json": "sha256:9588aea865ffc403a53ffc765cd90edb9518ab49c38c415b7a71ff26c01b2df6"
+  },
+  "observations": {
+    "research_sources": 27,
+    "hard_constraints": 12,
+    "candidates": 8,
+    "provisional_hard_pass": "C04",
+    "planned_mutations": 20,
+    "exploratory_probes": 4,
+    "mechanism_probes_passed": 3,
+    "production_appcontainer_probe": "required-after-owner-approval"
+  },
+  "claim": "The exact proposal is owner approved and M2-005 implementation is authorized. This preparation snapshot does not implement a host, validate the proposed limits for either engine, or claim completion."
+}

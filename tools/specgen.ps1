@@ -2178,6 +2178,206 @@ function Build-Bundle([string]$OutputRoot) {
     $schemas["m2-artifact.schema.json"] = New-StrictSchema "anvl-m2-artifact" @($m2ArtifactProperties.Keys) $m2ArtifactProperties
     $schemas["m2-artifact.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-m2-artifact/0.1"
 
+    # Decision 0041: separate synchronous Component authority. Never broaden the old /0.1 objects.
+    $componentAdapter = @{ const = "anvl-component-adapter/0.1" }
+    $componentCapabilities = @{ type = "array"; maxItems = 1; uniqueItems = $true; items = @{ const = "anvl:test/trace@0.1.0" } }
+    $componentImports = @{ type = "array"; maxItems = 1; uniqueItems = $true; items = @{ const = "anvl:test/trace@0.1.0#echo" } }
+    $componentTargetProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-component-target/0.1" }; name = @{ const = "wasm32-component-sync-experimental" }
+        architecture = @{ const = "wasm32" }; pointer_width = @{ const = 32 }; endianness = @{ const = "little" }
+        operating_system = @{ const = "none" }; environment = @{ const = "freestanding" }
+        object_format = @{ const = "wasm-component" }; core_version = @{ const = "1.0" }
+        optional_features = $emptyArray; atomic_widths = $emptyArray
+        calling_convention = $componentAdapter; portability_tier = @{ const = "experimental" }
+    }
+    $componentResourceProperties = [ordered]@{
+        component_bytes = @{ type = "integer"; minimum = 1; maximum = 1048576 }
+        core_functions = @{ type = "integer"; minimum = 0; maximum = 256 }
+        function_locals = @{ type = "integer"; minimum = 0; maximum = 4096 }
+        function_operators = @{ type = "integer"; minimum = 0; maximum = 100000 }
+        control_depth = @{ type = "integer"; minimum = 0; maximum = 64 }
+        operand_stack = @{ type = "integer"; minimum = 0; maximum = 4096 }
+        memory_pages = @{ type = "integer"; minimum = 0; maximum = 2 }
+        core_instances = @{ type = "integer"; minimum = 0; maximum = 4 }
+        tables = @{ const = 0 }; handles = @{ const = 0 }
+    }
+    # Function fields are per-function maxima; memory/instances/functions charge the entire closure.
+    $componentResources = @{ type = "object"; additionalProperties = $false; required = @($componentResourceProperties.Keys); properties = $componentResourceProperties }
+    $componentLimitProperties = [ordered]@{}
+    foreach ($key in $componentResourceProperties.Keys) { $componentLimitProperties[$key] = $componentResourceProperties[$key] }
+    $componentLimitProperties.fuel = @{ type = "integer"; minimum = 1; maximum = 1000000 }
+    $componentLimitProperties.deadline_ms = @{ type = "integer"; minimum = 1; maximum = 1000 }
+    $componentLimitProperties.host_requests = @{ type = "integer"; minimum = 0; maximum = 128 }
+    $componentLimitProperties.host_trace_bytes = @{ type = "integer"; minimum = 0; maximum = 16384 }
+    $componentProfileProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-component-profile/0.1" }; name = @{ const = "core0-component-scalar-test" }
+        edition = @{ const = $edition }; projection = @{ const = "component" }
+        capabilities = $componentCapabilities; imports = $componentImports; optional_features = $emptyArray
+        limits = @{ type = "object"; additionalProperties = $false; required = @($componentLimitProperties.Keys); properties = $componentLimitProperties }
+        required_enforcement = @{ type = "array"; minItems = 7; maxItems = 7; uniqueItems = $true; items = @{ enum = $m2Enforcement } }
+        component_adapter = $componentAdapter; wasi = @{ type = "null" }
+        guest_memory_growth = @{ const = $false }; reentrant = @{ const = $false }; asynchronous = @{ const = $false }
+    }
+    $componentAdapterProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-component-adapter/0.1" }; name = $componentAdapter
+        canonical_abi_revision = @{ const = "7c676115e93cd7d54c1732d95c54c6a3de7c5ae0" }
+        canonical_abi_subset = @{ const = "synchronous-scalars-records-results/0.1" }
+        digest_word_order = @{ const = "little-endian-u64" }; updates = @{ const = "parameter-order-on-normal-and-anvl-panic" }
+        wasm_tools = @{ const = @{ version = "1.258.0"; sha256 = "sha256:c04da4981b66aa92f56d71a5f033f86265273b42f27724fb5a3c3638306fe991" } }
+        wasmtime = @{ const = @{ version = "48.0.1"; windows_sha256 = "sha256:330d446f804341e3c3614c871b928ddb2813a37c37f78039ad10de87c16138c4"; linux_sha256 = "sha256:5a61e28214e31c2a52154103407bae5265a36732b3af502609e5ffe19f249463" } }
+        wasi = @{ type = "null" }
+    }
+    $componentBindings = [ordered]@{}
+    foreach ($role in @("source", "semantic_graph", "core_ssa", "target", "profile", "interface", "dependency_lock", "compiler_configuration", "environment", "debug", "provenance", "producer", "semantic_core", "wit", "adapter", "adapter_configuration", "payload")) {
+        $componentBindings[$role] = $m2Binding
+    }
+    $componentArtifactProperties = [ordered]@{
+        schema = @{ const = "anvl-m2-component-artifact/0.1" }; edition = @{ const = $edition }; projection = @{ const = "component" }
+        specification_graph_hash = $m2Hash; semantic_configuration_hash = $m2Hash
+        target = @{ type = "string"; minLength = 1; maxLength = 128 }; profile = @{ type = "string"; minLength = 1; maxLength = 128 }
+        pointer_width = @{ const = 32 }; producer = $m2ArtifactProperties.producer; component_adapter = $componentAdapter
+        capabilities = $componentCapabilities; imports = $componentImports; optional_features = $emptyArray
+        bindings = @{ type = "object"; additionalProperties = $false; required = @($componentBindings.Keys); properties = $componentBindings }
+        resources = $componentResources
+        predecessor = @{ anyOf = @($m2Hash, @{ type = "null" }) }; rollback = @{ anyOf = @($m2Hash, @{ type = "null" }) }
+    }
+    foreach ($entry in @(
+        @{ name = "target"; properties = $componentTargetProperties },
+        @{ name = "profile"; properties = $componentProfileProperties },
+        @{ name = "adapter"; properties = $componentAdapterProperties },
+        @{ name = "artifact"; properties = $componentArtifactProperties }
+    )) {
+        $key = "m2-component-$($entry.name).schema.json"
+        $schemas[$key] = New-StrictSchema "anvl-m2-component-$($entry.name)" @($entry.properties.Keys) $entry.properties
+        $schemas[$key]['$id'] = "https://anvl.dev/schemas/anvl-m2-component-$($entry.name)/0.1"
+    }
+
+    # Decision 0042: a capability-sealed fresh-worker host. These objects are a
+    # separate experimental authority surface; they do not widen either older
+    # M2 profile. Keep transport ceilings here identical to the implementation.
+    $hostId = @{ type = "string"; minLength = 1; maxLength = 128; pattern = '^[A-Za-z0-9._:-]+$' }
+    $hostU8 = @{ type = "integer"; minimum = 0; maximum = 255 }
+    $hostI64 = @{ type = "integer"; minimum = -9223372036854775808; maximum = 9223372036854775807 }
+    $hostU64 = @{ type = "integer"; minimum = 0 }
+    $hostClasses = @("success", "language_panic", "capability_denied", "capability_revoked", "cancelled", "deadline_exceeded", "fuel_exhausted", "guest_trap", "resource_exhausted", "worker_crash", "protocol_violation")
+    $hostFailureClasses = @($hostClasses | Where-Object { $_ -cne "success" })
+    $hostEngine = @{ enum = @("wasmtime", "wasmi") }
+    $hostRevocation = @{
+        type = "object"; additionalProperties = $false; required = @("lineage", "through_generation")
+        properties = @{ lineage = $hostId; through_generation = @{ type = "integer"; minimum = 1 } }
+    }
+    $hostGrantProperties = [ordered]@{
+        schema = @{ const = "anvl-capability-grant/0.1" }; id = $hostId
+        issuer = @{ const = "anvl-trusted-local-supervisor/0.1" }; subject_sha256 = $m2Hash
+        audience = @{ const = "anvl-host-worker/0.1" }; resource = @{ const = "anvl:test/trace@0.1.0" }
+        action = @{ const = "echo" }; scope = @{ const = "canonical-u8-identity" }
+        policy = @{ const = "anvl-complete-mediation-no-retry/0.1" }
+        not_before = $hostU64; not_after = $hostU64; lineage = $hostId
+        generation = @{ type = "integer"; minimum = 1 }
+    }
+    $schemas["m2-restricted-capability-grant.schema.json"] = New-StrictSchema "anvl-capability-grant" @($hostGrantProperties.Keys) $hostGrantProperties
+    $schemas["m2-restricted-capability-grant.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-capability-grant/0.1"
+
+    $hostLimitProperties = [ordered]@{
+        module_bytes = @{ const = 1048576 }; functions = @{ const = 256 }; total_locals = @{ const = 4096 }
+        operators_per_function = @{ const = 100000 }; control_depth = @{ const = 64 }; operand_stack = @{ const = 4096 }
+        guest_memory_pages = @{ const = 0 }; compiler_private_transport_memory_pages = @{ const = 1 }
+        tables = @{ const = 0 }; instances = @{ const = 1 }; fuel = @{ const = 1000000 }
+        host_requests = @{ const = 128 }; host_trace_bytes = @{ const = 16384 }
+        setup_deadline_ms = @{ const = 5000 }; running_deadline_ms = @{ const = 1000 }
+        worker_committed_memory_bytes = @{ const = 268435456 }; cpu_logical_cores = @{ const = 1 }
+        active_worker_processes = @{ const = 1 }; child_processes = @{ const = 0 }
+        protocol_input_bytes = @{ const = 2097152 }; protocol_output_bytes = @{ const = 65536 }
+    }
+    $hostProfileProperties = [ordered]@{
+        schema = @{ const = "anvl-restricted-host-profile/0.1" }; name = @{ const = "trace-echo-fresh-worker" }
+        edition = @{ const = $edition }; projection = @{ const = "restricted-host" }
+        capabilities = @{ type = "array"; minItems = 1; maxItems = 1; uniqueItems = $true; items = @{ const = "anvl:test/trace@0.1.0" } }
+        imports = @{ type = "array"; minItems = 1; maxItems = 1; uniqueItems = $true; items = @{ const = "anvl:test/trace@0.1.0#echo" } }
+        optional_features = $emptyArray
+        engines = @{
+            type = "object"; additionalProperties = $false; required = @("primary", "independent")
+            properties = @{
+                primary = @{ type = "object"; additionalProperties = $false; required = @("name", "version"); properties = @{ name = @{ const = "wasmtime" }; version = @{ const = "48.0.1" } } }
+                independent = @{ type = "object"; additionalProperties = $false; required = @("name", "version", "extra_checks"); properties = @{ name = @{ const = "wasmi" }; version = @{ const = "1.1.0" }; extra_checks = @{ const = $true } } }
+            }
+        }
+        limits = @{ type = "object"; additionalProperties = $false; required = @($hostLimitProperties.Keys); properties = $hostLimitProperties }
+        containment = @{
+            type = "object"; additionalProperties = $false; required = @("windows", "ubuntu", "missing_mechanism")
+            properties = @{
+                windows = @{ type = "array"; minItems = 2; maxItems = 2; uniqueItems = $true; items = @{ enum = @("no-capability-appcontainer", "creation-time-job") } }
+                ubuntu = @{ type = "array"; minItems = 2; maxItems = 2; uniqueItems = $true; items = @{ enum = @("bubblewrap-namespaces", "systemd-user-cgroup-v2") } }
+                missing_mechanism = @{ const = "fail_closed" }
+            }
+        }
+        worker_lifecycle = @{ const = "fresh-per-invocation" }; retry = @{ const = "never" }; wasi = @{ type = "null" }
+    }
+    $schemas["m2-restricted-host-profile.schema.json"] = New-StrictSchema "anvl-restricted-host-profile" @($hostProfileProperties.Keys) $hostProfileProperties
+    $schemas["m2-restricted-host-profile.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1"
+
+    $hostRequestProperties = [ordered]@{
+        schema = @{ const = "anvl-host-request/0.1" }; invocation_id = $hostId; engine = $hostEngine
+        module_base64 = @{ type = "string"; minLength = 4; maxLength = 1398104; pattern = '^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$' }
+        arguments = @{ type = "array"; maxItems = 128; items = $hostI64 }
+        inout_offset = @{ type = "integer"; minimum = 0; maximum = 65536; multipleOf = 8 }
+        inout_count = @{ type = "integer"; minimum = 0; maximum = 128 }
+        now = $hostU64
+        grant = @{ type = "object"; additionalProperties = $false; required = @($hostGrantProperties.Keys); properties = $hostGrantProperties }
+        revocations = @{ type = "array"; maxItems = 128; items = $hostRevocation }
+    }
+    $schemas["m2-host-request.schema.json"] = New-StrictSchema "anvl-host-request" @($hostRequestProperties.Keys) $hostRequestProperties
+    $schemas["m2-host-request.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-host-request/0.1"
+
+    $hostControlProperties = [ordered]@{
+        schema = @{ const = "anvl-host-control/0.1" }; invocation_id = $hostId
+        kind = @{ enum = @("continue", "revoke", "cancel") }; sequence = $hostU64
+    }
+    $schemas["m2-host-control.schema.json"] = New-StrictSchema "anvl-host-control" @($hostControlProperties.Keys) $hostControlProperties
+    $schemas["m2-host-control.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-host-control/0.1"
+
+    $hostExecution = @{
+        type = "object"; additionalProperties = $false; required = @("encoded", "inout", "trace", "fuel_consumed")
+        properties = @{
+            encoded = $hostI64; inout = @{ type = "array"; maxItems = 128; items = $hostI64 }
+            trace = @{ type = "array"; maxItems = 128; items = $hostU8 }
+            fuel_consumed = @{ type = "integer"; minimum = 0; maximum = 1000000 }
+        }
+    }
+    $hostWorkerProperties = [ordered]@{
+        schema = @{ const = "anvl-host-worker/0.1" }; invocation_id = $hostId
+        kind = @{ enum = @("ready", "effect", "final") }; sequence = $hostU64
+        pid = @{ type = "integer"; minimum = 1 }; value = @{ type = @("integer", "null"); minimum = 0; maximum = 255 }
+        class = @{ anyOf = @(@{ type = "null" }, @{ enum = $hostClasses }) }
+        execution = @{ anyOf = @(@{ type = "null" }, $hostExecution) }
+    }
+    $schemas["m2-host-worker.schema.json"] = New-StrictSchema "anvl-host-worker" @($hostWorkerProperties.Keys) $hostWorkerProperties
+    $schemas["m2-host-worker.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-host-worker/0.1"
+
+    $hostPreflightProperties = [ordered]@{
+        schema = @{ const = "anvl-host-preflight/0.1" }; invocation_id = $hostId
+        class = @{ enum = @("accepted") + $hostFailureClasses }
+    }
+    $schemas["m2-host-preflight.schema.json"] = New-StrictSchema "anvl-host-preflight" @($hostPreflightProperties.Keys) $hostPreflightProperties
+    $schemas["m2-host-preflight.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-host-preflight/0.1"
+
+    $hostResultProperties = [ordered]@{
+        schema = @{ const = "anvl-restricted-host-result/0.1" }; invocation_id = $hostId; class = @{ enum = $hostClasses }
+        engine = @{ anyOf = @(@{ type = "null" }, $hostEngine) }; worker_started = @{ type = "boolean" }
+        effect_prefix = @{ type = "array"; maxItems = 128; items = $hostU8 }
+        execution = @{ anyOf = @(@{ type = "null" }, $hostExecution) }
+        operational = @{
+            type = "object"; additionalProperties = $false; required = @("platform", "contained", "elapsed_ms", "peak_worker_memory_bytes", "cpu_ns")
+            properties = @{
+                platform = @{ enum = @("windows", "ubuntu") }; contained = @{ type = "boolean" }
+                elapsed_ms = $hostU64; peak_worker_memory_bytes = @{ type = "integer"; minimum = 0 }
+                cpu_ns = @{ anyOf = @(@{ type = "null" }, $hostU64) }
+            }
+        }
+    }
+    $schemas["m2-host-result.schema.json"] = New-StrictSchema "anvl-restricted-host-result" @($hostResultProperties.Keys) $hostResultProperties
+    $schemas["m2-host-result.schema.json"]['$id'] = "https://anvl.dev/schemas/anvl-restricted-host-result/0.1"
+
     $schemas["profile.schema.json"] = New-StrictSchema "anvl-profile" @("schema", "name", "edition", "capabilities", "assurance", "runtime_tiers") ([ordered]@{
         schema = [ordered]@{ const = "anvl-profile/$releaseVersion" }; name = $string; edition = $string; capabilities = $stringArray; assurance = $stringArray; runtime_tiers = $stringArray
     })

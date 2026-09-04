@@ -217,12 +217,50 @@ if ($reportedCurrent -ceq "M2-GATE" -and (Test-Path -LiteralPath $m2ContractPath
     if ($m2Contract.status -ceq "complete") {
         $reportedCurrent = "M2-001"
         $next = "M2-002"
-        if (-not $readme.Contains('M2-001 is complete; next is M2-002', [StringComparison]::Ordinal)) {
-            throw 'README does not report the completed M2 metadata slice and next emitter slice.'
-        }
     }
     elseif ($m2Contract.status -ceq "in_progress") { $next = "M2-001" }
     else { throw 'Unexpected M2-001 task status.' }
+}
+
+$m2EmitterPath = Join-Path $repoRoot "tasks/M2-002.json"
+if ($reportedCurrent -ceq "M2-001" -and (Test-Path -LiteralPath $m2EmitterPath -PathType Leaf)) {
+    $m2Emitter = Get-Content -Raw -LiteralPath $m2EmitterPath | ConvertFrom-Json
+    if ($m2Emitter.status -ceq "complete") {
+        $reportedCurrent = "M2-002"
+        $next = "M2-003"
+    }
+    elseif ($m2Emitter.status -cne "in_progress") { throw 'Unexpected M2-002 task status.' }
+}
+$m2ValidationPath = Join-Path $repoRoot "tasks/M2-003.json"
+if ($reportedCurrent -ceq "M2-002" -and (Test-Path -LiteralPath $m2ValidationPath -PathType Leaf)) {
+    $m2Validation = Get-Content -Raw -LiteralPath $m2ValidationPath | ConvertFrom-Json
+    if ($m2Validation.status -ceq "complete") {
+        $reportedCurrent = "M2-003"
+        $next = "M2-004"
+    }
+    elseif ($m2Validation.status -cne "in_progress") { throw 'Unexpected M2-003 task status.' }
+}
+$m2ComponentPath = Join-Path $repoRoot "tasks/M2-004.json"
+if ($reportedCurrent -ceq "M2-003" -and (Test-Path -LiteralPath $m2ComponentPath -PathType Leaf)) {
+    $m2Component = Get-Content -Raw -LiteralPath $m2ComponentPath | ConvertFrom-Json
+    if ($m2Component.status -ceq "complete") {
+        $reportedCurrent = "M2-004"
+        $next = "M2-005"
+    }
+    elseif ($m2Component.status -cne "in_progress") { throw 'Unexpected M2-004 task status.' }
+}
+$m2HostPath = Join-Path $repoRoot "tasks/M2-005.json"
+if ($reportedCurrent -ceq "M2-004" -and (Test-Path -LiteralPath $m2HostPath -PathType Leaf)) {
+    $m2Host = Get-Content -Raw -LiteralPath $m2HostPath | ConvertFrom-Json
+    if ($m2Host.status -ceq "complete") {
+        $reportedCurrent = "M2-005"
+        $next = "M2-006"
+    }
+    elseif ($m2Host.status -cne "in_progress") { throw 'Unexpected M2-005 task status.' }
+}
+if ($reportedCurrent -in @('M2-001', 'M2-002', 'M2-003', 'M2-004', 'M2-005') -and
+    -not $readme.Contains("$reportedCurrent is complete; next is $next", [StringComparison]::Ordinal)) {
+    throw 'README does not report the completed M2 slice and its next slice.'
 }
 
 $expectedFragments = @(

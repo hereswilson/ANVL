@@ -1217,6 +1217,7 @@ pub struct TypeChecker {
     source_literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
     source_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    source_assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
     effect_state: effects::State,
     in_contract: bool,
@@ -1246,6 +1247,7 @@ impl TypeChecker {
             source_literals: BTreeMap::new(),
             source_binders: BTreeMap::new(),
             source_local_reads: BTreeMap::new(),
+            source_assignment_targets: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
@@ -2756,6 +2758,7 @@ pub struct CheckedLoweringFacts {
     literals: BTreeMap<Box<str>, CheckedScalarLiteral>,
     binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
 }
 
@@ -2770,6 +2773,12 @@ impl CheckedLoweringFacts {
 
     pub fn local_read(&self, expression: &str) -> Option<&CheckedBinderDescriptor> {
         self.local_reads.get(expression)
+    }
+
+    /// The checked root binder, not a spelling that a later stage must resolve again.
+    /// Projected places are deliberately absent from the bounded scalar elaboration slice.
+    pub fn assignment_target(&self, statement: &str) -> Option<&CheckedBinderDescriptor> {
+        self.assignment_targets.get(statement)
     }
 
     pub fn direct_call(&self, expression: &str) -> Option<&str> {
@@ -3527,7 +3536,7 @@ fn check_source_assignment(
         return;
     };
     let expected = check_source_place_type(&place, module, generics, environment, checker);
-    let _ = check_source_expression(
+    let actual = check_source_expression(
         &expression,
         expected.as_ref(),
         module,
@@ -3535,6 +3544,16 @@ fn check_source_assignment(
         environment,
         checker,
     );
+    if expected.is_some()
+        && actual.is_some()
+        && let Some((name, false)) = place_root(&place)
+        && let Some(descriptor) = environment.local_binders.get(&name)
+    {
+        checker.source_assignment_targets.insert(
+            expression_id(module.module_path(), assignment).into(),
+            descriptor.clone(),
+        );
+    }
 }
 
 fn check_source_expression(
@@ -5113,6 +5132,7 @@ pub fn check_modules(
         literals: checker.source_literals,
         binders: checker.source_binders,
         local_reads: checker.source_local_reads,
+        assignment_targets: checker.source_assignment_targets,
         direct_calls: checker.source_direct_calls,
     };
     let source_snapshots = inputs

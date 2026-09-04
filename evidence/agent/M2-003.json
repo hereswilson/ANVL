@@ -1,0 +1,196 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M2-003",
+  "base_revision": "5a36456ac3c6df76413cabe122e2c4c18f188e2d",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decision 0040; fail-first structural tests; primary research; independent semantics and engines; Ponytail reuse; no semantic authority changes"
+  },
+  "inputs": {
+    "spec_rules": [
+      "BACKEND-001",
+      "CPU-001",
+      "ENG-002",
+      "IMP-004",
+      "PORT-001",
+      "PORT-002",
+      "REPRO-001",
+      "TST-001",
+      "TST-003",
+      "TST-004",
+      "WASM-001"
+    ],
+    "context_hash": "sha256:e7569cd24b0c34e406d25d3987c9db7cd29857341b94b556059f50e0574f841b"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-wasm/src/lib.rs",
+      "crates/anvl-wasm/tests/validation.rs",
+      "crates/anvl-wasm/tests/campaign.rs",
+      "experiments/wasm-validation-001/**",
+      "experiments/wasm-emitter-001/results.json",
+      "README.md",
+      "scripts/check.ps1",
+      "tasks/M2-003.json",
+      "evidence/agent/M2-003.json",
+      "tools/status-check.ps1"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f33d5e8e469e9cc023927ba54b0ba3b8b32cd8cc1a00d4edc2784b6becac8027"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:539ec447446c8ce62a35f55e535f1c2aaedc163b4fdd611c6f56c56c51334eaf"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f852be9d7057cf5cda63aaf7afd86fd9814ab2b22cf59b422bfd3b6a90555526"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:216439b1978d4328f6375d7e5294919aaad241ba3352f94231be62bc864975a9"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:287013428a35f92a394ee2383d791177f71771f2f66c32c5c9b78d4825d65f00"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6c53b9f3a36b39b549f579e378f5816319c827c05c777c8b8ca9d36e89e0a629"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:040c3606d2839301d7a8b5c8ede60000843f7a7dd71177fb34df9c20e90ab624"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-emitter-001/check.ps1",
+        "-LinuxRuntime"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ca2ab2258418313641d6eb4d7493d35f9447f34ec895554935494dcb720fc015"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:73a5e3e88f6aa4bbff2f851a44b28376dd4abc4ca0e74dd9dcbdfb11283d2c17"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/status-check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e22104c45ffdb6ec64044eb32ce4391994c7c947542d7cf2fb52bb03a7296e30"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "validation"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:ae53fd651251459d909bbee8d516eec41b306895f0a94fc06e77e0b715a1dbd0",
+      "expected_failure": "Three valid Wasm cases exceeded the intended control-depth, operand-stack and local-group budgets but were accepted. The same four-test suite passed after incremental bounded type validation; later adversarial tests supplement it."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "validation"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:40837a36601191b1c694efe1f7f89acc67b6b564533f370df17dbbbec536670e"
+    }
+  },
+  "results": {
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "No full-language conformance, production execution authority, stable ABI, Component/WIT, host/inout coverage, certification, or public-release claim.",
+    "The byte validator and encoder share an upstream project. V8 independently validates accepted mutations; independent Python execution does not share interpreter implementation.",
+    "Deterministic bounded campaigns are not coverage-guided or exhaustive over all programs. Newly discovered real mismatches must be minimized and retained.",
+    "Only Wasmtime is native Linux in WSL; same physical hardware and ISA."
+  ],
+  "review": {
+    "reviewer": "Codex self-review, not independent external review",
+    "status": "Complete: final implementation/CI aggregate gate, focused Windows/native Ubuntu engine replays, independent Python semantics, V8 validation/wrong-code detectors, sampled resource trials, freshness, schemas, development policy, and M2-003-to-M2-004 status transition passed. Full parent goal through M2-005 remains active; no public authority or semantic expansion."
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "containment": {
+      "additionalProperties": false,
+      "properties": {
+        "missing_mechanism": {
+          "const": "fail_closed"
+        },
+        "ubuntu": {
+          "items": {
+            "enum": [
+              "bubblewrap-namespaces",
+              "systemd-user-cgroup-v2"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "windows": {
+          "items": {
+            "enum": [
+              "no-capability-appcontainer",
+              "creation-time-job"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "windows",
+        "ubuntu",
+        "missing_mechanism"
+      ],
+      "type": "object"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "engines": {
+      "additionalProperties": false,
+      "properties": {
+        "independent": {
+          "additionalProperties": false,
+          "properties": {
+            "extra_checks": {
+              "const": true
+            },
+            "name": {
+              "const": "wasmi"
+            },
+            "version": {
+              "const": "1.1.0"
+            }
+          },
+          "required": [
+            "name",
+            "version",
+            "extra_checks"
+          ],
+          "type": "object"
+        },
+        "primary": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "const": "wasmtime"
+            },
+            "version": {
+              "const": "48.0.1"
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "primary",
+        "independent"
+      ],
+      "type": "object"
+    },
+    "imports": {
+      "items": {
+        "const": "anvl:test/trace@0.1.0#echo"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "limits": {
+      "additionalProperties": false,
+      "properties": {
+        "active_worker_processes": {
+          "const": 1
+        },
+        "child_processes": {
+          "const": 0
+        },
+        "compiler_private_transport_memory_pages": {
+          "const": 1
+        },
+        "control_depth": {
+          "const": 64
+        },
+        "cpu_logical_cores": {
+          "const": 1
+        },
+        "fuel": {
+          "const": 1000000
+        },
+        "functions": {
+          "const": 256
+        },
+        "guest_memory_pages": {
+          "const": 0
+        },
+        "host_requests": {
+          "const": 128
+        },
+        "host_trace_bytes": {
+          "const": 16384
+        },
+        "instances": {
+          "const": 1
+        },
+        "module_bytes": {
+          "const": 1048576
+        },
+        "operand_stack": {
+          "const": 4096
+        },
+        "operators_per_function": {
+          "const": 100000
+        },
+        "protocol_input_bytes": {
+          "const": 2097152
+        },
+        "protocol_output_bytes": {
+          "const": 65536
+        },
+        "running_deadline_ms": {
+          "const": 1000
+        },
+        "setup_deadline_ms": {
+          "const": 5000
+        },
+        "tables": {
+          "const": 0
+        },
+        "total_locals": {
+          "const": 4096
+        },
+        "worker_committed_memory_bytes": {
+          "const": 268435456
+        }
+      },
+      "required": [
+        "module_bytes",
+        "functions",
+        "total_locals",
+        "operators_per_function",
+        "control_depth",
+        "operand_stack",
+        "guest_memory_pages",
+        "compiler_private_transport_memory_pages",
+        "tables",
+        "instances",
+        "fuel",
+        "host_requests",
+        "host_trace_bytes",
+        "setup_deadline_ms",
+        "running_deadline_ms",
+        "worker_committed_memory_bytes",
+        "cpu_logical_cores",
+        "active_worker_processes",
+        "child_processes",
+        "protocol_input_bytes",
+        "protocol_output_bytes"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "const": "trace-echo-fresh-worker"
+    },
+    "optional_features": {
+      "maxItems": 0,
+      "type": "array"
+    },
+    "projection": {
+      "const": "restricted-host"
+    },
+    "retry": {
+      "const": "never"
+    },
+    "schema": {
+      "const": "anvl-restricted-host-profile/0.1"
+    },
+    "wasi": {
+      "type": "null"
+    },
+    "worker_lifecycle": {
+      "const": "fresh-per-invocation"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "edition",
+    "projection",
+    "capabilities",
+    "imports",
+    "optional_features",
+    "engines",
+    "limits",
+    "containment",
+    "worker_lifecycle",
+    "retry",
+    "wasi"
+  ],
+  "title": "anvl-restricted-host-profile",
+  "type": "object"
+}

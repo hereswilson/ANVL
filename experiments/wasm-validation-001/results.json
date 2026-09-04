@@ -1,0 +1,296 @@
+{
+  "schema": "anvl-wasm-validation-results/1",
+  "task_id": "M2-003",
+  "status": "focused-validated",
+  "date": "2026-09-03",
+  "authority": "Decision 0040",
+  "input_hashes": {
+    "crates/anvl-wasm/Cargo.toml": "sha256:e0a2532a2d0a66f166c6a2f1e6dcf25632c4e0ead749b13d2d88efbdce288911",
+    "semantics/independent/m1f_model.py": "sha256:ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+    "crates/anvl-wasm/src/lib.rs": "sha256:accf9ad3aeeb0c8d5b60ed2e6290230f3ae366c0a19a2cbdda54c0cfe047ec61",
+    "crates/anvl-wasm/src/restricted_admission.rs": "sha256:ea823573f21960180f9007ac96342296e18f569bbccf6da1e71be57fea8f7a6e",
+    "crates/anvl-wasm/src/main.rs": "sha256:3bbd2c052ecf20ce5dbce92bf7ad8be422e7b3ebb0079e80d1aafc2ddb9df636",
+    "crates/anvl-wasm/src/component_admission.rs": "sha256:ab49e5106559ef757408cd84bbe4d24ceb321f6964b78cd6c3d9087de651ae9a",
+    "crates/anvl-wasm/src/component.rs": "sha256:3dfe6c4330192956ba779704460e5ab13333a689e1d5ee52bd1f23c7d71582c0",
+    "crates/anvl-wasm/tests/campaign.rs": "sha256:e4f1c70ca2f4c143a8ea9b66ec7e6b533874af5e2efe3ca7b6ba60892d69d05d",
+    "crates/anvl-wasm/tests/emitter.rs": "sha256:e0c0ff92f61bca3dc524da7d41136ae47495d339188d1d1410198cb833327e6b",
+    "crates/anvl-wasm/tests/engine.rs": "sha256:2a2984fbc680a5d51fa2bcf7637e1d4fa8aafe9169836d3e304adcb6ecfd6ac7",
+    "crates/anvl-wasm/tests/rejections.rs": "sha256:786efbb9ffc27165ca1d3a7993af9aba08fb96fe184df6fc7fea47570c9ba2ac",
+    "crates/anvl-wasm/tests/validation.rs": "sha256:0edd08a74026ed110ca429413006279bc87e3f0663a80af744d021fb97c7768b",
+    "experiments/wasm-validation-001/check.ps1": "sha256:5110cf8f3dde53aa93c62f3f7db110efe5974cd3464c84b13a0fc71be906cf38",
+    "experiments/wasm-validation-001/compare.py": "sha256:8e4d8bb9b95b43a7912d826d2d63e8eb6e72583cc21e59be886e0973381c0aac",
+    "experiments/wasm-validation-001/execute.cjs": "sha256:c7cf0c7fb67f50c61b4f1fdd83c32b5324fc9568362ba49be248342cb396c4d4",
+    "experiments/wasm-validation-001/measure.ps1": "sha256:d8df638edabe179cc3989cc93f9d6e2d82d2eddc778c8974dc78b7852e360ed3",
+    "crates/anvl-wasm/src/component_core.rs": "sha256:c1f59daadf28b0e335014b256059ce53dfd43b237b81aea16b8b68a8756f6118",
+    "crates/anvl-wasm/tests/component_source.rs": "sha256:21834d3a768706130cb65e2d461ae20ad7eacc784445daf61d98be4864dbbcc5",
+    "crates/anvl-wasm/tests/component_core.rs": "sha256:50710193534ed75ea60d488fb44f6ae95ce7fca2268354ce719e8b50b24f3034",
+    "crates/anvl-wasm/tests/common/mod.rs": "sha256:c02db186b08c82af30c6ba7faf3841c79e1bf5fcf19712fa52cbf481fda3471c",
+    "crates/anvl-wasm/tests/component_host.rs": "sha256:7e4647d9cd00a738ae55c0884640a337179ff697a3f99fa094c296b51391b4c8",
+    "crates/anvl-wasm/tests/component.rs": "sha256:bf2fda34a92725a5d10261fe8ec5474946e9a0fbce719018a1e53f19c603b7d9",
+    "crates/anvl-wasm/tests/support/component_mutants.rs": "sha256:97c427f2ee198e03efb89f17248d1ea68d4654be464d11eb2947e0e85b8f8961"
+  },
+  "prerequisite": "experiments/wasm-emitter-001/results.json (live input closure checked, historical trials preserved)",
+  "maintenance_replays": [
+    {
+      "task": "M2-004-metadata-contract",
+      "reason": "Actual replay after Decision 0041 generated authority and shared metadata binding changes; original trial timings/resource samples below remain historical.",
+      "windows_output_hash": "sha256:cf48f12944ff98041d39ecd1091d8b80673e1362712305dcb7f5a52c43639a31",
+      "linux_output_hash": "sha256:a64fca70c4901e36fd9f24e60c7527a772eea616c2b82a1f10da00f30b203110",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "windows_elapsed_seconds": 11.906,
+      "linux_elapsed_seconds": 58.842
+    },
+    {
+      "task": "M2-004-source-Core-slice",
+      "reason": "Actual Windows/Linux replay of the old restricted validator and execution campaign after shared emitter/input-projection changes. Original corpus, hostile-byte campaign and measurements remain preserved; new Component work is not completion.",
+      "windows_output_hash": "sha256:23f9413883110bf55c71241da710ec6b3e15fe86f4a98de6ba046b1f67a6c9c1",
+      "linux_output_hash": "sha256:bb745db2df9672290c0425ef50f2384e73e34a0348fdf0e7326285f5ded16b87",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "windows_elapsed_seconds": 8.087,
+      "linux_elapsed_seconds": 62.781
+    },
+    {
+      "task": "M2-004-exact-source-input-projection",
+      "reason": "Actual old-campaign replay after final new-test input projection refinement; historical records and old corpora preserved.",
+      "windows_output_hash": "sha256:0f504904f8551a34b85eeab4ab252888b347acc5e0f110e7565cfc75714cadc1",
+      "linux_output_hash": "sha256:b7de4171c196eddac9eb3d80585acd0f184ca2f4dc322645cd826ce8067b19ad",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "windows_elapsed_seconds": 6.733,
+      "linux_elapsed_seconds": 38.291
+    },
+    {
+      "task": "M2-004-real-SSA-HostCall-prerequisite",
+      "reason": "The extended mode adds approved imports and complete trace decoding while the original restricted mode stays closed. Both original runtime campaigns actually replayed before refreshing current inputs; frozen/historical outputs are preserved.",
+      "windows_output_hash": "sha256:eb2c4a29742780cdc1c0214d6fc57dfdf9e2d6c0eaa685d4a478e678aec707dc",
+      "linux_output_hash": "sha256:f1e4c6e1e2a492512d9d7eb7103d001fb6f4e3e2f4a41371533f7688f34c455f",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "windows_elapsed_seconds": 7.848,
+      "linux_elapsed_seconds": 36.387
+    },
+    {
+      "task": "M2-004-completion",
+      "reason": "Actual Windows and native Ubuntu replay after independent Component admission, deterministic 17-role production and release symbol stripping. The original restricted validator remains closed; its hostile-input, wrong-code and accepted-module corpus is unchanged and historical measurements remain frozen.",
+      "windows_output_hash": "sha256:afd95b9fd5a002d99c97aa6374947a44e82afb47c1f255cc16ab6dbd316a49b5",
+      "linux_output_hash": "sha256:aa3debba6b117a4c86c090343e9665157a485bca3a41cb93e4d21d3e019f8800",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "windows_elapsed_seconds": 11.718,
+      "linux_elapsed_seconds": 42.949
+    },
+    {
+      "task": "M2-005-completion",
+      "reason": "Actual Windows and Ubuntu-runtime replay after the shared crate added a separately enforced restricted-host admission module. The original validator remains closed and its corpus, hostile bytes, accepted modules and wrong-code detections are unchanged.",
+      "windows_output_hash": "sha256:0c838b327d06fe3d7e9c438844d9d553cff221c9bcecef5510438c5568e8c8f1",
+      "linux_output_hash": "sha256:57a674ded2917e20ddaa153aed54178c8fea76cd6644f299ee35054cfc92b06b",
+      "source_cases": 296,
+      "hostile_bytes": 5819,
+      "wrong_code_controls": 32,
+      "independent_validator_accepts": 60,
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc"
+    }
+  ],
+  "observations": {
+    "source_cases": 296,
+    "hostile_bytes": 5819,
+    "hostile_campaign_sha256": "3710cdd0534707e27b902b3d1506f0ec953b929b5d706a06b6c0a1c76381855c",
+    "wrong_code_controls": 32,
+    "independent_validator_accepts": 60,
+    "wrong_code_families": 4,
+    "retained_reduction_candidates": 32,
+    "unit_tests": 8
+  },
+  "runs": {
+    "windows": {
+      "exit_code": 0,
+      "output_hash": "sha256:287013428a35f92a394ee2383d791177f71771f2f66c32c5c9b78d4825d65f00",
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "elapsed_seconds": 6.012
+    },
+    "linux": {
+      "exit_code": 0,
+      "output_hash": "sha256:6c53b9f3a36b39b549f579e378f5816319c827c05c777c8b8ca9d36e89e0a629",
+      "corpus_sha256": "e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc",
+      "elapsed_seconds": 51.505
+    }
+  },
+  "reductions": [
+    {
+      "mutation": "literal",
+      "initial_source_bytes": 109,
+      "minimal_source_bytes": 47,
+      "retained_case": "literal-0",
+      "scope": "all subsets of three removable pure statements; actual engine mismatch predicate; not globally minimal"
+    },
+    {
+      "mutation": "overflow",
+      "initial_source_bytes": 117,
+      "minimal_source_bytes": 55,
+      "retained_case": "overflow-0",
+      "scope": "all subsets of three removable pure statements; actual engine mismatch predicate; not globally minimal"
+    },
+    {
+      "mutation": "branch",
+      "initial_source_bytes": 135,
+      "minimal_source_bytes": 73,
+      "retained_case": "branch-0",
+      "scope": "all subsets of three removable pure statements; actual engine mismatch predicate; not globally minimal"
+    },
+    {
+      "mutation": "panic-site",
+      "initial_source_bytes": 133,
+      "minimal_source_bytes": 71,
+      "retained_case": "panic-site-0",
+      "scope": "all subsets of three removable pure statements; actual engine mismatch predicate; not globally minimal"
+    }
+  ],
+  "resource_samples": {
+    "validation": {
+      "elapsed_ms": [
+        229.494,
+        221.866,
+        216.658,
+        225.013,
+        187.468
+      ],
+      "sampled_peak_working_set_bytes": [
+        6152192,
+        6340608,
+        6320128,
+        6393856,
+        6168576
+      ],
+      "ceiling_seconds": 5,
+      "ceiling_bytes": 134217728
+    },
+    "campaign": {
+      "elapsed_ms": [
+        1244.345,
+        1252.298,
+        1316.198,
+        1333.161,
+        1264.418
+      ],
+      "sampled_peak_working_set_bytes": [
+        23855104,
+        23785472,
+        23932928,
+        23584768,
+        23744512
+      ],
+      "ceiling_seconds": 30,
+      "ceiling_bytes": 268435456
+    },
+    "scope": "Windows debug test process including startup; OS high-water sampled every 10ms while alive. Post-exit metric unavailable, final growth may be missed. Excludes cargo/external engines; not an enforced memory cap or representative benchmark."
+  },
+  "development": {
+    "red_output_hash": "sha256:ae53fd651251459d909bbee8d516eec41b306895f0a94fc06e77e0b715a1dbd0",
+    "green_output_hash": "sha256:40837a36601191b1c694efe1f7f89acc67b6b564533f370df17dbbbec536670e",
+    "red_exit_code": 101,
+    "green_exit_code": 0,
+    "early_type_guard_red": "sha256:7449c76b8ea874cd3b56ef534731af73e84f423a4d07b4902f9988e36dba54e9",
+    "early_type_guard_green": "sha256:ee050b2cf92268b7bf32c8712b75b95128c6a6a156795a7cfa0f079168351d17",
+    "early_type_guard_argv": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "anvl-wasm",
+      "--test",
+      "validation",
+      "rejects_non_core_type_tags_before_decoding_their_payloads"
+    ],
+    "early_type_guard_red_exit": 101,
+    "early_type_guard_green_exit": 0,
+    "early_type_guard_reason": "Non-Core-1 recursive groups reached the general parser before WASM1 rejection; now reject the tag before payload decoding/allocation. The first small valid-GC case failed red; the forged million-type count never needs allocation after the guard."
+  },
+  "corrections": [
+    "Test digest formatting corrected for sha2 0.11's output type; not a production defect.",
+    "Post-exit process memory was unavailable, so measurement now samples the OS high-water while alive and records its limits; unavailable measurements fail, not count as zero."
+  ],
+  "limits": [
+    "No full-language conformance, production execution authority, stable ABI, Component/WIT, host/inout coverage, certification, or public-release claim.",
+    "The byte validator and encoder share an upstream project. V8 independently validates accepted mutations; independent Python execution does not share interpreter implementation.",
+    "Deterministic bounded campaigns are not coverage-guided or exhaustive over all programs. Newly discovered real mismatches must be minimized and retained.",
+    "Only Wasmtime is native Linux in WSL; same physical hardware and ISA."
+  ],
+  "previous_aggregate_gate": {
+    "exit_code": 0,
+    "output_hash": "sha256:91c589988a119e3fa61b3443f808d6e62769328405e830b8fa3f3391f1dcec73",
+    "scope": "Before final type-tag guard; retained, not claimed as current"
+  },
+  "aggregate_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 0,
+    "output_hash": "sha256:73a5e3e88f6aa4bbff2f851a44b28376dd4abc4ca0e74dd9dcbdfb11283d2c17",
+    "scope": "Final implementation and CI integration; completion-only documentation/status updates subsequently validated by focused gates."
+  },
+  "status_transition": {
+    "red_exit_code": 1,
+    "red_output_hash": "sha256:6a8d943b1b8a5ce822a245e92cd83b83915b956c4f9bc7992e70e47be4ffc9ae",
+    "green_exit_code": 0,
+    "green_output_hash": "sha256:e22104c45ffdb6ec64044eb32ce4391994c7c947542d7cf2fb52bb03a7296e30",
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "tools/status-check.ps1"
+    ]
+  },
+  "completion_audit": [
+    {
+      "requirement": "Independent byte/type/feature/import/structure validation",
+      "evidence": "src/lib.rs validate; seven validation tests; TDD red/green stack/group/type-tag boundaries",
+      "status": "passed"
+    },
+    {
+      "requirement": "Hostile-input totality and independent acceptance check",
+      "evidence": "5819 deterministic byte cases; 60 accepted, independently validated by V8 without execution",
+      "status": "passed"
+    },
+    {
+      "requirement": "Independent semantics and actual execution",
+      "evidence": "296 primary/SSA/Python/Wasmtime/V8 agreements per focused mode; full panic identity preserved",
+      "status": "passed"
+    },
+    {
+      "requirement": "Wrong-code detector and retained minimal regressions",
+      "evidence": "32 valid wrong-code controls detected; four families reduced over all subsets of three removable statements",
+      "status": "passed"
+    },
+    {
+      "requirement": "Determinism, metamorphics and actual artifact bindings",
+      "evidence": "296 repeated emits; refreshed M2-002 102 metamorphics and byte-identical 13-role artifact builds on both runtime modes",
+      "status": "passed"
+    },
+    {
+      "requirement": "Research, budgets, maintenance and aggregate gate",
+      "evidence": "README primary-source/alternative record; five sampled process trials per suite; exact pins/input closure; aggregate and status gates",
+      "status": "passed"
+    }
+  ]
+}

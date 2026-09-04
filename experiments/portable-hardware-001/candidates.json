@@ -1,0 +1,94 @@
+{
+  "schema": "anvl-portable-hardware-candidates/1",
+  "status": "frozen-before-remote-implementation",
+  "method": "Hard-constraint comparison followed by qualitative tradeoffs. This ranks the first bounded private-repository correctness campaign, not every future hardware lab or performance environment.",
+  "hard_constraints": [
+    {"id": "H01", "requirement": "Preserve accepted ANVL semantics, M2 artifact/profile versions, and exact Wasmtime/Wasmi engine settings."},
+    {"id": "H02", "requirement": "Execute natively on a second provider or physical host whose reported ISA is ARM64/AArch64; cross-compilation or QEMU alone cannot pass."},
+    {"id": "H03", "requirement": "Build ANVL host tools natively on ARM64 and run portable artifacts built independently on both x86-64 and ARM64."},
+    {"id": "H04", "requirement": "Support the owner's private-repository constraint without publishing source or evidence."},
+    {"id": "H05", "requirement": "Use the owner's existing GitHub path and included standard-runner allowance before creating another provider account, buying hardware, or authorizing paid overage."},
+    {"id": "H06", "requirement": "Bind both host runs to one commit and compare byte hashes plus complete semantic observations across all existing oracles."},
+    {"id": "H07", "requirement": "Use minimal workflow permissions, no repository secrets, no persisted checkout credential, and immutable full-SHA action pins."},
+    {"id": "H08", "requirement": "Retain durable normalized evidence in the repository rather than relying only on expiring logs or artifacts."},
+    {"id": "H09", "requirement": "Declare owner, external-account, hosted-hardware, and credential boundaries without treating an agent or emulation as an external attestor."},
+    {"id": "H10", "requirement": "Start with a manual workflow after approval; add pull-request/push triggers only after the owner accepts the recurring cost and support policy."},
+    {"id": "H11", "requirement": "Support pinned Rust, PowerShell, Python, Wasmtime, Wasmi, and the focused M2 corpus on Ubuntu ARM64."},
+    {"id": "H12", "requirement": "Exclude bare-metal, stable microarchitecture performance, hard-real-time, safety, flight, certification, and native-ARM-codegen claims."}
+  ],
+  "candidates": [
+    {
+      "id": "C01",
+      "name": "Current Windows machine plus WSL",
+      "hard_pass": false,
+      "fails": ["H02", "H03"],
+      "tradeoff": "Free, local, and already useful for OS portability, but Windows and WSL share the same x86-64 processor and physical computer."
+    },
+    {
+      "id": "C02",
+      "name": "Local QEMU or Docker buildx ARM64 emulation",
+      "hard_pass": false,
+      "fails": ["H02"],
+      "tradeoff": "Excellent fail-fast rehearsal and cross-build coverage on the current machine, but emulation cannot provide the required external native second-ISA evidence or physical performance evidence."
+    },
+    {
+      "id": "C03",
+      "name": "GitHub-hosted x86-64 workflow only",
+      "hard_pass": false,
+      "fails": ["H02", "H03"],
+      "tradeoff": "Adds independent infrastructure and reproducibility, but repeats the existing ISA and therefore does not address the actual M2-006 gap."
+    },
+    {
+      "id": "C04",
+      "name": "Manual OCI Ampere A1 ARM64 VM",
+      "hard_pass": false,
+      "fails": ["H05", "H10"],
+      "tradeoff": "Can provide interactive native ARM64 debugging and may fit an Always Free allowance, but requires a new cloud account, credentials, capacity, image hardening, cleanup, and manually maintained reproduction. Retain as the first fallback if hosted CI blocks required execution."
+    },
+    {
+      "id": "C05",
+      "name": "AWS Graviton virtual machine or bare-metal instance",
+      "hard_pass": false,
+      "fails": ["H05", "H10"],
+      "tradeoff": "Offers mature ARM64 and eventual bare-metal choices, but introduces a paid account and substantially more provisioning and cost authority than this correctness campaign needs."
+    },
+    {
+      "id": "C06",
+      "name": "Private GitHub Actions x86-64/ARM64 correctness matrix with later physical-performance gate",
+      "hard_pass": true,
+      "fails": [],
+      "tradeoff": "Uses an ephemeral virtualized host and included private-repository minutes, so exact machine identity and stable comparative performance are unavailable. It is the smallest repeatable native second-ISA correctness path and keeps bare-metal performance explicitly deferred.",
+      "disposition": "recommend-for-owner-review-pending-remote-evidence"
+    },
+    {
+      "id": "C07",
+      "name": "Buy or borrow an ARM64 single-board computer",
+      "hard_pass": false,
+      "fails": ["H05", "H10"],
+      "tradeoff": "Provides inspectable physical hardware and stable repeated measurements, but adds purchase or coordination, device administration, availability, and self-hosted-runner security. It becomes appropriate before representative hardware-performance claims."
+    },
+    {
+      "id": "C08",
+      "name": "GitHub-hosted Apple Silicon macOS runner",
+      "hard_pass": false,
+      "fails": ["H05", "H11"],
+      "tradeoff": "Provides another ARM64 ecosystem and useful later OS diversity, but costs materially more, changes both ISA and OS, and cannot reproduce the Ubuntu containment path."
+    },
+    {
+      "id": "C09",
+      "name": "Third-party cross-architecture CI service",
+      "hard_pass": false,
+      "fails": ["H05", "H09"],
+      "tradeoff": "Could add provider diversity, but a new account, trust policy, credentials, billing model, and runner attestation surface add no necessary evidence while GitHub ARM64 is available."
+    }
+  ],
+  "soft_tradeoffs": [
+    {"axis": "cash and setup cost", "best": ["C01", "C02", "C03", "C06"], "selected_cost": "C06 consumes private Actions minutes and needs a GitHub remote."},
+    {"axis": "native second-ISA correctness", "best": ["C04", "C05", "C06", "C07", "C08"], "selected_cost": "C06 exposes a provider VM rather than inspectable bare metal."},
+    {"axis": "repeatability", "best": ["C06"], "selected_cost": "Runner images evolve, so every run must capture exact image and tool versions."},
+    {"axis": "interactive debugging", "best": ["C04", "C05", "C07"], "selected_cost": "C06 failures must be reproduced through logs or a local/emulated preflight."},
+    {"axis": "stable performance", "best": ["C07", "C05"], "selected_cost": "C06 timing is diagnostic only and cannot rank architectures."},
+    {"axis": "supply-chain surface", "best": ["C01", "C02"], "selected_cost": "C06 adds hosted Actions and artifact transfer, mitigated by read-only permissions and full-SHA pins."}
+  ],
+  "first_principles_candidate": "Treat portability as a crossing matrix rather than an architecture label: two native builders, two native runtime hosts, one immutable commit, digest-addressed portable subjects, complete semantic observations, explicit operational context, and a claim lattice that can accept semantic portability while independently rejecting containment or performance promotion."
+}
