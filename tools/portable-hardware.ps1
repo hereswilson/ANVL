@@ -148,7 +148,8 @@ function Test-AnvlPortabilityWorkflow([string]$Path) {
     foreach ($token in @(
         'workflow_dispatch:', 'permissions:', 'contents: read', 'ubuntu-24.04', 'ubuntu-24.04-arm',
         'persist-credentials: false', 'timeout-minutes:', 'cancel-in-progress: true',
-        'sudo apt-get update', 'sudo apt-get install --yes bubblewrap',
+        'sudo apt-get update', 'sudo apt-get install --yes bubblewrap apparmor-profiles apparmor-utils',
+        'bwrap-userns-restrict', 'apparmor_parser -r',
         'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd',
         'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a',
         'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c',

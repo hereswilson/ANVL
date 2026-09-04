@@ -328,6 +328,7 @@ def main() -> int:
         if process.poll() is None:
             process.kill()
         process.wait()
+        child_stderr = process.stderr.read(4096).strip() if process.stderr is not None else ""
         detected = None
         if "resource_exhausted: output" in str(error):
             detected = "resource_exhausted"
@@ -348,7 +349,11 @@ def main() -> int:
             }
             emit_report(report, invocation_id, engine, None, args.public_result)
             return 0
-        print(f"supervisor classification diagnostic: mode={probe_mode} peak={peak_memory} accounting={accounting}", file=sys.stderr)
+        print(
+            f"supervisor classification diagnostic: mode={probe_mode} peak={peak_memory} "
+            f"accounting={accounting} child_stderr={child_stderr!r}",
+            file=sys.stderr,
+        )
         raise
     except BaseException:
         subprocess.run(
