@@ -46,7 +46,23 @@
       "experiments/native-backend-001/bridge/src/main.rs",
       "experiments/native-backend-001/bridge.py",
       "experiments/native-backend-001/test-bridge.py",
-      "experiments/native-backend-001/check-bridge.ps1"
+      "experiments/native-backend-001/check-bridge.ps1",
+      "experiments/native-backend-001/scalar-native-contract.json",
+      "experiments/native-backend-001/scalar-contract-amendments.md",
+      "experiments/native-backend-001/local-sdk.json",
+      "experiments/native-backend-001/lower.py",
+      "experiments/native-backend-001/native.py",
+      "experiments/native-backend-001/runner.c",
+      "experiments/native-backend-001/start.s",
+      "experiments/native-backend-001/test-lowering.py",
+      "experiments/native-backend-001/test-native.py",
+      "experiments/native-backend-001/exhaustive.py",
+      "experiments/native-backend-001/test-exhaustive.py",
+      "experiments/native-backend-001/mutation-contract.json",
+      "experiments/native-backend-001/mutations.py",
+      "experiments/native-backend-001/test-mutations.py",
+      "experiments/native-backend-001/scalar-results.json",
+      "experiments/native-backend-001/test-scalar-record.py"
     ],
     "semantic_change": false
   },
@@ -144,6 +160,164 @@
       "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
       "exit_code": 0,
       "output_hash": "sha256:5f5981f8c26e9134a4bb0a03916e7a608d9add5f630ce106373856bad3f1e985"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-lowering.py target/native-backend-001/bridge-linux/debug/anvl-native-probe-bridge"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:9c4758e8fe2b8b51475b21be7697962aa685ac3b9b2d73f5e791c0314b9198d3"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-lowering.py target/native-backend-001/bridge-linux/debug/anvl-native-probe-bridge"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:75984d4cd55858cc9290d18297297e5fd0331495d961998d5fb0f632921f748d"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-native.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:0cf0316965c93c93cb81bcb6d49c15a39832d6256ea30c0b9e9fcecead928351"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-native.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ce8f4afc7aaaf9660ec168ff01b02fa1378a55d1600bfe58fad00cf0a4202276"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-exhaustive.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:a99f7bdb1feabe1850a496aa2154e6dc757da10d3be43bc82495c26eb28e51db"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-exhaustive.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d9fc433061862662d25122c637d42094e20ef9357db20ceaccd670fe0d98cc5a"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-mutations.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:2d0b0558b67da234dbe24470bd5b24b380e3222f1fee78f84df524b966a77b6a"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/test-mutations.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:dea7903d64331e62c88c8d71097b31e736ea4f454b36ed2a666ef61f367915ed"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-scalar-record.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:f9e1b057e34455d49e6e6c236b2b538034dc4356dfad7f31f1d4fad40eccfc5e"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-scalar-record.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6c13069fbe7e95b4aac0e981ff34b1c9dc3258ea6a5d6c41d6d96a0da4f353d6"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/python3 -B experiments/native-backend-001/exhaustive.py target/native-backend-001/scalar-ar_53y21"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e1e5b86d71aef40aad6a6bedff0641934fe4a2c79ddaf16fffff50d2144ee0df"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-scalar-record.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:6f4ace2c9dd6c5228521ea508a670cacf884d0fb91214c96e1754f08ad898b45"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-scalar-record.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:05e2c57974dc95701869eb0c72c678297dd691dbef3a4e4567fa704d3e38f62f"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:7f59fdbb33458627c79e61fb97faa92d962670b03198523fba1fe8840d7823ed"
     }
   ],
   "development": {
@@ -161,20 +335,21 @@
     }
   },
   "results": {
-    "tests_passed": 19,
+    "tests_passed": 25,
     "tests_failed": 0,
     "schema_valid": true
   },
   "known_limits": [
-    "Preparation-contract controls, tool version checks and Windows/WSL scalar bridge tests passed; no ANVL-native candidate has executed or been selected.",
-    "The primary-source contract review and selected Alive2/Csmith/EMI methods are recorded; remaining original-paper follow-ups and actual comparative evaluation are still required.",
-    "Selected official LLVM 23.1.0 tools were signature/hash verified, selectively extracted, runtime-inventoried and version checked. lld is unavailable due to absent ICU 70; no native target SDK or redistribution license closure is claimed.",
-    "P01/P02 exact source fixtures are frozen before bridge/candidate implementation. P03–P08 detailed fixtures, TDD lowering probes, measurements, evaluation, completion checker and owner approval remain required.",
-    "The failed initial directory creation and sandboxed WSL inventory were local setup limitations; task-scoped directory creation and read-only WSL inventory subsequently succeeded.",
-    "The earlier research-preparation continuation was documentation/data-only. The current bridge adds executable behavior and two actual red/green cycles, with a separate record of initial harness compilation and negative-fixture assumptions that failed. See results.json bridge_preparation.",
-    "The 19 governing checks count 13 preparation controls, two Rust tests per host, and one independent integration check per host. Each integration checks 60 complete observations, 12 replays, 32 response mutations and three invalid process inputs; these are not exhaustive or native measurements.",
-    "Both bridge hosts produce identical complete-observation stream hashes. Source projection still trusts the pinned compiler producer; byte/input limits and subprocess timeouts are not native sandbox or 2 GiB OS-boundary evidence.",
-    "Full scripts/check.ps1 passed with the new bridge gate included. Subsequent edits only record that result and receive fresh schema/status validation. Historical external engine evidence is not represented as newly executed."
+    "Actual N01/N02/N03 scalar x86-64 Linux smoke passed 360 complete observations across 72 binaries. All 72 compiled semantic mutants were detected. This is experiment-only, not production native support, i386 execution or architecture selection.",
+    "P02 completed with 655360 source/target inputs, 3932160 complete native evaluations, 60 cells, 160 input batches and 960 successful native commands. No omissions or mismatches; final hashes are bound in scalar-results.json. This is a finite scalar domain, not all source programs.",
+    "Six additional real red/green cycles cover lowering, actual native compilation, exhaustive batching/accounting, compiled semantic fault detection, initial recorded-evidence admission and completed P02 record admission. Results and exact hashes are in results.json scalar_native; prior bridge/protocol cycles remain historical records.",
+    "Twenty-five governing checks count the previous nineteen preparation/bridge checks plus six new suites: lowering, native smoke, batching, native semantic mutations, recorded evidence and actual exhaustive execution. Per-suite observation, malformed-input, containment and mutation counts are separate; test volume is not a language-wide proof.",
+    "Current selected Crocus/Arrival/Debug2/PCC/CakeML memory and FFI methods now supplement the earlier primary-source review. The original PCC scan was visually inspected after text retrieval failed. P03-P08 experiments, comparison, recommendation and owner decision remain required.",
+    "Selected LLVM tools and local GCC/as/ld/bwrap/prlimit runtime closure are hash-pinned. lld remains unused due to ICU 70 absence. No native target SDK, commercial redistribution license closure, target tier or certification is claimed.",
+    "Native code uses a single freestanding C/assembly harness, explicit private tagged scalar ABI and OS containment. Address-space bounds are not RSS measurements. Stateless execve remains permitted for the sole visible executable; this is not a complete hostile-code runtime.",
+    "N01/N02 share LLVM; all routes share the admission/representation/harness. Source-to-graph projection still trusts the pinned producer. No source semantic or production crate changes.",
+    "The aggregate-integrated lightweight gate checks source pins, exact recorded cell coverage, malformed SSA and batching, but does not rerun native code. Missing local artifacts on another checkout are not represented as fresh execution.",
+    "The final full aggregate gate passed with completed P02 record validation included. Subsequent metadata-only evidence updates receive fresh schema/status checks; task scratch is 5669496356 bytes, below its 12 GiB bound."
   ],
   "review": {
     "reviewer": "repository owner hereswilson",

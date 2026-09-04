@@ -3,7 +3,8 @@
 Status: M3-GATE in progress; protocol and first source fixtures frozen,
 code-seam/contract review recorded, not architecture-approved.
 UPGRADE-001 completed at `a94b47d8c0f804dadd1dcab64cfd3ad30da43f66` before this
-gate started. No native backend or new target support is implemented here yet.
+gate started. Three scalar native experiments now run; no production backend
+or new target support is implemented here.
 
 The [task](../../tasks/M3-GATE.json) and [preregistration](preregistration.json)
 preserve the guide's MLIR-to-LLVM baseline while comparing seven alternatives,
@@ -27,7 +28,7 @@ been reviewed; the remaining paper-specific follow-ups are named, not hidden.
 programs over every u8 pair at widths 32/64, plus guarded division branches.
 The standalone [bridge](bridge/src/main.rs) now compiles those actual sources,
 exports a closed scalar subset of `VerifiedProgram`, and preserves input-only
-graph/ordinal projections. Native emitters will receive SSA only, not oracle
+graph/ordinal projections. Native emitters receive SSA only, not oracle
 answers. Unsupported shapes fail closed. The [fixture clarification](fixture-clarifications.md)
 records the existing panic-payload representation without changing the freeze.
 
@@ -36,11 +37,11 @@ Windows and Ubuntu/WSL each agree with the independent model on 60 boundary
 observations across 12 source/target combinations; all 32 response-corruption
 controls are detected, 12 exact replays match, and three malformed/oversized
 process inputs are rejected. Both hosts produce the same canonical observation
-stream digest. This is not the exhaustive 655360-case comparison or native code
-execution. The two Rust implementations remain correlated; the Python model is
+stream digest. These bridge-only counts are separate from native execution
+below. The two Rust implementations remain correlated; the Python model is
 separate, but trusts the pinned producer's source-to-input projection.
 
-Run the new aggregate-integrated bridge check with:
+Run the aggregate-integrated bridge and lightweight scalar checks with:
 
 ```powershell
 pwsh -NoProfile -File experiments/native-backend-001/check-bridge.ps1 -Python <python-executable>
@@ -52,11 +53,11 @@ downloaded or installed. The standalone Cargo lock uses the same versions and
 checksums as the root lock for every external package. No production crate or
 workspace changed. Bridge subprocesses have a 60-second timeout and bounded
 request/interpreter inputs. These checks do not qualify native execution
-containment or enforce the later native probe's 2 GiB OS process boundary.
+containment by themselves. The separate native campaign applies its own
+namespace/syscall/resource boundary, described below.
 
-Next: finish the named paper/contract follow-ups, qualify final probe tool/SDK
-inputs, implement fail-first native lowering tests, and freeze the remaining
-P03–P08 cases before execution. Then measure/compare and draft the owner decision
+Next: freeze the remaining P03–P08 cases and contracts before execution.
+Measure/compare and draft the owner decision
 and ordered M3 tasks. The full native-gate completion checker and architecture
 proposal remain pending. RELEASE-001 is unchanged.
 
@@ -86,7 +87,8 @@ The bundled lld remains unused because ICU 70 is absent; this is an explicit
 toolchain gap, not permission for ambient installation. The pinned LLVM license
 was retrieved; complete redistribution license packaging and native target SDKs
 remain release/implementation obligations. No tools were installed globally,
-and no candidate correctness or performance result exists yet. Installed WSL
+and no general performance result exists yet. The local scalar execution SDK is
+separately pinned in [local-sdk.json](local-sdk.json). Installed WSL
 GitHub CLI 2.45.0 is available for repository operations; it is not a dependency
 of bridge replay.
 
@@ -95,3 +97,59 @@ Core SSA verifier/interpreter, independent Python model and mechanized bridge,
 portable artifact binding helpers, and existing target/profile authority.
 Their native applicability and remaining obligations are recorded in the audit.
 Remote M2 evidence establishes a bounded Wasm host crossing, not a native SDK or ABI.
+
+## Actual scalar native execution (P01/P02 checkpoint)
+
+The immutable [scalar contract](scalar-native-contract.json) and its
+[pre-execution clarification](scalar-contract-amendments.md) define a private
+x86-64 test ABI and explicit tool/runtime closure. Source widths 32 and 64 use
+the same x86-64 u8/bool adapter: this is **not i386 execution**. Widened unsigned
+arithmetic and explicit guards preserve language panics; no speculative LLVM
+overflow/alias assumptions are supplied.
+
+- Three emitters consume the checked SSA: existing MLIR dialects to LLVM,
+  direct LLVM IR, and freestanding C through GCC. LLVM routes share a backend;
+  all routes share admission, representation and the Linux syscall harness.
+- All 72 baseline binaries passed five complete observations each: **360**
+  observations, preserving values or panic payload/subject and empty event/inout
+  fields, at O0/O2 and both source widths. No mismatch or failed compiler
+  attempt occurred in the first implemented native smoke run.
+- All **72 compiled semantic mutants** were detected: changed operator/branch,
+  missing overflow/division guard, wrong panic payload/subject. Each compiled
+  and linked; syntax failure never counted as fault detection. The real red
+  run used no-op injection and correctly failed. Exact one-input reproducers,
+  original SSA/expectations, outputs and native artifacts are retained.
+- Eleven SDK/containment controls passed before native candidate execution:
+  missing/stale tools, I/O, denied open/socket/fork/mmap, partial/excess input,
+  nontermination and output flooding. The payload sees only one read-only
+  executable, no host directories/network, and bounded time/address space/output.
+  Stateless seccomp still permits re-exec of that executable; it is not a
+  call-once filter or certified hostile-code runtime.
+
+[scalar-results.json](scalar-results.json) records completed evidence and input
+pins. The **full exhaustive campaign passed**, retained at
+`target/native-backend-001/scalar-jgtbqmcy`: 655360 source/target inputs,
+3932160 native evaluations, 60 complete cells, 160 input batches and 960
+successful native commands, without skipped pairs or mismatches. Source,
+SSA and independent expectations agree with every decoded native observation.
+Final stream, command and artifact digests are recorded. Detailed per-command records and full observations
+for smoke/fault controls stay in task scratch; hashes bind their summaries.
+
+`check-bridge.ps1` now reruns 36 deterministic emission checks, 288 malformed-SSA
+rejections, full-domain batching/accounting checks, and a recorded-evidence
+checker with 23 corruption controls. This lightweight gate is model-free and
+does **not** rerun native execution. Missing local native artifacts on another
+checkout do not become an execution claim; the gate still checks source pins
+and exact recorded cell coverage. Full native replay uses the pinned WSL SDK:
+
+```bash
+python3 -B experiments/native-backend-001/test-native.py
+python3 -B experiments/native-backend-001/test-mutations.py
+# Use the successful smoke directory printed by test-native.py:
+python3 -B experiments/native-backend-001/exhaustive.py target/native-backend-001/<smoke-directory>
+```
+
+These are bounded semantic microprobes, not performance benchmarks or a
+whole-language proof. Calls/inout/effects/layout, target objects, debug mappings,
+repeatable resource measurements, the N08 comparison and the owner decision
+remain required. Production code, public schemas and RELEASE-001 are unchanged.

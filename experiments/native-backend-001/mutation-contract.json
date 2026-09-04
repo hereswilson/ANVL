@@ -1,0 +1,19 @@
+{
+  "schema": "anvl-native-mutation-contract/1",
+  "state": "frozen_before_mutation_implementation_and_execution",
+  "scope": "Six already frozen P01/P02 code faults; no new source semantics or production behavior.",
+  "widths": [32, 64],
+  "routes": ["N01", "N02", "N03"],
+  "levels": [0, 2],
+  "cases": [
+    {"fault":"add_to_subtract","fixture":"u8-add","arguments":[[1,2]]},
+    {"fault":"overflow_guard","fixture":"u8-add","arguments":[[255,1]]},
+    {"fault":"division_guard","fixture":"u8-div","arguments":[[1,0]]},
+    {"fault":"branch_arms","fixture":"guarded-divide","arguments":[[false,255,0]]},
+    {"fault":"panic_payload","fixture":"u8-add","arguments":[[255,1]]},
+    {"fault":"panic_subject","fixture":"u8-add","arguments":[[255,1]]}
+  ],
+  "detection": "All 72 mutated binaries must compile and link successfully. Reject their execution as a complete-observation mismatch, invalid output or abnormal/incomplete exit under the same native containment. Compiler syntax rejection is not a killed semantic mutant. Preserve exact source/SSA/input bindings, emitted artifacts, full expected/actual observations or abnormal output, and commands. No-op injection must fail the test. Invalid division is an intentionally faulty backend, not allowed ANVL behavior.",
+  "independence": "Original source, SSA and independent oracle remain unmodified. Inject into a separate process's native.lower hook only; baseline and exhaustive emitters/files stay unchanged. SSA-level operator/edge mutants are well-shaped; guard/metadata mutants alter emitted text. Shared harness/representation remain correlated evidence.",
+  "limits": "Targeted one-input fault controls, not mutation-score generalization, a native compiler proof, P03-P08 completion or an architecture decision. Existing source/target/input identity corruption controls remain in test-bridge.py."
+}

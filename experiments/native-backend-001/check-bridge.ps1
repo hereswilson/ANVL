@@ -17,5 +17,11 @@ foreach ($arguments in @(
 $producer = Join-Path $target ('debug/anvl-native-probe-bridge' + $(if ($IsWindows) { '.exe' } else { '' }))
 & $Python -B (Join-Path $PSScriptRoot 'test-bridge.py') $producer
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Output 'M3 scalar bridge verified; native lowering, exhaustive execution and architecture promotion remain pending.'
+& $Python -B (Join-Path $PSScriptRoot 'test-lowering.py') $producer
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+foreach ($check in @('test-exhaustive.py', 'test-scalar-record.py')) {
+    & $Python -B (Join-Path $PSScriptRoot $check)
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+Write-Output 'M3 bridge, lowering admission, domain accounting and recorded scalar evidence verified; native execution is a separate campaign and architecture promotion remains pending.'
 exit 0

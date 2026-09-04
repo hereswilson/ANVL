@@ -1,7 +1,7 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
-  "status": "bridge_qualified_native_probes_pending",
+  "status": "scalar_native_p01_p02_and_targeted_fault_controls_passed",
   "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
   "preregistration_sha256": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
   "preparation_tests": {
@@ -61,12 +61,222 @@
       "Closed scalar input/shape/interpreter limits and 60-second bridge subprocess timeouts do not establish native sandboxing or the later native probe's 2 GiB OS memory boundary."
     ]
   },
-  "candidate_measurements": [],
+  "scalar_native": {
+    "base_revision": "08298c870a1523eb3ced37c19354801f35a38996",
+    "status": "p01_p02_and_targeted_fault_controls_passed",
+    "record": "scalar-results.json",
+    "record_sha256": "sha256:840ea212c8be8597e8af159ea82b0a978ea2f984fafbb8afa6afc6417d6b72ed",
+    "tdd": [
+      {
+        "phase": "lowering",
+        "command": "python -B experiments/native-backend-001/test-lowering.py target/native-backend-001/bridge-linux/debug/anvl-native-probe-bridge",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/lowering-red.log",
+          "sha256": "9c4758e8fe2b8b51475b21be7697962aa685ac3b9b2d73f5e791c0314b9198d3",
+          "expected_failure": "ValueError: native lowering not implemented."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/lowering-green.log",
+          "sha256": "75984d4cd55858cc9290d18297297e5fd0331495d961998d5fb0f632921f748d"
+        }
+      },
+      {
+        "phase": "native",
+        "command": "python -B experiments/native-backend-001/test-native.py",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/native-red.log",
+          "sha256": "0cf0316965c93c93cb81bcb6d49c15a39832d6256ea30c0b9e9fcecead928351",
+          "expected_failure": "ValueError: native object compilation not implemented, after eleven SDK/containment controls passed."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/native-green-attempt.log",
+          "sha256": "ce8f4afc7aaaf9660ec168ff01b02fa1378a55d1600bfe58fad00cf0a4202276"
+        }
+      },
+      {
+        "phase": "exhaustive_accounting",
+        "command": "python -B experiments/native-backend-001/test-exhaustive.py",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/exhaustive-red.log",
+          "sha256": "a99f7bdb1feabe1850a496aa2154e6dc757da10d3be43bc82495c26eb28e51db",
+          "expected_failure": "AssertionError: all sixteen bounded batches required."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/exhaustive-green.log",
+          "sha256": "d9fc433061862662d25122c637d42094e20ef9357db20ceaccd670fe0d98cc5a"
+        }
+      },
+      {
+        "phase": "mutations",
+        "command": "python -B experiments/native-backend-001/test-mutations.py",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/mutations-red.log",
+          "sha256": "2d0b0558b67da234dbe24470bd5b24b380e3222f1fee78f84df524b966a77b6a",
+          "expected_failure": "AssertionError: undetected semantic mutant add_to_subtract-32-N01-O0; no-op injection must fail."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/mutations-green-attempt.log",
+          "sha256": "dea7903d64331e62c88c8d71097b31e736ea4f454b36ed2a666ef61f367915ed"
+        }
+      },
+      {
+        "phase": "recorded_evidence",
+        "command": "python -B experiments/native-backend-001/test-scalar-record.py",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/scalar-record-red.log",
+          "sha256": "f9e1b057e34455d49e6e6c236b2b538034dc4356dfad7f31f1d4fad40eccfc5e",
+          "expected_failure": "AssertionError: escaped recorded-evidence fault: schema."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/scalar-record-green.log",
+          "sha256": "6c13069fbe7e95b4aac0e981ff34b1c9dc3258ea6a5d6c41d6d96a0da4f353d6"
+        }
+      },
+      {
+        "phase": "completed_exhaustive_record",
+        "command": "python -B experiments/native-backend-001/test-scalar-record.py",
+        "red": {
+          "exit": 1,
+          "log": "target/native-backend-001/p02-record-red.log",
+          "sha256": "6f4ace2c9dd6c5228521ea508a670cacf884d0fb91214c96e1754f08ad898b45",
+          "expected_failure": "ValueError: checkpoint scope; prior checker admits only the explicitly incomplete checkpoint."
+        },
+        "green": {
+          "exit": 0,
+          "log": "target/native-backend-001/p02-record-green.log",
+          "sha256": "05e2c57974dc95701869eb0c72c678297dd691dbef3a4e4567fa704d3e38f62f"
+        }
+      }
+    ],
+    "scope": "Actual checked-source SSA lowered to MLIR/LLVM, direct LLVM and GCC C; x86-64 Linux execution at O0/O2, source widths 32/64. Not i386 execution, production ABI or whole-language proof.",
+    "completed": {
+      "native_binaries": 72,
+      "boundary_observations": 360,
+      "compiled_and_detected_mutants": 72,
+      "sandbox_sdk_controls": 11,
+      "deterministic_text_checks": 36,
+      "malformed_ssa_rejections": 288,
+      "record_corruption_controls": 23,
+      "exhaustive_source_inputs": 655360,
+      "exhaustive_native_evaluations": 3932160,
+      "exhaustive_cells": 60
+    },
+    "exhaustive": {
+      "status": "passed",
+      "directory": "target/native-backend-001/scalar-jgtbqmcy",
+      "artifact": "target/native-backend-001/scalar-jgtbqmcy/exhaustive.json",
+      "sha256": "sha256:af8154876e9b1bc9e431d9325bf9bfa16fb86258f3b3d55a80c9c16087607b79",
+      "commands_sha256": "sha256:8bf5fd09b47e876bdbb46f8406e724c20e13120163a4bf2471d9b3a390265a03",
+      "log": "target/native-backend-001/exhaustive-native.log",
+      "log_sha256": "sha256:e1e5b86d71aef40aad6a6bedff0641934fe4a2c79ddaf16fffff50d2144ee0df",
+      "source_inputs": 655360,
+      "native_evaluations": 3932160,
+      "cells": 60,
+      "input_batches": 160,
+      "native_commands": 960,
+      "failures": 0,
+      "exit_code": 0,
+      "scope": "Every ordered u8 pair for five checked operators at each source width, three routes and O0/O2. Complete observations, not just numeric results. Finite scalar domain, not whole-language or i386 proof."
+    },
+    "integrated_check": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/check-bridge.ps1",
+        "-Python",
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+      ],
+      "exit_code": 0,
+      "log": "target/native-backend-001/scalar-integrated-check.log",
+      "output_hash": "sha256:ce641a55f987b9a2bf36e499bbb475cc6b626c9e326c2e91b20ef2389b8925f1"
+    },
+    "limits": [
+      "N01/N02 share LLVM; all routes share scalar admission/representation and the freestanding runner. Source projection trusts the pinned bridge producer.",
+      "No P06 timing/RSS/performance conclusion is drawn from command timings during correctness testing.",
+      "Targeted guard/operator/branch/panic mutations are not the remaining P03-P08 campaign or proof-carrying validation.",
+      "RLIMIT_AS bounds address space, not measured peak RSS. Stateless execve remains allowed for the sole visible executable; no complete hostile-code or certification claim.",
+      "Initial LangRef.rst fetch failed (404); release-pinned LangRef.md was successfully retrieved before execution. No candidate failure was suppressed; first implemented smoke and semantic-mutant runs passed."
+    ]
+  },
+  "candidate_measurements": [
+    {
+      "candidate": "N01",
+      "scope": "P01 scalar x86-64 Linux only; not final architecture score",
+      "status": "boundary_and_targeted_fault_controls_passed",
+      "native_binaries": 24,
+      "complete_boundary_observations": 120,
+      "compiled_and_detected_mutants": 24,
+      "exhaustive_status": "passed",
+      "performance": "unmeasured",
+      "exhaustive_native_evaluations": 1310720
+    },
+    {
+      "candidate": "N02",
+      "scope": "P01 scalar x86-64 Linux only; not final architecture score",
+      "status": "boundary_and_targeted_fault_controls_passed",
+      "native_binaries": 24,
+      "complete_boundary_observations": 120,
+      "compiled_and_detected_mutants": 24,
+      "exhaustive_status": "passed",
+      "performance": "unmeasured",
+      "exhaustive_native_evaluations": 1310720
+    },
+    {
+      "candidate": "N03",
+      "scope": "P01 scalar x86-64 Linux only; not final architecture score",
+      "status": "boundary_and_targeted_fault_controls_passed",
+      "native_binaries": 24,
+      "complete_boundary_observations": 120,
+      "compiled_and_detected_mutants": 24,
+      "exhaustive_status": "passed",
+      "performance": "unmeasured",
+      "exhaustive_native_evaluations": 1310720
+    }
+  ],
+  "repository_final_scalar_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/p02-final-repository-gate.log",
+    "output_hash": "sha256:7f59fdbb33458627c79e61fb97faa92d962670b03198523fba1fe8840d7823ed",
+    "scope": "Final aggregate gate including completed P02 recorded-evidence validation. Subsequent edits only record this result and receive fresh schema/status checks. Native campaign remains separately executed and hash-bound; historical external engines are not rerun."
+  },
+  "local_budget_checkpoint": {"retained_scratch_bytes":5669496356,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch size after completed native campaign; not a compiler/runtime RSS or speed benchmark."},
+  "repository_scalar_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 0,
+    "log": "target/native-backend-001/scalar-repository-gate.log",
+    "output_hash": "sha256:05ddb28cc627be71357f8568f08f01da380e72aa26f929bd0971c4cca9491e18",
+    "scope": "Full aggregate gate with initial recorded-scalar admission. A later completion-record extension is separately TDD-checked and receives another final gate; historical external engines remain recorded-evidence checks, not reruns."
+  },
   "recommendation": null,
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "Detailed P01/P02 sources, code-seam audit, broad contract review, version-only tool qualification and Windows/WSL bridge checks are recorded. Remaining paper/contract follow-ups, P03–P08 case freezes, native lowering/measurement, exhaustive comparison, completion checker and owner decision remain required.",
+    "P01 native boundary, P02 exhaustive scalar execution and targeted fault controls passed under the pinned scalar SDK. P03-P08 case freezes and measurements, full completion checker, evaluation and owner decision remain required.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {

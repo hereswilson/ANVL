@@ -42,8 +42,12 @@ the comparison protocol, code-seam audit, primary-source contract review and
 first exhaustive source fixtures are in place. The experiment-only checked-SSA
 bridge passes 60 source/SSA/independent-model boundary cases and 32 response
 mutation controls on both Windows and WSL; the complete observation digest is
-identical. A pinned LLVM/MLIR tool subset passes version checks. Native execution,
-the exhaustive comparison and the owner architecture decision remain pending.
+identical. Three experimental native routes (MLIR/LLVM, direct LLVM and GCC C)
+now pass 360 complete boundary observations and detect all 72 compiled fault
+controls in contained x86-64 Linux execution. The full u8-pair campaign also
+passed: 655360 source/target inputs and 3932160 complete native evaluations.
+Broader native contracts, comparative measurements and owner approval remain
+pending. This is not a production native backend or a new target-support tier.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
 revision `a0d00e4344f3b20b43225d825edbc359e13bee2f`: two native x86-64/ARM64
 builders, all four builder/runtime crossings, complete source/independent/SSA/

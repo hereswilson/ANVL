@@ -86,10 +86,53 @@ were also reviewed. Its historical well-formed-but-wrong instruction printing
 and clobber-contract examples show why successful assembly alone is insufficient;
 they are not claims about present CompCert defects (R16).
 
-Before architectural scoring, inspect the remaining papers' applicable methods,
-coverage and trusted-base assumptions (VeriISLE, Debug2, PCC and
-selected CakeML memory/FFI work). Keep abstract-only sources labelled
-as such in `research.json`; a bibliography is not completed deep validation.
+The following additional methods and limitations have now been reviewed:
+
+- [Crocus, sections 3.1-3.3](https://cfallin.org/pubs/asplos2024_veri_isle.pdf):
+  check applicability before equivalence so inconsistent specifications cannot
+  produce a vacuous pass. Width cases and preconditions belong in the query,
+  and concrete counterexamples should be readable in the original IR. This
+  checks individual rules under trusted annotations, not other compiler stages.
+  Consequence for N08: test false/narrowed premises as well as wrong code.
+- [Arrival, sections 3, 5.2.3 and 6](https://cfallin.org/pubs/oopsla2025_arrival.pdf):
+  selective rule chaining trades annotation burden for search cost. Validate
+  actual instruction encodings, not just the symbolic descriptions. The
+  AArch64-focused results retain solver timeouts and uncovered terms; external
+  semantics remain a trust boundary. Consequence: keep unsupported/timeout
+  outcomes distinct from pass and bind the actual output under inspection.
+- [Debug2, sections 2-4, 5.3 and selected section 6 cases](https://arxiv.org/pdf/2011.13994):
+  compare line, backtrace, variable-scope and parameter-value sets, not identical
+  optimized step order. Reference correctness, deterministic execution and
+  pointer exclusions constrain the inference. Diverse generators helped more
+  than simple mutation in that experiment. P05/P08 must separate correct
+  execution from usable debug mappings; our scalar runs do not establish both.
+- [CakeML space costs, sections 1-2](https://cakeml.org/oopsla20.pdf):
+  preserving an output prefix until resource exhaustion is weaker than exact
+  behavior/liveness. Its safe-for-space argument uses compiler-specific IR,
+  stack frames, upfront memory and GC assumptions. For ANVL, name which costs
+  are measured, bounded or proved; a process memory cap proves no application
+  space theorem and supplies no efficiency score.
+- [CakeML I/O, sections 1-3](https://cakeml.org/vstte18.pdf):
+  a verified pipeline still needs a model of FFI/OS behavior, including partial
+  I/O. Its explicit assumptions include exclusive file access and omitted
+  permission/directory modeling. P03 native host shims therefore need exact
+  event/return contracts and independent checks; a compiler theorem alone
+  cannot supply the external-world contract.
+
+- [PCC, original printed pages 107-113, sections 2-3](https://homes.cs.washington.edu/~mernst/teaching/6.893/readings/necula-popl97.pdf):
+  after failed text retrieval, the university scan was downloaded and inspected
+  visually. The consumer recomputes conditions over actual code and checks the
+  proof against its own policy/interface. Loop invariants and representation
+  rules are explicit. The example ignores addition overflow and guarantees its
+  postcondition only on termination. N08 therefore cannot substitute type/memory
+  safety for ANVL's complete value, panic and effect behavior. Small-checker
+  assurance also depends on the policy and formalization being sound.
+
+The original PCC scan is retained at
+`target/native-backend-001/necula-popl97.pdf`, SHA-256
+`53dc6821c9e6ec014ee4fd3dc03c919c1987fdb0f62f14f0feac3321792b572c`.
+Only the named method pages were inspected; no full proof replication, appendix
+audit or transferable performance claim is implied by these paper reviews.
 
 P01/P02 exact source fixtures are now frozen in `fixtures-p01-p02.json` before
 bridge or candidate implementation. Next freeze the remaining probe-specific

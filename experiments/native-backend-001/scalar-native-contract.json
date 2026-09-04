@@ -1,0 +1,47 @@
+{
+  "schema": "anvl-native-scalar-contract/1",
+  "date": "2026-09-04",
+  "base_revision": "08298c870a1523eb3ced37c19354801f35a38996",
+  "state": "frozen_before_native_candidate_implementation_and_execution",
+  "scope": "P01/P02 scalar native experiments, not a production backend, public ABI, complete SDK or target-support tier.",
+  "source_fixtures": "fixtures-p01-p02.json",
+  "source_fixtures_sha256": "428916c7833b88342593d17cf327a927537b6ec91f41e429a82a81a3ea00dcda",
+  "source_widths": [32, 64],
+  "native_triple": "x86_64-unknown-linux-gnu",
+  "data_layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128",
+  "width_boundary": "Both checked-source target configurations are evaluated through the same x86-64 scalar test adapter. Only u8/bool/unit and checked/panic control words are allowed: no usize, pointers, allocations or layout-sensitive values. Source width 32 is NOT an i386 native-ABI or execution claim. Target/source widths remain separately bound and mismatches are rejected.",
+  "private_abi": {
+    "symbol": "anvl_probe",
+    "signature": "System V AMD64: three unsigned 64-bit arguments, one unsigned 64-bit result. Source parameters occupy the first slots; unused slots are zero.",
+    "input": "Each stdin row is three little-endian u64 values (24 bytes), at most 4096 rows. Caller validates bool 0/1 and u8 0..255 against exact source parameter types. The shared runner validates all slots <=255. Partial records and excess rows are errors.",
+    "return": "Normal u8 or bool result is 0..255 with no tag. Panic is (1<<63) | (semantic_node_ordinal<<8) | payload, payload 1=Overflow or 2=DivideByZero. Ordinal must be a u32 source subject in the single entry definition. Unknown tags/unused bits/subjects/payloads are invalid, not expected language panics.",
+    "complete_observation": "Decode only a valid word into the existing complete observation envelope. Preserve entry definition and node ordinal, payload, empty host/allocation events and inout outputs, invalid/incomplete classification. Compare every field against source, SSA and independent observations. No guest-reported effect transcript is introduced.",
+    "runtime": "One shared freestanding Linux x86-64 C/assembly runner compiled with pinned GCC cc1/as, with read/write/exit syscalls and no libc, headers, CRT, libgcc, dynamic loader or allocator. GNU inline assembly is confined to that shared runner, not generated ANVL C. No LTO or whole-runner constant propagation."
+  },
+  "lowering": {
+    "input": "Only the checked producer's SSA field; do not inspect source text, graph oracle or expected observations in emitters. Validate closed types/operations/IDs/edges/subjects and bind exact producer/source/target/input identities before execution.",
+    "arithmetic": "Represent the finite scalar values as i64/unsigned long long. Add and multiply use widened operations, then compare >255; subtract checks left<right before subtracting. Division/remainder take an explicit nonzero-divisor control-flow edge before evaluating the operation. Preserve checked success/panic projections and branch non-evaluation.",
+    "attributes": "No source-supplied LLVM attributes, poison, undef, inbounds, exact, nsw/nuw, noalias, fast-math, traps-as-language-panics or implicit pointer assumptions. Backend-derived attributes after optimization are not input assumptions and remain separately inspectable.",
+    "N01": ["mlir-opt --convert-arith-to-llvm --convert-cf-to-llvm --convert-func-to-llvm --reconcile-unrealized-casts input.mlir -o legal.mlir", "mlir-translate --mlir-to-llvmir legal.mlir -o input.ll", "opt -passes=default<O0 or O2> -S input.ll -o optimized.ll", "llc -mtriple=x86_64-unknown-linux-gnu -mcpu=x86-64 -relocation-model=static -filetype=obj -O=0 or 2 optimized.ll -o probe.o"],
+    "N02": ["opt -passes=default<O0 or O2> -S input.ll -o optimized.ll", "llc -mtriple=x86_64-unknown-linux-gnu -mcpu=x86-64 -relocation-model=static -filetype=obj -O=0 or 2 optimized.ll -o probe.o"],
+    "N03": ["cc1 -quiet -std=c11 -ffreestanding -nostdinc -fno-builtin -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -m64 -march=x86-64 -mtune=generic -mno-red-zone -O0 or -O2 input.c -o probe.s", "as --64 -o probe.o probe.s"],
+    "link": "ld.bfd -m elf_x86_64 -static --build-id=none -z noexecstack -e _start -o probe runner.o start.o probe.o. All tools use explicitly pinned absolute paths, clean environment and task-local inputs; no ambient PATH fallback."
+  },
+  "containment": {
+    "reuse": "Reuse the existing restricted-host Linux namespace design, not its Wasm-specific worker protocol. Bubblewrap 0.9.0 is already installed and harmless launch succeeded; no system policy changes authorized.",
+    "policy": "Empty mount namespace exposing only the static executable read-only; clear environment, new session, all namespaces unshared, nested user namespaces disabled, all capabilities dropped. Seccomp checks x86-64 arch and allows read, write, exit, exit_group and the initial execve only; no open/socket/clone/fork/mmap/ptrace. No host directories or network endpoints are exposed.",
+    "limits": "60-second wall timeout, 2 GiB RLIMIT_AS, 60 CPU seconds, 4 MiB file/output limit, zero core dumps. Seccomp denies descendants and new memory mappings for the static runner. This is local bounded-probe containment, not a certified hostile-code runtime or a full kernel-security proof.",
+    "controls_before_candidate_execution": ["missing/stale tool or SDK rejected before execution", "malformed and excess input rejected", "unexpected output size/tag rejected", "sandbox cannot open host files, create sockets or fork", "native read/write/exit still work", "timeout stops a nonterminating payload", "output flooding is stopped by the file-size bound"],
+    "not_inferred": "Native namespace/resource checks do not broaden Wasm host authority or establish another OS/ISA support tier."
+  },
+  "smoke": {"arithmetic_arguments":[[0,0],[1,0],[255,1],[255,2],[127,2]],"branch_arguments":"exact frozen branch inputs","optimization_levels":[0,2],"approaches":["N01","N02","N03"],"expected_observations_per_approach_per_level":60},
+  "negative_controls": "Keep original frozen arithmetic/guard/branch/panic/identity controls. First run an actual missing-emitter assertion, then baseline and independently decoded native output. Record syntax/tool incompatibilities and any amendments, never silently remove a failed candidate or pair.",
+  "sources": [
+    "https://github.com/containers/bubblewrap#sandbox-security",
+    "https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html",
+    "https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/Overall-Options.html",
+    "https://mlir.llvm.org/docs/Dialects/ArithOps/",
+    "https://mlir.llvm.org/docs/Dialects/ControlFlowDialect/",
+    "https://llvm.org/docs/LangRef.html"
+  ]
+}
