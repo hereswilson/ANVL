@@ -1,0 +1,49 @@
+{
+  "schema": "anvl-native-backend-protocol/1",
+  "task_id": "M3-GATE",
+  "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
+  "date": "2026-09-04",
+  "state": "frozen_before_candidate_measurements",
+  "owner_approved": false,
+  "source_semantics_changed": false,
+  "production_backend_authorized": false,
+  "baseline": "MLIR-to-LLVM",
+  "model_required": false,
+  "hard_constraints": ["verified-ssa", "complete-observations", "no-source-ub-leakage", "explicit-target-sdk", "conservative-attributes", "bounded-authority-resources", "pinned-replay", "backend-neutral-interfaces", "no-inferred-tier", "owner-promotion"],
+  "candidates": [
+    {"id": "N01", "kind": "baseline", "architecture": "Checked Core SSA through a minimal MLIR dialect/conversion stack to LLVM; domain dialects remain optional future additions."},
+    {"id": "N02", "kind": "established", "architecture": "Checked Core SSA directly to conservative LLVM IR; retain a backend-neutral boundary for later MLIR."},
+    {"id": "N03", "kind": "established", "architecture": "Checked Core SSA to a restricted, explicitly defined C subset, then a pinned C toolchain."},
+    {"id": "N04", "kind": "established", "architecture": "Checked Core SSA to Cranelift as the first native baseline, with an optimizing backend only when justified."},
+    {"id": "N05", "kind": "established", "architecture": "Reuse the accepted Wasm lowering and ahead-of-time runtime compilation as a native deployment control, explicitly retaining its runtime closure."},
+    {"id": "N06", "kind": "established", "architecture": "Bridge to verified-compiler infrastructure such as CompCert or CakeML with explicit source/lowering/linker proof boundaries."},
+    {"id": "N07", "kind": "established", "architecture": "Small direct x86-64/AArch64 emitter with minimal dependencies but ANVL-owned instruction selection, ABI, relocation, debug and validation obligations."},
+    {"id": "N08", "kind": "first-principles", "architecture": "Evidence-carrying per-function native lowering: ordinary backend-neutral SSA plus independently checked bounded lowering/assumption receipts, conservative fallback and model-free replay. Compare its incremental trusted base and unique detection with ordinary differential validation; do not assume novelty or benefit."}
+  ],
+  "weights": {"semantic_assurance": 25, "simplicity_and_reversibility": 20, "target_and_abi_coverage": 15, "security_and_supply_chain": 10, "debug_and_provenance": 10, "build_time_and_memory": 8, "runtime_memory_and_size": 8, "agent_independent_tooling": 4},
+  "selection": {
+    "hard_failure_can_be_offset": false,
+    "unknown_is_pass": false,
+    "simpler_wins_ties": true,
+    "ratings": "Ordinal 0..5 judgments must cite research or measurements and carry uncertainty; scores summarize judgments, not prove an optimum.",
+    "sensitivity": "Recompute after removing each axis and under plausible rating intervals. Report changes, ties and measurement gaps; no forced single winner.",
+    "promotion": "Owner approval after complete researched tradeoffs and reproducible bounded evidence; any guide-baseline departure must be explicit. Unknown hard obligations block promotion, while named implementation obligations may be deferred only within the bounded architecture-selection scope."
+  },
+  "research_strata": ["LLVM and MLIR lowering semantics", "credible alternative backend architectures", "poison undef provenance and attributes", "target layout ABI and runtime boundaries", "SDK and cross-build closure", "debug and source provenance", "translation validation and mechanization", "miscompilation fuzzing and reduction", "supply-chain and tool isolation", "build memory and compilation latency", "runtime memory startup speed and size", "model-independent optimization and diagnostic replay"],
+  "source_policy": "Use current primary specifications, implementation documentation and original research; each material claim names its assumptions, contrary evidence, applicability and verification limit. Research citations and historical popularity are not correctness evidence.",
+  "probes": [
+    "P01: Lower the frozen scalar checked-arithmetic/branch seam through at least three feasible paths; cross-check complete outcomes with existing source/SSA and independent expectations.",
+    "P02: Exhaustive u8 operand pairs for checked add/subtract/multiply/divide/remainder, with divide-by-zero and unchosen-branch controls; distinguish a small exhaustive domain from whole-language proof.",
+    "P03: Target-width/layout, scalar calls, ordered effect prefixes and panic/inout copyback probes where the existing SSA authority supports them; explicitly reject unsupported shapes instead of inventing source behavior.",
+    "P04: Debug versus optimized execution, malformed IR and valid-but-wrong mutations, source/target/input mismatch, unsupported attributes and poison/UB assumptions; freeze exact cases before each implementation.",
+    "P05: Repeat deterministic object builds; inspect x86-64/AArch64 ELF, COFF and Mach-O object identities where the pinned tools permit. Never label unexecuted objects or absent SDKs as supported targets.",
+    "P06: Measure compiler wall/peak memory and emitted artifact/debug size; measure native startup/runtime/memory for a runtime-dependent workload that cannot be constant-folded away. Record timer floor and host interference.",
+    "P07: Compare an evidence-carrying lowering/assumption check with ordinary validation using adversarial mutations and explicit trusted-base accounting. Reject the extra layer if it adds no unique useful detection or defensible efficiency region.",
+    "P08: Hash-bound model-free replay, diagnostics/provenance loss and stale SDK/target identity controls. These are deterministic tooling proxies, not human or agent productivity evidence."
+  ],
+  "measurement": {"repetitions": 5, "warmup_runs": 1, "fixed_seed": 31004, "object_emission_is_execution": false, "small_command_timeout_seconds": 60, "probe_process_memory_limit_mib": 2048, "candidate_search_limit": 8, "new_runtime_codegen_variants_per_probe_limit": 3, "report": "Retain all samples, medians, minima/maxima, exact inputs and command lines. No speed ranking below timer resolution or across incomparable hosts. Performance never discharges semantics."},
+  "tool_policy": {"ambient_installation": false, "exact_hashes_required": true, "paid_services": false, "preferred_llvm_release_for_feasibility": "23.1.0", "acquisition": "Inventory first; use official pinned release/package inputs in task-local storage. Record hashes, version, license, provenance/verification availability and dynamic runtime closure before execution. Do not substitute moving tools silently.", "maximum_download_bytes": 3221225472, "maximum_task_tool_storage_bytes": 12884901888, "remote_execution": "No new Actions campaign is implied. New remote execution requires an explicit bounded campaign under the existing private/no-overage controls."},
+  "failure_policy": "Preserve every attempted failure and missing tool/SDK. Minimize defects, add a real fail-first test before a fix, and rerun affected comparisons. Do not weaken limits, discard inconvenient samples or convert timeouts into equivalence.",
+  "amendment_policy": "This is the initial scope protocol, not a claim that every detailed executable case has already been frozen. Record new detailed fixtures and any justified protocol amendment before their candidate execution; retain the original revision and explain the change.",
+  "stop_rule": "Stop architectural expansion when the defined alternatives and strata are resolved within scope, hard obligations and negative controls are accounted for, and a reversible recommendation or explicit unresolved decision is supported. No production backend follows without approval."
+}

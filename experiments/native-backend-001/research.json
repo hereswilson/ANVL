@@ -1,0 +1,68 @@
+{
+  "schema": "anvl-native-backend-research/1",
+  "task_id": "M3-GATE",
+  "status": "initial_sources_only_review_incomplete",
+  "accessed_on": "2026-09-04",
+  "sources": [
+    {
+      "id": "R01",
+      "kind": "official_documentation",
+      "url": "https://releases.llvm.org/23.1.0/docs/ReleaseNotes.html",
+      "title": "LLVM 23.1.0 release notes",
+      "supports": "Version-pinned backend semantics and integration; recent IR, attribute and API changes.",
+      "limit": "Release notes are not the full language reference or evidence that ANVL lowering is correct."
+    },
+    {
+      "id": "R02",
+      "kind": "official_documentation",
+      "url": "https://mlir.llvm.org/docs/Tutorials/Toy/Ch-6/",
+      "title": "MLIR Toy lowering to LLVM",
+      "supports": "Staged conversion, LLVM dialect and LLVM IR emission architecture.",
+      "limit": "Tutorial semantics and illustrative APIs do not establish ANVL legality or the exact 23.1.0 API; check pinned sources before coding."
+    },
+    {
+      "id": "R03",
+      "kind": "official_documentation",
+      "url": "https://cranelift.dev/",
+      "title": "Cranelift project description",
+      "supports": "General embedder-facing native backend, current x86-64 and AArch64 support, compilation-latency focus and verification methods.",
+      "limit": "Project-reported benchmark results are workload-specific; inspect the underlying papers and measure ANVL before ratings."
+    },
+    {
+      "id": "R04",
+      "kind": "official_documentation",
+      "url": "https://github.com/AliveToolkit/alive2",
+      "title": "Alive2 build requirements and translation-validation boundaries",
+      "supports": "Bounded LLVM transformation validation, LLVM compatibility/RTTI requirements and unsupported interprocedural transformations.",
+      "limit": "No Alive2 execution or end-to-end ANVL/native proof has been performed."
+    },
+    {
+      "id": "R05",
+      "kind": "official_documentation",
+      "url": "https://github.com/llvm/llvm-project/releases",
+      "title": "LLVM release artifact verification instructions",
+      "supports": "Official alternate detached-GPG and GitHub-attestation verification workflows.",
+      "limit": "Publisher provenance does not establish absence of compiler bugs or end-to-end ANVL correctness."
+    },
+    {
+      "id": "R06",
+      "kind": "official_documentation",
+      "url": "https://releases.llvm.org/",
+      "title": "LLVM release license and public release-signing keys",
+      "supports": "Authoritative release-key distribution and stated Apache-2.0 with LLVM-exception license.",
+      "limit": "Archive license files and third-party runtime closure still require local inspection before any redistribution."
+    }
+  ],
+  "tool_feasibility": {
+    "llvm_release": "23.1.0",
+    "release_date": "2026-08-25",
+    "metadata_source": "https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-23.1.0",
+    "archive_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.0/LLVM-23.1.0-Linux-X64.tar.xz",
+    "archive_bytes": 2014511320,
+    "provider_digest": "sha256:18da30f77f475688a18f7704d23f9f155ae007ed9922dbed6850a9419d9fec8c",
+    "downloaded": true,
+    "executed": false,
+    "signature_and_attestation": "Detached GPG signature and archive hash verified; see toolchain-verification.json. Attestation companion retained but not cryptographically verified because installed gh lacks that command. No LLVM binary has executed."
+  },
+  "remaining": "All twelve preregistered strata need a complete claim-to-source review, especially independent semantics, UB/provenance, SDK/ABI/debug boundaries, formal/translation validation, alternative backend tradeoffs, supply chain and resource costs. No final candidate score or recommendation exists."
+}

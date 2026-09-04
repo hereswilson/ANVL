@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-native-backend-results/1",
+  "task_id": "M3-GATE",
+  "status": "preparation_only",
+  "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
+  "preregistration_sha256": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
+  "preparation_tests": {
+    "baseline_passed": true,
+    "unsafe_protocol_mutations_rejected": 12,
+    "red_observed": true,
+    "red_output_sha256": "sha256:51d50476cff681da849ef2cbb96f960817709b07b5cf0192a75df9c6d94a71cb",
+    "green_output_sha256": "sha256:67700e9fffa349c8beb4af7d7f68c1ff8f684fe9cfd0fe7288dd6fbd9359db88"
+  },
+  "candidate_measurements": [],
+  "recommendation": null,
+  "owner_approval": null,
+  "limits": [
+    "Protocol tests do not establish native correctness, performance or architectural preference.",
+    "Research, detailed case freeze, tool verification, lowering probes, comparison, completion checker and owner decision remain required.",
+    "No production backend, language semantics, public tier or release authorization changed."
+  ],
+  "repository_preparation_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 0,
+    "output_hash": "sha256:1b4c4b062138aed3c14469db010581fe64d4919e318411c1a309f2f43f532b94",
+    "log": "target/native-backend-001/repository-preparation.log"
+  },
+  "toolchain_preparation": "Archive digest and release signature verified; extraction, licenses, runtime closure and execution pending. See toolchain-verification.json."
+}

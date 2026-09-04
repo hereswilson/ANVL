@@ -1,0 +1,115 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M3-GATE",
+  "base_revision": "a94b47d8c0f804dadd1dcab64cfd3ad30da43f66",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Research and compare before promotion; real fail-first executable checks, hard safety constraints and owner authority stay outside candidate selection."
+  },
+  "inputs": {
+    "spec_rules": [
+      "BACKEND-001",
+      "BACKEND-002",
+      "ENG-002",
+      "LLVM-001",
+      "PORT-001",
+      "PORT-002",
+      "ROADMAP-001",
+      "TST-001",
+      "TST-006"
+    ],
+    "context_hash": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1"
+  },
+  "changes": {
+    "files": [
+      "README.md",
+      "tasks/M3-GATE.json",
+      "evidence/agent/M3-GATE.json",
+      "experiments/native-backend-001/README.md",
+      "experiments/native-backend-001/preregistration.json",
+      "experiments/native-backend-001/test-protocol.ps1",
+      "experiments/native-backend-001/research.json",
+      "experiments/native-backend-001/results.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "scripts/check.ps1",
+      "experiments/native-backend-001/toolchain-verification.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/test-protocol.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:51d50476cff681da849ef2cbb96f960817709b07b5cf0192a75df9c6d94a71cb"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/test-protocol.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:67700e9fffa349c8beb4af7d7f68c1ff8f684fe9cfd0fe7288dd6fbd9359db88"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:1b4c4b062138aed3c14469db010581fe64d4919e318411c1a309f2f43f532b94"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/test-protocol.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:51d50476cff681da849ef2cbb96f960817709b07b5cf0192a75df9c6d94a71cb",
+      "expected_failure": "The preparation-contract check rejected the missing preregistration before the frozen protocol was added."
+    },
+    "green": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/test-protocol.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:67700e9fffa349c8beb4af7d7f68c1ff8f684fe9cfd0fe7288dd6fbd9359db88"
+    }
+  },
+  "results": {
+    "tests_passed": 13,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Only the preparation protocol and twelve unsafe-policy controls have passed; no native candidate has been executed or selected.",
+    "The initial primary-source collection is not the completed broad/deep research review.",
+    "The exact official LLVM archive was downloaded and its digest and detached GPG signature verified in task-local storage; no LLVM binary has been extracted or executed. License files, selected executable hashes and runtime closure remain pending.",
+    "Detailed fixtures, code-level seam audit, research, pinned tools, TDD probes, evaluation, full completion checker and owner approval remain required.",
+    "The failed initial directory creation and sandboxed WSL inventory were local setup limitations; task-scoped directory creation and read-only WSL inventory subsequently succeeded."
+  ],
+  "review": {
+    "reviewer": "repository owner hereswilson",
+    "status": "Goal execution authorized; architecture recommendation and owner decision pending."
+  }
+}

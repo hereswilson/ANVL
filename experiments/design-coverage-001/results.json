@@ -1,7 +1,7 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m2_second_isa_bounded_evidence_complete",
+  "status": "m3_native_architecture_review_active_after_upgrade_validation",
   "owner_outcome": {
     "reviewer": "hereswilson",
     "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge", "Decision 0038 dedicated checked-source elaboration", "Decision 0039 pre-M2 authority closure", "Decision 0040 layered portable backend architecture", "Decision 0041 bounded typed Component projection", "Decision 0042 capability-sealed restricted host", "Decision 0043 native second-ISA portability"],
@@ -11,7 +11,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:7e00fb9d366c222fdf247d6ab60d8914047bc00d10b4a12fa310d21d29398015"
+    "ledger": "sha256:9d912bca569274817ae5841be89e8006d2c2c3aa1da04759b81d428e32d0d025"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -341,9 +341,8 @@
     "count": 34,
     "owner_decision_required": [],
     "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1F-INDEPENDENT-SEMANTICS", "F-M2-PORTABLE", "F-M2-COMPONENT-CONTRACT", "F-M2-RESTRICTED-HOST", "F-M2-SECOND-ISA"],
-    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL"],
+    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL", "F-M3-NATIVE"],
     "researched_and_deferred_to_recorded_trigger": [
-      "F-M3-NATIVE",
       "F-M4-BUILD-STAGE1",
       "F-M5-BOOTSTRAP",
       "F-M6-CORE1-ADMISSION",
@@ -351,7 +350,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1 and M2 are complete at their bounded internal or engineering evidence levels and RELEASE-001 preserves genuine independent review before public release. Decisions 0040 through 0043 cover portable architecture, Component contract, restricted host and native second-ISA validation. Private run 33901567694 supplies durable native ARM64, four-cell, containment and separate-verifier evidence for M2-006. Native M3 lowering, full backend correctness, production security, certification, adoption and superiority remain separately gated."
+    "finding": "M1 and M2 remain complete at their bounded evidence levels. UPGRADE-001 separately requalified current dependencies, including private native-host run 33913244971, without rewriting historical M2 evidence. M3-GATE is active with a frozen comparison protocol and test-first preparation controls; full research, native probes, architecture selection and owner approval remain pending. RELEASE-001 and all public target, correctness, security, certification and superiority boundaries remain unchanged."
   },
   "holdout_results": [
     {

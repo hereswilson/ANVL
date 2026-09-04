@@ -7,7 +7,7 @@
     "search_stays_outside_trusted_kernel": true,
     "activation_rule": "When a high-cost or difficult-to-reverse frontier becomes active, compare a conservative baseline, serious established alternatives, and at least one first-principles or synthesized candidate before dependent architecture is frozen."
   },
-  "reviewed_on": "2026-09-03",
+  "reviewed_on": "2026-09-04",
   "decision_root": "spec/decisions",
   "sources": [
     {
@@ -939,6 +939,16 @@
       "accessed_on": "2026-09-04",
       "supports": ["0043", "F-M2-SECOND-ISA"],
       "caution": "Twenty-five sources, nine candidates and local probes justify the private hosted-runner experiment, not a native AArch64 backend, bare-metal performance, certification, production security or public release."
+    },
+    {
+      "id": "S094",
+      "kind": "local_evidence",
+      "title": "M3 native-backend pre-measurement protocol",
+      "url": "experiments/native-backend-001/preregistration.json",
+      "pin": "sha256:066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
+      "accessed_on": "2026-09-04",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "Preparation and initial research only; no native candidate result, completed architecture review, owner promotion or new target claim."
     }
   ],
   "decisions": [
@@ -1960,7 +1970,7 @@
       "id": "F-M3-NATIVE",
       "scope": "Native MLIR and LLVM lowering, target descriptors, ABI boundaries, optimization contracts, validation, and tier policy",
       "risk": "critical",
-      "review_state": "researched_deferred",
+      "review_state": "active",
       "earliest_review_point": "During Core SSA design and after M2 differential infrastructure exists",
       "latest_safe_point": "Before M3 publishes a native ABI or enables aggressive LLVM attributes",
       "activation_tasks": ["M3-GATE"],
@@ -1968,11 +1978,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Unsafe LLVM assumptions, unversioned target facts, or premature ABI stability block native release claims.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S016", "S018", "S019", "S026"],
-      "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "Cranelift or another native backend for the baseline"],
+      "source_ids": ["S016", "S018", "S019", "S026", "S094"],
+      "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "C lowering", "Cranelift", "retained Wasm AOT", "verified compiler infrastructure", "small direct native emitter", "first-principles: independently checked evidence-carrying lowering with conservative fallback"],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "CompCert's documented proof boundary is a useful model for stating exactly which native stages are and are not covered."
+      "notes": "M3-GATE began only after UPGRADE-001 completed current dependency requalification. Its frozen protocol compares eight approaches and keeps ten hard constraints ahead of ratings. Preparation tests pass; code-level audit, research, tool verification, candidate probes, architecture evaluation and owner decision remain pending. The guide's MLIR-to-LLVM baseline is not changed by activation."
     },
     {
       "id": "F-M4-BUILD-STAGE1",
