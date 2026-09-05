@@ -21,5 +21,11 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $Python -B (Join-Path $PSScriptRoot 'test-host-record.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Output 'Host graph/SSA/independent corpus, frozen input pins, native text and evidence controls pass; actual native host execution remains pending.'
+& $Python -B (Join-Path $PSScriptRoot 'test-host-session.py') $producer
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $Python -B (Join-Path $PSScriptRoot 'test-host-mutations.py') $producer
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $Python -B (Join-Path $PSScriptRoot 'test-host-native-record.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Output 'Host source, protocol, native text/injection and recorded native evidence checks pass; heavy native campaigns are not rerun here.'
 exit 0

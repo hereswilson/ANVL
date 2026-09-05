@@ -1,0 +1,36 @@
+{
+  "schema": "anvl-native-host-campaign-plan/1",
+  "state": "specified_before_native_supervisor_implementation_and_execution",
+  "base_revision": "9c4385f4bf2196d1548b2b4646d2616ba1dd66ad",
+  "contract_sha256": "114157819e7babea43bebf336505c82bc6cc87ec7171e16e9e93e389a81bf304",
+  "fixture_freeze_sha256": "bc3e04b4bcdb7b7d132919914a277e886dfe1435a4e1d9249e7b311fd3e97924",
+  "baseline": {"binaries": 72, "processes": 216, "complete_observations": 12300, "external_request_rejections": 12},
+  "supervisor": [
+    "Only input SSA, current invocation argument and fixed echo authority enter the supervisor; no expected observations or future response transcript.",
+    "Record an event only when all response bytes have been written; this proves pipe delivery, not guest consumption.",
+    "Accumulate short frames, enforce sequential row/ordinal, canonical values, zero padding and no pipelined request while a reply is pending.",
+    "The 129th request is recorded separately before reply, and terminates the process without a completed language observation.",
+    "Use the unchanged NativeTools.execute_bytes sandbox and prlimit limits; stdout has an explicit 4 MiB pipe counter, stderr a bounded temporary file. Terminate and reap on timeout/protocol failure.",
+    "Early but structurally valid completion is detected by the independent complete-observation comparison, not by an expected-trace-aware supervisor."
+  ],
+  "protocol_controls": ["short_reads", "short_writes", "partial_response_no_event", "row_reset", "128_requests", "129th_rejected", "wrong_tag", "wrong_row", "wrong_ordinal", "noncanonical_argument", "pending_input", "pending_reply", "partial_eof", "extra_output", "invalid_completion", "nonzero_exit", "invalid_inputs", "early_completion_comparison"],
+  "execution_controls": ["missing_sdk", "stale_sdk", "open_denied", "socket_denied", "fork_denied", "mmap_denied", "short_input", "65_rows", "noncanonical_input", "nonzero_padding", "timeout", "file_output_bound", "interactive_partial_io", "interactive_trailing_bytes", "interactive_partial_eof", "interactive_flood_rejection", "interactive_timeout"],
+  "compiled_mutations": {
+    "fixture": "nested-panic",
+    "input": 255,
+    "widths": [32, 64],
+    "routes": ["N01", "N02", "N03"],
+    "levels": [0, 2],
+    "recipes": {
+      "missing": "Replace each external echo call by its input, preserving values but removing actual events.",
+      "reordered": "Swap request arguments 1 and 2 before external calls; return original inputs to preserve source values while corrupting event order.",
+      "extra": "Execute an additional echo(200) before each real call, modeling the untaken branch becoming observable.",
+      "wrong_response_use": "Keep the correct external request and response, but feed zero to the caller instead of that response.",
+      "panic_prefix": "Issue an extra echo(77) after the generated entry returns its panic frame.",
+      "copyback": "Overwrite the entry inout output with zero after the generated entry returns."
+    },
+    "count": 72,
+    "detection": "Every mutant must compile and link, then differ in complete observations or be rejected at runtime. Compiler errors and unchanged injection text are failed experiments, not detected mutants."
+  },
+  "scope": "Local Linux x86-64 experimental graph probes only. No new syscall, source semantics, production native backend, public ABI or target tier."
+}

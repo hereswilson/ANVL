@@ -11,7 +11,7 @@
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:e008c2427cc05f36213d8d17395c2b4b029e8a2ac12f7dddf81740a84711f487"
+    "ledger": "sha256:7b402c06b06eede985649510f67da2d65926f4a4b439983d596aede6baa8e77c"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -350,7 +350,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1 and M2 remain complete at their bounded evidence levels. UPGRADE-001 separately requalified current dependencies, including private native-host run 33913244971, without rewriting historical M2 evidence. M3-GATE has passed scalar exhaustive and calls/inout native probes across three routes, with source/independent agreements, compiled faults and exact evidence bindings. P03 host effects/layout, P04-P08 remainder, architecture comparison and owner approval remain pending. RELEASE-001 and all public target, correctness, security, certification and superiority boundaries remain unchanged."
+    "finding": "M1 and M2 remain complete at their bounded evidence levels; UPGRADE-001 separately requalified current dependencies without rewriting historical M2 evidence. M3-GATE passes scalar exhaustive, calls/inout and graph-host native probes across three routes, with complete independent agreements, compiled faults and external host event/request enforcement. P03 width-sensitive layout, P04-P08 remainder, architecture comparison and owner approval remain pending. RELEASE-001 and all public target, correctness, security, certification and superiority boundaries remain unchanged."
   },
   "holdout_results": [
     {

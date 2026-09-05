@@ -50,11 +50,13 @@ The separate P03 calls/inout exporter now agrees with source/SSA/independent
 execution on 1058 cases per host, with 54 response/projection controls. Its
 native calls/inout campaign now passes 6348 complete observations across 156
 binaries and detects all 84 compiled semantic faults, including panic copyback
-and 128 ordered inout parameters. P03 host effects and layouts remain pending.
+and 128 ordered inout parameters.
 Host graph/SSA/independent export is now qualified on 2052 observations per host,
-with matching Windows/Ubuntu digests and 42 transport controls. Native host
-admission and emission texts pass; the external host supervisor and actual
-native host execution are not yet qualified.
+with matching Windows/Ubuntu digests and 42 transport controls. The native host
+campaign now passes 12300 complete observations across 72 binaries, externally
+rejects all twelve 129th-request attempts, and detects all 72 compiled host
+faults. Events come from the separate request/response supervisor. Width-sensitive
+layouts remain pending; these are graph fixtures, not source host-call syntax.
 Broader native contracts, comparative measurements and owner approval remain
 pending. This is not a production native backend or a new target-support tier.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable

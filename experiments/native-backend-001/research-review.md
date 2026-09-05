@@ -207,3 +207,25 @@ prefix separately from the rejection. Native return/panic/inout is decoded only
 through the existing canonical frame rules. External host supervision and these
 I/O rules remain **implementation and execution obligations**, not established
 by the newly qualified graph exporter or deterministic native text checks.
+
+### Host execution follow-through
+
+The subsequent native campaign implements those obligations: a stdlib selector
+loop exchanges real framed requests and replies inside the unchanged sandbox,
+while the comparison oracle stays outside response authority. Events are
+committed only after a full reply write; byte-at-a-time tests qualify partial
+I/O. Complete observations across 72 binaries match, and twelve actual 129th
+requests are rejected before service with their prior 128 events preserved.
+
+The 72 compiled controls demonstrate why checking returned values alone is
+insufficient: removing calls or swapping request arguments while retaining
+their original returned values still corrupts the externally observed trace.
+Extra/post-panic events and wrong response use/copyback are also detected. No
+compiler diagnostic or abnormal exit substitutes for semantic detection.
+
+This is evidence for the bounded implementation, not a CakeML-style FFI theorem
+or a general security proof. Pipe delivery does not prove guest consumption,
+and the common supervisor/decoder/projection and shared LLVM pipeline remain
+trusted/correlated. The routine gate validates retained evidence, not fresh
+native execution. P03 layout, quantitative P06 costs, wider P04-P08 coverage,
+candidate comparison and owner architecture approval remain separate work.

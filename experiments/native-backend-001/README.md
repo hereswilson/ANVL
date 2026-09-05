@@ -56,8 +56,8 @@ request/interpreter inputs. These checks do not qualify native execution
 containment by themselves. The separate native campaign applies its own
 namespace/syscall/resource boundary, described below.
 
-Next: qualify native P03 calls/inout admission and ABI using the now-frozen source
-cases below; freeze host graph/layout and remaining P04–P08 details before execution.
+Next: qualify P03 width-sensitive layout using the existing graph authority;
+freeze the remaining P04–P08 details before their affected executions.
 Measure/compare and draft the owner decision
 and ordered M3 tasks. The full native-gate completion checker and architecture
 proposal remain pending. RELEASE-001 is unchanged.
@@ -285,4 +285,57 @@ execution has occurred at this checkpoint.** Next implement and qualify the
 external bounded request/response supervisor, compile all 72 variants, require
 12300 complete native observations and 12 external 129th-request rejections,
 and exercise compiled omission/order/extra-event faults. Width-sensitive layout
-and the remaining M3-GATE obligations are unchanged.
+and the remaining M3-GATE obligations are unchanged. This paragraph preserves
+the pre-native checkpoint; the following campaign now supplies its host execution.
+
+## Actual native host effects
+
+The [native plan](host-native-plan.json) was specified before the supervisor
+implementation and candidate execution. [Recorded results](host-native-results.json)
+bind **72 binaries, 216 processes and 12300 complete observations** across
+N01/N02/N03, O0/O2 and both source widths. Every complete return/panic, ordered
+host event and inout update agrees with the original graph, SSA and independent
+model. All **12** 129th-request attempts are separately rejected outside the
+guest, before response; each retains the 128 serviced events. They are not
+complete-equivalence successes or ANVL panics.
+
+The dependency-free supervisor uses stdlib nonblocking Unix pipes and the
+unchanged compiler/sandbox helpers. It receives SSA and arguments, never expected
+observations. Only the current invocation is sent, and an event is recorded
+after its entire validated echo reply is written. That establishes pipe delivery,
+not guest consumption. Guest-supplied event lists have no authority. Deadline,
+framing and output failures terminate/reap the process rather than retry it.
+
+Protocol tests cover 31 split requests, bytewise replies/completions, two-row
+independent agreement and 18 positive/negative control families on Windows and
+Ubuntu. Actual execution passes 17 SDK, syscall-denial, malformed input,
+partial-I/O, trailing/EOF, flood and timeout controls. Interactive flood was
+rejected as malformed protocol; the exact 4 MiB file-output bound was tested
+separately. No new syscall, mount, network access or dependency was introduced.
+
+All **72 successfully compiled mutants** yield complete-observation mismatches:
+missing calls, reordered arguments with preserved values, extra events, wrong
+response use, a post-panic event and lost inout copyback. The latter two are
+explicitly adapter faults; the first four alter emitted host-call code. No
+syntax failure or crash is counted as detection. Five real fail-first cycles
+cover the protocol, native execution, no-op mutation injection and evidence
+accounting, including a separate regression that rejects a JSON boolean masquerading
+as optimization level zero. Local raw streams, external event prefixes, compiler inputs, objects,
+executables, source bindings, commands and failed attempts are retained.
+
+The aggregate-integrated gate now also replays the protocol and deterministic
+injections and rejects 22 corrupted native records. It verifies retained native
+artifacts if present, but does not rerun the heavy campaigns or infer execution
+on another checkout. Explicit native replay in the qualified Ubuntu environment:
+
+```bash
+python3 -B experiments/native-backend-001/test-host-native.py
+python3 -B experiments/native-backend-001/test-host-mutations.py target/native-backend-001/bridge-linux/debug/anvl-native-host-bridge --native
+```
+
+Ponytail kept the experiment on the existing native compiler, call decoder,
+syscall controls and source/independent checks. Shared admission, normalization,
+supervision and LLVM remain correlated. The campaign is not proof of all host
+programs, source host syntax, a production native backend, a second native ISA,
+performance advantage or architecture approval. P03 layout and the remaining
+comparison, measurement and owner obligations still block M3-GATE completion.

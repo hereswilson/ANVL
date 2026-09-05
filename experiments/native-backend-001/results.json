@@ -16,7 +16,12 @@
     "output_hash": "sha256:cea02b2ee90618da18c3c97d94f779e5576606596a0acd5ab560cb6d18b508a7",
     "scope": "Full aggregate gate including fresh host graph/SSA/independent corpus, frozen fixture bindings, native admission/text and source record controls. No native host execution. Historical native/external campaigns are recorded-evidence checks. Subsequent receipt-only edits receive fresh schema/status validation."
   },
-  "host_source_budget_checkpoint": {"retained_scratch_bytes":7202288837,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch including both-host exporter builds, measured during aggregate validation. Not compiler/runtime RSS or speed."},
+  "host_source_budget_checkpoint": {
+    "retained_scratch_bytes": 7202288837,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Task scratch including both-host exporter builds, measured during aggregate validation. Not compiler/runtime RSS or speed."
+  },
   "repository_p03_native_gate": {
     "argv": [
       "pwsh",
@@ -53,7 +58,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_and_calls_native_passed_host_export_and_text_qualified",
+  "status": "scalar_calls_and_host_native_passed_layout_and_comparison_pending",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -463,7 +468,7 @@
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "P01/P02 scalar and P03 calls/inout execution with targeted compiled fault controls passed. P03 host effects/layout, P04-P08 remainder, full completion checker, evaluation and owner decision remain required. Earlier checkpoint sections preserve their historical scope; p03_native is the current native extension.",
+    "P01/P02 scalar, P03 calls/inout and graph-host native execution with targeted compiled faults passed. P03 width-sensitive layouts, P04-P08 remainder, full completion checker, comparison and owner decision remain required. Earlier checkpoint sections preserve historical scope; p03_host_native is the current extension.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {
@@ -828,5 +833,241 @@
       "P03 width-sensitive layout",
       "P04-P08 remainder, candidate comparison and owner approval"
     ]
+  },
+  "p03_host_native": {
+    "status": "bounded_host_native_campaign_passed",
+    "base_revision": "9c4385f4bf2196d1548b2b4646d2616ba1dd66ad",
+    "plan": "host-native-plan.json",
+    "record": "host-native-results.json",
+    "record_sha256": "sha256:b95b173c114acb676a27052e6bd8d12149851d3a5d313e1014668bc65ec5c042",
+    "native_binaries": 72,
+    "native_processes": 216,
+    "complete_observations": 12300,
+    "external_request_rejections": 12,
+    "compiled_mutants": 72,
+    "complete_mismatches": 72,
+    "syntax_failures": 0,
+    "runtime_rejections": 0,
+    "execution_controls": 17,
+    "protocol_control_families": 18,
+    "split_request_tests": 31,
+    "record_corruption_controls": 22,
+    "tdd": [
+      {
+        "expected_red": "Missing external host session; partial-I/O and framing tests fail first.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-session.py",
+            "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/host-session-red.log",
+          "output_hash": "sha256:e505ae56a6a4bdde53fee0275b7a36c954bf69e21114cf0ca415a3689945fe5c"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-session.py",
+            "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/host-session-windows-green.log",
+          "output_hash": "sha256:2d918e664706478319f584713992a47c220e0f486096214656f0e2f37e459e25"
+        }
+      },
+      {
+        "expected_red": "Native runner and external supervisor missing before actual compiler/sandbox execution.",
+        "red": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-native.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/host-native-red.log",
+          "output_hash": "sha256:bd31d4762f7e16c2e931aec69560d18b024b39710ad058e3dc2b7d14be4a1ca4"
+        },
+        "green": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-native.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/host-native-green-attempt-1.log",
+          "output_hash": "sha256:fbc3d95bc32167dad64c584a2c9d76603ccb5feaed7a97a07affe092ed6ebb98"
+        }
+      },
+      {
+        "expected_red": "No-op mutation injection fails change assertion; final green also compiles and executes all mutants. Text-only green is recorded separately.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-mutations.py",
+            "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/host-mutations-red.log",
+          "output_hash": "sha256:d96f014a49be86b62e532583bf0429e506a857381ac2e1fb51752f3e95fc66fd"
+        },
+        "green": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-mutations.py",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-host-bridge",
+            "--native"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/host-mutations-native-green-attempt-1.log",
+          "output_hash": "sha256:9599c12852dc5df44d9712b473c1ce2ac90e39f10771e807d6aae5b4200a96cc"
+        }
+      },
+      {
+        "expected_red": "Exact native evidence checker is unimplemented before valid/corrupt record admission.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-native-record.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/host-native-record-red.log",
+          "output_hash": "sha256:e520c5cd40eac00027ad71db5829babde14e0ad35bbecb77a5df7774aac0f8d1"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-native-record.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/host-native-record-green.log",
+          "output_hash": "sha256:81c42df13c717b11042b643273006c5913fc97f927ebec60ca089994fe70d035"
+        }
+      },
+      {
+        "expected_red": "Python bool/int equality accepted a re-signed false optimization level as O0; canonical typed identity rejects it.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-native-record.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/host-native-record-type-red.log",
+          "output_hash": "sha256:47abaee9c3dacfeaeff1d3161684dca3cc392c98ba765951c1d5bcc5f47b4b58"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-host-native-record.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/host-native-record-type-green.log",
+          "output_hash": "sha256:5fbcb9746d0b8c96099be4f72fa7c2831ccfb3b8f0fcd5408f85612eb61ff907"
+        }
+      }
+    ],
+    "additional_replays": [
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-session.py",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-host-bridge"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/host-session-linux-green.log",
+        "output_hash": "sha256:2d918e664706478319f584713992a47c220e0f486096214656f0e2f37e459e25"
+      },
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host-mutations.py",
+          "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/host-mutations-text-green.log",
+        "output_hash": "sha256:31657405ec973d8dd6161b2001cfdf1f6534e9e5b9d7ccd4855d0473cf614ee6"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-native-record.py"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/host-native-record-linux-green.log",
+        "output_hash": "sha256:81c42df13c717b11042b643273006c5913fc97f927ebec60ca089994fe70d035"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-host-native-record.py"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/host-native-record-linux-final.log",
+        "output_hash": "sha256:5fbcb9746d0b8c96099be4f72fa7c2831ccfb3b8f0fcd5408f85612eb61ff907"
+      }
+    ],
+    "pending": [
+      "P03 width-sensitive usize/aggregate layout from existing graph authority",
+      "P04-P08 remaining obligations and quantitative cost/target/provenance checks",
+      "Eight-candidate hard-constraint-first comparison, recommendation, ordered M3 slices and owner approval"
+    ],
+    "scope": "Unchanged x86-64 Linux sandbox, graph-only source host authority, externally serviced events. No source semantics, production backend, public ABI, target tier or release gate changed. Historical checkpoint sections retain their original scope."
+  },
+  "host_native_budget_checkpoint": {
+    "retained_scratch_bytes": 7281980143,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Task scratch after host native baseline and mutations. Not compiler/runtime RSS or speed."
+  },
+  "repository_host_native_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/host-native-repository-gate.log",
+    "output_hash": "sha256:946972a40da401327c320e5512b4b91fe5b14e12f70400320d6c14b777492a75",
+    "scope": "Full aggregate gate passed including fresh source/SSA/independent, external protocol, native text/injection and recorded native evidence checks. Actual native baseline and mutant campaigns finished separately. Historical engine campaigns are recorded-evidence checks. Subsequent receipt-only metadata changes receive fresh schema/status checks."
   }
 }

@@ -135,7 +135,17 @@
     "experiments/native-backend-001/test-host-lower.py",
     "experiments/native-backend-001/host-source-results.json",
     "experiments/native-backend-001/test-host-record.py",
-    "experiments/native-backend-001/check-host-bridge.ps1"
+    "experiments/native-backend-001/check-host-bridge.ps1",
+    "experiments/native-backend-001/host-native-plan.json",
+    "experiments/native-backend-001/host-session.py",
+    "experiments/native-backend-001/test-host-session.py",
+    "experiments/native-backend-001/host-native.py",
+    "experiments/native-backend-001/p03-host-runner.c",
+    "experiments/native-backend-001/test-host-native.py",
+    "experiments/native-backend-001/host-mutations.py",
+    "experiments/native-backend-001/test-host-mutations.py",
+    "experiments/native-backend-001/host-native-results.json",
+    "experiments/native-backend-001/test-host-native-record.py"
   ],
   "constraints": {
     "semantic_change": false,
