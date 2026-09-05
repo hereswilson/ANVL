@@ -145,7 +145,20 @@
     "experiments/native-backend-001/host-mutations.py",
     "experiments/native-backend-001/test-host-mutations.py",
     "experiments/native-backend-001/host-native-results.json",
-    "experiments/native-backend-001/test-host-native-record.py"
+    "experiments/native-backend-001/test-host-native-record.py",
+    "experiments/native-backend-001/p03-layout-contract.json",
+    "experiments/native-backend-001/layout-bridge/Cargo.toml",
+    "experiments/native-backend-001/layout-bridge/Cargo.lock",
+    "experiments/native-backend-001/layout-bridge/build.rs",
+    "experiments/native-backend-001/layout-bridge/src/main.rs",
+    "experiments/native-backend-001/layout.py",
+    "experiments/native-backend-001/test-layout.py",
+    "experiments/native-backend-001/layout-fixture-freeze.json",
+    "experiments/native-backend-001/layout-lower.py",
+    "experiments/native-backend-001/test-layout-lower.py",
+    "experiments/native-backend-001/layout-source-results.json",
+    "experiments/native-backend-001/test-layout-record.py",
+    "experiments/native-backend-001/check-layout-bridge.ps1"
   ],
   "constraints": {
     "semantic_change": false,

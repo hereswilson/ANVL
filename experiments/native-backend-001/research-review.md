@@ -229,3 +229,38 @@ and the common supervisor/decoder/projection and shared LLVM pipeline remain
 trusted/correlated. The routine gate validates retained evidence, not fresh
 native execution. P03 layout, quantitative P06 costs, wider P04-P08 coverage,
 candidate comparison and owner architecture approval remain separate work.
+
+### Width-sensitive aggregate preparation
+
+Rechecked the current primary [LLVM data-layout contract](https://llvm.org/docs/LangRef.html#data-layout),
+[structure representation](https://llvm.org/docs/LangRef.html#structure-type),
+[load alignment](https://llvm.org/docs/LangRef.html#load-instruction), and
+[MLIR LLVM operations](https://mlir.llvm.org/docs/Dialects/LLVM/). Native target
+layout and ANVL source usize width are separate inputs: a usize32 probe can run
+on the x86-64 test runner without claiming native i386 execution. Natural
+padding/alignment must be checked against actual compiled offsets, not inferred
+from matching flattened values. Overstated alignment can introduce undefined
+behavior; unproved alias, overflow and inbounds assumptions remain rejected.
+
+The fixed graph corpus deliberately separates construction evaluation order
+from record declaration order, exercises nested padding and array stride, and
+includes high-bit/max-width arithmetic and bounds failures. Full-width usize64
+cannot share the older scalar probe's high-bit panic encoding. A separate tag
+and scalar-leaf-only wire excludes padding from observations. An independent
+recursive layout calculation supplies expectations, not native execution proof.
+
+This is a conservative reversible probe design, not evidence that natural layout
+beats packed layout or that the chosen wire is a good production ABI. Actual
+MLIR/LLVM/GCC syntax, object layout, optimizer behavior, compiled fault detection
+and resource costs remain to be measured with pinned tools. The graph exporter
+and independent model agree on the 306 fixed cases per host, while shared Rust
+construction/projection and future shared lowering logic remain correlation
+risks. No language change or architecture promotion follows from preparation.
+
+The public [WG14 N1570 C11 committee draft](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf),
+sections 6.2.5p20 and 6.7.2.1p14-17, also specifies contiguous array elements,
+declaration-ordered structure members, implementation-defined alignment and
+possible internal/trailing padding. For the pinned GCC C11 route this supports
+checking actual `sizeof`, `_Alignof` and field offsets rather than treating
+Python arithmetic as native evidence. It is a draft language reference, not an
+x86-64 ABI specification or proof of the forthcoming emitted C code.

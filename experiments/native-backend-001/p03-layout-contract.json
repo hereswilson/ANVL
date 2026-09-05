@@ -1,0 +1,937 @@
+{
+  "schema": "anvl-native-layout-contract/1",
+  "state": "frozen_before_layout_exporter_and_native_implementation",
+  "base_revision": "f9bbe22b8b0c3aea321af3f91dd4f90dca3d0d44",
+  "origin": {
+    "crates/anvl-ssa/tests/m1f_adapter.rs": "136de53e33d473346c928d155c7683a12c9c87ee18b6a04652736b8f8c53470a",
+    "crates/anvl-ssa/src/lib.rs": "c2ad44bd6caa96a1504c8907534fba8bc9908e7daa41045468178367a5a671b9",
+    "crates/anvl-runtime/src/lib.rs": "5e07ae1253e52151b1d224059c4c6aec245a7b21b1dc493abbc232a1fc11a8ad",
+    "crates/anvl-semantic/src/lib.rs": "f294d48755c997f7d8b65ccc99b378198afcbcbfbb83198ffe8744fb93777d8a",
+    "crates/anvl-type/src/lib.rs": "80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+    "semantics/independent/m1f_model.py": "ae4b5c3a3a9120a33addd54f78bee334ecfe60206705c4b50f731829e426f474",
+    "experiments/independent-semantics-001/production-corpus.json": "0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810",
+    "experiments/native-backend-001/native.py": "6d2623aee826529dca671d6049c0b561900edb95003dc409992037ecee2921ab",
+    "experiments/native-backend-001/p03-runner.c": "8aa9d54ee95f83ecda95fceb8b314eb28753d01040206d4f2f88855a8a8dfdc2"
+  },
+  "cases": [
+    {
+      "id": "usize-identity",
+      "inputs": "values",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "usize-identity",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": "usize",
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "local_read",
+              "type": "usize",
+              "effects": [],
+              "binder": "a"
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "usize-add",
+      "inputs": "pairs",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "usize-add",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": "usize",
+            "effects": [
+              "panic"
+            ],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "binary",
+              "type": "usize",
+              "effects": [
+                "panic"
+              ],
+              "operator": "add",
+              "left": {
+                "op": "local_read",
+                "type": "usize",
+                "effects": [],
+                "binder": "a"
+              },
+              "right": {
+                "op": "local_read",
+                "type": "usize",
+                "effects": [],
+                "binder": "b"
+              }
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "usize-subtract",
+      "inputs": "pairs",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "usize-subtract",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": "usize",
+            "effects": [
+              "panic"
+            ],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "binary",
+              "type": "usize",
+              "effects": [
+                "panic"
+              ],
+              "operator": "subtract",
+              "left": {
+                "op": "local_read",
+                "type": "usize",
+                "effects": [],
+                "binder": "a"
+              },
+              "right": {
+                "op": "local_read",
+                "type": "usize",
+                "effects": [],
+                "binder": "b"
+              }
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "mixed-tuple",
+      "inputs": "mixed",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "mixed-tuple",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": {
+              "tuple": [
+                "u8",
+                "usize",
+                "u8"
+              ]
+            },
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "tuple",
+              "type": {
+                "tuple": [
+                  "u8",
+                  "usize",
+                  "u8"
+                ]
+              },
+              "effects": [],
+              "elements": [
+                {
+                  "op": "local_read",
+                  "type": "u8",
+                  "effects": [],
+                  "binder": "a"
+                },
+                {
+                  "op": "local_read",
+                  "type": "usize",
+                  "effects": [],
+                  "binder": "b"
+                },
+                {
+                  "op": "local_read",
+                  "type": "u8",
+                  "effects": [],
+                  "binder": "c"
+                }
+              ]
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "nested-tuple",
+      "inputs": "mixed",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "nested-tuple",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": {
+              "tuple": [
+                "u8",
+                {
+                  "tuple": [
+                    "u8",
+                    "usize"
+                  ]
+                },
+                "u8"
+              ]
+            },
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "tuple",
+              "type": {
+                "tuple": [
+                  "u8",
+                  {
+                    "tuple": [
+                      "u8",
+                      "usize"
+                    ]
+                  },
+                  "u8"
+                ]
+              },
+              "effects": [],
+              "elements": [
+                {
+                  "op": "local_read",
+                  "type": "u8",
+                  "effects": [],
+                  "binder": "a"
+                },
+                {
+                  "op": "tuple",
+                  "type": {
+                    "tuple": [
+                      "u8",
+                      "usize"
+                    ]
+                  },
+                  "effects": [],
+                  "elements": [
+                    {
+                      "op": "local_read",
+                      "type": "u8",
+                      "effects": [],
+                      "binder": "c"
+                    },
+                    {
+                      "op": "local_read",
+                      "type": "usize",
+                      "effects": [],
+                      "binder": "b"
+                    }
+                  ]
+                },
+                {
+                  "op": "literal",
+                  "type": "u8",
+                  "effects": [],
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "record-order",
+      "inputs": "mixed",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "record-order",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": {
+              "nominal": "Packet"
+            },
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "record",
+              "type": {
+                "nominal": "Packet"
+              },
+              "effects": [],
+              "definition": "Packet",
+              "field_count": 3,
+              "fields": [
+                {
+                  "ordinal": 2,
+                  "value": {
+                    "op": "local_read",
+                    "type": "u8",
+                    "effects": [],
+                    "binder": "c"
+                  }
+                },
+                {
+                  "ordinal": 1,
+                  "value": {
+                    "op": "local_read",
+                    "type": "usize",
+                    "effects": [],
+                    "binder": "b"
+                  }
+                },
+                {
+                  "ordinal": 0,
+                  "value": {
+                    "op": "local_read",
+                    "type": "u8",
+                    "effects": [],
+                    "binder": "a"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "record-project",
+      "inputs": "mixed",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "record-project",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "u8",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": "usize",
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "field",
+              "type": "usize",
+              "effects": [],
+              "base": {
+                "op": "record",
+                "type": {
+                  "nominal": "Packet"
+                },
+                "effects": [],
+                "definition": "Packet",
+                "field_count": 3,
+                "fields": [
+                  {
+                    "ordinal": 2,
+                    "value": {
+                      "op": "local_read",
+                      "type": "u8",
+                      "effects": [],
+                      "binder": "c"
+                    }
+                  },
+                  {
+                    "ordinal": 1,
+                    "value": {
+                      "op": "local_read",
+                      "type": "usize",
+                      "effects": [],
+                      "binder": "b"
+                    }
+                  },
+                  {
+                    "ordinal": 0,
+                    "value": {
+                      "op": "local_read",
+                      "type": "u8",
+                      "effects": [],
+                      "binder": "a"
+                    }
+                  }
+                ]
+              },
+              "ordinal": 1
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "array-return",
+      "inputs": "array",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "array-return",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": {
+              "array": {
+                "element": "usize",
+                "length": 3
+              }
+            },
+            "effects": [],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "array",
+              "type": {
+                "array": {
+                  "element": "usize",
+                  "length": 3
+                }
+              },
+              "effects": [],
+              "elements": [
+                {
+                  "op": "local_read",
+                  "type": "usize",
+                  "effects": [],
+                  "binder": "a"
+                },
+                {
+                  "op": "local_read",
+                  "type": "usize",
+                  "effects": [],
+                  "binder": "b"
+                },
+                {
+                  "op": "local_read",
+                  "type": "usize",
+                  "effects": [],
+                  "binder": "c"
+                }
+              ]
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    },
+    {
+      "id": "array-index",
+      "inputs": "indices",
+      "program": {
+        "schema": "anvl-m1f-program/1",
+        "id": "array-index",
+        "target_width": 32,
+        "entry": "main",
+        "definitions": [
+          {
+            "id": "main",
+            "parameters": [
+              {
+                "binder": "a",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "b",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "c",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              },
+              {
+                "binder": "index",
+                "type": "usize",
+                "mode": "read",
+                "ownership": "copy"
+              }
+            ],
+            "result_type": "usize",
+            "effects": [
+              "panic"
+            ],
+            "requires": [],
+            "ensures": [],
+            "body": {
+              "op": "index",
+              "type": "usize",
+              "effects": [
+                "panic"
+              ],
+              "base": {
+                "op": "array",
+                "type": {
+                  "array": {
+                    "element": "usize",
+                    "length": 3
+                  }
+                },
+                "effects": [],
+                "elements": [
+                  {
+                    "op": "local_read",
+                    "type": "usize",
+                    "effects": [],
+                    "binder": "a"
+                  },
+                  {
+                    "op": "local_read",
+                    "type": "usize",
+                    "effects": [],
+                    "binder": "b"
+                  },
+                  {
+                    "op": "local_read",
+                    "type": "usize",
+                    "effects": [],
+                    "binder": "c"
+                  }
+                ]
+              },
+              "index": {
+                "op": "local_read",
+                "type": "usize",
+                "effects": [],
+                "binder": "index"
+              }
+            }
+          }
+        ],
+        "arguments": [],
+        "host": [],
+        "allocator": [],
+        "limits": {
+          "transitions": 4096,
+          "frames": 8,
+          "continuations": 512,
+          "locals": 128,
+          "heap_objects": 0,
+          "value_bytes": 65536,
+          "value_elements": 1024,
+          "value_depth": 16,
+          "trace_events": 0,
+          "allocator_requests": 0,
+          "host_requests": 0,
+          "report_frames": 128
+        }
+      }
+    }
+  ],
+  "values": {
+    "32": [
+      "0",
+      "1",
+      "255",
+      "2147483647",
+      "2147483648",
+      "4294967294",
+      "4294967295"
+    ],
+    "64": [
+      "0",
+      "1",
+      "255",
+      "2147483647",
+      "2147483648",
+      "4294967295",
+      "4294967296",
+      "9223372036854775807",
+      "9223372036854775808",
+      "18446744073709551614",
+      "18446744073709551615"
+    ]
+  },
+  "input_rules": {
+    "values": "Each v yields [v].",
+    "pairs": "Cross each v with 0, 1 and the target-width maximum as [v,b].",
+    "mixed": "Each v yields [17,v,255].",
+    "array": "Each v yields [v,0,target-width maximum].",
+    "indices": "Each v crossed with index 0,1,2,3,target-width maximum yields [v,1,target-width maximum,index].",
+    "decimal_strings": "Value lists are exact decimal strings to avoid host JSON binary64 rounding. Only concrete u64-range JSON integers enter the Rust request and independent program."
+  },
+  "counts": {
+    "graph_width_cases": 18,
+    "oracle_observations": 306,
+    "native_binaries": 108,
+    "native_observations": 1836,
+    "native_layout_queries": 108,
+    "native_processes": 216
+  },
+  "scope": {
+    "types": [
+      "u8",
+      "usize",
+      "fixed tuples depth <= 3",
+      "fixed scalar usize arrays length 3",
+      "one closed Packet record shape inferred consistently from actual verified construction field types"
+    ],
+    "operations": [
+      "constants",
+      "copies",
+      "tuple/array/record construction",
+      "record field projection",
+      "checked usize add/subtract",
+      "checked array indexing",
+      "acyclic checked-control flow"
+    ],
+    "excluded": [
+      "general calls/inout/host extensions (already separate probes)",
+      "empty arrays",
+      "affine values",
+      "unbounded recursion",
+      "source syntax changes",
+      "production ABI",
+      "native i386/ARM64 execution"
+    ]
+  },
+  "layout": {
+    "native_triple": "x86_64-unknown-linux-gnu",
+    "pointer_bits": 64,
+    "source_widths": [
+      32,
+      64
+    ],
+    "byte_order": "little",
+    "representation": "Natural field alignment, declaration-ordinal storage, sequential array elements, no packing. usize storage is source-width u32/u64 even on the x86-64 runner. Private reversible probe representation, not a language/public ABI promise.",
+    "observations": "Wire carries scalar leaves, never padding. Separate native query reports actual size, alignment and field/element offsets for every encountered language aggregate; compare with independent recursive layout arithmetic. Memory operations never overstate alignment.",
+    "ssa_bound": 128,
+    "blocks": 16,
+    "type_depth": 3,
+    "leaves": 16
+  },
+  "wire": {
+    "arguments": "Unchanged 128 little-endian u64 input words, scalar declared inputs followed by zero padding; up to 64 rows.",
+    "output": "129 u64 words. Return: word0=0, word1 onward contains canonical scalar leaves, remaining words zero. Panic: word0=1, word1=payload code (1 Overflow, 2 Bounds), word2=original node ordinal, all remaining words zero; owner is the sole input definition. Separate tag preserves the full usize64 high bit.",
+    "layout_query": "Separate query mode Q, 129 u64 words; deterministic type-order records containing size, alignment and immediate offsets, with exact framing and zero trailing padding.",
+    "limits": "Reuse unchanged x86-64 bwrap/seccomp/prlimit restrictions: 60 seconds, 2 GiB address space, 4 MiB stdout/stderr; no new syscall, path or network authority."
+  },
+  "required_controls": [
+    "changed origin/source/SSA/target/input/producer binding",
+    "usize wrong width, high-bit truncation and arithmetic guard faults",
+    "record ordinal swap with legal compilation",
+    "wrong aggregate offset/array stride and padding leakage",
+    "bounds check omission/wrong panic site",
+    "malformed SSA types, ownership, dominance, record shape, index type and unsupported attributes",
+    "wire type/range/padding/partial/overlong inputs and outputs",
+    "same SDK freshness and syscall/loop/flood containment"
+  ],
+  "research": [
+    {
+      "url": "https://llvm.org/docs/LangRef.html#data-layout",
+      "finding": "Use explicit native data layout; distinguish source usize width from native pointer width."
+    },
+    {
+      "url": "https://llvm.org/docs/LangRef.html#structure-type",
+      "finding": "Ordinary structures use target-layout padding; compare actual compiled offsets. Do not observe or transmit unspecified padding."
+    },
+    {
+      "url": "https://llvm.org/docs/LangRef.html#load-instruction",
+      "finding": "Overstated alignment is UB; use conservative alignment and reject unproved attributes."
+    },
+    {
+      "url": "https://mlir.llvm.org/docs/Dialects/LLVM/",
+      "finding": "Explicit module layout/triple and LLVM struct/array/GEP operations represent the same private memory contract; check pinned-tool acceptance."
+    }
+  ],
+  "staged_freeze": "Freeze these graph programs and input rules now. After graph/SSA/independent qualification, pin exact exported SSA, complete observations and producer identities before native lowering/execution. Detailed compiled fault recipes are frozen before injection."
+}

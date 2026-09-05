@@ -55,8 +55,11 @@ Host graph/SSA/independent export is now qualified on 2052 observations per host
 with matching Windows/Ubuntu digests and 42 transport controls. The native host
 campaign now passes 12300 complete observations across 72 binaries, externally
 rejects all twelve 129th-request attempts, and detects all 72 compiled host
-faults. Events come from the separate request/response supervisor. Width-sensitive
-layouts remain pending; these are graph fixtures, not source host-call syntax.
+faults. Events come from the separate request/response supervisor. The layout
+graph exporter now agrees with the independent model on 306 cases per host at
+both source widths; closed admission rejects 78 malformed variants per host.
+Actual native layout execution remains pending. These are graph fixtures, not
+new source syntax or a production ABI.
 Broader native contracts, comparative measurements and owner approval remain
 pending. This is not a production native backend or a new target-support tier.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable

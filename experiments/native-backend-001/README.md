@@ -339,3 +339,53 @@ supervision and LLVM remain correlated. The campaign is not proof of all host
 programs, source host syntax, a production native backend, a second native ISA,
 performance advantage or architecture approval. P03 layout and the remaining
 comparison, measurement and owner obligations still block M3-GATE completion.
+
+## Width-sensitive layout preparation
+
+The [frozen layout contract](p03-layout-contract.json) covers nine existing
+graph families at both source widths: usize identity/add/subtract, mixed and
+nested tuples, declaration-order records and field projection, and three-element
+usize arrays with checked indexing. Boundary values include the high bit and
+maximum of usize32/usize64, carry/underflow, padding, and valid/out-of-bounds
+indices. This is a fixed boundary corpus, not an exhaustive usize-domain test.
+
+[Recorded source evidence](layout-source-results.json) contains **306** complete
+graph/SSA/independent observations, **18** exact replays, **40** response
+corruptions and three malformed process inputs on each of Windows and Ubuntu.
+All 18 fixture, SSA and observation digests agree and are
+[frozen before native layout lowering](layout-fixture-freeze.json). Exact decimal
+strings in the contract become integer JSON only in Python/Rust; no binary64
+conversion is allowed to round high-bit u64 values.
+
+The small Rust driver reuses the entire existing M1F test adapter through three
+hash-checked build seams. It exports the actual verified SSA; the separate Python
+interpreter evaluates the same input graph and arguments. This reuse keeps
+production files and historical producers untouched, but does not make their
+shared graph/SSA construction or projection independent. All 23 external locked
+packages match root-lock name, version, registry and checksum at capture.
+
+Closed native admission accepts **18** qualified exports and rejects **78**
+malformed variants on each host: unsupported types/attributes, ownership,
+dominance, checked edges, source identity, record shape/order and index typing.
+Twelve independent layout-arithmetic checks cover size, alignment and offsets.
+These calculate native expectations; they are **not native compiler queries**.
+The evidence checker rejects **24** corrupted records, including booleans posing
+as integer counts, and checks retained receipts when present. Missing scratch
+never means fresh execution. The aggregate gate includes `check-layout-bridge.ps1`.
+
+Five actual fail-first cycles cover Rust export, independent response checking,
+SSA admission/layout arithmetic, record accounting and a review-found usize
+constant width mismatch. The extra producer-format controls accept four explicit
+zero/max-width constants and reject twelve missing/wrong-width/type/range
+variants per host; they are not additional frozen graph corpus cases. A separate implementation
+attempt failed Rust compilation on a u16/u8 width comparison; its receipt is
+retained, not counted as a semantic red test. No public ABI, source semantics,
+platform tier, dependency or release gate was added by this experiment.
+
+**Next:** implement three native emitters and a private separate-tag wire codec,
+then qualify 108 binaries, 1836 complete observations and 108 actual layout
+queries under the existing containment limits. Freeze detailed valid-but-wrong
+fault recipes before injection. The separate tag is necessary because the full
+usize64 high bit is data, not a panic flag. Natural aligned memory layout is only
+the reversible probe contract; production representation and P03 completion
+remain unapproved/pending. P04-P08 and architecture comparison still follow.

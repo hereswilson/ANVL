@@ -58,7 +58,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_calls_and_host_native_passed_layout_and_comparison_pending",
+  "status": "scalar_calls_host_native_and_layout_source_passed_native_layout_and_comparison_pending",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -1069,5 +1069,306 @@
     "log": "target/native-backend-001/host-native-repository-gate.log",
     "output_hash": "sha256:946972a40da401327c320e5512b4b91fe5b14e12f70400320d6c14b777492a75",
     "scope": "Full aggregate gate passed including fresh source/SSA/independent, external protocol, native text/injection and recorded native evidence checks. Actual native baseline and mutant campaigns finished separately. Historical engine campaigns are recorded-evidence checks. Subsequent receipt-only metadata changes receive fresh schema/status checks."
+  },
+  "p03_layout_source": {
+    "status": "layout_export_and_admission_qualified_native_execution_pending",
+    "base_revision": "f9bbe22b8b0c3aea321af3f91dd4f90dca3d0d44",
+    "record": "layout-source-results.json",
+    "record_sha256": "10750be34017eeb26a993d363480c532488e47cc82569e34cb0dbe499432f3f2",
+    "fixture_freeze": "layout-fixture-freeze.json",
+    "fixture_freeze_sha256": "7e851feff2a82e78d5a57acbb52763482d5f6aa842eac41b4bd025c69b4f9ae4",
+    "oracle_observations_per_host": 306,
+    "exact_replays_per_host": 18,
+    "transport_corruptions_per_host": 40,
+    "process_input_rejections_per_host": 3,
+    "ssa_admissions_per_host": 18,
+    "ssa_rejections_per_host": 78,
+    "layout_arithmetic_checks_per_host": 12,
+    "record_corruptions": 24,
+    "native_layout_executions": 0,
+    "external_packages_identical_to_root_lock": 23,
+    "tdd_cycles": [
+      {
+        "behavior": "Actual graph/SSA export with exact usize64 values",
+        "red": {
+          "argv": [
+            "cargo",
+            "test",
+            "--offline",
+            "--locked",
+            "--manifest-path",
+            "experiments/native-backend-001/layout-bridge/Cargo.toml",
+            "--target-dir",
+            "target/native-backend-001/bridge"
+          ],
+          "exit_code": 101,
+          "log": "target/native-backend-001/layout-export-red.log",
+          "output_hash": "sha256:5ed5f20d0146c97af44c070be4fbb585e894b8cc61f3476a500aedfb0b185a39",
+          "expected_failure": "Compiled graph export/high-bit tests fail because layout SSA export is missing."
+        },
+        "green": {
+          "argv": [
+            "cargo",
+            "test",
+            "--offline",
+            "--locked",
+            "--manifest-path",
+            "experiments/native-backend-001/layout-bridge/Cargo.toml",
+            "--target-dir",
+            "target/native-backend-001/bridge"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-export-green-attempt-2.log",
+          "output_hash": "sha256:a899b7a9fb8bfaaf8706cebb904f1f05b15223e29987dea5eb2797474dd217ae"
+        }
+      },
+      {
+        "behavior": "Independent complete-observation response admission",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-response-red.log",
+          "output_hash": "sha256:4c8261e7b944d4824c64858224931828b5bf38961da8239d3a16aec1592a36cc",
+          "expected_failure": "Missing independent layout response admission stops the real graph corpus."
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe",
+            "--output",
+            "target/native-backend-001/layout-source-windows.json"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-response-windows-green-attempt-1.log",
+          "output_hash": "sha256:57da5f777ec674cc5d7a6f97f8f599989b064eba92983c3770e50d68aeb41618"
+        }
+      },
+      {
+        "behavior": "Closed native layout SSA admission and independent layout arithmetic",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-lower.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-admission-red.log",
+          "output_hash": "sha256:4b8920da701698af904894dc570d7dff6d4e7f37f2fd83242801255e1b5f0148",
+          "expected_failure": "Missing layout SSA admission stops the first frozen valid export."
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-lower.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-admission-green-attempt-1.log",
+          "output_hash": "sha256:dc5b5b53f99a92a45493e341f5db84a9bc9cb2784f9cc3713d6386e1d41d07ba"
+        }
+      },
+      {
+        "behavior": "Exact layout source/admission evidence accounting",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-record.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-record-red.log",
+          "output_hash": "sha256:70e9f05251a41f56c37f2c98ad6a197a1fa41cc909eafeac7d09edc2150b63f0",
+          "expected_failure": "Missing layout record admission rejects the qualified baseline record."
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-record.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-record-windows-green.log",
+          "output_hash": "sha256:41fcc7fddc55a96ead9b8f02062d6b719fa6809b31efcc10734820a3ec861276"
+        }
+      },
+      {
+        "behavior": "Review-found explicit usize constant source-width metadata",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-lower.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-constant-width-red.log",
+          "output_hash": "sha256:09769b7ccaa15fdff6af2c7d8a9bc6b785a3a1dade88040458bf88f20ef7d305",
+          "expected_failure": "Implemented admission rejects a valid producer-format usize constant because its explicit width field is missing from admitted fields."
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-lower.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-constant-width-windows-green.log",
+          "output_hash": "sha256:9b56bcd5f162ef0dd240a03a3588cf48c3288e20699a6cb17f8dfdcc3cf0d420"
+        }
+      }
+    ],
+    "implementation_attempt_failures": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--offline",
+          "--locked",
+          "--manifest-path",
+          "experiments/native-backend-001/layout-bridge/Cargo.toml",
+          "--target-dir",
+          "target/native-backend-001/bridge"
+        ],
+        "exit_code": 101,
+        "log": "target/native-backend-001/layout-export-green-attempt-1.log",
+        "output_hash": "sha256:fa657b1128cc0c004370574235fc1f722979f66ba0b887b883a20dc8dfe44d01",
+        "reason": "Rust compile error comparing u16 Constant::Usize width with u8 target width; fixed with explicit u16 conversion. Retained, not counted as semantic red."
+      }
+    ],
+    "additional_replays": [
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && /home/wilson/.cargo/bin/cargo test --offline --locked --manifest-path experiments/native-backend-001/layout-bridge/Cargo.toml --target-dir target/native-backend-001/bridge-linux && /home/wilson/.cargo/bin/cargo clippy --offline --locked --manifest-path experiments/native-backend-001/layout-bridge/Cargo.toml --target-dir target/native-backend-001/bridge-linux --all-targets -- -D warnings && /home/wilson/.cargo/bin/cargo build --offline --locked --manifest-path experiments/native-backend-001/layout-bridge/Cargo.toml --target-dir target/native-backend-001/bridge-linux && python3 -B experiments/native-backend-001/test-layout.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge --output target/native-backend-001/layout-source-linux.json"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-export-linux-green.log",
+        "output_hash": "sha256:2fc5841ce98bc7e30f55ba239d96bf79fce8fc2d1057dd585a5c7a1bb8f6f863"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/test-layout-lower.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-admission-linux-green.log",
+        "output_hash": "sha256:dc5b5b53f99a92a45493e341f5db84a9bc9cb2784f9cc3713d6386e1d41d07ba"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-record.py"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-record-linux-green.log",
+        "output_hash": "sha256:41fcc7fddc55a96ead9b8f02062d6b719fa6809b31efcc10734820a3ec861276"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/test-layout-lower.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-constant-width-linux-green.log",
+        "output_hash": "sha256:9b56bcd5f162ef0dd240a03a3588cf48c3288e20699a6cb17f8dfdcc3cf0d420"
+      },
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-layout-record.py"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-record-windows-final.log",
+        "output_hash": "sha256:41fcc7fddc55a96ead9b8f02062d6b719fa6809b31efcc10734820a3ec861276"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-record.py"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-record-linux-final.log",
+        "output_hash": "sha256:41fcc7fddc55a96ead9b8f02062d6b719fa6809b31efcc10734820a3ec861276"
+      }
+    ],
+    "pending": [
+      "Native MLIR/LLVM, direct LLVM and GCC layout emitters, separate-tag exact usize64 wire and actual size/alignment/offset queries",
+      "108 contained binaries / 1836 complete observations / 108 native layout queries, then preregistered compiled faults and containment/codec controls",
+      "P04-P08 remainder, candidate comparison, measurements, recommendation, ordered M3 slices and owner approval"
+    ],
+    "scope": "Existing graph semantics only. Independent layout arithmetic and serialized SSA admission are preparation, not native equivalence, public ABI, target support or a performance claim.",
+    "constant_admissions_per_host": 4,
+    "constant_rejections_per_host": 12
+  },
+  "repository_layout_source_attempts": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": -1,
+      "log": "target/native-backend-001/layout-source-repository-gate.log",
+      "output_hash": "sha256:8763aa850c957e32722df19de59cfe2592e52b980f56e03640ec753226b51c5f",
+      "scope": "Deliberately stopped the observed aggregate process during code review to fix the explicit usize constant width mismatch. No child test remained. Not a complete gate or a TDD red; rerun on stable corrected sources is required."
+    }
+  ],
+  "repository_layout_source_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/layout-source-repository-gate-final.log",
+    "output_hash": "sha256:ded2fe28fa6b051153f438d98c0a104cb0a4967d556f39deedcf3f7375b2670f",
+    "scope": "Full aggregate gate passed after the explicit usize constant-width correction, including fresh layout graph/SSA/independent, closed admission and retained-evidence checks. No native layout execution. Historical native/remote campaigns remain at their original revisions. Subsequent receipt/research-note-only updates receive fresh schema/status checks."
+  },
+  "layout_source_budget_checkpoint": {
+    "retained_scratch_bytes": 7878249035,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Retained task scratch after both layout exporter builds and complete aggregate validation. Not compiler/runtime RSS or speed."
   }
 }
