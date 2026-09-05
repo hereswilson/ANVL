@@ -30,5 +30,7 @@ foreach ($check in @('test-exhaustive.py', 'test-scalar-record.py', 'test-calls-
     & $Python -B (Join-Path $PSScriptRoot $check)
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-Write-Output 'M3 scalar/P03 bridges, closed lowering admission, ABI codec, domain accounting and evidence bindings verified; native execution is a separate campaign and architecture promotion remains pending.'
+& (Join-Path $PSScriptRoot 'check-host-bridge.ps1') -Python $Python
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Output 'M3 scalar/P03/host bridges, closed lowering admission, ABI codec, domain accounting and evidence bindings verified; native execution is a separate campaign and architecture promotion remains pending.'
 exit 0

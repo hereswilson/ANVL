@@ -181,3 +181,29 @@ are detected by complete observations or strict framing. Shared admission,
 arithmetic helpers and ABI/runner can still hide common-mode errors. The source
 and independent-model agreement is useful evidence, not an independent proof
 of those native mechanisms; graph-only host events and layout are next.
+
+### Host I/O preparation
+
+The existing `component_host.rs` graph builder is the semantic authority for
+these probes; no source host-call syntax was added. The original CakeML FFI
+review motivates separating the guest's returned value from externally observed
+effects. The native supervisor must construct events from actual requests and
+responses it services, not trust a guest event list or preload expected replies.
+
+Primary [Python selector documentation](https://docs.python.org/3/library/selectors.html)
+confirms that Unix pipes can use readiness-based I/O while Windows pipes cannot
+use that interface. Keep actual supervisor execution in Ubuntu WSL. Linux's
+[read](https://man7.org/linux/man-pages/man2/read.2.html) and
+[write](https://man7.org/linux/man-pages/man2/write.2.html) contracts require
+partial transfers, EOF and failures to be handled explicitly. The Open Group
+pages returned 403; the Linux man-pages project is the reference for this Linux
+runtime. [Python process documentation](https://docs.python.org/3.12/library/subprocess.html#subprocess.Popen)
+informs bounded stream handling and explicit terminate/reap behavior.
+
+The frozen wire protocol allows one invocation at a time and at most 64 per
+process. Only the fixed byte echo interface is reachable. The supervisor must
+reject request 129 before service, preserving the already serviced 128-event
+prefix separately from the rejection. Native return/panic/inout is decoded only
+through the existing canonical frame rules. External host supervision and these
+I/O rules remain **implementation and execution obligations**, not established
+by the newly qualified graph exporter or deterministic native text checks.

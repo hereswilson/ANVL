@@ -1,6 +1,22 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
+  "repository_host_source_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/host-source-repository-gate.log",
+    "output_hash": "sha256:cea02b2ee90618da18c3c97d94f779e5576606596a0acd5ab560cb6d18b508a7",
+    "scope": "Full aggregate gate including fresh host graph/SSA/independent corpus, frozen fixture bindings, native admission/text and source record controls. No native host execution. Historical native/external campaigns are recorded-evidence checks. Subsequent receipt-only edits receive fresh schema/status validation."
+  },
+  "host_source_budget_checkpoint": {"retained_scratch_bytes":7202288837,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch including both-host exporter builds, measured during aggregate validation. Not compiler/runtime RSS or speed."},
   "repository_p03_native_gate": {
     "argv": [
       "pwsh",
@@ -16,7 +32,12 @@
     "output_hash": "sha256:398e801ecb66e20c491435ebd834fefea2fe07131d92b6a2ed6c233c9ab79c3d",
     "scope": "Full aggregate gate passed with fresh P03 admission/emission/codec replay and native recorded-evidence checks. Actual native baseline/mutations were separate completed campaigns. Historical external engines remain recorded-evidence checks. Later metadata-only receipt updates receive fresh schema/status validation."
   },
-  "p03_native_budget_checkpoint": {"retained_scratch_bytes":6369449798,"scratch_limit_bytes":12884901888,"within_limit":true,"scope":"Task scratch after native calls/inout baseline and mutants, measured during aggregate validation. Not compiler/runtime RSS or speed."},
+  "p03_native_budget_checkpoint": {
+    "retained_scratch_bytes": 6369449798,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Task scratch after native calls/inout baseline and mutants, measured during aggregate validation. Not compiler/runtime RSS or speed."
+  },
   "repository_p03_source_gate": {
     "argv": [
       "pwsh",
@@ -32,7 +53,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_and_p03_calls_inout_native_passed_host_layout_pending",
+  "status": "scalar_and_calls_native_passed_host_export_and_text_qualified",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -626,6 +647,186 @@
       "P04-P08 remainder",
       "eight-candidate architecture comparison",
       "recommendation and explicit owner approval"
+    ]
+  },
+  "p03_host_source": {
+    "status": "host_export_and_native_text_qualified_native_execution_pending",
+    "base_revision": "8361e0585b4991160a8e2f2dbcc9222f34b9c34e",
+    "contract": "p03-host-contract.json",
+    "clarification": "p03-host-amendments.md",
+    "fixture_freeze": "host-fixture-freeze.json",
+    "fixture_freeze_sha256": "sha256:bc3e04b4bcdb7b7d132919914a277e886dfe1435a4e1d9249e7b311fd3e97924",
+    "record": "host-source-results.json",
+    "record_sha256": "sha256:220beaf67cf049b43bddfeac0e5aaecb3863f55f96dc843f628014c48da62747",
+    "per_host": {
+      "rust_checks": 3,
+      "graph_ssa_independent_observations": 2052,
+      "exact_replays": 12,
+      "transport_faults": 42,
+      "process_rejections": 3
+    },
+    "matching_fixture_ssa_observation_digests": true,
+    "native_admission": {
+      "accepted_exports": 12,
+      "rejected_variants": 24
+    },
+    "deterministic_native_texts": 36,
+    "evidence_controls": 16,
+    "native_host_executions": 0,
+    "external_packages": 31,
+    "external_package_delta": "All identical existing bridge packages by name/version/source/checksum; no new external package.",
+    "tdd": [
+      {
+        "name": "host_export",
+        "check": [
+          "cargo",
+          "test",
+          "--offline",
+          "--locked",
+          "--manifest-path",
+          "experiments/native-backend-001/host-bridge/Cargo.toml",
+          "--target-dir",
+          "target/native-backend-001/bridge"
+        ],
+        "red_exit": 101,
+        "expected_red": "Actual graph host export is not implemented.",
+        "red_log": "target/native-backend-001/host-export-red.log",
+        "red_sha256": "sha256:540999a6b0e76b43a670a69847eda36209b5a229b397dec19abe39791b361029",
+        "green_log": "target/native-backend-001/host-export-green-final.log",
+        "green_sha256": "sha256:3bd586711610c6b12340c5ac9a1a40c44e252f764123f9e2f4fee591640cc540",
+        "green_exit": 0
+      },
+      {
+        "name": "host_interface",
+        "check": [
+          "cargo",
+          "test",
+          "--offline",
+          "--locked",
+          "--manifest-path",
+          "experiments/native-backend-001/host-bridge/Cargo.toml",
+          "--target-dir",
+          "target/native-backend-001/bridge",
+          "host_export_rejects_unapproved_graph_interfaces"
+        ],
+        "red_exit": 101,
+        "expected_red": "A bool argument is incorrectly accepted for the frozen u8-only host interface.",
+        "red_log": "target/native-backend-001/host-interface-red.log",
+        "red_sha256": "sha256:f94ff7295c1b441684572a3fecbd9e66a96a10c9e04bfff0f54c19f6b2433cf6",
+        "green_log": "target/native-backend-001/host-interface-green.log",
+        "green_sha256": "sha256:097dd3fa69b9ba67aa913b3cbcd1d004777e7033de136e7b588058b245eb8240",
+        "green_exit": 0
+      },
+      {
+        "name": "host_transport",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host.py",
+          "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+        ],
+        "red_exit": 1,
+        "expected_red": "Independent host transport admission is not implemented.",
+        "red_log": "target/native-backend-001/host-response-red.log",
+        "red_sha256": "sha256:36bed436db842f19bda0097880fa81be7a80f0343a4a28a354b430375639dcb5",
+        "green_log": "target/native-backend-001/host-response-windows-green-final.log",
+        "green_sha256": "sha256:f85caf4d44b0a4f4b72fa79523b548029a37eeb428c87805d20617b942a0df7d",
+        "green_exit": 0,
+        "green_check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host.py",
+          "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe",
+          "--output",
+          "target/native-backend-001/host-source-windows-final.json"
+        ]
+      },
+      {
+        "name": "host_native_admission",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host-lower.py",
+          "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe"
+        ],
+        "red_exit": 1,
+        "expected_red": "Closed native host SSA admission is not implemented.",
+        "red_log": "target/native-backend-001/host-admission-red.log",
+        "red_sha256": "sha256:757db234df2723089cf9887c1d923f75c6fbc5b631bbbcaecce2b598e5fb54e0",
+        "green_log": "target/native-backend-001/host-admission-green.log",
+        "green_sha256": "sha256:565a6e1521944560c98e17892e0cf8e6b8e39a25946667d13c22b99421878b22",
+        "green_exit": 0
+      },
+      {
+        "name": "host_emission",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host-lower.py",
+          "target/native-backend-001/bridge/debug/anvl-native-host-bridge.exe",
+          "--emission"
+        ],
+        "red_exit": 1,
+        "expected_red": "12 admitted / 24 malformed controls pass, then native host text emission is not implemented.",
+        "red_log": "target/native-backend-001/host-emission-red.log",
+        "red_sha256": "sha256:0d8faa94343e13507d004f209ea9e0800bd8de997ccef235509a36023982ec89",
+        "green_log": "target/native-backend-001/host-emission-green.log",
+        "green_sha256": "sha256:732d44ef903861439c2e7a4effa0651c97e4d77e624285ca5be8455e61e9f4ed",
+        "green_exit": 0
+      },
+      {
+        "name": "host_record",
+        "check": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-host-record.py"
+        ],
+        "red_exit": 1,
+        "expected_red": "Host source evidence admission is not implemented.",
+        "red_log": "target/native-backend-001/host-record-red.log",
+        "red_sha256": "sha256:70c0d3f7f19a07b6879c425261cf96862aea21f464a5b745b427f0c9e1a38260",
+        "green_log": "target/native-backend-001/host-record-green.log",
+        "green_sha256": "sha256:cac4b21defbd670980441079328a55ded0ff492d82eddb88c0968c66174e8594",
+        "green_exit": 0
+      }
+    ],
+    "preserved_attempts": [
+      {
+        "log": "target/native-backend-001/host-export-green-attempt-1.log",
+        "sha256": "sha256:d016df0d5e35d8aa5cba8dc0af610d01265bf3ae4f83a651000717ac598a5ec5",
+        "exit": 101,
+        "reason": "Both interpreters stop at first host request because the driver accidentally used zero trace-event capacity."
+      },
+      {
+        "log": "target/native-backend-001/host-export-diagnostic-attempt.log",
+        "sha256": "sha256:acda2dff70a21500a593e26b86afb9f8226959313060ad22a244cbd1ca3b8b88",
+        "exit": 101,
+        "reason": "Diagnostic confirms TraceEvents in both primary and SSA; no mismatch claimed."
+      },
+      {
+        "log": "target/native-backend-001/host-export-green-attempt-2.log",
+        "sha256": "sha256:e10c73a59ed9064511a23fdc2bf50b000e942c52a8277b3afce5fa5ee4a949e6",
+        "exit": 0,
+        "reason": "Initial export green before the added strict interface test."
+      },
+      {
+        "log": "target/native-backend-001/host-response-windows-green-attempt-1.log",
+        "sha256": "sha256:c14c569cb2e3f9750136b2547b5fd7a4aa33d41ef6542b5fa928741e244e2f80",
+        "exit": 0,
+        "reason": "Initial independent green before final producer requalification."
+      }
+    ],
+    "ubuntu": {
+      "log": "target/native-backend-001/host-export-linux-green.log",
+      "sha256": "sha256:9975164b656b1e029f4c3faf0edcd44a65b15775b52d8349755cf36a9f035ca5",
+      "exit": 0
+    },
+    "pending": [
+      "External bounded native request/response supervisor",
+      "72 compiled host baseline variants with 12300 complete observations and 12 external 129th-request rejections",
+      "Compiled host omission/order/extra-event faults",
+      "P03 width-sensitive layout",
+      "P04-P08 remainder, candidate comparison and owner approval"
     ]
   }
 }

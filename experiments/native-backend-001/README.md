@@ -235,3 +235,54 @@ captured after that campaign; code remained unchanged during it. This difference
 is explicit in the record. P03 graph-only host effects with externally collected
 events, width-sensitive layout, the remaining P04-P08 work, architecture
 comparison and owner approval are still required. No target tier is promoted.
+
+## P03 host export and native-text checkpoint
+
+The [host contract](p03-host-contract.json) freezes the existing graph builder,
+six fixture families and input-only `trace/echo` transcripts. Normal, panic,
+nested-normal and nested-panic cases cover every u8 argument at both source
+widths; 128/129-request cases check the host boundary. The graph contains real
+untaken host calls and, for panic cases, a host call whose argument panics first.
+These are **verified graph fixtures, not source host syntax**.
+
+[host-source-results.json](host-source-results.json) records **2052** complete
+graph/SSA/independent observations, 12 exact replays, 42 transport-corruption
+controls and three process-input rejections on each of Windows and Ubuntu.
+All fixture, SSA and complete-observation digests agree. The source input and
+output digests are [frozen before native lowering](host-fixture-freeze.json).
+The source evidence checker rejects 16 corrupted records and verifies local
+receipt hashes when available; missing scratch is never a fresh-execution claim.
+
+The build adapter reuses exact hash-guarded portions of the existing Rust fixture
+builder and exporter, adding only host operation/effect projection. It fails if
+an input or extraction seam changes. Generated sources remain in Cargo's build
+artifacts. This is a bounded experiment reuse mechanism, not a stable library
+API. All 31 external locked packages are identical existing bridge packages,
+including version, registry source and checksum. Historical producers and
+production files are unchanged.
+
+The real first export attempt stopped because a scalar-only zero event budget
+had been copied into the host driver. The [clarification](p03-host-amendments.md)
+sets the oracle event budget to 129, matching its already-frozen request count;
+the native supervisor limit remains 128. A separate fail-first interface test
+caught and fixed accepting a bool argument for the byte-only host interface.
+Neither failed attempt is discarded or counted as successful evidence.
+
+Closed native host admission now accepts 12 frozen exports and rejects 24
+malformed variants; 36 deterministic N01/N02/N03 texts contain an explicit
+external `anvl_trace` call. A private signature stub lets the existing call
+validator check types; its placeholder body is replaced by the actual external
+call before emission. IO propagation is checked before this transformation,
+and no pure/readonly/noalias assumptions are added. The extra private function
+limits this adapter to seven input definitions. The scoped emitter hook is
+sequential-only. Both are experimental limits, not source-language restrictions.
+
+`check-host-bridge.ps1`, included in the aggregate bridge gate, reruns the source
+corpus, admission/text checks and recorded-evidence validation. Six real
+fail-first cycles cover export, interface admission, independent transport,
+native admission, native text and source-evidence accounting. **No native host
+execution has occurred at this checkpoint.** Next implement and qualify the
+external bounded request/response supervisor, compile all 72 variants, require
+12300 complete native observations and 12 external 129th-request rejections,
+and exercise compiled omission/order/extra-event faults. Width-sensitive layout
+and the remaining M3-GATE obligations are unchanged.

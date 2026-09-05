@@ -121,7 +121,21 @@
     "experiments/native-backend-001/calls-mutations.py",
     "experiments/native-backend-001/test-calls-mutations.py",
     "experiments/native-backend-001/test-calls-record.py",
-    "experiments/native-backend-001/calls-results.json"
+    "experiments/native-backend-001/calls-results.json",
+    "experiments/native-backend-001/host-bridge/Cargo.toml",
+    "experiments/native-backend-001/host-bridge/Cargo.lock",
+    "experiments/native-backend-001/host-bridge/build.rs",
+    "experiments/native-backend-001/host-bridge/src/main.rs",
+    "experiments/native-backend-001/host.py",
+    "experiments/native-backend-001/p03-host-contract.json",
+    "experiments/native-backend-001/p03-host-amendments.md",
+    "experiments/native-backend-001/test-host.py",
+    "experiments/native-backend-001/host-fixture-freeze.json",
+    "experiments/native-backend-001/host-lower.py",
+    "experiments/native-backend-001/test-host-lower.py",
+    "experiments/native-backend-001/host-source-results.json",
+    "experiments/native-backend-001/test-host-record.py",
+    "experiments/native-backend-001/check-host-bridge.ps1"
   ],
   "constraints": {
     "semantic_change": false,
