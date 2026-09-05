@@ -1019,6 +1019,16 @@
       "accessed_on": "2026-09-04",
       "supports": ["F-M3-NATIVE"],
       "caution": "306 graph/SSA/independent observations and 78 malformed SSA rejections per host, with matching Windows/Ubuntu digests. Natural layout arithmetic is an expectation, not compiled layout evidence. No native layout execution, exhaustive usize-domain, source feature, production ABI or performance claim; native layout and architecture selection remain pending."
+    },
+    {
+      "id": "S102",
+      "kind": "local_evidence",
+      "title": "M3 actual native width-sensitive layout and independent compiler queries",
+      "url": "experiments/native-backend-001/layout-native-results.json",
+      "pin": "sha256:4ac23b97ba19e92b696a7d2bf173d6ad55aa0174168de059130cef5f131b3b70",
+      "accessed_on": "2026-09-04",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "108 binaries / 1836 independent observations and 108 compiler-query frames (84 aggregate records) on x86-64 Linux at usize32/64; 108 compiled normal-exit faults detected, including 18 layout-query faults that preserve values. Common emitter/admission/transport and LLVM remain correlated. Fixed boundary corpus, not exhaustive usize coverage, production ABI, second native ISA or performance proof. Remaining comparisons and owner approval are required."
     }
   ],
   "decisions": [
@@ -2048,11 +2058,11 @@
       "review_depth": "formal_or_independent_evidence",
       "blocking_effect": "Unsafe LLVM assumptions, unversioned target facts, or premature ABI stability block native release claims.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095", "S096", "S097", "S098", "S099", "S100", "S101"],
+      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095", "S096", "S097", "S098", "S099", "S100", "S101", "S102"],
       "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "C lowering", "Cranelift", "retained Wasm AOT", "verified compiler infrastructure", "small direct native emitter", "first-principles: independently checked evidence-carrying lowering with conservative fallback"],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "M3-GATE began after UPGRADE-001 requalification. The frozen eight-candidate/ten-hard-constraint protocol remains intact. Scalar routes pass 360 boundary observations, 72 compiled faults and all 3932160 exhaustive native evaluations. P03 source export has 1058 independent agreements per host; native calls/inout passes 156 binaries / 6348 observations and 84 compiled faults. Host graph export passes 2052 graph/SSA/independent observations per host with matching Windows/Ubuntu digests, 42 transport controls and a pre-native freeze. The subsequent host native campaign passes 72 binaries / 216 processes / 12300 complete observations, 12 externally rejected 129th requests with 128-event prefixes, and 72 complete-mismatch compiled faults. Partial-I/O, external event collection, no-op injection and re-signed evidence controls receive test-first qualification. Width-sensitive layout preparation now passes 306 graph/SSA/independent cases per host, 18 frozen exports, 40 response faults, 78 malformed SSA rejections and 12 independent size/alignment/offset arithmetic checks per host, with 24 corrupted source records rejected. No layout native code or execution is claimed; actual layout emission/queries/compiled faults, P04-P08 remainder, comparison and owner decision remain required. Both source widths share an x86-64 ABI, not i386 execution. Shared LLVM, projection, admission, normalization, supervisor and decoder remain correlated; buffer/copy efficiency is unmeasured. No source, production backend, public ABI, target tier or release gate changed."
+      "notes": "M3-GATE began after UPGRADE-001 requalification. The frozen eight-candidate/ten-hard-constraint protocol remains intact. Scalar routes pass 360 boundary observations, 72 compiled faults and all 3932160 exhaustive native evaluations. P03 source export has 1058 independent agreements per host; native calls/inout passes 156 binaries / 6348 observations and 84 compiled faults. Host graph export passes 2052 graph/SSA/independent observations per host with matching Windows/Ubuntu digests, 42 transport controls and a pre-native freeze. The subsequent host native campaign passes 72 binaries / 216 processes / 12300 complete observations, 12 externally rejected 129th requests with 128-event prefixes, and 72 complete-mismatch compiled faults. Partial-I/O, external event collection, no-op injection and re-signed evidence controls receive test-first qualification. Width-sensitive layout preparation now passes 306 graph/SSA/independent cases per host, 18 frozen exports, 40 response faults, 78 malformed SSA rejections and 12 independent size/alignment/offset arithmetic checks per host, with 24 corrupted source records rejected. The subsequent layout native campaign passes 108 binaries / 1836 full independent observations / 108 query frames with 84 aggregate records, plus 108 compiled normal-exit faults (78 complete mismatches, 12 wire rejections, 18 value-preserving query mismatches). Twenty actual SDK/containment/codec controls and 31 re-signed corrupt-record controls pass; independent graph expectations and retained artifacts are replayed on both hosts. P04-P08 remainder, measured costs, comparison, recommendation, ordered M3 slices, full completion checker and owner Decision 0044 remain required. Both source widths share an x86-64 ABI, not i386 execution. Shared LLVM, projection, admission, normalization, supervisor and decoder remain correlated; buffer/copy efficiency is unmeasured. No source, production backend, public ABI, target tier or release gate changed."
     },
     {
       "id": "F-M4-BUILD-STAGE1",

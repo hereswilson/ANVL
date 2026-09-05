@@ -264,3 +264,32 @@ possible internal/trailing padding. For the pinned GCC C11 route this supports
 checking actual `sizeof`, `_Alignof` and field offsets rather than treating
 Python arithmetic as native evidence. It is a draft language reference, not an
 x86-64 ABI specification or proof of the forthcoming emitted C code.
+
+### Native layout execution follow-through
+
+The subsequent pinned-tool campaign closes the preparation's actual syntax and
+layout-query gap for the frozen nine graph families, not for all native programs.
+The [MLIR LLVM operations](https://mlir.llvm.org/docs/Dialects/LLVM/) and
+[LLVM load contract](https://llvm.org/docs/LangRef.html#load-instruction) were
+rechecked while implementing typed allocations/GEPs and conservative alignment-1
+loads/stores. No inbounds, overflow, alias, readonly or dereferenceability promises
+were added. GCC uses actual `sizeof`, `_Alignof` and field offsets; LLVM/MLIR use
+typed pointer offsets for size, wrapper alignment and member/element offsets.
+The native query code never embeds the comparator's Python layout arithmetic.
+
+All 108 baseline binaries agree with 1836 independent full observations and 108
+query frames (84 aggregate records). All 108 valid-but-wrong compiled variants
+exit normally and receive their planned mismatch class. In particular, 18
+layout-query faults preserve all returned values while changing offset/storage
+evidence: this experiment demonstrates why flattened result testing alone is
+insufficient. Explicit reserved-word corruption models a leak without relying on
+indeterminate C padding, and suppressed bounds faults return zero without an
+invalid memory access. These are detection controls, not proofs of UB freedom.
+
+The memory-backed SSA representation makes the three paths easy to compare but
+shares lowering logic and can introduce extra stack storage/copies; P06 must
+measure whether optimizers remove those costs. No packed-layout comparison,
+second native ISA, production ABI or superior performance is inferred. The
+record checker adds graph-derived inventory and independent observation replay;
+common admission, projection, transport and LLVM remain trusted/correlated.
+See layout-native-results.json for exact input/artifact hashes and result classes.

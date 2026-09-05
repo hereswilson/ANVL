@@ -58,7 +58,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_calls_host_native_and_layout_source_passed_native_layout_and_comparison_pending",
+  "status": "scalar_calls_host_and_layout_native_passed_remaining_comparison_pending",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -468,7 +468,7 @@
   "owner_approval": null,
   "limits": [
     "Protocol tests do not establish native correctness, performance or architectural preference.",
-    "P01/P02 scalar, P03 calls/inout and graph-host native execution with targeted compiled faults passed. P03 width-sensitive layouts, P04-P08 remainder, full completion checker, comparison and owner decision remain required. Earlier checkpoint sections preserve historical scope; p03_host_native is the current extension.",
+    "P01/P02 scalar and P03 calls/inout, graph-host and width-sensitive layout native checkpoints with targeted compiled faults passed. P04-P08 remainder, full completion checker, measurements, comparison and owner decision remain required. Earlier checkpoint sections preserve historical scope; p03_layout_native is the current extension.",
     "No production backend, language semantics, public tier or release authorization changed."
   ],
   "repository_preparation_gate": {
@@ -1370,5 +1370,249 @@
     "scratch_limit_bytes": 12884901888,
     "within_limit": true,
     "scope": "Retained task scratch after both layout exporter builds and complete aggregate validation. Not compiler/runtime RSS or speed."
+  },
+  "p03_layout_native": {
+    "status": "bounded_layout_native_campaign_passed",
+    "base_revision": "8c4180bb3e3215a86b9a227b76f5a94dad742855",
+    "plan": "layout-native-plan.json",
+    "record": "layout-native-results.json",
+    "record_sha256": "sha256:4ac23b97ba19e92b696a7d2bf173d6ad55aa0174168de059130cef5f131b3b70",
+    "native_binaries": 108,
+    "native_processes": 216,
+    "complete_observations": 1836,
+    "query_frames": 108,
+    "empty_query_frames": 36,
+    "nonempty_query_frames": 72,
+    "aggregate_query_records": 84,
+    "compiled_mutants": 108,
+    "mutation_processes": 216,
+    "complete_mismatches": 78,
+    "wire_rejections": 12,
+    "layout_query_mismatches": 18,
+    "syntax_failure_credit": 0,
+    "abnormal_exit_credit": 0,
+    "execution_controls": 20,
+    "deterministic_texts_per_host": 54,
+    "deterministic_mutation_pairs_per_host": 54,
+    "cross_host_emission_hashes_match": true,
+    "record_corruption_controls": 31,
+    "tdd": [
+      {
+        "expected_red": "Missing separate-tag codec/query implementation before independent wire tests.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-emission.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-emission-codec-red.log",
+          "output_hash": "sha256:9ab5ab119cb36307d02c9d1a1671822efa8c022e2fcf4967c76234982fe31a59"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-emission.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-emission-codec-windows-green.log",
+          "output_hash": "sha256:eb80dfb5d136066c00436584fc8247a352a73027283e2e990800c05d45262ccc"
+        }
+      },
+      {
+        "expected_red": "Codec passes; three-route emitter is still unimplemented before deterministic typed/query text checks.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-emission.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-native-text-red.log",
+          "output_hash": "sha256:dec1310cc0b8a96ac404ca5a75735a3e5626233c8c6c272b0509170bf7674e7e"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-emission.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-emission-codec-windows-green.log",
+          "output_hash": "sha256:eb80dfb5d136066c00436584fc8247a352a73027283e2e990800c05d45262ccc"
+        }
+      },
+      {
+        "expected_red": "Qualified SDK reaches missing native layout runner before actual baseline execution.",
+        "red": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-native.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-native-red.log",
+          "output_hash": "sha256:2bd662a6100234140a2087692c641c90ad0d01709025a0aed4f6e86b4a79e420"
+        },
+        "green": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-native.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-native-green-attempt-1.log",
+          "output_hash": "sha256:87773e7efbcb26cdf144f69fcedd0867ff36bb2da3c399fe2698dc3d72859884"
+        }
+      },
+      {
+        "expected_red": "No-op layout fault injection fails before fault implementation; final green compiles and runs all 108 prescribed faults.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-mutations.py",
+            "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-mutations-red.log",
+          "output_hash": "sha256:c1ec37717f1b59abb68b55a9e9f5066c7d15be05207e67f24ca7bf36aca18f3b"
+        },
+        "green": {
+          "argv": [
+            "wsl.exe",
+            "-d",
+            "Ubuntu",
+            "--exec",
+            "python3",
+            "-B",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-mutations.py",
+            "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge",
+            "--native"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-mutations-native-green-attempt-1.log",
+          "output_hash": "sha256:ac50dadb02656d0a0d319d19ce905ffe62e44c7b76de8a1d831f84aa27eb45ba"
+        }
+      },
+      {
+        "expected_red": "Native record admission is deliberately unimplemented before baseline and re-signed corrupt-record checks.",
+        "red": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-native-record.py"
+          ],
+          "exit_code": 1,
+          "log": "target/native-backend-001/layout-native-record-red.log",
+          "output_hash": "sha256:1431fda856e46edff6ff04fabb61f8e08f61e327fe03e99f320f5996c8abb8d5"
+        },
+        "green": {
+          "argv": [
+            "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+            "-B",
+            "experiments/native-backend-001/test-layout-native-record.py"
+          ],
+          "exit_code": 0,
+          "log": "target/native-backend-001/layout-native-record-windows-green-attempt-2.log",
+          "output_hash": "sha256:fa28afc557cb56397e46061f553bc55bafc0815d03371a3e4daa28fa2c638374"
+        }
+      }
+    ],
+    "implementation_attempts": [
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-layout-native-record.py"
+        ],
+        "exit_code": 1,
+        "log": "target/native-backend-001/layout-native-record-windows-green-attempt-1.log",
+        "output_hash": "sha256:8470e41a5bc4c1831e04f3b768dd06f5c65d14704c6ce56f8b3783916896f86a",
+        "reason": "Evidence-checker implementation used the host freeze schema's producer path instead of the layout freeze's producer_sha256. Corrected against the actual frozen schema. Not a native compiler failure or additional TDD red."
+      }
+    ],
+    "additional_replays": [
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "python3",
+          "-B",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-emission.py",
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-emission-codec-linux-green.log",
+        "output_hash": "sha256:ab9a56d0ed0412005a2676f5fba1900b2c008cfe45ba19224bd339756bcbe2f1"
+      },
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/test-layout-mutations.py",
+          "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-mutations-text-windows-green.log",
+        "output_hash": "sha256:588365ab4ce6e45ff96a9ba11b9828d131f88edd064d03a09c4507ce2b8f6953"
+      },
+      {
+        "argv": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu",
+          "--exec",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/test-layout-native-record.py && python3 -B experiments/native-backend-001/test-layout-mutations.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+        ],
+        "exit_code": 0,
+        "log": "target/native-backend-001/layout-native-record-and-text-linux-green.log",
+        "output_hash": "sha256:de87e0e74c84abdb1769fc622a0439a6106312ae88c61de9a30f146511189d91"
+      }
+    ],
+    "pending": [
+      "P04-P08 remaining safety, poison/UB, cross-object/debug, cost, independent-receipt and provenance obligations",
+      "Eight-candidate hard-constraint-first comparison with uncertainty/sensitivity, recommendation and ordered M3 slices",
+      "Full M3-GATE completion checker and owner Decision 0044"
+    ],
+    "scope": "Nine frozen graph families at usize32/64, actual native x86-64 Linux only. Query faults preserve values; reserved-word fault does not read indeterminate padding. Common emitter/admission/transport and LLVM remain correlated. No all-program theorem, source semantics, production backend/ABI, target tier, performance result or release authorization changed."
+  },
+  "layout_native_budget_checkpoint": {
+    "retained_scratch_bytes": 7892993769,
+    "scratch_limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Retained task scratch after layout campaigns, focused cross-host replay and the full repository gate. Scratch bytes are not compiler/runtime peak RSS or speed."
+  },
+  "repository_layout_native_gate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "environment": {
+      "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+    },
+    "exit_code": 0,
+    "log": "target/native-backend-001/layout-native-repository-gate.log",
+    "output_hash": "sha256:87f23edb0443f18c4d32c0b3195737a99f57db12a65a6bbccb66d6ce2d77a89f",
+    "scope": "Full aggregate repository gate passed with fresh source/SSA/codec/emission/mutation-text and retained native evidence checks, including the layout extension. Heavy native and historical remote campaigns are not rerun by this gate. Subsequent changes record only this receipt and scratch accounting; schema/status checks are repeated."
   }
 }

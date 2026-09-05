@@ -56,8 +56,7 @@ request/interpreter inputs. These checks do not qualify native execution
 containment by themselves. The separate native campaign applies its own
 namespace/syscall/resource boundary, described below.
 
-Next: qualify P03 width-sensitive layout using the existing graph authority;
-freeze the remaining P04–P08 details before their affected executions.
+Next: freeze the remaining P04–P08 details before their affected executions.
 Measure/compare and draft the owner decision
 and ordered M3 tasks. The full native-gate completion checker and architecture
 proposal remain pending. RELEASE-001 is unchanged.
@@ -382,10 +381,48 @@ attempt failed Rust compilation on a u16/u8 width comparison; its receipt is
 retained, not counted as a semantic red test. No public ABI, source semantics,
 platform tier, dependency or release gate was added by this experiment.
 
-**Next:** implement three native emitters and a private separate-tag wire codec,
-then qualify 108 binaries, 1836 complete observations and 108 actual layout
-queries under the existing containment limits. Freeze detailed valid-but-wrong
-fault recipes before injection. The separate tag is necessary because the full
-usize64 high bit is data, not a panic flag. Natural aligned memory layout is only
-the reversible probe contract; production representation and P03 completion
-remain unapproved/pending. P04-P08 and architecture comparison still follow.
+The source-only preparation above is preserved at its original inputs. The
+subsequent native checkpoint follows; production representation remains unapproved.
+
+## Actual width-sensitive native layout
+
+The [pre-implementation plan](layout-native-plan.json) and
+[native evidence](layout-native-results.json) qualify real typed memory storage
+for these graph families through MLIR/LLVM, direct LLVM and GCC C, at O0/O2 and
+both source usize widths. All actual executions use x86-64 Linux; usize32 is
+not evidence of an i386 ABI. A separate output tag preserves the full usize64
+high bit. Scalar-leaf copying excludes padding from observations, and checked
+index loads occur only on the validated in-range path.
+
+- **108 binaries / 1836 complete observations** match independent expectations.
+  Data and query modes use **216 processes**. All 108 compiler-query frames
+  match independent size/alignment/offset calculations: 36 empty inventories,
+  72 nonempty frames and **84 aggregate records**.
+- **108 compiled, normal-exit faults** receive exactly the preregistered credit:
+  **78** complete-observation mismatches, **12** wire rejections and **18**
+  layout-query mismatches. Syntax failure, crash and timeout receive no credit.
+  Query faults deliberately preserve values; value comparison alone misses them.
+  The padding-leak control writes a reserved wire word, not indeterminate padding.
+- **20** SDK, containment, scalar-range and partial/overlong-I/O controls pass.
+  Frozen source/SSA, producer, compiler-input, object, executable, runner and
+  command hashes bind the retained artifacts. All campaign pins match afterward.
+- Windows and Ubuntu each pass two codec/emission tests, 54 deterministic
+  mutation-text pairs and **31** corrupted-record controls. Emission hashes match
+  across hosts. Record replay recomputes complete observations and aggregate
+  inventories from the frozen graphs, then checks retained bytes when present;
+  missing scratch is historical evidence, never fresh native execution.
+
+Five actual fail-first cycles cover codec, emission, native runner, no-op fault
+injection and record admission. One evidence-checker implementation attempt
+failed on the layout freeze's producer-field spelling, then passed after repair;
+this was not a compiled-language failure or extra TDD credit. Both implemented
+native campaigns completed on their first attempt. Receipts remain in results.json.
+
+The ponytail skill kept this on the existing compiler/containment controller,
+hash-guarded runner and standard library. The common memory-backed emitter,
+admission and transport are correlated, and the LLVM routes share a backend.
+Independent expectations and targeted faults do not prove all programs or a
+compiler theorem. Natural private layout and entry-owned locals are a reversible
+probe contract, not evidence of optimal memory use or a production ABI choice.
+P04–P08 remainder, measured costs, eight-candidate comparison, recommendation,
+ordered M3 slices and owner Decision 0044 remain required.

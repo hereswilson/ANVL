@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-native-layout-plan/1",
+  "state": "frozen_before_native_layout_implementation_and_injection",
+  "base_revision": "8c4180bb3e3215a86b9a227b76f5a94dad742855",
+  "source_contract": "p03-layout-contract.json",
+  "source_freeze": "layout-fixture-freeze.json",
+  "routes": ["N01", "N02", "N03"],
+  "levels": [0, 2],
+  "source_widths": [32, 64],
+  "native_target": "x86_64-unknown-linux-gnu",
+  "implementation": {
+    "memory": "Typed, naturally aligned u8/usize, tuple, array and declaration-ordered record storage. Scalar-leaf stores/copies avoid observing padding. Entry-owned bounded local storage is private experiment lowering, not a production ABI recommendation.",
+    "control": "Explicit acyclic blocks and guarded arithmetic/indexing. Index loads occur only on the validated in-range path. Unsigned arithmetic wraps at source width with an explicit carry/underflow test. No added inbounds, noalias, nsw, nuw, readonly or dereferenceability assumptions.",
+    "wire": "The source contract's 128-word input and 129-word separate-tag output are unchanged. The native adapter specializes only declared scalar ranges and adds Q query mode; it retains partial read/write loops, 64-row bound and the existing denial/timeout/flood controls.",
+    "query": "Q returns exactly 129 little-endian u64 words. Word0 is the number of unique encountered language aggregate types, sorted by canonical JSON bytes. Each record is [size, alignment, immediate-field-count, immediate offsets...]. Remaining words are zero. Scalars and private checked/panic storage are not query records. Empty aggregate inventories return an all-zero frame.",
+    "query_evidence": "C uses compiler sizeof/_Alignof/offsetof expressions; LLVM/MLIR use typed allocations and GEP-derived size, wrapping-struct alignment offset and immediate field/element offsets. Pointer differences do not read object contents. Independently computed natural-layout arithmetic is used only by the comparator, never by emitted query code.",
+    "reuse": "Reuse the existing pinned native compile/link/containment controller and hash-guarded P03 runner text. Preserve all historical inputs and records. No new package, syscall, filesystem mount or network authority."
+  },
+  "baseline": {
+    "binaries": 108,
+    "complete_observations": 1836,
+    "processes": 216,
+    "query_frames": 108,
+    "nonempty_query_frames": 72,
+    "aggregate_query_records": 84
+  },
+  "faults": [
+    {"id":"truncate-usize64", "case":"usize-identity", "widths":[64], "change":"Narrow the returned usize64 value to u32 and widen back; both casts are defined.", "expected":"complete_observation_mismatch"},
+    {"id":"omit-carry", "case":"usize-add", "widths":[32,64], "change":"Force the checked addition failure flag false while preserving unsigned wrapped arithmetic.", "expected":"complete_observation_mismatch"},
+    {"id":"omit-underflow", "case":"usize-subtract", "widths":[32,64], "change":"Force the checked subtraction failure flag false while preserving unsigned wrapped arithmetic.", "expected":"complete_observation_mismatch"},
+    {"id":"record-order", "case":"record-order", "widths":[32,64], "change":"Swap the two u8 declaration-ordinal destinations during record construction; preserve all evaluations.", "expected":"complete_observation_mismatch"},
+    {"id":"aggregate-offset", "case":"record-project", "widths":[32,64], "change":"Increment the reported native second-field offset by one; language values stay unchanged. This tests layout-query evidence, not a UB memory access.", "expected":"layout_query_mismatch"},
+    {"id":"zero-array-stride", "case":"array-index", "widths":[32,64], "change":"Read element zero for every in-range index, producing a defined zero-stride memory access; retain the bounds check.", "expected":"complete_observation_mismatch"},
+    {"id":"padding-leak", "case":"mixed-tuple", "widths":[32,64], "change":"Write a nonzero reserved output word after the normal result. Explicit adapter fault models a padding/reserved-byte leak without reading indeterminate C padding.", "expected":"wire_rejection"},
+    {"id":"suppress-bounds", "case":"array-index", "widths":[32,64], "change":"On the out-of-range branch replace the panic tag by success with zero result; do not perform an out-of-bounds load.", "expected":"complete_observation_mismatch"},
+    {"id":"panic-site", "case":"array-index", "widths":[32,64], "change":"Report existing source ordinal 4 instead of the actual checked-index ordinal 5.", "expected":"complete_observation_mismatch"},
+    {"id":"widen-usize32-storage", "case":"mixed-tuple", "widths":[32], "change":"Use u64 instead of u32 storage and native layout for source usize32; declared inputs and scalar-leaf values remain canonical.", "expected":"layout_query_mismatch"}
+  ],
+  "mutation_counts": {"compiled":108,"complete_observation_mismatches":78,"wire_rejections":12,"layout_query_mismatches":18},
+  "controls": ["exact producer/origin/SSA/input/target bindings", "missing and stale SDK", "denied open/socket/fork/mmap", "timeout and exact output bound", "partial/overlong input and output, scalar ranges and zero padding", "deterministic emission and no-op injection detection"],
+  "failure_policy": "Retain failed attempts. Only successfully compiled valid-but-wrong controls receive the stated semantic/query/wire detection credit; syntax failure, crash, timeout or a wrong failure class is not credit. Compare full independent observations, not just return values. No scope widening or owner promotion follows from passing probes."
+}

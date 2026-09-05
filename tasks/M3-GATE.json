@@ -158,7 +158,16 @@
     "experiments/native-backend-001/test-layout-lower.py",
     "experiments/native-backend-001/layout-source-results.json",
     "experiments/native-backend-001/test-layout-record.py",
-    "experiments/native-backend-001/check-layout-bridge.ps1"
+    "experiments/native-backend-001/check-layout-bridge.ps1",
+    "experiments/native-backend-001/layout-native-plan.json",
+    "experiments/native-backend-001/layout-emit.py",
+    "experiments/native-backend-001/layout-native.py",
+    "experiments/native-backend-001/test-layout-emission.py",
+    "experiments/native-backend-001/test-layout-native.py",
+    "experiments/native-backend-001/layout-mutations.py",
+    "experiments/native-backend-001/test-layout-mutations.py",
+    "experiments/native-backend-001/layout-native-results.json",
+    "experiments/native-backend-001/test-layout-native-record.py"
   ],
   "constraints": {
     "semantic_change": false,

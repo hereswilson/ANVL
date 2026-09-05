@@ -58,8 +58,10 @@ rejects all twelve 129th-request attempts, and detects all 72 compiled host
 faults. Events come from the separate request/response supervisor. The layout
 graph exporter now agrees with the independent model on 306 cases per host at
 both source widths; closed admission rejects 78 malformed variants per host.
-Actual native layout execution remains pending. These are graph fixtures, not
-new source syntax or a production ABI.
+The native layout campaign now passes 108 binaries / 1836 complete observations
+and 108 compiler-query frames (84 aggregate records); all 108 compiled faults
+are detected. These are graph fixtures on x86-64 Linux, not new source syntax,
+a production ABI or exhaustive usize-domain coverage.
 Broader native contracts, comparative measurements and owner approval remain
 pending. This is not a production native backend or a new target-support tier.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable

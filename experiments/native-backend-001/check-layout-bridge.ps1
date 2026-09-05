@@ -15,11 +15,13 @@ foreach ($arguments in @(
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 $producer = Join-Path $target ('debug/anvl-native-layout-bridge' + $(if ($IsWindows) { '.exe' } else { '' }))
-foreach ($check in @('test-layout.py', 'test-layout-lower.py')) {
+foreach ($check in @('test-layout.py', 'test-layout-lower.py', 'test-layout-emission.py', 'test-layout-mutations.py')) {
     & $Python -B (Join-Path $PSScriptRoot $check) $producer
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-& $Python -B (Join-Path $PSScriptRoot 'test-layout-record.py')
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Output 'Layout graph/SSA/independent corpus, closed admission, layout arithmetic and recorded evidence pass; native layout emission/execution remain pending.'
+foreach ($check in @('test-layout-record.py', 'test-layout-native-record.py')) {
+    & $Python -B (Join-Path $PSScriptRoot $check)
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+Write-Output 'Layout source/SSA, independent codec, deterministic emission/mutation and recorded native evidence pass; this routine gate does not rerun native campaigns or approve an architecture.'
 exit 0

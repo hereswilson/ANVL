@@ -117,7 +117,16 @@
       "experiments/native-backend-001/test-layout-lower.py",
       "experiments/native-backend-001/layout-source-results.json",
       "experiments/native-backend-001/test-layout-record.py",
-      "experiments/native-backend-001/check-layout-bridge.ps1"
+      "experiments/native-backend-001/check-layout-bridge.ps1",
+      "experiments/native-backend-001/layout-native-plan.json",
+      "experiments/native-backend-001/layout-emit.py",
+      "experiments/native-backend-001/layout-native.py",
+      "experiments/native-backend-001/test-layout-emission.py",
+      "experiments/native-backend-001/test-layout-native.py",
+      "experiments/native-backend-001/layout-mutations.py",
+      "experiments/native-backend-001/test-layout-mutations.py",
+      "experiments/native-backend-001/layout-native-results.json",
+      "experiments/native-backend-001/test-layout-native-record.py"
     ],
     "semantic_change": false
   },
@@ -1148,6 +1157,161 @@
       ],
       "exit_code": 0,
       "output_hash": "sha256:ded2fe28fa6b051153f438d98c0a104cb0a4967d556f39deedcf3f7375b2670f"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-emission.py",
+        "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:9ab5ab119cb36307d02c9d1a1671822efa8c022e2fcf4967c76234982fe31a59"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-emission.py",
+        "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:eb80dfb5d136066c00436584fc8247a352a73027283e2e990800c05d45262ccc"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-emission.py",
+        "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:dec1310cc0b8a96ac404ca5a75735a3e5626233c8c6c272b0509170bf7674e7e"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "python3",
+        "-B",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-native.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:2bd662a6100234140a2087692c641c90ad0d01709025a0aed4f6e86b4a79e420"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "python3",
+        "-B",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-native.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:87773e7efbcb26cdf144f69fcedd0867ff36bb2da3c399fe2698dc3d72859884"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-mutations.py",
+        "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:c1ec37717f1b59abb68b55a9e9f5066c7d15be05207e67f24ca7bf36aca18f3b"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "python3",
+        "-B",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-mutations.py",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge",
+        "--native"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ac50dadb02656d0a0d319d19ce905ffe62e44c7b76de8a1d831f84aa27eb45ba"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-native-record.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1431fda856e46edff6ff04fabb61f8e08f61e327fe03e99f320f5996c8abb8d5"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-native-record.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:fa28afc557cb56397e46061f553bc55bafc0815d03371a3e4daa28fa2c638374"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-native-record.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:8470e41a5bc4c1831e04f3b768dd06f5c65d14704c6ce56f8b3783916896f86a"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "python3",
+        "-B",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/test-layout-emission.py",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ab9a56d0ed0412005a2676f5fba1900b2c008cfe45ba19224bd339756bcbe2f1"
+    },
+    {
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/test-layout-mutations.py",
+        "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:588365ab4ce6e45ff96a9ba11b9828d131f88edd064d03a09c4507ce2b8f6953"
+    },
+    {
+      "argv": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/test-layout-native-record.py && python3 -B experiments/native-backend-001/test-layout-mutations.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:de87e0e74c84abdb1769fc622a0439a6106312ae88c61de9a30f146511189d91"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:87f23edb0443f18c4d32c0b3195737a99f57db12a65a6bbccb66d6ce2d77a89f"
     }
   ],
   "development": {
@@ -1183,7 +1347,7 @@
     }
   },
   "results": {
-    "tests_passed": 56,
+    "tests_passed": 64,
     "tests_failed": 0,
     "schema_valid": true
   },
@@ -1223,7 +1387,13 @@
     "Layout preparation adds eight governing host-suite results: Rust export, independent corpus, native SSA admission/layout arithmetic and source-evidence checking on Windows and Ubuntu. The 306 boundary observations, 18 frozen exports, 40 response faults, 78 malformed SSA cases and 12 layout arithmetic checks pass per host; 24 corrupted evidence records are rejected. Four real red/green cycles and a distinct failed Rust width-comparison implementation attempt are retained in results.json.",
     "Current checkpoint freezes layout graph/SSA/independent identities before native layout lowering. No native layout execution is claimed. Next are private three-route layout emitters/codec, actual 108-binary/1836-observation/108-query campaign and compiled faults, followed by P04-P08, comparison, measurements and owner Decision 0044. Historical native scalar/call/host results are unchanged.",
     "Review found and test-first fixed an exporter/admission disagreement for explicit usize constant width fields. Four valid constant-form controls and twelve invalid width/type/range variants pass per host, separate from the unchanged 18 frozen graph exports. This fifth TDD cycle does not add native execution evidence. The first aggregate attempt was deliberately stopped before this correction and is not a completed gate.",
-    "The corrected layout checkpoint passed the full aggregate repository gate; exact receipt is in results.json. Subsequent edits only record receipts and the primary C11-draft layout research note, with fresh schema/status checks. Native layout implementation and M3-GATE completion remain pending."
+    "The corrected layout checkpoint passed the full aggregate repository gate; exact receipt is in results.json. Subsequent edits only record receipts and the primary C11-draft layout research note, with fresh schema/status checks. Native layout implementation and M3-GATE completion remain pending.",
+    "Native layout adds eight governing suite results: codec/emission, mutation-text and evidence replay on Windows and Ubuntu, plus actual baseline and compiled-mutation campaigns. Individual observation, query and corruption counts are recorded separately; repeated runs are not extra suite credit.",
+    "The current layout native checkpoint passes 108 binaries / 1836 full independent observations / 108 compiler-query frames (36 empty, 72 nonempty, 84 aggregate records), plus 108 compiled normal-exit faults: 78 value/panic mismatches, 12 wire rejections and 18 query mismatches. Twenty actual SDK/containment/codec controls pass.",
+    "Five genuine fail-first cycles and one distinct failed evidence-checker schema-field implementation attempt are preserved in results.json. Both native campaigns completed on their first implemented attempt. Thirty-one re-signed corrupt records are rejected; retained output replay recomputes independent graph observations and aggregate inventories.",
+    "Current remaining scope is P04-P08 remainder, cross-object/debug and cost measurements, the eight-candidate comparison, recommendation, ordered M3 slices, full completion checker and owner Decision 0044. Earlier no-native-layout/pending-layout notes are historical and superseded by layout-native-results.json, not rewritten.",
+    "Ponytail reuses the pinned sequential native controller, hash-guarded P03 runner and standard library. Source semantics, public ABI, native support tiers and release-review gates are unchanged; current scratch remains below 12 GiB. A C backend passing these probes does not select it or establish performance superiority.",
+    "The layout native checkpoint passed the full aggregate repository gate; exact receipt is retained in results.json. Final changes record only this receipt and scratch accounting, with fresh schema/status checks. M3-GATE stays in_progress; no architecture was selected or approved."
   ],
   "review": {
     "reviewer": "repository owner hereswilson",
