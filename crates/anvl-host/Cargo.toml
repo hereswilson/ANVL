@@ -16,4 +16,4 @@ wasmi = { version = "2.0.0", default-features = false, features = ["std", "valid
 wasmtime = { version = "48.0.1", default-features = false, features = ["std", "runtime", "cranelift"] }
 
 [dev-dependencies]
-wasm-encoder = { version = "0.258.0", default-features = false, features = ["std"] }
+wasm-encoder = { version = "0.259.0", default-features = false, features = ["std"] }
