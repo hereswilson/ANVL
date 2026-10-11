@@ -1,5 +1,10 @@
 # Contributing
 
+Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
+[CONTRIBUTING.md](CONTRIBUTING.md) applies in **assure mode**
+(`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
+formatting, Clippy, tests and both basics scoreboards.
+
 For a typical change, read the design handbook, identify the existing task, then
 use the relevant checkpoint below. These sections are one workflow at different
 levels, not separate approval systems:

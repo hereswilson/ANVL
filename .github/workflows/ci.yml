@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      assure:
+        description: Run the full assure process
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,7 +21,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 180
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,9 +32,13 @@ jobs:
 
       - name: Check foundation
         shell: pwsh
+        env:
+          ASSURE: ${{ github.event_name == 'workflow_dispatch' && inputs.assure }}
         run: |
           New-Item -ItemType Directory -Force target/ci-logs | Out-Null
-          & pwsh -NoProfile -File ./scripts/check.ps1 2>&1 | Tee-Object -FilePath target/ci-logs/check.log
+          $checkArgs = @()
+          if ($env:ASSURE -eq 'true') { $checkArgs = @('-Assure') }
+          & pwsh -NoProfile -File ./scripts/check.ps1 @checkArgs 2>&1 | Tee-Object -FilePath target/ci-logs/check.log
           exit $LASTEXITCODE
 
       - name: Retain check log

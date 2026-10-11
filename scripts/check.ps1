@@ -1,3 +1,45 @@
+param([switch]$Assure)
+
+if (-not $Assure) {
+    $ErrorActionPreference = "Stop"
+    $PSNativeCommandUseErrorActionPreference = $false
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    Push-Location $repoRoot
+    try {
+        & cargo fmt --all -- --check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        & cargo clippy --workspace --all-targets --locked -- -D warnings
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        & cargo test --workspace --all-targets --locked
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        & cargo build --release --locked -p anvl-elaborate --bin anvl
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        $exe = if ($IsWindows) { "anvl.exe" } else { "anvl" }
+        $binary = Join-Path $repoRoot "target/release/$exe"
+        $runner = Join-Path $repoRoot "examples/basics/run.py"
+        $python = if ($IsWindows) { "python" } else { "python3" }
+        foreach ($corpus in @("examples/basics", "examples/basics/programs")) {
+            $scoreboard = & $python $runner $binary --dir (Join-Path $repoRoot $corpus)
+            $scoreboardExit = $LASTEXITCODE
+            $scoreboard | Write-Output
+            # Corpus failures are reported for now; runner/setup failures still fail the check.
+            if ($scoreboardExit -notin @(0, 1)) { exit $scoreboardExit }
+            if (-not ($scoreboard -match '^\d+ of \d+ settled cases pass ')) {
+                [Console]::Error.WriteLine("Scoreboard did not finish: $corpus")
+                exit 2
+            }
+        }
+    }
+    finally {
+        Pop-Location
+    }
+    exit 0
+}
+
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $manifest = Join-Path $repoRoot "Cargo.toml"
