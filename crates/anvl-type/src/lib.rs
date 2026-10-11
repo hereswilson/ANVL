@@ -3260,6 +3260,8 @@ struct SourceEnvironment {
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     binder_descriptors: BTreeMap<Box<str>, CheckedBinderDescriptor>,
+    // Block/branch environments share the enclosing loop's checked exit type.
+    loop_results: Vec<std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>>,
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -3762,15 +3764,32 @@ fn check_source_block(
                     }
                     terminated = true;
                 } else if let Some(break_statement) = child(&node, SyntaxKind::BreakStatement) {
-                    if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
-                        let _ = check_source_expression(
-                            &expression,
-                            None,
-                            module,
-                            generics,
-                            environment,
-                            checker,
+                    let result =
+                        if let Some(expression) = child(&break_statement, SyntaxKind::Expression) {
+                            check_source_expression(
+                                &expression,
+                                None,
+                                module,
+                                generics,
+                                environment,
+                                checker,
+                            )
+                        } else {
+                            Some(CanonicalType::Primitive(PrimitiveType::Unit))
+                        };
+                    if let (Some(exit), Some(result)) = (environment.loop_results.last(), result) {
+                        let previous = exit.borrow().clone();
+                        let joined = previous.map_or_else(
+                            || Some(result.clone()),
+                            |previous| {
+                                checker.join(
+                                    &previous,
+                                    &result,
+                                    &expression_id(module.module_path(), &break_statement),
+                                )
+                            },
                         );
+                        *exit.borrow_mut() = joined;
                     }
                     terminated = true;
                 } else if child(&node, SyntaxKind::ContinueStatement).is_some() {
@@ -4133,9 +4152,13 @@ fn check_source_expression(
     let result =
         check_source_expression_inner(node, expected, module, generics, environment, checker);
     if let Some(ty) = &result {
-        checker
-            .source_types
-            .insert(expression_id(module.module_path(), node).into(), ty.clone());
+        let id = expression_id(module.module_path(), node);
+        // A contextual coercion cannot give a diverging loop a normal exit value.
+        if checker.source_types.get(id.as_str())
+            != Some(&CanonicalType::Primitive(PrimitiveType::Never))
+        {
+            checker.source_types.insert(id.into(), ty.clone());
+        }
     }
     result
 }
@@ -4373,15 +4396,27 @@ fn check_source_expression_inner(
             pattern::check_match(node, expected, module, generics, environment, checker)
         }
         SyntaxKind::LoopExpression => {
+            let mut loop_environment = environment.clone();
+            let exit = std::rc::Rc::new(std::cell::RefCell::new(None));
+            loop_environment.loop_results.push(exit.clone());
             if let Some(block) = child(node, SyntaxKind::Block) {
-                let _ = check_source_block(&block, None, module, generics, environment, checker);
+                let _ = check_source_block(
+                    &block,
+                    None,
+                    module,
+                    generics,
+                    &mut loop_environment,
+                    checker,
+                );
             }
-            check_synthesized(
-                CanonicalType::Primitive(PrimitiveType::Never),
-                expected,
-                &id,
-                checker,
-            )
+            let result = exit
+                .borrow()
+                .clone()
+                .unwrap_or(CanonicalType::Primitive(PrimitiveType::Never));
+            checker
+                .source_types
+                .insert(id.clone().into(), result.clone());
+            check_synthesized(result, expected, &id, checker)
         }
         SyntaxKind::WhileExpression => {
             let condition = child(node, SyntaxKind::Expression)?;
@@ -4395,8 +4430,20 @@ fn check_source_expression_inner(
             )?;
             let block = child(node, SyntaxKind::Block)?;
             let unit = CanonicalType::Primitive(PrimitiveType::Unit);
-            let _ =
-                check_source_block(&block, Some(&unit), module, generics, environment, checker)?;
+            let mut loop_environment = environment.clone();
+            loop_environment
+                .loop_results
+                .push(std::rc::Rc::new(std::cell::RefCell::new(Some(
+                    unit.clone(),
+                ))));
+            let _ = check_source_block(
+                &block,
+                Some(&unit),
+                module,
+                generics,
+                &mut loop_environment,
+                checker,
+            )?;
             check_synthesized(unit, expected, &id, checker)
         }
         SyntaxKind::Block => {

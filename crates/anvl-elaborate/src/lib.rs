@@ -410,18 +410,34 @@ impl Lowerer<'_> {
         }
         let mut bindings = Vec::new();
         let mut tail = None;
+        let mut terminal = None;
         for node in block.children() {
             if syntax_kind(&node) == Some(SyntaxKind::Statement) {
                 let binding_node = node
                     .children()
                     .next()
                     .ok_or(ElaborationError::InvalidInput)?;
+                if matches!(
+                    syntax_kind(&binding_node),
+                    Some(
+                        SyntaxKind::ReturnStatement
+                            | SyntaxKind::BreakStatement
+                            | SyntaxKind::ContinueStatement
+                    )
+                ) {
+                    terminal = Some(self.lower_control_statement(&binding_node, depth + 1)?);
+                    break;
+                }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::ExpressionStatement) {
                     let value = self.lower_expression(
                         &child(&binding_node, SyntaxKind::Expression)
                             .ok_or(ElaborationError::InvalidInput)?,
                         depth + 1,
                     )?;
+                    if value.ty == CanonicalType::Primitive(PrimitiveType::Never) {
+                        terminal = Some(value);
+                        break;
+                    }
                     bindings.push((None, value));
                     continue;
                 }
@@ -538,9 +554,10 @@ impl Lowerer<'_> {
                 return Err(ElaborationError::Unsupported("block_item"));
             }
         }
-        let mut body = match tail {
-            Some(tail) => self.lower_expression(&tail, depth + 1)?,
-            None => self.emit(
+        let mut body = match (terminal, tail) {
+            (Some(terminal), _) => terminal,
+            (None, Some(tail)) => self.lower_expression(&tail, depth + 1)?,
+            (None, None) => self.emit(
                 CanonicalType::Primitive(PrimitiveType::Unit),
                 Box::new([]),
                 AccessTransition::None,
@@ -571,6 +588,44 @@ impl Lowerer<'_> {
             body = self.emit(ty, effects, access, operation)?;
         }
         Ok(body)
+    }
+
+    fn lower_control_statement(
+        &mut self,
+        node: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
+        let value = child(node, SyntaxKind::Expression)
+            .map(|value| self.lower_expression(&value, depth + 1))
+            .transpose()?;
+        let effects = value.as_ref().map_or_else(
+            || Box::new([]) as Box<[Effect]>,
+            |value| value.effects.clone(),
+        );
+        let operation = match kind {
+            SyntaxKind::ReturnStatement => {
+                let value = match value {
+                    Some(value) => value,
+                    None => self.emit(
+                        CanonicalType::Primitive(PrimitiveType::Unit),
+                        Box::new([]),
+                        AccessTransition::None,
+                        SemanticOp::Literal(RuntimeValue::Unit),
+                    )?,
+                };
+                SemanticOp::Return(value.index)
+            }
+            SyntaxKind::BreakStatement => SemanticOp::Break(value.map(|value| value.index)),
+            SyntaxKind::ContinueStatement => SemanticOp::Continue,
+            _ => return Err(ElaborationError::InvalidInput),
+        };
+        self.emit(
+            CanonicalType::Primitive(PrimitiveType::Never),
+            effects,
+            AccessTransition::None,
+            operation,
+        )
     }
 
     fn lower_expression(
@@ -1044,6 +1099,17 @@ impl Lowerer<'_> {
                         scrutinee: scrutinee.index,
                         arms: arms.into_boxed_slice(),
                     },
+                )
+            }
+            SyntaxKind::LoopExpression => {
+                let body = self.lower_block(
+                    &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::Loop { body: body.index },
                 )
             }
             SyntaxKind::WhileExpression => {
